@@ -1,0 +1,840 @@
+[
+ {
+  "rank": 17.8865701171,
+  "updatedAt": "2026-12-06T03:02:17.643Z",
+  "createdAt": "2026-09-14T15:51:45.374Z",
+  "hash": null,
+  "contentUid": "utennessee:allaccess-Archive-25355",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Tennessee vs Furman - Spanish",
+  "description": null,
+  "canonicalUrl": "https://utsports.com/watch/?Archive=25355",
+  "publishDate": "2026-09-06T01:10:11.710Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "utennessee:29975",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/tXPuhOQ8.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/tXPuhOQ8.m3u8"
+  },
+  "image": {
+   "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNet.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Tennessee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.8865701171,
+    "updatedAt": "2026-09-14T15:51:45.382Z",
+    "createdAt": "2026-09-14T15:51:45.382Z",
+    "hash": null,
+    "id": "66dbcc1d-66d5-4fea-a008-c615f87a3c5f",
+    "contentUid": "utennessee:allaccess-Archive-25355",
+    "parentContentUid": null,
+    "gameUid": "utennessee:29975",
+    "sourceUid": "oas-1320",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-09-06T01:10:11.710Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:18:32.805Z",
+    "createdAt": "2021-05-26T16:37:30.125Z",
+    "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+    "sourceUid": "oas-1320",
+    "name": "University of Tennessee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utennessee",
+    "globalSchoolId": 179,
+    "mogoLiverampDivisionId": 770,
+    "homePage": "https://utsports.com",
+    "mmr": "img",
+    "adSiteCode": "TENN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#ff8200",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#373a36",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:18:40.283Z",
+   "createdAt": "2026-01-06T02:53:20.738Z",
+   "hash": null,
+   "gameUid": "utennessee:29975",
+   "sourceUid": "oas-1320",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.utsports.com/showcase?Live=5571",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/12d143aa-d84d-4c1e-94ac-4ed7bf8c7075",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.utsports.com/opponenthistory.aspx?sport=2&opp=21"
+    },
+    "pregame": {
+     "url": "https://admin.utsports.com/news/2026/9/4/football-fb-preview-20-18-vols-host-paladins-to-kick-off-2026-campaign",
+     "text": "FB PREVIEW: #20/18 Vols Host Paladins to Kick Off 2026 Campaign",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/9/2/FB_Preview_Furman.jpeg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/utennessee/football/20464/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://www.ticketmaster.com/tennessee-volunteers-football-vs-furman-university-knoxville-tennessee-09-05-2026/event/1B006478AD47E7EA?utm_source=UTSports&utm_medium=schedule%20page&utm_campaign=F26%20vs%20Furman&CAMEFROM=CFC_NEYLAND_STADIUM_UTKFB_WEB_UTSPORTS_SCHEDULE-FURMAN"
+    },
+    "boxscore": {
+     "url": "https://utsports.com/boxscore.aspx?id=29975",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.utsports.com/news/2026/9/5/football-brandon-ties-ut-rookie-record-in-56-9-win-over-furman",
+     "text": "Brandon Ties UT Rookie Record In 56-9 Win Over Furman",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/9/5/UT4_1505.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://utsports.com/news/2026/9/5/football-postgame-notes-20-18-tennessee-56-uab-9",
+      "text": "Postgame Notes"
+     },
+     {
+      "url": "https://admin.utsports.com/documents/2026/9/6/UT01_Final_Book__Furman_.PDF",
+      "text": "Final Book (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=673253",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-09-05T00:00:00.000Z",
+    "startDateTime": "2026-09-05T19:30:00.000Z"
+   },
+   "location": {
+    "name": "Knoxville, Tenn.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Neyland Stadium"
+   },
+   "tv": {
+    "name": "SEC Network+/ESPN+",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 196,
+    "name": "Furman",
+    "logo": "https://utsports.com/services/logo_handler.ashx?image_path=/images/logos/Furman.png&thumb_prefix=rp_sched",
+    "location": "Greenville, SC",
+    "mascot": "Paladins"
+   },
+   "school": {
+    "globalId": 179,
+    "name": "University of Tennessee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "56",
+    "opponentScore": "9",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 17.8865701171,
+    "updatedAt": "2026-12-06T03:02:17.643Z",
+    "createdAt": "2026-09-14T15:51:45.374Z",
+    "hash": null,
+    "contentUid": "utennessee:allaccess-Archive-25355",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Tennessee vs Furman - Spanish",
+    "description": null,
+    "canonicalUrl": "https://utsports.com/watch/?Archive=25355",
+    "publishDate": "2026-09-06T01:10:11.710Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "utennessee:29975",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/tXPuhOQ8.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/tXPuhOQ8.m3u8"
+    },
+    "image": {
+     "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNet.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Tennessee"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.8865701171,
+      "updatedAt": "2026-09-14T15:51:45.382Z",
+      "createdAt": "2026-09-14T15:51:45.382Z",
+      "hash": null,
+      "id": "66dbcc1d-66d5-4fea-a008-c615f87a3c5f",
+      "contentUid": "utennessee:allaccess-Archive-25355",
+      "parentContentUid": null,
+      "gameUid": "utennessee:29975",
+      "sourceUid": "oas-1320",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-09-06T01:10:11.710Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:18:32.805Z",
+      "createdAt": "2021-05-26T16:37:30.125Z",
+      "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+      "sourceUid": "oas-1320",
+      "name": "University of Tennessee",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utennessee",
+      "globalSchoolId": 179,
+      "mogoLiverampDivisionId": 770,
+      "homePage": "https://utsports.com",
+      "mmr": "img",
+      "adSiteCode": "TENN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#ff8200",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#373a36",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 17.88656657953,
+    "updatedAt": "2026-12-06T03:02:17.689Z",
+    "createdAt": "2026-09-14T15:51:45.424Z",
+    "hash": null,
+    "contentUid": "utennessee:allaccess-Archive-25354",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Tennessee vs Furman",
+    "description": null,
+    "canonicalUrl": "https://utsports.com/watch/?Archive=25354",
+    "publishDate": "2026-09-06T01:04:17.953Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "utennessee:29975",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/Axdqt9By.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/Axdqt9By.m3u8"
+    },
+    "image": {
+     "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNetwork.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Tennessee"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.88656657953,
+      "updatedAt": "2026-09-14T15:51:45.453Z",
+      "createdAt": "2026-09-14T15:51:45.453Z",
+      "hash": null,
+      "id": "c0a631e8-0b4a-43d1-8868-642f6fbc1eb9",
+      "contentUid": "utennessee:allaccess-Archive-25354",
+      "parentContentUid": null,
+      "gameUid": "utennessee:29975",
+      "sourceUid": "oas-1320",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-09-06T01:04:17.953Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:18:32.805Z",
+      "createdAt": "2021-05-26T16:37:30.125Z",
+      "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+      "sourceUid": "oas-1320",
+      "name": "University of Tennessee",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utennessee",
+      "globalSchoolId": 179,
+      "mogoLiverampDivisionId": 770,
+      "homePage": "https://utsports.com",
+      "mmr": "img",
+      "adSiteCode": "TENN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#ff8200",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#373a36",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 17.88656657953,
+  "updatedAt": "2026-12-06T03:02:17.689Z",
+  "createdAt": "2026-09-14T15:51:45.424Z",
+  "hash": null,
+  "contentUid": "utennessee:allaccess-Archive-25354",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Tennessee vs Furman",
+  "description": null,
+  "canonicalUrl": "https://utsports.com/watch/?Archive=25354",
+  "publishDate": "2026-09-06T01:04:17.953Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "utennessee:29975",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Axdqt9By.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Axdqt9By.m3u8"
+  },
+  "image": {
+   "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNetwork.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Tennessee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.88656657953,
+    "updatedAt": "2026-09-14T15:51:45.453Z",
+    "createdAt": "2026-09-14T15:51:45.453Z",
+    "hash": null,
+    "id": "c0a631e8-0b4a-43d1-8868-642f6fbc1eb9",
+    "contentUid": "utennessee:allaccess-Archive-25354",
+    "parentContentUid": null,
+    "gameUid": "utennessee:29975",
+    "sourceUid": "oas-1320",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-09-06T01:04:17.953Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:18:32.805Z",
+    "createdAt": "2021-05-26T16:37:30.125Z",
+    "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+    "sourceUid": "oas-1320",
+    "name": "University of Tennessee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utennessee",
+    "globalSchoolId": 179,
+    "mogoLiverampDivisionId": 770,
+    "homePage": "https://utsports.com",
+    "mmr": "img",
+    "adSiteCode": "TENN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#ff8200",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#373a36",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:18:40.283Z",
+   "createdAt": "2026-01-06T02:53:20.738Z",
+   "hash": null,
+   "gameUid": "utennessee:29975",
+   "sourceUid": "oas-1320",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.utsports.com/showcase?Live=5571",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/12d143aa-d84d-4c1e-94ac-4ed7bf8c7075",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.utsports.com/opponenthistory.aspx?sport=2&opp=21"
+    },
+    "pregame": {
+     "url": "https://admin.utsports.com/news/2026/9/4/football-fb-preview-20-18-vols-host-paladins-to-kick-off-2026-campaign",
+     "text": "FB PREVIEW: #20/18 Vols Host Paladins to Kick Off 2026 Campaign",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/9/2/FB_Preview_Furman.jpeg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/utennessee/football/20464/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://www.ticketmaster.com/tennessee-volunteers-football-vs-furman-university-knoxville-tennessee-09-05-2026/event/1B006478AD47E7EA?utm_source=UTSports&utm_medium=schedule%20page&utm_campaign=F26%20vs%20Furman&CAMEFROM=CFC_NEYLAND_STADIUM_UTKFB_WEB_UTSPORTS_SCHEDULE-FURMAN"
+    },
+    "boxscore": {
+     "url": "https://utsports.com/boxscore.aspx?id=29975",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.utsports.com/news/2026/9/5/football-brandon-ties-ut-rookie-record-in-56-9-win-over-furman",
+     "text": "Brandon Ties UT Rookie Record In 56-9 Win Over Furman",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/9/5/UT4_1505.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://utsports.com/news/2026/9/5/football-postgame-notes-20-18-tennessee-56-uab-9",
+      "text": "Postgame Notes"
+     },
+     {
+      "url": "https://admin.utsports.com/documents/2026/9/6/UT01_Final_Book__Furman_.PDF",
+      "text": "Final Book (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=673253",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-09-05T00:00:00.000Z",
+    "startDateTime": "2026-09-05T19:30:00.000Z"
+   },
+   "location": {
+    "name": "Knoxville, Tenn.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Neyland Stadium"
+   },
+   "tv": {
+    "name": "SEC Network+/ESPN+",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 196,
+    "name": "Furman",
+    "logo": "https://utsports.com/services/logo_handler.ashx?image_path=/images/logos/Furman.png&thumb_prefix=rp_sched",
+    "location": "Greenville, SC",
+    "mascot": "Paladins"
+   },
+   "school": {
+    "globalId": 179,
+    "name": "University of Tennessee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "56",
+    "opponentScore": "9",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 17.88656657953,
+    "updatedAt": "2026-12-06T03:02:17.689Z",
+    "createdAt": "2026-09-14T15:51:45.424Z",
+    "hash": null,
+    "contentUid": "utennessee:allaccess-Archive-25354",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Tennessee vs Furman",
+    "description": null,
+    "canonicalUrl": "https://utsports.com/watch/?Archive=25354",
+    "publishDate": "2026-09-06T01:04:17.953Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "utennessee:29975",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/Axdqt9By.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/Axdqt9By.m3u8"
+    },
+    "image": {
+     "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNetwork.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Tennessee"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.88656657953,
+      "updatedAt": "2026-09-14T15:51:45.453Z",
+      "createdAt": "2026-09-14T15:51:45.453Z",
+      "hash": null,
+      "id": "c0a631e8-0b4a-43d1-8868-642f6fbc1eb9",
+      "contentUid": "utennessee:allaccess-Archive-25354",
+      "parentContentUid": null,
+      "gameUid": "utennessee:29975",
+      "sourceUid": "oas-1320",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-09-06T01:04:17.953Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:18:32.805Z",
+      "createdAt": "2021-05-26T16:37:30.125Z",
+      "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+      "sourceUid": "oas-1320",
+      "name": "University of Tennessee",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utennessee",
+      "globalSchoolId": 179,
+      "mogoLiverampDivisionId": 770,
+      "homePage": "https://utsports.com",
+      "mmr": "img",
+      "adSiteCode": "TENN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#ff8200",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#373a36",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 17.8865701171,
+    "updatedAt": "2026-12-06T03:02:17.643Z",
+    "createdAt": "2026-09-14T15:51:45.374Z",
+    "hash": null,
+    "contentUid": "utennessee:allaccess-Archive-25355",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Tennessee vs Furman - Spanish",
+    "description": null,
+    "canonicalUrl": "https://utsports.com/watch/?Archive=25355",
+    "publishDate": "2026-09-06T01:10:11.710Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "utennessee:29975",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/tXPuhOQ8.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/tXPuhOQ8.m3u8"
+    },
+    "image": {
+     "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNet.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Tennessee"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.8865701171,
+      "updatedAt": "2026-09-14T15:51:45.382Z",
+      "createdAt": "2026-09-14T15:51:45.382Z",
+      "hash": null,
+      "id": "66dbcc1d-66d5-4fea-a008-c615f87a3c5f",
+      "contentUid": "utennessee:allaccess-Archive-25355",
+      "parentContentUid": null,
+      "gameUid": "utennessee:29975",
+      "sourceUid": "oas-1320",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-09-06T01:10:11.710Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:18:32.805Z",
+      "createdAt": "2021-05-26T16:37:30.125Z",
+      "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+      "sourceUid": "oas-1320",
+      "name": "University of Tennessee",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utennessee",
+      "globalSchoolId": 179,
+      "mogoLiverampDivisionId": 770,
+      "homePage": "https://utsports.com",
+      "mmr": "img",
+      "adSiteCode": "TENN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#ff8200",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#373a36",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

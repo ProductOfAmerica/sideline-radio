@@ -1,0 +1,131 @@
+[
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:06:11.198Z",
+  "createdAt": "2021-05-26T16:37:30.125Z",
+  "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+  "sourceUid": "oas-1320",
+  "name": "University of Tennessee",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "utennessee",
+  "globalSchoolId": 179,
+  "mogoLiverampDivisionId": 770,
+  "homePage": "https://utsports.com",
+  "mmr": "img",
+  "adSiteCode": "TENN",
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+  },
+  "colors": {
+   "primaryBackground": "#ff8200",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#373a36",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "baseball",
+   "football",
+   "general",
+   "mbball",
+   "softball",
+   "wbball"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:54:00.054Z",
+  "createdAt": "2021-05-26T20:16:09.372Z",
+  "hash": "4348e12bf9d4aad96b29b2fa8c225851e61c2e6f",
+  "sourceUid": "oas-270",
+  "name": "Abilene Christian ",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "acu",
+  "globalSchoolId": 463,
+  "mogoLiverampDivisionId": 724,
+  "homePage": "https://acusports.com",
+  "mmr": "learfield",
+  "adSiteCode": "ACU",
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/united_ath/ACU_Updated_200x200_Logo.png"
+  },
+  "colors": {
+   "primaryBackground": "#4C2481",
+   "primaryText": "#FFFFFF",
+   "safeTextWhite": "#4C2481",
+   "safeTextBlack": "#FFFFFF"
+  },
+  "sportGlobalShortnames": [
+   "baseball",
+   "football",
+   "general",
+   "mbball",
+   "wbball"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:44:32.335Z",
+  "createdAt": "2024-08-29T20:24:31.173Z",
+  "hash": null,
+  "sourceUid": "oas-2644",
+  "name": "Stanford",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "stanfordstream",
+  "globalSchoolId": 4281,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://stanfordstream.sidearmstreaming.com",
+  "mmr": "learfield",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://"
+  },
+  "colors": {
+   "primaryBackground": null,
+   "primaryText": null,
+   "safeTextWhite": null,
+   "safeTextBlack": null
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:09:32.615Z",
+  "createdAt": "2021-12-03T18:10:40.878Z",
+  "hash": "e6f1c84180c6973ff6105b0e0cf08fe6abb63853",
+  "sourceUid": "oas-2052",
+  "name": "Southeastern Conference Streaming",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "sec",
+  "globalSchoolId": null,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://sec.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isConference": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/conferences/SEC.png"
+  },
+  "colors": {
+   "primaryBackground": "#004b8d",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#000000",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ }
+]

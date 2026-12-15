@@ -1,0 +1,793 @@
+[
+ {
+  "rank": 24.5253009423148,
+  "updatedAt": "2026-12-06T02:51:53.635Z",
+  "createdAt": "2026-11-22T06:08:55.203Z",
+  "hash": null,
+  "contentUid": "ugeorgia:allaccess-Live-5174",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "FB Game Audio vs. Texas - SEC Championship",
+  "description": null,
+  "canonicalUrl": "https://georgiadogs.com/watch/?Live=5174",
+  "publishDate": "2026-12-05T17:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T05:00:00.000Z",
+  "gameUid": "ugeorgia:26986",
+  "notificationSentAt": "2026-12-05T16:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM5001-MP3"
+  },
+  "image": {
+   "url": "https://admin.georgiadogs.com/images/2025/8/14/25FB_GameAudio_Texas_GP.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Georgia"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5253009423148,
+    "updatedAt": "2026-11-22T06:08:55.222Z",
+    "createdAt": "2026-11-22T06:08:55.222Z",
+    "hash": null,
+    "id": "47ebb51e-e207-4200-b03c-6adf144dfccb",
+    "contentUid": "ugeorgia:allaccess-Live-5174",
+    "parentContentUid": null,
+    "gameUid": "ugeorgia:26986",
+    "sourceUid": "oas-1321",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T17:00:00.000Z",
+    "expireDate": "2026-12-06T05:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:07:42.344Z",
+    "createdAt": "2021-05-26T17:16:13.510Z",
+    "hash": "d2fb70b114f33763e234f59c68d4058605ea81c2",
+    "sourceUid": "oas-1321",
+    "name": "University of Georgia",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "ugeorgia",
+    "globalSchoolId": 173,
+    "mogoLiverampDivisionId": 747,
+    "homePage": "https://georgiadogs.com",
+    "mmr": "img",
+    "adSiteCode": "GEO",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png"
+    },
+    "colors": {
+     "primaryBackground": "#CC0000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:07:50.941Z",
+   "createdAt": "2026-11-22T06:07:52.536Z",
+   "hash": null,
+   "gameUid": "ugeorgia:26986",
+   "sourceUid": "oas-1321",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.georgiadogs.com/showcase?Live=5174",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/67b43b4e-453c-4e03-8eee-df64e139e201",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.georgiadogs.com/opponenthistory.aspx?sport=4&opp=17"
+    },
+    "pregame": {
+     "url": "https://admin.georgiadogs.com/news/2026/11/30/football-georgia-to-battle-texas-for-third-straight-sec-title",
+     "text": "Georgia To Battle Texas for Third Straight SEC Title",
+     "image": {
+      "url": "https://admin.georgiadogs.com/images/2026/11/30/26FB_GameNotes_SEC.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/ugeorgia/football/23394",
+     "text": "Game Program"
+    },
+    "tickets": null,
+    "boxscore": {
+     "url": "https://georgiadogs.com/boxscore.aspx?id=26986",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.georgiadogs.com/news/2026/12/5/football-bulldogs-pull-away-late-for-third-straight-sec-title",
+     "text": "Bulldogs Pull Away Late For Third Straight SEC Title",
+     "image": {
+      "url": "https://admin.georgiadogs.com/images/2026/12/4/1920x1080.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://georgiadogs.com/sidearmstats/football/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Atlanta, Ga.",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": "Mercedes Benz Stadium"
+   },
+   "tv": {
+    "name": "ABC",
+    "imageUrl": "https://admin.georgiadogs.com/images/2025/9/11/abc_50.png"
+   },
+   "opponent": {
+    "globalId": 87,
+    "name": "Texas",
+    "logo": "https://georgiadogs.com/services/logo_handler.ashx?image_path=/images/logos/texas_200x200.png&thumb_prefix=rp_sched",
+    "location": "Austin, TX",
+    "mascot": "Longhorns"
+   },
+   "school": {
+    "globalId": 173,
+    "name": "University of Georgia",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "34",
+    "opponentScore": "17",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "SEC Championship"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.5253009423148,
+    "updatedAt": "2026-12-06T02:51:53.635Z",
+    "createdAt": "2026-11-22T06:08:55.203Z",
+    "hash": null,
+    "contentUid": "ugeorgia:allaccess-Live-5174",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "FB Game Audio vs. Texas - SEC Championship",
+    "description": null,
+    "canonicalUrl": "https://georgiadogs.com/watch/?Live=5174",
+    "publishDate": "2026-12-05T17:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T05:00:00.000Z",
+    "gameUid": "ugeorgia:26986",
+    "notificationSentAt": "2026-12-05T16:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM5001-MP3"
+    },
+    "image": {
+     "url": "https://admin.georgiadogs.com/images/2025/8/14/25FB_GameAudio_Texas_GP.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Georgia"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5253009423148,
+      "updatedAt": "2026-11-22T06:08:55.222Z",
+      "createdAt": "2026-11-22T06:08:55.222Z",
+      "hash": null,
+      "id": "47ebb51e-e207-4200-b03c-6adf144dfccb",
+      "contentUid": "ugeorgia:allaccess-Live-5174",
+      "parentContentUid": null,
+      "gameUid": "ugeorgia:26986",
+      "sourceUid": "oas-1321",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-05T17:00:00.000Z",
+      "expireDate": "2026-12-06T05:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:07:42.344Z",
+      "createdAt": "2021-05-26T17:16:13.510Z",
+      "hash": "d2fb70b114f33763e234f59c68d4058605ea81c2",
+      "sourceUid": "oas-1321",
+      "name": "University of Georgia",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "ugeorgia",
+      "globalSchoolId": 173,
+      "mogoLiverampDivisionId": 747,
+      "homePage": "https://georgiadogs.com",
+      "mmr": "img",
+      "adSiteCode": "GEO",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png"
+      },
+      "colors": {
+       "primaryBackground": "#CC0000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.6504089423148,
+    "updatedAt": "2026-12-06T03:09:09.933Z",
+    "createdAt": "2026-11-30T15:50:28.165Z",
+    "hash": null,
+    "contentUid": "utexas:allaccess-Live-971",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Texas vs Georgia - SEC Championship",
+    "description": null,
+    "canonicalUrl": "https://texaslonghorns.com/watch/?Live=971",
+    "publishDate": "2026-12-05T20:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T04:30:00.000Z",
+    "gameUid": "utexas:24006",
+    "notificationSentAt": "2026-12-05T19:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM0201-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Texas"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.6504089423148,
+      "updatedAt": "2026-11-30T15:50:28.247Z",
+      "createdAt": "2026-11-30T15:50:28.247Z",
+      "hash": null,
+      "id": "70c698ea-3bff-4c39-b867-eac4df0b888e",
+      "contentUid": "utexas:allaccess-Live-971",
+      "parentContentUid": null,
+      "gameUid": "utexas:24006",
+      "sourceUid": "oas-824",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-05T20:00:00.000Z",
+      "expireDate": "2026-12-06T04:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:20:56.119Z",
+      "createdAt": "2021-05-26T16:23:26.416Z",
+      "hash": "8956a0332280329f496782a54c4c45827319c2dc",
+      "sourceUid": "oas-824",
+      "name": "University of Texas",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utexas",
+      "globalSchoolId": 87,
+      "mogoLiverampDivisionId": 771,
+      "homePage": "https://texaslonghorns.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "TEX",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/texas_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#b54d00",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#584e47",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.6504089423148,
+  "updatedAt": "2026-12-06T03:09:09.933Z",
+  "createdAt": "2026-11-30T15:50:28.165Z",
+  "hash": null,
+  "contentUid": "utexas:allaccess-Live-971",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Texas vs Georgia - SEC Championship",
+  "description": null,
+  "canonicalUrl": "https://texaslonghorns.com/watch/?Live=971",
+  "publishDate": "2026-12-05T20:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T04:30:00.000Z",
+  "gameUid": "utexas:24006",
+  "notificationSentAt": "2026-12-05T19:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM0201-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Texas"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.6504089423148,
+    "updatedAt": "2026-11-30T15:50:28.247Z",
+    "createdAt": "2026-11-30T15:50:28.247Z",
+    "hash": null,
+    "id": "70c698ea-3bff-4c39-b867-eac4df0b888e",
+    "contentUid": "utexas:allaccess-Live-971",
+    "parentContentUid": null,
+    "gameUid": "utexas:24006",
+    "sourceUid": "oas-824",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T20:00:00.000Z",
+    "expireDate": "2026-12-06T04:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:20:56.119Z",
+    "createdAt": "2021-05-26T16:23:26.416Z",
+    "hash": "8956a0332280329f496782a54c4c45827319c2dc",
+    "sourceUid": "oas-824",
+    "name": "University of Texas",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utexas",
+    "globalSchoolId": 87,
+    "mogoLiverampDivisionId": 771,
+    "homePage": "https://texaslonghorns.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "TEX",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/texas_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#b54d00",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#584e47",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:21:05.507Z",
+   "createdAt": "2026-11-29T01:23:04.981Z",
+   "hash": null,
+   "gameUid": "utexas:24006",
+   "sourceUid": "oas-824",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://texas.leanplayer.com/mobile",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "program": {
+     "url": "https://digitalprograms.learfield.com/utexas/football/23449/",
+     "text": "Game Program"
+    },
+    "tickets": null,
+    "boxscore": {
+     "url": "https://texaslonghorns.com/boxscore.aspx?id=24006",
+     "text": "Box"
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.texaslonghorns.com/documents/2026/12/6/FB_2026_12_5_Georgia_Box_Score.PDF",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Atlanta, Ga.",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": "Mercedes-Benz Stadium"
+   },
+   "tv": {
+    "name": "ABC",
+    "imageUrl": "https://admin.texaslonghorns.com/images/2026/10/7/ABC_Logo__50_x_50_px_.png"
+   },
+   "opponent": {
+    "globalId": 173,
+    "name": "Georgia",
+    "logo": "https://texaslonghorns.com/services/logo_handler.ashx?image_path=/images/logos/Georgia.png&thumb_prefix=rp_sched",
+    "location": "Athens, Ga.",
+    "mascot": "Bulldogs"
+   },
+   "school": {
+    "globalId": 87,
+    "name": "University of Texas",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/texas_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "17",
+    "opponentScore": "34",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "SEC Championship"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.6504089423148,
+    "updatedAt": "2026-12-06T03:09:09.933Z",
+    "createdAt": "2026-11-30T15:50:28.165Z",
+    "hash": null,
+    "contentUid": "utexas:allaccess-Live-971",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Texas vs Georgia - SEC Championship",
+    "description": null,
+    "canonicalUrl": "https://texaslonghorns.com/watch/?Live=971",
+    "publishDate": "2026-12-05T20:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T04:30:00.000Z",
+    "gameUid": "utexas:24006",
+    "notificationSentAt": "2026-12-05T19:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM0201-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Texas"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.6504089423148,
+      "updatedAt": "2026-11-30T15:50:28.247Z",
+      "createdAt": "2026-11-30T15:50:28.247Z",
+      "hash": null,
+      "id": "70c698ea-3bff-4c39-b867-eac4df0b888e",
+      "contentUid": "utexas:allaccess-Live-971",
+      "parentContentUid": null,
+      "gameUid": "utexas:24006",
+      "sourceUid": "oas-824",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-05T20:00:00.000Z",
+      "expireDate": "2026-12-06T04:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:20:56.119Z",
+      "createdAt": "2021-05-26T16:23:26.416Z",
+      "hash": "8956a0332280329f496782a54c4c45827319c2dc",
+      "sourceUid": "oas-824",
+      "name": "University of Texas",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utexas",
+      "globalSchoolId": 87,
+      "mogoLiverampDivisionId": 771,
+      "homePage": "https://texaslonghorns.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "TEX",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/texas_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#b54d00",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#584e47",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.5253009423148,
+    "updatedAt": "2026-12-06T02:51:53.635Z",
+    "createdAt": "2026-11-22T06:08:55.203Z",
+    "hash": null,
+    "contentUid": "ugeorgia:allaccess-Live-5174",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "FB Game Audio vs. Texas - SEC Championship",
+    "description": null,
+    "canonicalUrl": "https://georgiadogs.com/watch/?Live=5174",
+    "publishDate": "2026-12-05T17:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T05:00:00.000Z",
+    "gameUid": "ugeorgia:26986",
+    "notificationSentAt": "2026-12-05T16:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM5001-MP3"
+    },
+    "image": {
+     "url": "https://admin.georgiadogs.com/images/2025/8/14/25FB_GameAudio_Texas_GP.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Georgia"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5253009423148,
+      "updatedAt": "2026-11-22T06:08:55.222Z",
+      "createdAt": "2026-11-22T06:08:55.222Z",
+      "hash": null,
+      "id": "47ebb51e-e207-4200-b03c-6adf144dfccb",
+      "contentUid": "ugeorgia:allaccess-Live-5174",
+      "parentContentUid": null,
+      "gameUid": "ugeorgia:26986",
+      "sourceUid": "oas-1321",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-05T17:00:00.000Z",
+      "expireDate": "2026-12-06T05:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:07:42.344Z",
+      "createdAt": "2021-05-26T17:16:13.510Z",
+      "hash": "d2fb70b114f33763e234f59c68d4058605ea81c2",
+      "sourceUid": "oas-1321",
+      "name": "University of Georgia",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "ugeorgia",
+      "globalSchoolId": 173,
+      "mogoLiverampDivisionId": 747,
+      "homePage": "https://georgiadogs.com",
+      "mmr": "img",
+      "adSiteCode": "GEO",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png"
+      },
+      "colors": {
+       "primaryBackground": "#CC0000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

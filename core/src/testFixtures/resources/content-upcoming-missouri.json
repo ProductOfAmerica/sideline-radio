@@ -1,0 +1,772 @@
+[
+ {
+  "rank": 24.2492428035069,
+  "updatedAt": "2026-12-06T03:09:55.936Z",
+  "createdAt": "2026-10-13T21:38:21.033Z",
+  "hash": null,
+  "contentUid": "stanfordstream:allaccess-Live-231",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Stanford vs. Pacific",
+  "description": null,
+  "canonicalUrl": "https://stanfordstream.sidearmstreaming.com/watch/?Live=231",
+  "publishDate": "2026-12-06T20:35:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-07T00:35:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF5602-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Stanford"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.2492428035069,
+    "updatedAt": "2026-10-13T21:38:21.040Z",
+    "createdAt": "2026-10-13T21:38:21.040Z",
+    "hash": null,
+    "id": "312ba3f3-e5c0-460c-91af-b212858d9248",
+    "contentUid": "stanfordstream:allaccess-Live-231",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-2644",
+    "conferenceShortname": null,
+    "sportConferenceShortname": null,
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "av",
+    "publishDate": "2026-12-06T20:35:00.000Z",
+    "expireDate": "2026-12-07T00:35:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:23:35.304Z",
+    "createdAt": "2024-08-29T20:24:31.173Z",
+    "hash": null,
+    "sourceUid": "oas-2644",
+    "name": "Stanford",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "stanfordstream",
+    "globalSchoolId": 4281,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://stanfordstream.sidearmstreaming.com",
+    "mmr": "learfield",
+    "adSiteCode": null,
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://"
+    },
+    "colors": {
+     "primaryBackground": null,
+     "primaryText": null,
+     "safeTextWhite": null,
+     "safeTextBlack": null
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.2110813590625,
+  "updatedAt": "2026-12-06T03:08:16.351Z",
+  "createdAt": "2026-10-27T14:49:22.733Z",
+  "hash": null,
+  "contentUid": "unimissouristream:allaccess-Live-5030",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Mizzou vs. Kansas - T-Mobile Center",
+  "description": null,
+  "canonicalUrl": "https://mizzou.sidearmstreaming.com/watch/?Live=5030",
+  "publishDate": "2026-12-06T21:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-07T02:00:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8801-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University Of Missouri Streaming"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.2110813590625,
+    "updatedAt": "2026-10-27T14:49:22.739Z",
+    "createdAt": "2026-10-27T14:49:22.739Z",
+    "hash": null,
+    "id": "08929434-6bc7-432e-b71a-9819e6e0c51d",
+    "contentUid": "unimissouristream:allaccess-Live-5030",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-2749",
+    "conferenceShortname": null,
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T21:30:00.000Z",
+    "expireDate": "2026-12-07T02:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:18:21.678Z",
+    "createdAt": "2026-08-31T14:19:00.716Z",
+    "hash": null,
+    "sourceUid": "oas-2749",
+    "name": "University Of Missouri Streaming",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "unimissouristream",
+    "globalSchoolId": 83,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://mizzou.sidearmstreaming.com",
+    "mmr": "learfield",
+    "adSiteCode": null,
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://"
+    },
+    "colors": {
+     "primaryBackground": "#000000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#FDB719"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.2110813590625,
+  "updatedAt": "2026-12-06T03:30:59.452Z",
+  "createdAt": "2026-10-15T19:25:22.047Z",
+  "hash": null,
+  "contentUid": "ukansas:allaccess-Live-542",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Kansas vs. Missouri",
+  "description": null,
+  "canonicalUrl": "https://kuathletics.com/watch/?Live=542",
+  "publishDate": "2026-12-06T21:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-07T02:00:00.000Z",
+  "gameUid": "ukansas:20636",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM0101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Kansas"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.2110813590625,
+    "updatedAt": "2026-10-15T19:25:22.055Z",
+    "createdAt": "2026-10-15T19:25:22.055Z",
+    "hash": null,
+    "id": "52e8f232-4759-44da-aa09-26c4232dfd87",
+    "contentUid": "ukansas:allaccess-Live-542",
+    "parentContentUid": null,
+    "gameUid": "ukansas:20636",
+    "sourceUid": "oas-2566",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T21:30:00.000Z",
+    "expireDate": "2026-12-07T02:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:30:58.653Z",
+    "createdAt": "2024-07-01T17:48:58.293Z",
+    "hash": null,
+    "sourceUid": "oas-2566",
+    "name": "University of Kansas",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "ukansas",
+    "globalSchoolId": 81,
+    "mogoLiverampDivisionId": 767,
+    "homePage": "https://kuathletics.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "KANS",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+    },
+    "colors": {
+     "primaryBackground": "#0051BA",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#0051BA",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:21:35.135Z",
+   "createdAt": "2026-06-02T21:25:06.285Z",
+   "hash": null,
+   "gameUid": "ukansas:20636",
+   "sourceUid": "oas-2566",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://kuathletics.leanplayer.com/",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.kuathletics.com/opponenthistory.aspx?sport=4&opp=2900"
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-06T00:00:00.000Z",
+    "startDateTime": "2026-12-06T22:00:00.000Z"
+   },
+   "location": {
+    "name": "Kansas City, Mo.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "T-Mobile Center"
+   },
+   "tv": {
+    "name": "ESPN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 83,
+    "name": "Missouri",
+    "logo": "https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched",
+    "location": "Columbia, MO",
+    "mascot": "Tigers"
+   },
+   "school": {
+    "globalId": 81,
+    "name": "University of Kansas",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "StorageMart Border Showdown"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.1278200257292,
+  "updatedAt": "2026-12-06T03:06:03.213Z",
+  "createdAt": "2026-10-26T17:27:18.795Z",
+  "hash": null,
+  "contentUid": "utulsa:allaccess-Live-6399",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Tulsa @ Missouri State",
+  "description": null,
+  "canonicalUrl": "https://tulsahurricane.com/watch/?Live=6399",
+  "publishDate": "2026-12-06T23:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-07T03:30:00.000Z",
+  "gameUid": "utulsa:16436",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF6001-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Tulsa"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.1278200257292,
+    "updatedAt": "2026-10-26T17:27:18.803Z",
+    "createdAt": "2026-10-26T17:27:18.803Z",
+    "hash": null,
+    "id": "49eca2aa-3009-46fb-9583-87263c540cb1",
+    "contentUid": "utulsa:allaccess-Live-6399",
+    "parentContentUid": null,
+    "gameUid": "utulsa:16436",
+    "sourceUid": "oas-1057",
+    "conferenceShortname": "american_a",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T23:30:00.000Z",
+    "expireDate": "2026-12-07T03:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:23:45.206Z",
+    "createdAt": "2021-05-26T17:17:20.322Z",
+    "hash": "86454a369054b45daa4db8c201fbdf09ff6f1b7e",
+    "sourceUid": "oas-1057",
+    "name": "University of Tulsa",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utulsa",
+    "globalSchoolId": 108,
+    "mogoLiverampDivisionId": 292,
+    "homePage": "https://tulsahurricane.com",
+    "mmr": "learfield",
+    "adSiteCode": "TULSA",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulsa_Flags_WhtBG_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#003594",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#003594",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:23:55.121Z",
+   "createdAt": "2026-09-21T18:28:00.966Z",
+   "hash": null,
+   "gameUid": "utulsa:16436",
+   "sourceUid": "oas-1057",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1057/content/utulsa:allaccess-Live-6399",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/eventCalendarId/401925868?gameId=401925868&sourceLang=en&om-navmethod=espn:globalsearch:results",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.tulsahurricane.com/opponenthistory.aspx?sport=3&opp=12"
+    },
+    "pregame": {
+     "url": "https://admin.tulsahurricane.com/news/2026/12/5/mens-basketball-tulsa-takes-on-long-time-rival-missouri-state-in-springfield",
+     "text": "Tulsa Takes on Long-Time Rival Missouri State in Springfield",
+     "image": {
+      "url": "https://admin.tulsahurricane.com/images/2026/12/4/MBB_Haskell_AM_03304_large.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=682072&vislive=tuls",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-06T00:00:00.000Z",
+    "startDateTime": "2026-12-07T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Springfield, MO",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 260,
+    "name": "Missouri State",
+    "logo": "https://tulsahurricane.com/services/logo_handler.ashx?image_path=/images/logos/missouristate_logo.png&thumb_prefix=rp_sched",
+    "location": "Springfield, MO",
+    "mascot": "Bears"
+   },
+   "school": {
+    "globalId": 108,
+    "name": "University of Tulsa",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulsa_Flags_WhtBG_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.1278200257292,
+    "updatedAt": "2026-12-06T03:06:03.213Z",
+    "createdAt": "2026-10-26T17:27:18.795Z",
+    "hash": null,
+    "contentUid": "utulsa:allaccess-Live-6399",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Tulsa @ Missouri State",
+    "description": null,
+    "canonicalUrl": "https://tulsahurricane.com/watch/?Live=6399",
+    "publishDate": "2026-12-06T23:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-07T03:30:00.000Z",
+    "gameUid": "utulsa:16436",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF6001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Tulsa"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.1278200257292,
+      "updatedAt": "2026-10-26T17:27:18.803Z",
+      "createdAt": "2026-10-26T17:27:18.803Z",
+      "hash": null,
+      "id": "49eca2aa-3009-46fb-9583-87263c540cb1",
+      "contentUid": "utulsa:allaccess-Live-6399",
+      "parentContentUid": null,
+      "gameUid": "utulsa:16436",
+      "sourceUid": "oas-1057",
+      "conferenceShortname": "american_a",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-06T23:30:00.000Z",
+      "expireDate": "2026-12-07T03:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.443Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:23:45.206Z",
+      "createdAt": "2021-05-26T17:17:20.322Z",
+      "hash": "86454a369054b45daa4db8c201fbdf09ff6f1b7e",
+      "sourceUid": "oas-1057",
+      "name": "University of Tulsa",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "utulsa",
+      "globalSchoolId": 108,
+      "mogoLiverampDivisionId": 292,
+      "homePage": "https://tulsahurricane.com",
+      "mmr": "learfield",
+      "adSiteCode": "TULSA",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulsa_Flags_WhtBG_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#003594",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#003594",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.1278200257292,
+    "updatedAt": "2026-12-06T03:30:53.798Z",
+    "createdAt": "2026-10-06T19:52:09.915Z",
+    "hash": null,
+    "contentUid": "missouristate:allaccess-Live-974",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Missouri State vs. Tulsa",
+    "description": null,
+    "canonicalUrl": "https://missouristatebears.com/watch/?Live=974",
+    "publishDate": "2026-12-06T23:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-07T04:30:00.000Z",
+    "gameUid": "missouristate:8047",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF3601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Missouri State University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.1278200257292,
+      "updatedAt": "2026-10-06T19:52:09.923Z",
+      "createdAt": "2026-10-06T19:52:09.923Z",
+      "hash": null,
+      "id": "1f04e331-8e88-41ad-848d-d9246d64df76",
+      "contentUid": "missouristate:allaccess-Live-974",
+      "parentContentUid": null,
+      "gameUid": "missouristate:8047",
+      "sourceUid": "oas-1228",
+      "conferenceShortname": "conference",
+      "sportConferenceShortname": "conference",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-06T23:30:00.000Z",
+      "expireDate": "2026-12-07T04:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:30:52.454Z",
+      "createdAt": "2021-05-26T16:09:23.976Z",
+      "hash": "803ee546b7fd8e143f98b18d12e31677b98c4e08",
+      "sourceUid": "oas-1228",
+      "name": "Missouri State University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "missouristate",
+      "globalSchoolId": 260,
+      "mogoLiverampDivisionId": 650,
+      "homePage": "https://missouristatebears.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MOST",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/missouristate_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#5E0009",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

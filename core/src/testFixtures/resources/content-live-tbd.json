@@ -1,0 +1,367 @@
+[
+ {
+  "rank": 24.2241954826852,
+  "updatedAt": "2026-12-05T06:13:13.497Z",
+  "createdAt": "2026-08-13T17:22:37.105Z",
+  "hash": null,
+  "contentUid": "minnesota:allaccess-Live-5902",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Minnesota vs. TBD - NCAA Tournament",
+  "description": null,
+  "canonicalUrl": "https://gophersports.com/watch/?Live=5902",
+  "publishDate": "2026-12-06T00:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T03:00:00.000Z",
+  "gameUid": "minnesota:22951",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8402-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Minnesota"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.2241954826852,
+    "updatedAt": "2026-08-13T17:22:37.117Z",
+    "createdAt": "2026-08-13T17:22:37.117Z",
+    "hash": null,
+    "id": "940691c6-f7d9-48bf-8755-f739fd7b11ee",
+    "contentUid": "minnesota:allaccess-Live-5902",
+    "parentContentUid": null,
+    "gameUid": "minnesota:22951",
+    "sourceUid": "oas-1469",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "wvball",
+    "type": "av",
+    "publishDate": "2026-12-06T00:00:00.000Z",
+    "expireDate": "2026-12-06T03:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.496Z",
+     "createdAt": "2021-05-26T16:09:06.931Z",
+     "hash": "5dfbd748f17625c4b6d33e2331dac5b39e5ebc8c",
+     "shortname": "wvball",
+     "name": "Women's Volleyball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:19:19.610Z",
+    "createdAt": "2021-05-26T16:09:26.199Z",
+    "hash": "5c4dac79392ff97bed123da526cdc72238e83eb6",
+    "sourceUid": "oas-1469",
+    "name": "University of Minnesota",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "minnesota",
+    "globalSchoolId": 72,
+    "mogoLiverampDivisionId": 260,
+    "homePage": "https://gophersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MINN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Minnesota-200.png"
+    },
+    "colors": {
+     "primaryBackground": "#612233",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-09-17T17:27:41.234Z",
+   "createdAt": "2026-05-05T21:51:32.904Z",
+   "hash": null,
+   "gameUid": "minnesota:22951",
+   "sourceUid": "oas-1469",
+   "sportGlobalShortname": "wvball",
+   "status": "A",
+   "promotionName": "Round of 32",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1469/content/minnesota:allaccess-Live-5902",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://gophersports.com/sidearmstats/wvball/summary",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": true,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": null
+   },
+   "location": {
+    "name": "",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.gophersports.com/images/2024/11/12/tv-schedule-espn-plus.png"
+   },
+   "opponent": {
+    "globalId": 2024,
+    "name": "NCAA Tournament",
+    "logo": "https://gophersports.com/services/logo_handler.ashx?image_path=/images/logos/NCAALogoUpdated.png&thumb_prefix=rp_sched",
+    "location": "Indianapolis, IN",
+    "mascot": ""
+   },
+   "school": {
+    "globalId": 72,
+    "name": "University of Minnesota",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Minnesota-200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "NCAA Tournament"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.1964417049074,
+  "updatedAt": "2026-12-05T06:13:13.545Z",
+  "createdAt": "2026-09-15T15:33:55.864Z",
+  "hash": null,
+  "contentUid": "minnesota:allaccess-Live-5933",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Women's Hockey vs. Wisconsin",
+  "description": null,
+  "canonicalUrl": "https://gophersports.com/watch/?Live=5933",
+  "publishDate": "2026-12-06T00:40:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T04:10:00.000Z",
+  "gameUid": "minnesota:22987",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/live/broadcast/9mQMAS19.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/live/broadcast/9mQMAS19.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Minnesota"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.1964417049074,
+    "updatedAt": "2026-09-15T15:33:55.878Z",
+    "createdAt": "2026-09-15T15:33:55.878Z",
+    "hash": null,
+    "id": "68c01ac2-c821-436b-9a91-400e41d794c6",
+    "contentUid": "minnesota:allaccess-Live-5933",
+    "parentContentUid": null,
+    "gameUid": "minnesota:22987",
+    "sourceUid": "oas-1469",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "western_co",
+    "division": "DI",
+    "sportGlobalShortname": "whockey",
+    "type": "av",
+    "publishDate": "2026-12-06T00:40:00.000Z",
+    "expireDate": "2026-12-06T04:10:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.432Z",
+     "createdAt": "2021-05-26T16:09:05.884Z",
+     "hash": "ccb466260534f30594cc9c393431b09696188219",
+     "shortname": "whockey",
+     "name": "Women's Ice Hockey",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:19:19.610Z",
+    "createdAt": "2021-05-26T16:09:26.199Z",
+    "hash": "5c4dac79392ff97bed123da526cdc72238e83eb6",
+    "sourceUid": "oas-1469",
+    "name": "University of Minnesota",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "minnesota",
+    "globalSchoolId": 72,
+    "mogoLiverampDivisionId": 260,
+    "homePage": "https://gophersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MINN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Minnesota-200.png"
+    },
+    "colors": {
+     "primaryBackground": "#612233",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:20:00.959Z",
+   "createdAt": "2026-05-27T21:42:01.052Z",
+   "hash": null,
+   "gameUid": "minnesota:22987",
+   "sourceUid": "oas-1469",
+   "sportGlobalShortname": "whockey",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.gophersports.com/showcase?Live=5933",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.bigtenplus.com/en-int/page/home",
+     "text": "Watch"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gophersports.com/news/2026/12/3/womens-hockey-border-battle-rivalry-renewed-as-3-minnesota-hosts-2-wisconsin",
+     "text": "Border Battle Rivalry Renewed as #3 Minnesota Hosts #2 Wisconsin",
+     "image": {
+      "url": "https://admin.gophersports.com/images/2026/12/2/Kreisz_Emma_3156.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://gophersports.evenue.net/events/WHO-SG"
+    },
+    "gamefiles": [
+     {
+      "url": "https://gophersports.com/sports/2026/8/18/womens-hockey-promotions",
+      "text": "Promotions"
+     }
+    ],
+    "livestats": {
+     "url": "https://gophersports.com/sidearmstats/whockey/summary",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-06T01:00:00.000Z"
+   },
+   "location": {
+    "name": "Minneapolis, MN",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Ridder Arena"
+   },
+   "tv": {
+    "name": "B1G+",
+    "imageUrl": "https://admin.gophersports.com/images/2023/10/2/tv-btn-640-280_oWBiW.png"
+   },
+   "opponent": {
+    "globalId": 77,
+    "name": "Wisconsin",
+    "logo": "https://gophersports.com/services/logo_handler.ashx?image_path=/images/logos/Wisconsin.png&thumb_prefix=rp_sched",
+    "location": "Madison, WI",
+    "mascot": "Badgers"
+   },
+   "school": {
+    "globalId": 72,
+    "name": "University of Minnesota",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Minnesota-200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

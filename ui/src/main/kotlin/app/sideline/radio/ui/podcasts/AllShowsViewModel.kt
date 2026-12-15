@@ -1,0 +1,126 @@
+package app.sideline.radio.ui.podcasts
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.data.api.ContentApi
+import app.sideline.radio.data.api.podcastShows
+import app.sideline.radio.data.api.savedPodcastShows
+import app.sideline.radio.data.toPodcastShow
+import app.sideline.radio.rules.LastRefresh
+import app.sideline.radio.rules.invalidTransition
+import app.sideline.radio.ui.components.failureReason
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import java.io.IOException
+import kotlin.time.Clock
+
+sealed interface AllShowsState {
+    data object Loading : AllShowsState
+    data class Loaded(val shows: List<PodcastShow>, val lastRefresh: LastRefresh) : AllShowsState
+
+    /**
+     * A request is under way, for a pull to refresh or behind the saved list at a cold start.
+     * [shown] stays on screen until the answer, and after a failed one.
+     */
+    data class Refreshing(val shown: Loaded) : AllShowsState
+
+    /** Only when no list was shown. */
+    data class Failed(val reason: String) : AllShowsState
+}
+
+class AllShowsViewModel(private val api: ContentApi) : ViewModel() {
+
+    private val _state = MutableStateFlow<AllShowsState>(AllShowsState.Loading)
+    val state: StateFlow<AllShowsState> = _state
+
+    init {
+        load(api)
+    }
+
+    fun retry() {
+        val before = _state.value
+        on(AllShowsEvent.Retry)
+        when (before) {
+            is AllShowsState.Failed -> load(api)
+            AllShowsState.Loading, is AllShowsState.Loaded, is AllShowsState.Refreshing -> Unit
+        }
+    }
+
+    /** For a pull to refresh: asks the server again, and returns once the answer is shown. */
+    suspend fun refresh() {
+        val before = _state.value
+        on(AllShowsEvent.Refresh)
+        when (before) {
+            is AllShowsState.Failed, is AllShowsState.Loaded -> load(api.revalidating).join()
+
+            // Already under way.
+            AllShowsState.Loading, is AllShowsState.Refreshing -> Unit
+        }
+    }
+
+    private fun load(from: ContentApi): Job = viewModelScope.launch {
+        when (_state.value) {
+            AllShowsState.Loading -> from.savedPodcastShows(Clock.System.now())?.let { saved -> on(AllShowsEvent.Saved(saved.map { item -> item.toPodcastShow() })) }
+            is AllShowsState.Loaded, is AllShowsState.Refreshing, is AllShowsState.Failed -> Unit
+        }
+        on(
+            try {
+                AllShowsEvent.Arrived(from.podcastShows(Clock.System.now(), TimeZone.currentSystemDefault()).map { it.toPodcastShow() })
+            } catch (e: IOException) {
+                AllShowsEvent.LoadFailed(failureReason(e))
+            },
+        )
+    }
+
+    private fun on(event: AllShowsEvent) = _state.update { it.next(event) }
+}
+
+private sealed interface AllShowsEvent {
+    /** The list as last kept on this device, shown while the real request runs. */
+    data class Saved(val shows: List<PodcastShow>) : AllShowsEvent
+    data class Arrived(val shows: List<PodcastShow>) : AllShowsEvent
+    data class LoadFailed(val reason: String) : AllShowsEvent
+    data object Retry : AllShowsEvent
+    data object Refresh : AllShowsEvent
+}
+
+// A second "Try again" tap can arrive before the button leaves the screen: it changes nothing.
+private fun AllShowsState.next(event: AllShowsEvent): AllShowsState = when (this) {
+    AllShowsState.Loading -> loadingAfter(event)
+
+    is AllShowsState.Failed -> when (event) {
+        AllShowsEvent.Retry, AllShowsEvent.Refresh -> AllShowsState.Loading
+        is AllShowsEvent.Saved, is AllShowsEvent.Arrived, is AllShowsEvent.LoadFailed -> invalidTransition(this, event)
+    }
+
+    is AllShowsState.Loaded -> when (event) {
+        AllShowsEvent.Retry -> this
+        AllShowsEvent.Refresh -> AllShowsState.Refreshing(this)
+        is AllShowsEvent.Saved, is AllShowsEvent.Arrived, is AllShowsEvent.LoadFailed -> invalidTransition(this, event)
+    }
+
+    is AllShowsState.Refreshing -> refreshingAfter(event)
+}
+
+private fun loadingAfter(event: AllShowsEvent): AllShowsState = when (event) {
+    is AllShowsEvent.Saved -> AllShowsState.Refreshing(AllShowsState.Loaded(event.shows, LastRefresh.Ok))
+    is AllShowsEvent.Arrived -> AllShowsState.Loaded(event.shows, LastRefresh.Ok)
+    is AllShowsEvent.LoadFailed -> AllShowsState.Failed(event.reason)
+    AllShowsEvent.Retry, AllShowsEvent.Refresh -> AllShowsState.Loading
+}
+
+private fun AllShowsState.Refreshing.refreshingAfter(event: AllShowsEvent): AllShowsState = when (event) {
+    is AllShowsEvent.Saved -> invalidTransition(this, event)
+
+    is AllShowsEvent.Arrived -> AllShowsState.Loaded(event.shows, LastRefresh.Ok)
+
+    is AllShowsEvent.LoadFailed -> shown.copy(lastRefresh = LastRefresh.Failed)
+
+    // A pull on the screen shown again while the first is under way.
+    AllShowsEvent.Retry, AllShowsEvent.Refresh -> this
+}

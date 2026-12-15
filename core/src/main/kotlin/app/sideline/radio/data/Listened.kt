@@ -1,0 +1,158 @@
+package app.sideline.radio.data
+
+import app.sideline.radio.data.api.InstantSerializer
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlin.time.Instant
+
+/** Rows on the Continue listening card (owner's decision, 2026-12-06). */
+const val LISTED = 3
+
+/** A podcast's sign-off or a broadcast's last half minute: left there, the item counts as played. */
+const val FINISHED_WITHIN_MS = 30_000L
+
+/** Heard again on resuming. */
+const val REWIND_MS = 5_000L
+
+/** One replay or episode the listener played, and where they are in it. */
+@Serializable
+data class Listened(
+    /** The API's contentUid: what the item is fetched again by, as its stream address expires. */
+    val id: String,
+    val item: ListenedItem,
+    val progress: Progress,
+    /** Null when the player did not know it. */
+    val lengthMs: Long?,
+    @Serializable(with = InstantSerializer::class) val lastPlayed: Instant,
+)
+
+/** What Continue listening draws of an item, kept so that it draws without a request. Never a score. */
+@Serializable
+sealed interface ListenedItem {
+
+    /** The primary color of the item's school or show as an ARGB int, which Listen's wash is drawn from. Null for a record kept before this was, and when the API gave none. */
+    val color: Int?
+
+    /** A finished broadcast: a game, or a show with no opponent ([away] null), which [title] names. */
+    @Serializable
+    @SerialName("replay")
+    data class Replay(val home: ReplayTeam, val away: ReplayTeam?, val title: String, val sport: String?, override val color: Int? = null) : ListenedItem
+
+    /** [title] and [show] are null when the API names none. */
+    @Serializable
+    @SerialName("episode")
+    data class Episode(val title: String?, val show: String?, val artworkUrl: String?, override val color: Int? = null) : ListenedItem
+}
+
+@Serializable
+data class ReplayTeam(val name: String, val logoUrl: String?)
+
+@Serializable
+sealed interface Progress {
+    /** Stopped [positionMs] in. */
+    @Serializable
+    @SerialName("unfinished")
+    data class Unfinished(val positionMs: Long) : Progress
+
+    /** Played to its end, or to less than [FINISHED_WITHIN_MS] from it. */
+    @Serializable
+    @SerialName("finished")
+    data object Finished : Progress
+}
+
+// Rules.
+
+/** Where a listener [positionMs] into an item of [lengthMs] stands: finished once less than [FINISHED_WITHIN_MS] is left. */
+fun progressAt(positionMs: Long, lengthMs: Long?): Progress = if (lengthMs != null && lengthMs - positionMs < FINISHED_WITHIN_MS) Progress.Finished else Progress.Unfinished(positionMs)
+
+/** How far the player has got with the item it has, as the playback service follows it. */
+enum class ItemPhase {
+    /** Set, and not ready since: its position is where it was asked to start, not where the listener is. */
+    Opening,
+
+    /** Ready at least once since it was set: playing, paused, buffering, or stopped where the listener left it. */
+    Open,
+
+    /** Played to its end. */
+    Ended,
+}
+
+enum class PhaseEvent { Ready, Ended, Sought }
+
+fun ItemPhase.after(event: PhaseEvent): ItemPhase = when (event) {
+    PhaseEvent.Ready -> ItemPhase.Open
+
+    PhaseEvent.Ended -> ItemPhase.Ended
+
+    PhaseEvent.Sought -> when (this) {
+        // Where it starts may move before it has opened; the listener has not been anywhere in it yet.
+        ItemPhase.Opening -> ItemPhase.Opening
+
+        // Back into an item played to its end, as Play does from there.
+        ItemPhase.Open, ItemPhase.Ended -> ItemPhase.Open
+    }
+}
+
+/** What the playback service reads of its player at one moment. */
+data class PlayerSnapshot(
+    val id: String,
+    val isLive: Boolean,
+    /** What the card draws of it, as it came with the item ([app.sideline.radio.rules.Playable.description]); null when none came. */
+    val item: ListenedItem?,
+    val seekable: Boolean,
+    val positionMs: Long,
+    val lengthMs: Long?,
+    val phase: ItemPhase,
+)
+
+/**
+ * The one rule for what is kept of [snapshot], taken at [now]: an entry, or nothing. Nothing for a
+ * live broadcast, for an item that cannot seek (it could not resume), for one that came with no
+ * description, and for one not yet ready, whose position is not the listener's.
+ */
+fun listenedFrom(snapshot: PlayerSnapshot, now: Instant): Listened? {
+    val item = snapshot.item
+    if (snapshot.isLive || !snapshot.seekable || item == null) return null
+    val progress = when (snapshot.phase) {
+        ItemPhase.Opening -> null
+        ItemPhase.Open -> progressAt(positionMs = snapshot.positionMs, lengthMs = snapshot.lengthMs)
+        ItemPhase.Ended -> Progress.Finished
+    }
+    return progress?.let { kept -> Listened(snapshot.id, item, kept, snapshot.lengthMs, now) }
+}
+
+/**
+ * Where an item being played starts, from its [entry]: null for its own start. A live broadcast never
+ * resumes. A finished item plays again from its start. An unfinished one starts [REWIND_MS] before
+ * where the listener stopped, so they hear the last words again.
+ */
+fun resumeAt(isLive: Boolean, entry: Listened?): Long? {
+    if (isLive || entry == null) return null
+    return when (val progress = entry.progress) {
+        Progress.Finished -> null
+        is Progress.Unfinished -> (progress.positionMs - REWIND_MS).coerceAtLeast(0)
+    }
+}
+
+/** An unfinished entry, as Continue listening lists it. */
+data class InProgress(val entry: Listened, val positionMs: Long)
+
+/**
+ * What Continue listening lists: the [LISTED] most recently played unfinished entries, the most
+ * recently played first. Older unfinished ones stay kept and show once one of these is finished or cleared.
+ */
+fun inProgress(entries: List<Listened>): List<InProgress> = entries.mapNotNull { entry ->
+    when (val progress = entry.progress) {
+        Progress.Finished -> null
+        is Progress.Unfinished -> InProgress(entry, progress.positionMs)
+    }
+}.take(LISTED)
+
+/** What is kept of a replay of this row's game: its teams' names and logos, its sport as the rows name it and the [color] it plays with. Its score is left behind. */
+fun Matchup.replayDescription(color: Int?): ListenedItem.Replay = ListenedItem.Replay(
+    home = ReplayTeam(name = home.name, logoUrl = home.logoUrl),
+    away = away?.let { ReplayTeam(name = it.name, logoUrl = it.logoUrl) },
+    title = title,
+    sport = genderedSport?.label,
+    color = color,
+)

@@ -1,0 +1,102 @@
+package app.sideline.radio.ui.game
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Core
+import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.Listed
+import app.sideline.radio.core.SurfaceEvent
+import app.sideline.radio.core.present
+import app.sideline.radio.core.restored
+import app.sideline.radio.core.shown
+import app.sideline.radio.core.shownAs
+import app.sideline.radio.core.todayListed
+import app.sideline.radio.data.Favorites
+import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.School
+import app.sideline.radio.data.api.ContentApi
+import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.api.item
+import app.sideline.radio.data.facts
+import app.sideline.radio.rules.Load
+import app.sideline.radio.rules.LoadEvent
+import app.sideline.radio.rules.map
+import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.load
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+
+/** A game's sheet: its [row], the listener's teams, which its stars show, and [today], which a start on another day is named from. */
+data class GameDetail(val row: Matchup, val starred: Set<String>, val today: LocalDate)
+
+/** Finds the broadcast [contentUid] in today's list as the [core]'s catalog holds it, or else asks the API for it. */
+class GameViewModel(
+    private val api: ContentApi,
+    private val core: Core,
+    private val favorites: Favorites,
+    private val contentUid: String,
+) : ViewModel() {
+
+    // What the server sent, which the core lists for the sheet too: the row is made from it when shown, so its status follows the clock.
+    private val found = MutableStateFlow<Load<ContentItem>>(Load.Loading)
+
+    /** With the live score, or with the scores and the links that give a result away taken out while the listener has them switched off. */
+    val state: StateFlow<Load<GameDetail>> =
+        combine(core.state, found) { state, found -> gameSheet(state, found, TimeZone.currentSystemDefault()) }
+            .filterNotNull()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, Load.Loading)
+
+    private var fetching: Job? = null
+    private val surface = core.surface()
+
+    init {
+        addCloseable(AutoCloseable { core.post(SurfaceEvent.Lists(surface, listed = null)) })
+        fetch()
+    }
+
+    fun retry() {
+        fetch()
+    }
+
+    fun toggleStar(school: School) {
+        viewModelScope.launch { favorites.toggle(school.id) }
+    }
+
+    /**
+     * For as long as the sheet is shown: the core wakes for its row when it would next read otherwise, such as its window
+     * opening, and follows its game's live score while it wants it.
+     */
+    suspend fun whileShown() {
+        core.shown(surface)
+    }
+
+    // A new fetch replaces one under way, so an older answer cannot land after it.
+    private fun fetch() {
+        fetching?.cancel()
+        fetching = viewModelScope.launch {
+            // Found in today's list as the catalog holds it, the row needs no request of its own.
+            val listed = core.restored().todayListed(Clock.System.now())?.firstOrNull { it.contentUid == contentUid }
+            val event = if (listed != null) LoadEvent.Arrived(listed) else load { api.item(contentUid) }
+            val next = found.value.next(event)
+            // Listed first, so that the state the sheet is made with dates from after it.
+            core.after(SurfaceEvent.Lists(surface, Listed.Own(listOfNotNull((next as? Load.Loaded)?.value))))
+            found.value = next
+        }
+    }
+}
+
+/** The sheet of the broadcast [found], as [state] has the listener shown it. Null until the stars and the switches are read. */
+internal fun gameSheet(state: CoreState, found: Load<ContentItem>, zone: TimeZone): Load<GameDetail>? {
+    val shownAs = state.shownAs ?: return null
+    return found.map { item -> GameDetail(shownAs.present(item.facts(), state, zone), shownAs.starred, state.now.toLocalDateTime(zone).date) }
+}

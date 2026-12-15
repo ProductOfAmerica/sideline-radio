@@ -1,0 +1,112 @@
+[
+ {
+  "rank": 15.54260546067,
+  "updatedAt": "2026-12-05T23:12:46.544Z",
+  "createdAt": "2024-08-19T15:16:33.410Z",
+  "hash": null,
+  "contentUid": "wku:allaccess-Archive-1100",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "BSB: WKU at #5 Vandy (Audio)",
+  "description": null,
+  "canonicalUrl": "https://wkusports.com/watch/?Archive=1100",
+  "publishDate": "2019-04-03T03:02:26.067Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://d18xs1q9171pj4.cloudfront.net/vods/transcode/2f1a634b-b907-48e4-9681-3c9355f9b181_96/2f1a634b-b907-48e4-9681-3c9355f9b181_96.m3u8",
+   "prismId": "2f1a634b-b907-48e4-9681-3c9355f9b181",
+   "MobileH264": "https://d18xs1q9171pj4.cloudfront.net/vods/transcode/2f1a634b-b907-48e4-9681-3c9355f9b181_96/2f1a634b-b907-48e4-9681-3c9355f9b181_96.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Western Kentucky University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 15.54260546067,
+    "updatedAt": "2024-08-19T15:19:20.718Z",
+    "createdAt": "2024-08-19T15:19:20.718Z",
+    "hash": null,
+    "id": "baf260f6-ebf2-488a-b62c-15f3540616ec",
+    "contentUid": "wku:allaccess-Archive-1100",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-1335",
+    "conferenceShortname": "conference",
+    "sportConferenceShortname": "conference",
+    "division": "DI",
+    "sportGlobalShortname": "baseball",
+    "type": "av",
+    "publishDate": "2019-04-03T03:02:26.067Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.434Z",
+     "createdAt": "2021-05-26T16:09:03.996Z",
+     "hash": "c353292b6505bc3069e60824a60882c018799199",
+     "shortname": "baseball",
+     "name": "Baseball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:05:13.436Z",
+    "createdAt": "2021-05-26T18:18:17.207Z",
+    "hash": "8955f42e36e0da24e95b2fa552f12956eb6f007e",
+    "sourceUid": "oas-1335",
+    "name": "Western Kentucky University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "wku",
+    "globalSchoolId": 276,
+    "mogoLiverampDivisionId": 778,
+    "homePage": "https://wkusports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "WKU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png"
+    },
+    "colors": {
+     "primaryBackground": "#b01e24",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#666666",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

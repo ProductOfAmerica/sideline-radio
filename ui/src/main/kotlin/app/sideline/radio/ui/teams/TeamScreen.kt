@@ -1,0 +1,246 @@
+package app.sideline.radio.ui.teams
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.sideline.radio.data.ByStatus
+import app.sideline.radio.data.Chip
+import app.sideline.radio.data.Matchup
+import app.sideline.radio.rules.Load
+import app.sideline.radio.ui.components.BackButton
+import app.sideline.radio.ui.components.ChipFilterLine
+import app.sideline.radio.ui.components.ChipRow
+import app.sideline.radio.ui.components.HERO_LOGO
+import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.InsideCircle
+import app.sideline.radio.ui.components.ListImage
+import app.sideline.radio.ui.components.LocalBottomChrome
+import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.MatchupHeroCard
+import app.sideline.radio.ui.components.PillButton
+import app.sideline.radio.ui.components.PrimaryDisc
+import app.sideline.radio.ui.components.PublishStatusStrip
+import app.sideline.radio.ui.components.PullToRefresh
+import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.RowActions
+import app.sideline.radio.ui.components.SectionLabel
+import app.sideline.radio.ui.components.StarButton
+import app.sideline.radio.ui.components.StatusLine
+import app.sideline.radio.ui.components.compactRows
+import app.sideline.radio.ui.components.isPlaying
+import app.sideline.radio.ui.components.message
+import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.ringed
+import app.sideline.radio.ui.components.screenPadding
+import app.sideline.radio.ui.components.wash
+import app.sideline.radio.ui.components.washColor
+import app.sideline.radio.ui.components.withFeedScore
+import app.sideline.radio.ui.theme.Sideline
+import okhttp3.HttpUrl
+
+/**
+ * A school's page, or a national show's (frame 14), on a wash of the school's [color] (an ARGB int; none, no wash).
+ * [loadedId] is the broadcast the player has loaded, playing or not, which a tap on its row opens the player for.
+ */
+@Composable
+fun TeamScreen(
+    name: String,
+    logoUrl: String?,
+    color: Int?,
+    page: SchoolPage,
+    playingId: String?,
+    loadedId: String?,
+    rows: RowActions,
+    onBack: () -> Unit,
+    onStar: () -> Unit,
+    onWebsite: (String) -> Unit,
+    onChip: (Chip?) -> Unit,
+    onRetry: () -> Unit,
+    onRefresh: suspend () -> Unit,
+) {
+    val colors = Sideline.colors
+    val top = washColor(color)
+    val washed = top != colors.field
+    // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the page.
+    val readTop = remember(top) { { top } }
+    val wash = remember(readTop) { Modifier.wash(top = readTop, field = colors.field) }
+    if (washed) PublishStatusStrip(readTop)
+
+    CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Below the status bar, where the shell paints the wash's top color.
+            Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
+            val featured = page.featured()
+            val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
+            val logoDisc = heroLogoDisc(viewport, LocalDensity.current.fontScale, hasCard = featured?.away != null)
+            PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                    item(key = "header", contentType = "header") { TopBar(name, page, onBack, onStar) }
+                    item(key = "hero", contentType = "hero") { Hero(name, logoUrl, logoDisc, page) }
+                    when (page) {
+                        SchoolPage.Reading -> Unit
+
+                        is SchoolPage.Shown -> when (val today = page.today) {
+                            // The status line says it is loading.
+                            Load.Loading -> Unit
+
+                            is Load.Failed -> item(key = "failure", contentType = "failure") {
+                                RetryCard(today.reason, onRetry, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
+                            }
+
+                            is Load.Loaded -> {
+                                val value = today.value
+                                if (value.website != null || featured != null) {
+                                    item(key = "actions", contentType = "actions") { Actions(value.website, featured, loadedId, top, rows, onWebsite) }
+                                }
+                                if (value.chips.isNotEmpty()) item(key = "chips", contentType = "chips") { ChipRow(value.chips, page.chip, onChip, Modifier.padding(top = 10.dp)) }
+                                page.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 8.dp)) } }
+                                refreshNotice(page.lastRefresh)
+                                compactRows("On air", value.lists.onAir, playingId, page.starred, rows)
+                                compactRows("Later today", value.lists.later, playingId, page.starred, rows)
+                                compactRows("Finished", value.lists.finished, playingId, page.starred, rows)
+                                replays(page, playingId, rows, onRetry)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** [page]'s replays, dated from its day. */
+private fun LazyListScope.replays(page: SchoolPage.Shown, playingId: String?, rows: RowActions, onRetry: () -> Unit) {
+    when (val replays = page.replays) {
+        Load.Loading -> message(key = "replays-loading", text = "Loading replays")
+
+        is Load.Failed -> {
+            item(key = "label-Replays", contentType = "label") { SectionLabel("Replays") }
+            item(key = "replays-failure", contentType = "failure") { RetryCard(replays.reason, onRetry, Modifier.padding(horizontal = 12.dp)) }
+        }
+
+        is Load.Loaded ->
+            if (replays.value.isEmpty()) {
+                item(key = "no-replays", contentType = "label") { SectionLabel("No replays yet") }
+            } else {
+                compactRows("Replays", replays.value, playingId, page.starred, rows, today = page.date)
+            }
+    }
+}
+
+@Composable
+private fun TopBar(name: String, page: SchoolPage, onBack: () -> Unit, onStar: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        BackButton(onBack)
+        Spacer(Modifier.weight(1f))
+        when (page) {
+            // No star until it can be drawn right; the back button keeps the row's height.
+            SchoolPage.Reading -> Unit
+
+            // One call site, so a toggle updates the button rather than replacing it (and its focus).
+            is SchoolPage.Shown -> StarButton(page.favorite, name, onStar)
+        }
+    }
+}
+
+@Composable
+private fun Hero(name: String, logoUrl: String?, logoDisc: Dp, page: SchoolPage) {
+    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(logoDisc).ringed(Sideline.colors.inner), contentAlignment = Alignment.Center) {
+            // Unclipped (see Round.kt), so scaled to stay inside the ring, as a row's badge.
+            ListImage(logoUrl, HERO_LOGO, HERO_LOGO, Modifier.size(logoDisc * HERO_LOGO.value / LOGO_DISC.value), contentScale = InsideCircle)
+        }
+        Column(Modifier.padding(start = 16.dp)) {
+            BasicText(name, style = Sideline.type.title.copy(color = Sideline.colors.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.padding(top = 4.dp)) { Status(page) }
+        }
+    }
+}
+
+/**
+ * The school's website, which opens in the browser as the game sheet's links do, and the disc that plays
+ * [featured], or opens the player when [loadedId] is it, above its matchup card on [wash] when it is a game.
+ */
+@Composable
+private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wash: Color, rows: RowActions, onWebsite: (String) -> Unit) {
+    Column {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            website?.let { site -> PillButton(site.host, onClick = { onWebsite(site.toString()) }) }
+            Spacer(Modifier.weight(1f))
+            // A second way to do what a tap on its row does, and named for it. isPlaying matches an id against the row
+            // and its crews, as the tap's isLoadedIn does.
+            featured?.let { row ->
+                val label = if (row.isPlaying(loadedId)) "Open the player for ${row.title}" else "Play ${row.title}"
+                PrimaryDisc(Icons.Play, label, onClick = { rows.onOpen(row) })
+            }
+        }
+        val shown = featured?.withFeedScore()
+        val away = shown?.away
+        if (shown != null && away != null) {
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)) {
+                MatchupHeroCard(
+                    row = shown,
+                    away = away,
+                    badge = heroBadge(shown),
+                    wash = wash,
+                    minHeight = 0.dp,
+                    embeddedCrews = emptyList(),
+                    selectedCrew = null,
+                    onChooseCrew = {},
+                )
+            }
+        }
+    }
+}
+
+private fun SchoolPage.featured(): Matchup? = when (this) {
+    SchoolPage.Reading -> null
+
+    is SchoolPage.Shown -> when (val day = today) {
+        Load.Loading, is Load.Failed -> null
+        is Load.Loaded -> featuredRow(day.value.lists)
+    }
+}
+
+@Composable
+private fun Status(page: SchoolPage) {
+    when (page) {
+        SchoolPage.Reading -> StatusLine("Loading broadcasts", live = false)
+
+        is SchoolPage.Shown -> when (val today = page.today) {
+            Load.Loading -> StatusLine("Loading broadcasts", live = false)
+            is Load.Failed -> StatusLine("Could not load broadcasts", live = false)
+            is Load.Loaded -> today(today.value.day).let { (text, live) -> StatusLine(text, live) }
+        }
+    }
+}
+
+private fun today(broadcasts: ByStatus): Pair<String, Boolean> = when {
+    broadcasts.onAir.isNotEmpty() -> "On air now" to true
+    broadcasts.later.isNotEmpty() -> "On air later today" to false
+    broadcasts.finished.isNotEmpty() -> "Nothing more on air today" to false
+    else -> "Nothing on air today" to false
+}

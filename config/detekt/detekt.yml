@@ -1,0 +1,134 @@
+# Changes on top of detekt's defaults (buildUponDefaultConfig). Sources:
+# Kotlin coding conventions: https://kotlinlang.org/docs/coding-conventions.html
+# Unity Kotlin guide: https://unity-technologies.github.io/kotlin-guide/
+# jimh.xyz Kotlin best practices: https://jimh.xyz/kotlin-best-practices
+# detekt's Compose page: https://detekt.dev/docs/introduction/compose
+
+complexity:
+  LongParameterList:
+    # Compose page: composables take many parameters, mostly with defaults.
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Preview']
+    # detekt's default test excludes omit testFixtures.
+    excludes: &testFolders ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/testFixtures/**']
+
+naming:
+  FunctionNaming:
+    # Compose page: composables are PascalCase.
+    ignoreAnnotated: ['Composable']
+    excludes: *testFolders
+  MatchingDeclarationName:
+    # ktlint's filename rule owns this.
+    active: false
+  VariableMinLength:
+    # jimh: no single-letter names.
+    active: true
+    minimumVariableNameLength: 2
+  FunctionNameMinLength:
+    active: true
+    minimumFunctionNameLength: 2
+
+potential-bugs:
+  UnnamedParameterUse:
+    # Kotlin conventions, "Named arguments": name arguments of the same type
+    # "unless the meaning of all parameters is absolutely clear from context", as it is for these.
+    active: true
+    ignoreFunctionCall:
+      - 'kotlin.comparisons.minOf'
+      - 'kotlin.comparisons.maxOf'
+      - 'kotlin.ranges.coerceIn'
+      - 'androidx.compose.ui.util.lerp'
+      - 'androidx.compose.ui.unit.lerp'
+      - 'androidx.compose.ui.graphics.lerp'
+      - 'androidx.compose.ui.geometry.Offset'
+      - 'androidx.compose.ui.geometry.Size'
+      - 'okhttp3.HttpUrl.Builder.addQueryParameter'
+      - 'kotlinx.coroutines.flow.combine'
+      - 'kotlin.math.hypot'
+      - 'androidx.compose.ui.unit.max'
+      - 'androidx.compose.runtime.LaunchedEffect'
+
+coroutines:
+  InjectDispatcher:
+    # The rule has code take its dispatchers from its caller so that tests can choose them; a test is that caller.
+    excludes: ['**/test/**', '**/testFixtures/**']
+
+standard-library:
+  CouldBeSequence:
+    # Unity, "Chaining collection functions".
+    active: true
+
+style:
+  MagicNumber:
+    excludes: *testFolders
+  # ktlint owns these four. No line-length limit: none of the three guides sets one.
+  MaxLineLength:
+    active: false
+  WildcardImport:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  ModifierOrder:
+    active: false
+  UnusedPrivateFunction:
+    # Compose page: previews look unused.
+    ignoreAnnotated: ['Preview']
+  ClassOrdering:
+    # Kotlin conventions, "Class layout".
+    active: true
+  RedundantVisibilityModifier:
+    # Kotlin conventions, "Modifiers": omit default `public` and other redundant visibility modifiers.
+    active: true
+  UseDataClass:
+    # Unity, "Properties and data classes".
+    active: true
+  CanBeNonNullable:
+    # Unity, "Safe variable declarations".
+    active: true
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'java.util.Optional'
+        reason: 'Use T? instead (Unity guide, "Prefer T? over java.util.Optional<T>").'
+  NullableBooleanCheck:
+    # Kotlin conventions, "Nullable Boolean values in conditions".
+    active: true
+  RangeUntilInsteadOfRangeTo:
+    # Kotlin conventions, "Loops on ranges".
+    active: true
+  UseIfInsteadOfWhen:
+    # Kotlin conventions, "if versus when".
+    active: true
+
+# Custom rules from the detekt-rules module.
+sideline:
+  SplitOverloads:
+    active: true
+  TopLevelOrder:
+    active: true
+  MemberOrder:
+    active: true
+  NullForError:
+    active: true
+  PlaceholderFallback:
+    active: true
+  NestedLambdaIt:
+    active: true
+  PairTripleReturn:
+    active: true
+  OperatorOverload:
+    active: true
+    # Packages of a DSL where arithmetic operators are allowed, subpackages included: full names, no wildcards. None today.
+    allowedPackages: []
+  UnclosedCloseable:
+    active: true
+  LateinitCandidate:
+    active: true
+  DataClassBodyProperty:
+    active: true
+  ForbiddenJvmApi:
+    active: true
+    # Only :core's sources: the Android modules and the tests of the others use the JVM freely.
+    includes: ['**/core/src/main/**']

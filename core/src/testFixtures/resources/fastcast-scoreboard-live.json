@@ -1,0 +1,2526 @@
+[
+ {
+  "rank": 24.899458113669,
+  "updatedAt": "2026-12-12T20:18:17.010Z",
+  "createdAt": "2026-10-15T20:43:49.769Z",
+  "hash": null,
+  "contentUid": "okstate:allaccess-Live-6922",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma State vs. Oklahoma",
+  "description": null,
+  "canonicalUrl": "https://okstate.com/watch/?Live=6922",
+  "publishDate": "2026-12-12T18:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T00:00:00.000Z",
+  "gameUid": "okstate:17606",
+  "notificationSentAt": "2026-12-12T18:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM9101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Oklahoma State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.899458113669,
+    "updatedAt": "2026-10-15T20:43:49.780Z",
+    "createdAt": "2026-10-15T20:43:49.780Z",
+    "hash": null,
+    "id": "12f1ad60-871c-46e0-920a-d126bd6a85ef",
+    "contentUid": "okstate:allaccess-Live-6922",
+    "parentContentUid": null,
+    "gameUid": "okstate:17606",
+    "sourceUid": "oas-1024",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T18:30:00.000Z",
+    "expireDate": "2026-12-13T00:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:18:16.081Z",
+    "createdAt": "2021-05-26T16:23:52.336Z",
+    "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+    "sourceUid": "oas-1024",
+    "name": "Oklahoma State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "okstate",
+    "globalSchoolId": 86,
+    "mogoLiverampDivisionId": 274,
+    "homePage": "https://okstate.com",
+    "mmr": "learfield",
+    "adSiteCode": "OKST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+    },
+    "colors": {
+     "primaryBackground": "#FE5C00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T20:04:48.168Z",
+   "createdAt": "2026-08-14T15:19:19.578Z",
+   "hash": null,
+   "gameUid": "okstate:17606",
+   "sourceUid": "oas-1024",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "Bedlam Basketball Doubleheader -- WBB at 11 a.m.",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1024/content/okstate:allaccess-Live-6922",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.okstate.com/opponenthistory.aspx?sport=5&opp=3"
+    },
+    "pregame": {
+     "url": "https://admin.okstate.com/news/2026/12/10/cowboy-basketball-cowboys-carry-five-game-winning-streak-into-bedlam",
+     "text": "Cowboys carry five-game winning streak into Bedlam",
+     "image": {
+      "url": "https://admin.okstate.com/images/2025/10/9/211219_mbb_paycom_16x9.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/0C0064F890E56F27"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=682553&vislive=okst",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T19:30:00.000Z"
+   },
+   "location": {
+    "name": "Oklahoma City, OK / Paycom Center",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN2",
+    "imageUrl": "https://admin.okstate.com/images/2020/9/16/tv_espn2.png"
+   },
+   "opponent": {
+    "globalId": 85,
+    "name": "Oklahoma",
+    "logo": "https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/Oklahoma_site_logo.png&thumb_prefix=rp_sched",
+    "location": "Norman, OK",
+    "mascot": "Sooners"
+   },
+   "school": {
+    "globalId": 86,
+    "name": "Oklahoma State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.899458113669,
+    "updatedAt": "2026-12-12T20:18:17.010Z",
+    "createdAt": "2026-10-15T20:43:49.769Z",
+    "hash": null,
+    "contentUid": "okstate:allaccess-Live-6922",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma State vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://okstate.com/watch/?Live=6922",
+    "publishDate": "2026-12-12T18:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T00:00:00.000Z",
+    "gameUid": "okstate:17606",
+    "notificationSentAt": "2026-12-12T18:28:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9101-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Oklahoma State"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.899458113669,
+      "updatedAt": "2026-10-15T20:43:49.780Z",
+      "createdAt": "2026-10-15T20:43:49.780Z",
+      "hash": null,
+      "id": "12f1ad60-871c-46e0-920a-d126bd6a85ef",
+      "contentUid": "okstate:allaccess-Live-6922",
+      "parentContentUid": null,
+      "gameUid": "okstate:17606",
+      "sourceUid": "oas-1024",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T18:30:00.000Z",
+      "expireDate": "2026-12-13T00:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T20:05:00.106Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:18:16.081Z",
+      "createdAt": "2021-05-26T16:23:52.336Z",
+      "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+      "sourceUid": "oas-1024",
+      "name": "Oklahoma State",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "okstate",
+      "globalSchoolId": 86,
+      "mogoLiverampDivisionId": 274,
+      "homePage": "https://okstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "OKST",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+      },
+      "colors": {
+       "primaryBackground": "#FE5C00",
+       "primaryText": "#000000",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.9203094470023,
+    "updatedAt": "2026-12-12T19:28:35.146Z",
+    "createdAt": "2026-10-10T15:53:21.163Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2585",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Oklahoma State",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2585",
+    "publishDate": "2026-12-12T19:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T00:30:00.000Z",
+    "gameUid": "oklahoma:15850",
+    "notificationSentAt": "2026-12-12T18:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9001-MP3"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_MBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9203094470023,
+      "updatedAt": "2026-10-10T15:53:21.189Z",
+      "createdAt": "2026-10-10T15:53:21.189Z",
+      "hash": null,
+      "id": "23b10e27-667f-449a-911c-0a06b68596e5",
+      "contentUid": "oklahoma:allaccess-Live-2585",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15850",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T19:00:00.000Z",
+      "expireDate": "2026-12-13T00:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:15:09.504Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.9133590025579,
+  "updatedAt": "2026-12-12T20:15:05.621Z",
+  "createdAt": "2026-10-06T19:12:03.862Z",
+  "hash": null,
+  "contentUid": "emu:allaccess-Live-1410",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Eastern Michigan vs Central Michigan",
+  "description": null,
+  "canonicalUrl": "https://emueagles.com/watch/?Live=1410",
+  "publishDate": "2026-12-12T18:50:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T22:30:00.000Z",
+  "gameUid": "emu:19788",
+  "notificationSentAt": "2026-12-12T18:48:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM6001-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Eastern Michigan"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9133590025579,
+    "updatedAt": "2026-10-06T19:12:03.869Z",
+    "createdAt": "2026-10-06T19:12:03.869Z",
+    "hash": null,
+    "id": "c2051ac5-a805-4caf-b3bc-d6c13bad4b51",
+    "contentUid": "emu:allaccess-Live-1410",
+    "parentContentUid": null,
+    "gameUid": "emu:19788",
+    "sourceUid": "oas-13",
+    "conferenceShortname": "mid-americ",
+    "sportConferenceShortname": "mid-americ",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T18:50:00.000Z",
+    "expireDate": "2026-12-12T22:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:15:04.415Z",
+    "createdAt": "2021-05-26T17:16:13.812Z",
+    "hash": "5a9a2b2c910110af20a942be457018c993f45758",
+    "sourceUid": "oas-13",
+    "name": "Eastern Michigan",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "emu",
+    "globalSchoolId": 210,
+    "mogoLiverampDivisionId": 711,
+    "homePage": "https://emueagles.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "EMU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/EMU_021820.png"
+    },
+    "colors": {
+     "primaryBackground": "#006938",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#006938",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T20:06:50.880Z",
+   "createdAt": "2026-08-11T22:35:38.620Z",
+   "hash": null,
+   "gameUid": "emu:19788",
+   "sourceUid": "oas-13",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "FREEZE Out The Gerv!",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-13",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/eventCalendarId/401911049?gameId=401911049&sourceLang=en&om-navmethod=espn:globalsearch:results",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.emueagles.com/opponenthistory.aspx?sport=3&opp=10"
+    },
+    "pregame": {
+     "url": "https://admin.emueagles.com/news/2026/12/10/mens-basketball-hosting-central-michigan-saturday",
+     "text": "Preview",
+     "image": {
+      "url": "https://admin.emueagles.com/images/2026/12/9/Jaiden_Martinn.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://emueagles.evenue.net/list/MB"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=678659",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Ypsilanti, Mich.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Gervin GameAbove Center"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://admin.emueagles.com/images/2024/9/8/espn_plus_website_vdW56.png"
+   },
+   "opponent": {
+    "globalId": 209,
+    "name": "Central Michigan",
+    "logo": "https://emueagles.com/services/logo_handler.ashx?image_path=/images/logos/c_200x200.png&thumb_prefix=rp_sched",
+    "location": "Mount Pleasant, MI",
+    "mascot": "Chippewas"
+   },
+   "school": {
+    "globalId": 210,
+    "name": "Eastern Michigan",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/EMU_021820.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9376855581134,
+  "updatedAt": "2026-12-12T20:14:04.179Z",
+  "createdAt": "2026-10-22T17:53:50.463Z",
+  "hash": null,
+  "contentUid": "uwmilwaukee:allaccess-Live-165",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Men's Basketball vs. UIC",
+  "description": null,
+  "canonicalUrl": "https://mkepanthers.com/watch/?Live=165",
+  "publishDate": "2026-12-12T19:25:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T00:00:00.000Z",
+  "gameUid": "uwmilwaukee:19212",
+  "notificationSentAt": "2026-12-12T19:23:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF7701-MP3"
+  },
+  "image": {
+   "url": "https://mkepanthers.com/images/2026/10/22/Broadcast_Slate_copy.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Milwaukee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.944630614919,
+    "updatedAt": "2026-10-22T17:53:50.478Z",
+    "createdAt": "2026-10-22T17:53:50.478Z",
+    "hash": null,
+    "id": "f8f36b3b-5730-48b2-b6c3-cfad9d710ba1",
+    "contentUid": "uwmilwaukee:allaccess-Live-165",
+    "parentContentUid": null,
+    "gameUid": "uwmilwaukee:19212",
+    "sourceUid": "oas-970",
+    "conferenceShortname": "horizon_le",
+    "sportConferenceShortname": "horizon_le",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T19:25:00.000Z",
+    "expireDate": "2026-12-13T00:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:14:03.436Z",
+    "createdAt": "2021-05-26T19:22:27.924Z",
+    "hash": "082c41c04e0650963601484293a4453c2911dab8",
+    "sourceUid": "oas-970",
+    "name": "Milwaukee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uwmilwaukee",
+    "globalSchoolId": 149,
+    "mogoLiverampDivisionId": 490,
+    "homePage": "https://mkepanthers.com",
+    "mmr": "learfield",
+    "adSiteCode": "UWM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png"
+    },
+    "colors": {
+     "primaryBackground": "#ffbd00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffbd00"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T19:23:04.162Z",
+   "createdAt": "2026-08-25T16:09:43.958Z",
+   "hash": null,
+   "gameUid": "uwmilwaukee:19212",
+   "sourceUid": "oas-970",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "Ticket Offer: \"Six County Saturday\"",
+   "links": {
+    "audio": {
+     "url": "https://mkepanthers.com/showcase?Live=165",
+     "text": "Listen Online"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/9b7af7ba-d4c7-4897-a185-9b144c20fee2",
+     "text": null
+    },
+    "history": {
+     "url": "https://mkepanthers.com/opponenthistory.aspx?sport=3&opp=31"
+    },
+    "pregame": {
+     "url": "https://mkepanthers.com/news/2026/12/10/mke-mens-basketball-back-home-saturday-to-host-uic.aspx",
+     "text": "PREVIEW: MKE Men's Basketball Back Home Saturday To Host UIC",
+     "image": {
+      "url": "https://mkepanthers.com/images/2026/12/7/20261203-MKE-MBB-vs-Wright-BM-0221.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/uwmilwaukee/mbball/23668/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://www.ticketmaster.com/milwaukee-panthers-mens-basketball-tickets/artist/892768"
+    },
+    "gamefiles": [
+     {
+      "url": "https://1017truth.com/",
+      "text": "101.7 The Truth"
+     }
+    ],
+    "livestats": {
+     "url": "http://statb.us/b/684532",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T20:00:00.000Z"
+   },
+   "location": {
+    "name": "Milwaukee, Wis.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "UWM Panther Arena"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://mkepanthers.com/images/2024/9/25/ESPN_Plus_The_Truth.png"
+   },
+   "opponent": {
+    "globalId": 146,
+    "name": "UIC",
+    "logo": "https://mkepanthers.com/services/logo_handler.ashx?image_path=/images/logos/uic_200x200.png&thumb_prefix=rp_sched",
+    "location": "Chicago, IL",
+    "mascot": "Flames"
+   },
+   "school": {
+    "globalId": 149,
+    "name": "Milwaukee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.855207886331,
+  "updatedAt": "2026-12-12T19:42:22.305Z",
+  "createdAt": "2026-10-21T16:36:58.328Z",
+  "hash": null,
+  "contentUid": "msstate:allaccess-Live-8011",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Mississippi State @ Marquette",
+  "description": null,
+  "canonicalUrl": "https://hailstate.com/watch/?Live=8011",
+  "publishDate": "2026-12-12T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:00:00.000Z",
+  "gameUid": "msstate:27752",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8301-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Mississippi State University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.855207886331,
+    "updatedAt": "2026-10-21T16:36:58.377Z",
+    "createdAt": "2026-10-21T16:36:58.377Z",
+    "hash": null,
+    "id": "1930f00f-164f-42cb-b7dd-2f7064dfac94",
+    "contentUid": "msstate:allaccess-Live-8011",
+    "parentContentUid": null,
+    "gameUid": "msstate:27752",
+    "sourceUid": "oas-1176",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:15:55.863Z",
+    "createdAt": "2021-05-26T17:12:29.127Z",
+    "hash": "6f88894b5152930a00c94e104540701d18821cba",
+    "sourceUid": "oas-1176",
+    "name": "Mississippi State University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "msstate",
+    "globalSchoolId": 177,
+    "mogoLiverampDivisionId": 242,
+    "homePage": "https://hailstate.com",
+    "mmr": "learfield",
+    "adSiteCode": "MSSTATE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png"
+    },
+    "colors": {
+     "primaryBackground": "#5D1725",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#5D1725",
+     "safeTextBlack": "#fff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T20:16:07.544Z",
+   "createdAt": "2026-06-26T16:24:42.043Z",
+   "hash": null,
+   "gameUid": "msstate:27752",
+   "sourceUid": "oas-1176",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.hailstate.com/showcase?Live=8011",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.fox.com/detail/event/college-basketball-big-east-men-s-mississippi-st-at-marquette-epi01539296kvra-evt",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.hailstate.com/news/2026/12/11/mens-basketball-mens-hoops-meets-marquette-in-ncaa-net-top-50-non-conference-matchup",
+     "text": "Men\u2019s Hoops Meets Marquette In NCAA NET Top 50 Non-Conference Matchup",
+     "image": {
+      "url": "https://admin.hailstate.com/images/2026/12/8/20261207_MB_vs_AlabamaA_M_MM_0012.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://gomarquette.com/sports/2026/6/22/mubbticketcentral"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=677461&vislive=msst",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T23:30:00.000Z"
+   },
+   "location": {
+    "name": "Milwaukee, Wis.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.hailstate.com/images/2024/6/28/24ATH_TVLogo_FS1_IdatV.png"
+   },
+   "opponent": {
+    "globalId": 57,
+    "name": "Marquette",
+    "logo": "https://hailstate.com/services/logo_handler.ashx?image_path=/images/logos/Marquette_.png&thumb_prefix=rp_sched",
+    "location": "Milwaukee, WI",
+    "mascot": "Golden Eagles"
+   },
+   "school": {
+    "globalId": 177,
+    "name": "Mississippi State University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.855207886331,
+    "updatedAt": "2026-12-12T19:42:22.305Z",
+    "createdAt": "2026-10-21T16:36:58.328Z",
+    "hash": null,
+    "contentUid": "msstate:allaccess-Live-8011",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Mississippi State @ Marquette",
+    "description": null,
+    "canonicalUrl": "https://hailstate.com/watch/?Live=8011",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "msstate:27752",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8301-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Mississippi State University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.855207886331,
+      "updatedAt": "2026-10-21T16:36:58.377Z",
+      "createdAt": "2026-10-21T16:36:58.377Z",
+      "hash": null,
+      "id": "1930f00f-164f-42cb-b7dd-2f7064dfac94",
+      "contentUid": "msstate:allaccess-Live-8011",
+      "parentContentUid": null,
+      "gameUid": "msstate:27752",
+      "sourceUid": "oas-1176",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T20:05:00.106Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:15:55.863Z",
+      "createdAt": "2021-05-26T17:12:29.127Z",
+      "hash": "6f88894b5152930a00c94e104540701d18821cba",
+      "sourceUid": "oas-1176",
+      "name": "Mississippi State University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "msstate",
+      "globalSchoolId": 177,
+      "mogoLiverampDivisionId": 242,
+      "homePage": "https://hailstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "MSSTATE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png"
+      },
+      "colors": {
+       "primaryBackground": "#5D1725",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#5D1725",
+       "safeTextBlack": "#fff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.855207886331,
+    "updatedAt": "2026-12-12T20:14:27.736Z",
+    "createdAt": "2026-10-06T19:42:03.869Z",
+    "hash": null,
+    "contentUid": "marquette:allaccess-Live-451",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Marquette vs. Mississippi State",
+    "description": null,
+    "canonicalUrl": "https://gomarquette.com/watch/?Live=451",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "marquette:14180",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF3001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Marquette University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.855207886331,
+      "updatedAt": "2026-10-06T19:42:03.887Z",
+      "createdAt": "2026-10-06T19:42:03.887Z",
+      "hash": null,
+      "id": "d79f0f5f-aff8-4893-ba19-d336cb0c15f3",
+      "contentUid": "marquette:allaccess-Live-451",
+      "parentContentUid": null,
+      "gameUid": "marquette:14180",
+      "sourceUid": "oas-1450",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:14:26.048Z",
+      "createdAt": "2021-05-26T16:41:18.276Z",
+      "hash": "d85706b714bd809a081f48d02bd27e4c1f49454d",
+      "sourceUid": "oas-1450",
+      "name": "Marquette University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "marquette",
+      "globalSchoolId": 57,
+      "mogoLiverampDivisionId": 695,
+      "homePage": "https://gomarquette.com",
+      "mmr": "learfield",
+      "adSiteCode": "MARQ",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png"
+      },
+      "colors": {
+       "primaryBackground": "#003366",
+       "primaryText": "#FFCC00",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.855207886331,
+  "updatedAt": "2026-12-12T20:14:27.736Z",
+  "createdAt": "2026-10-06T19:42:03.869Z",
+  "hash": null,
+  "contentUid": "marquette:allaccess-Live-451",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Marquette vs. Mississippi State",
+  "description": null,
+  "canonicalUrl": "https://gomarquette.com/watch/?Live=451",
+  "publishDate": "2026-12-12T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:00:00.000Z",
+  "gameUid": "marquette:14180",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF3001-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Marquette University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.855207886331,
+    "updatedAt": "2026-10-06T19:42:03.887Z",
+    "createdAt": "2026-10-06T19:42:03.887Z",
+    "hash": null,
+    "id": "d79f0f5f-aff8-4893-ba19-d336cb0c15f3",
+    "contentUid": "marquette:allaccess-Live-451",
+    "parentContentUid": null,
+    "gameUid": "marquette:14180",
+    "sourceUid": "oas-1450",
+    "conferenceShortname": "big_east",
+    "sportConferenceShortname": "big_east",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:14:26.048Z",
+    "createdAt": "2021-05-26T16:41:18.276Z",
+    "hash": "d85706b714bd809a081f48d02bd27e4c1f49454d",
+    "sourceUid": "oas-1450",
+    "name": "Marquette University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "marquette",
+    "globalSchoolId": 57,
+    "mogoLiverampDivisionId": 695,
+    "homePage": "https://gomarquette.com",
+    "mmr": "learfield",
+    "adSiteCode": "MARQ",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png"
+    },
+    "colors": {
+     "primaryBackground": "#003366",
+     "primaryText": "#FFCC00",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T19:13:06.539Z",
+   "createdAt": "2026-06-26T16:03:54.042Z",
+   "hash": null,
+   "gameUid": "marquette:14180",
+   "sourceUid": "oas-1450",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1450",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gomarquette.com/news/2026/12/10/mens-basketball-mubb-concludes-homestand-against-mississippi-state-saturday-night",
+     "text": "#MUBB Continues Homestand Against Mississippi State Saturday Night",
+     "image": {
+      "url": "https://admin.gomarquette.com/images/2026/12/9/8101_-_Upcoming_Game_12.12.png"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/marquette/mbball/23593/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://gomarquette.com/sports/2026/6/22/mubbticketcentral"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=677461",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T23:30:00.000Z"
+   },
+   "location": {
+    "name": "Milwaukee, WI",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Fiserv Forum"
+   },
+   "tv": {
+    "name": "FS1",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 177,
+    "name": "Mississippi State",
+    "logo": "https://gomarquette.com/services/logo_handler.ashx?image_path=/images/logos/ScriptState_Maroon-GrayStroke(RGB).png&thumb_prefix=rp_sched",
+    "location": "Starkville, MS",
+    "mascot": "Bulldogs"
+   },
+   "school": {
+    "globalId": 57,
+    "name": "Marquette University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Championship Blue Out"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.855207886331,
+    "updatedAt": "2026-12-12T20:14:27.736Z",
+    "createdAt": "2026-10-06T19:42:03.869Z",
+    "hash": null,
+    "contentUid": "marquette:allaccess-Live-451",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Marquette vs. Mississippi State",
+    "description": null,
+    "canonicalUrl": "https://gomarquette.com/watch/?Live=451",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "marquette:14180",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF3001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Marquette University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.855207886331,
+      "updatedAt": "2026-10-06T19:42:03.887Z",
+      "createdAt": "2026-10-06T19:42:03.887Z",
+      "hash": null,
+      "id": "d79f0f5f-aff8-4893-ba19-d336cb0c15f3",
+      "contentUid": "marquette:allaccess-Live-451",
+      "parentContentUid": null,
+      "gameUid": "marquette:14180",
+      "sourceUid": "oas-1450",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T20:05:00.106Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:14:26.048Z",
+      "createdAt": "2021-05-26T16:41:18.276Z",
+      "hash": "d85706b714bd809a081f48d02bd27e4c1f49454d",
+      "sourceUid": "oas-1450",
+      "name": "Marquette University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "marquette",
+      "globalSchoolId": 57,
+      "mogoLiverampDivisionId": 695,
+      "homePage": "https://gomarquette.com",
+      "mmr": "learfield",
+      "adSiteCode": "MARQ",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png"
+      },
+      "colors": {
+       "primaryBackground": "#003366",
+       "primaryText": "#FFCC00",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.855207886331,
+    "updatedAt": "2026-12-12T19:42:22.305Z",
+    "createdAt": "2026-10-21T16:36:58.328Z",
+    "hash": null,
+    "contentUid": "msstate:allaccess-Live-8011",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Mississippi State @ Marquette",
+    "description": null,
+    "canonicalUrl": "https://hailstate.com/watch/?Live=8011",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "msstate:27752",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8301-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Mississippi State University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.855207886331,
+      "updatedAt": "2026-10-21T16:36:58.377Z",
+      "createdAt": "2026-10-21T16:36:58.377Z",
+      "hash": null,
+      "id": "1930f00f-164f-42cb-b7dd-2f7064dfac94",
+      "contentUid": "msstate:allaccess-Live-8011",
+      "parentContentUid": null,
+      "gameUid": "msstate:27752",
+      "sourceUid": "oas-1176",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:15:55.863Z",
+      "createdAt": "2021-05-26T17:12:29.127Z",
+      "hash": "6f88894b5152930a00c94e104540701d18821cba",
+      "sourceUid": "oas-1176",
+      "name": "Mississippi State University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "msstate",
+      "globalSchoolId": 177,
+      "mogoLiverampDivisionId": 242,
+      "homePage": "https://hailstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "MSSTATE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png"
+      },
+      "colors": {
+       "primaryBackground": "#5D1725",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#5D1725",
+       "safeTextBlack": "#fff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.8343925529977,
+  "updatedAt": "2026-12-12T20:20:07.987Z",
+  "createdAt": "2026-11-13T17:30:20.204Z",
+  "hash": null,
+  "contentUid": "wku:allaccess-Live-3765",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Western Kentucky vs. UAB",
+  "description": null,
+  "canonicalUrl": "https://wkusports.com/watch/?Live=3765",
+  "publishDate": "2026-12-12T23:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:00:00.000Z",
+  "gameUid": "wku:13597",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM2501-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Western Kentucky University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8343925529977,
+    "updatedAt": "2026-11-13T17:30:20.223Z",
+    "createdAt": "2026-11-13T17:30:20.223Z",
+    "hash": null,
+    "id": "5c2f6546-c791-42cd-a96c-1749ec747eb6",
+    "contentUid": "wku:allaccess-Live-3765",
+    "parentContentUid": null,
+    "gameUid": "wku:13597",
+    "sourceUid": "oas-1335",
+    "conferenceShortname": "conference",
+    "sportConferenceShortname": "conference",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:20:07.219Z",
+    "createdAt": "2021-05-26T18:18:17.207Z",
+    "hash": "8955f42e36e0da24e95b2fa552f12956eb6f007e",
+    "sourceUid": "oas-1335",
+    "name": "Western Kentucky University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "wku",
+    "globalSchoolId": 276,
+    "mogoLiverampDivisionId": 778,
+    "homePage": "https://wkusports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "WKU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png"
+    },
+    "colors": {
+     "primaryBackground": "#b01e24",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#666666",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T19:01:25.754Z",
+   "createdAt": "2026-08-24T18:21:37.782Z",
+   "hash": null,
+   "gameUid": "wku:13597",
+   "sourceUid": "oas-1335",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "SPREAD THE HOLIDAY SPIRIT + TEDDY BEAR TOSS",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1335",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/eventCalendarId/401919025?gameId=401919025&sourceLang=en&om-navmethod=espn:globalsearch:results",
+     "text": "ESPN+"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.wkusports.com/news/2026/12/11/mens-basketball-wku-begins-two-game-homestand-against-uab-on-saturday",
+     "text": "WKU Begins Two-Game Homestand Against UAB on Saturday",
+     "image": {
+      "url": "https://admin.wkusports.com/images/2026/12/10/young_post.png"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/wku/mbball/23626/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://am.ticketmaster.com/wku/buy/ism/TUIyNjEyMTI="
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statbroadcast.php?gid=wky",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Bowling Green, Ky.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "E.A. Diddle Arena"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.wkusports.com/images/2025/2/4/ESPN_Plus.svg.png"
+   },
+   "opponent": {
+    "globalId": 109,
+    "name": "UAB",
+    "logo": "https://wkusports.com/services/logo_handler.ashx?image_path=/images/logos/UAB_logo.png&thumb_prefix=rp_sched",
+    "location": "Birmingham, AL",
+    "mascot": "Blazers"
+   },
+   "school": {
+    "globalId": 276,
+    "name": "Western Kentucky University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.8343925529977,
+    "updatedAt": "2026-12-12T20:20:07.987Z",
+    "createdAt": "2026-11-13T17:30:20.204Z",
+    "hash": null,
+    "contentUid": "wku:allaccess-Live-3765",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Western Kentucky vs. UAB",
+    "description": null,
+    "canonicalUrl": "https://wkusports.com/watch/?Live=3765",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "wku:13597",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM2501-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Western Kentucky University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.8343925529977,
+      "updatedAt": "2026-11-13T17:30:20.223Z",
+      "createdAt": "2026-11-13T17:30:20.223Z",
+      "hash": null,
+      "id": "5c2f6546-c791-42cd-a96c-1749ec747eb6",
+      "contentUid": "wku:allaccess-Live-3765",
+      "parentContentUid": null,
+      "gameUid": "wku:13597",
+      "sourceUid": "oas-1335",
+      "conferenceShortname": "conference",
+      "sportConferenceShortname": "conference",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:30:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T20:05:00.106Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:20:07.219Z",
+      "createdAt": "2021-05-26T18:18:17.207Z",
+      "hash": "8955f42e36e0da24e95b2fa552f12956eb6f007e",
+      "sourceUid": "oas-1335",
+      "name": "Western Kentucky University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "wku",
+      "globalSchoolId": 276,
+      "mogoLiverampDivisionId": 778,
+      "homePage": "https://wkusports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "WKU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png"
+      },
+      "colors": {
+       "primaryBackground": "#b01e24",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#666666",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.8343925529977,
+    "updatedAt": "2026-12-12T19:34:55.921Z",
+    "createdAt": "2026-10-23T20:24:22.536Z",
+    "hash": null,
+    "contentUid": "uabirm:allaccess-Live-4818",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "UAB @ Western Kentucky",
+    "description": null,
+    "canonicalUrl": "https://uabsports.com/watch/?Live=4818",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T05:30:00.000Z",
+    "gameUid": "uabirm:23344",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM2001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "UAB"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.8343925529977,
+      "updatedAt": "2026-10-23T20:24:22.545Z",
+      "createdAt": "2026-10-23T20:24:22.545Z",
+      "hash": null,
+      "id": "3dc41738-7247-4fa5-a6ab-7e8bd910df85",
+      "contentUid": "uabirm:allaccess-Live-4818",
+      "parentContentUid": null,
+      "gameUid": "uabirm:23344",
+      "sourceUid": "oas-1337",
+      "conferenceShortname": "american_a",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:30:00.000Z",
+      "expireDate": "2026-12-13T05:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:05:25.046Z",
+      "createdAt": "2021-05-26T18:33:27.254Z",
+      "hash": "ec7513f076278ae7e98bc66ffae7254b7ca9efd5",
+      "sourceUid": "oas-1337",
+      "name": "UAB",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "uabirm",
+      "globalSchoolId": 109,
+      "mogoLiverampDivisionId": 763,
+      "homePage": "https://uabsports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "UAB",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/UAB_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#1d5733",
+       "primaryText": "#fdb614",
+       "safeTextWhite": "#1d5733",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.8343925529977,
+  "updatedAt": "2026-12-12T19:34:55.921Z",
+  "createdAt": "2026-10-23T20:24:22.536Z",
+  "hash": null,
+  "contentUid": "uabirm:allaccess-Live-4818",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "UAB @ Western Kentucky",
+  "description": null,
+  "canonicalUrl": "https://uabsports.com/watch/?Live=4818",
+  "publishDate": "2026-12-12T23:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T05:30:00.000Z",
+  "gameUid": "uabirm:23344",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM2001-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "UAB"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8343925529977,
+    "updatedAt": "2026-10-23T20:24:22.545Z",
+    "createdAt": "2026-10-23T20:24:22.545Z",
+    "hash": null,
+    "id": "3dc41738-7247-4fa5-a6ab-7e8bd910df85",
+    "contentUid": "uabirm:allaccess-Live-4818",
+    "parentContentUid": null,
+    "gameUid": "uabirm:23344",
+    "sourceUid": "oas-1337",
+    "conferenceShortname": "american_a",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "expireDate": "2026-12-13T05:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:05:25.046Z",
+    "createdAt": "2021-05-26T18:33:27.254Z",
+    "hash": "ec7513f076278ae7e98bc66ffae7254b7ca9efd5",
+    "sourceUid": "oas-1337",
+    "name": "UAB",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uabirm",
+    "globalSchoolId": 109,
+    "mogoLiverampDivisionId": 763,
+    "homePage": "https://uabsports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "UAB",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/UAB_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#1d5733",
+     "primaryText": "#fdb614",
+     "safeTextWhite": "#1d5733",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T20:05:31.955Z",
+   "createdAt": "2026-09-02T14:53:06.730Z",
+   "hash": null,
+   "gameUid": "uabirm:23344",
+   "sourceUid": "oas-1337",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1337/content/uabirm:allaccess-Live-4818",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.uabsports.com/opponenthistory.aspx?sport=4&opp=274"
+    },
+    "pregame": {
+     "url": "https://admin.uabsports.com/news/2026/12/11/mens-basketball-blazers-headed-north-to-resume-former-conference-rivalry",
+     "text": "Blazers Headed North to Resume Former Conference Rivalry",
+     "image": {
+      "url": "https://admin.uabsports.com/images/2026/12/11/A7408112.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=684566&vislive=albr",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Bowling Green, Ky.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://admin.uabsports.com/images/2023/7/22/ESPN_.png"
+   },
+   "opponent": {
+    "globalId": 276,
+    "name": "Western Kentucky",
+    "logo": "https://uabsports.com/services/logo_handler.ashx?image_path=/images/logos/WKU_Red_Towel.png&thumb_prefix=rp_sched",
+    "location": "Bowling Green, KY",
+    "mascot": "Hilltoppers"
+   },
+   "school": {
+    "globalId": 109,
+    "name": "UAB",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/UAB_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.8343925529977,
+    "updatedAt": "2026-12-12T19:34:55.921Z",
+    "createdAt": "2026-10-23T20:24:22.536Z",
+    "hash": null,
+    "contentUid": "uabirm:allaccess-Live-4818",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "UAB @ Western Kentucky",
+    "description": null,
+    "canonicalUrl": "https://uabsports.com/watch/?Live=4818",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T05:30:00.000Z",
+    "gameUid": "uabirm:23344",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM2001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "UAB"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.8343925529977,
+      "updatedAt": "2026-10-23T20:24:22.545Z",
+      "createdAt": "2026-10-23T20:24:22.545Z",
+      "hash": null,
+      "id": "3dc41738-7247-4fa5-a6ab-7e8bd910df85",
+      "contentUid": "uabirm:allaccess-Live-4818",
+      "parentContentUid": null,
+      "gameUid": "uabirm:23344",
+      "sourceUid": "oas-1337",
+      "conferenceShortname": "american_a",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:30:00.000Z",
+      "expireDate": "2026-12-13T05:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T20:05:00.106Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:05:25.046Z",
+      "createdAt": "2021-05-26T18:33:27.254Z",
+      "hash": "ec7513f076278ae7e98bc66ffae7254b7ca9efd5",
+      "sourceUid": "oas-1337",
+      "name": "UAB",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "uabirm",
+      "globalSchoolId": 109,
+      "mogoLiverampDivisionId": 763,
+      "homePage": "https://uabsports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "UAB",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/UAB_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#1d5733",
+       "primaryText": "#fdb614",
+       "safeTextWhite": "#1d5733",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.8343925529977,
+    "updatedAt": "2026-12-12T20:20:07.987Z",
+    "createdAt": "2026-11-13T17:30:20.204Z",
+    "hash": null,
+    "contentUid": "wku:allaccess-Live-3765",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Western Kentucky vs. UAB",
+    "description": null,
+    "canonicalUrl": "https://wkusports.com/watch/?Live=3765",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "wku:13597",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM2501-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Western Kentucky University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.8343925529977,
+      "updatedAt": "2026-11-13T17:30:20.223Z",
+      "createdAt": "2026-11-13T17:30:20.223Z",
+      "hash": null,
+      "id": "5c2f6546-c791-42cd-a96c-1749ec747eb6",
+      "contentUid": "wku:allaccess-Live-3765",
+      "parentContentUid": null,
+      "gameUid": "wku:13597",
+      "sourceUid": "oas-1335",
+      "conferenceShortname": "conference",
+      "sportConferenceShortname": "conference",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:30:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T20:20:07.219Z",
+      "createdAt": "2021-05-26T18:18:17.207Z",
+      "hash": "8955f42e36e0da24e95b2fa552f12956eb6f007e",
+      "sourceUid": "oas-1335",
+      "name": "Western Kentucky University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "wku",
+      "globalSchoolId": 276,
+      "mogoLiverampDivisionId": 778,
+      "homePage": "https://wkusports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "WKU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png"
+      },
+      "colors": {
+       "primaryBackground": "#b01e24",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#666666",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.6262392196644,
+  "updatedAt": "2026-12-12T20:05:03.690Z",
+  "createdAt": "2026-10-05T18:46:38.692Z",
+  "hash": null,
+  "contentUid": "murraystate:allaccess-Live-47",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Murray State vs. Santa Clara",
+  "description": null,
+  "canonicalUrl": "https://goracers.com/watch/?Live=47",
+  "publishDate": "2026-12-13T04:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T08:30:00.000Z",
+  "gameUid": "murraystate:11912",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF8302-MP3"
+  },
+  "image": {
+   "url": "https://duh6zzwpj03ee.cloudfront.net/images/2026/8/20/Varsity_MurrayState.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Murray State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.6262392196644,
+    "updatedAt": "2026-10-05T18:46:38.703Z",
+    "createdAt": "2026-10-05T18:46:38.703Z",
+    "hash": null,
+    "id": "9e55e5a9-db60-486b-a71b-1a432d220ec0",
+    "contentUid": "murraystate:allaccess-Live-47",
+    "parentContentUid": null,
+    "gameUid": "murraystate:11912",
+    "sourceUid": "oas-417",
+    "conferenceShortname": "ohio_valle",
+    "sportConferenceShortname": "missouri_v",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-13T04:30:00.000Z",
+    "expireDate": "2026-12-13T08:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T20:05:00.106Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T20:05:02.875Z",
+    "createdAt": "2021-05-26T17:16:40.109Z",
+    "hash": "ce92790d07e99d25277fac7dd07ca7a331bef4ec",
+    "sourceUid": "oas-417",
+    "name": "Murray State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "murraystate",
+    "globalSchoolId": 117,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://goracers.com",
+    "mmr": "learfield",
+    "adSiteCode": "murrarystateuniversity",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/ohio_valle/Large-new-logos7.png"
+    },
+    "colors": {
+     "primaryBackground": "#002144",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#002144",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T20:00:15.166Z",
+   "createdAt": "2026-09-03T22:17:09.011Z",
+   "hash": null,
+   "gameUid": "murraystate:11912",
+   "sourceUid": "oas-417",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://www.froggy103.com/",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/8be6d498-d22f-4489-938c-47f786450ff1",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.goracers.com/opponenthistory.aspx?sport=4&opp=397"
+    },
+    "pregame": {
+     "url": "https://admin.goracers.com/news/2026/12/11/mens-basketball-racers-set-for-meeting-with-santa-clara-in-las-vegas",
+     "text": "Racers Set for Meeting with Santa Clara in Las Vegas",
+     "image": {
+      "url": "https://admin.goracers.com/images/2026/12/11/Christian_Jones__Alcorn_State_.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [
+     {
+      "url": "https://admin.goracers.com/documents/2026/12/11/Game12_SantaClara.pdf",
+      "text": "Game Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/schedule.php?live=0&gid=must",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T05:00:00.000Z"
+   },
+   "location": {
+    "name": "Las Vegas, Nev.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "Lee's Family Forum"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.goracers.com/images/2026/11/29/CW_Sports.png"
+   },
+   "opponent": {
+    "globalId": 293,
+    "name": "Santa Clara",
+    "logo": "https://goracers.com/services/logo_handler.ashx?image_path=/images/logos/Santa_Clara.png&thumb_prefix=rp_sched",
+    "location": "Santa Clara, CA",
+    "mascot": "Broncos"
+   },
+   "school": {
+    "globalId": 117,
+    "name": "Murray State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/ohio_valle/Large-new-logos7.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Jack Jones Classic"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

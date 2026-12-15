@@ -1,0 +1,944 @@
+[
+ {
+  "rank": 24.7884550631366,
+  "updatedAt": "2026-12-13T01:46:58.976Z",
+  "createdAt": "2026-09-23T16:45:57.483Z",
+  "hash": null,
+  "contentUid": "uvm:allaccess-Live-5128",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Vermont vs. St. Lawrence",
+  "description": null,
+  "canonicalUrl": "https://uvmathletics.com/watch/?Live=5128",
+  "publishDate": "2026-12-12T21:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T03:00:00.000Z",
+  "gameUid": "uvm:6916",
+  "notificationSentAt": "2026-12-12T21:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF6602-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Vermont"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7884550631366,
+    "updatedAt": "2026-09-23T16:45:57.497Z",
+    "createdAt": "2026-09-23T16:45:57.497Z",
+    "hash": null,
+    "id": "cc280546-ac5a-4d4f-a0e9-f7ce26034c30",
+    "contentUid": "uvm:allaccess-Live-5128",
+    "parentContentUid": null,
+    "gameUid": "uvm:6916",
+    "sourceUid": "oas-378",
+    "conferenceShortname": "america_ea",
+    "sportConferenceShortname": "america_ea",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-12T21:30:00.000Z",
+    "expireDate": "2026-12-13T03:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T01:30:00.376Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:47:17.993Z",
+    "createdAt": "2021-05-26T17:24:35.882Z",
+    "hash": "e300cf3df57c54cd80f1b95ff67afadba81ece6b",
+    "sourceUid": "oas-378",
+    "name": "University of Vermont",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uvm",
+    "globalSchoolId": 11,
+    "mogoLiverampDivisionId": 206,
+    "homePage": "https://uvmathletics.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "UVM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/america_ea/w20.png"
+    },
+    "colors": {
+     "primaryBackground": "#005710",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#005710",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:47:32.289Z",
+   "createdAt": "2026-08-04T16:13:19.439Z",
+   "hash": null,
+   "gameUid": "uvm:6916",
+   "sourceUid": "oas-378",
+   "sportGlobalShortname": "mhockey",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-378",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/d3b5042e-a410-43e2-8d01-df282617f253",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "http://uvmathletics.com/news/2026/12/9/mens-ice-hockey-catamounts-prepare-for-home-and-home-set-with-st-lawrence.aspx",
+     "text": "Catamounts Prepare for Home-and-Home Set with St. Lawrence",
+     "image": {
+      "url": "https://uvmathletics.com/images/2026/12/9/Kessler_Celly_LeoHe.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://uvmathletics.evenue.net/list/MHK"
+    },
+    "boxscore": {
+     "url": "https://uvmathletics.com/boxscore.aspx?id=6916",
+     "text": "Box"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://www.sidearmstats.com/uvmsid/mhockey/",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-12T22:00:00.000Z"
+   },
+   "location": {
+    "name": "Burlington, VT",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Gutterson Fieldhouse"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 1062,
+    "name": "St. Lawrence",
+    "logo": "https://uvmathletics.com/services/logo_handler.ashx?image_path=/images/logos/St_Lawrence_NY.png&thumb_prefix=rp_sched",
+    "location": "Canton, NY",
+    "mascot": "Saints"
+   },
+   "school": {
+    "globalId": 11,
+    "name": "University of Vermont",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/america_ea/w20.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "2",
+    "opponentScore": "4",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "NBT Bank Beanie Givaway"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.8718603964699,
+  "updatedAt": "2026-12-13T01:51:27.351Z",
+  "createdAt": "2026-09-21T19:08:25.373Z",
+  "hash": null,
+  "contentUid": "umass:allaccess-Live-5255",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "UMass vs. Merrimack",
+  "description": null,
+  "canonicalUrl": "https://umassathletics.com/watch/?Live=5255",
+  "publishDate": "2026-12-12T23:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:00:00.000Z",
+  "gameUid": "umass:16748",
+  "notificationSentAt": "2026-12-12T23:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF6101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Massachusetts"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8718603964699,
+    "updatedAt": "2026-09-21T19:08:25.382Z",
+    "createdAt": "2026-09-21T19:08:25.382Z",
+    "hash": null,
+    "id": "64cfc408-b0c4-46ee-b154-99c02a46583a",
+    "contentUid": "umass:allaccess-Live-5255",
+    "parentContentUid": null,
+    "gameUid": "umass:16748",
+    "sourceUid": "oas-1218",
+    "conferenceShortname": "mid-americ",
+    "sportConferenceShortname": "atlantic_1",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T01:30:00.376Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:51:24.260Z",
+    "createdAt": "2021-05-26T18:46:40.633Z",
+    "hash": "c25e19d94dbf2818acb245fa650fa442631a2b08",
+    "sourceUid": "oas-1218",
+    "name": "University of Massachusetts",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umass",
+    "globalSchoolId": 18,
+    "mogoLiverampDivisionId": 645,
+    "homePage": "https://umassathletics.com",
+    "mmr": "learfield",
+    "adSiteCode": "UMASS",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/UMass.png"
+    },
+    "colors": {
+     "primaryBackground": "#881C1C",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#881C1C",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:38:09.608Z",
+   "createdAt": "2026-06-08T18:39:29.332Z",
+   "hash": null,
+   "gameUid": "umass:16748",
+   "sourceUid": "oas-1218",
+   "sportGlobalShortname": "mhockey",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1218/content/umass:allaccess-Live-5255",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/catalog/383aeb8b-cbb8-379f-9ef4-8a5c69f60702/ncaa-men-s-hockey#bucketId=7373",
+     "text": "Watch"
+    },
+    "history": {
+     "url": "https://admin.umassathletics.com/opponenthistory.aspx?sport=8&opp=10"
+    },
+    "pregame": {
+     "url": "https://admin.umassathletics.com/news/2026/12/9/hockey-massachusetts-takes-on-merrimack-for-pair-of-conference-games",
+     "text": "Massachusetts Hockey Closes Out First Semester With Pair Against #15 Merrimack",
+     "image": {
+      "url": "https://admin.umassathletics.com/images/2026/12/9/H26___12_5_26___Northeastern_AL___548_large.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/umass/mhockey/23686/",
+     "text": "Game Program"
+    },
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=677901",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Amherst, Mass.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Mullins Center"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.umassathletics.com/images/2023/10/31/ESPN_.png"
+   },
+   "opponent": {
+    "globalId": 502,
+    "name": "(15) Merrimack",
+    "logo": "https://umassathletics.com/services/logo_handler.ashx?image_path=/images/logos/Merrimack.png&thumb_prefix=rp_sched",
+    "location": "North Andover, MA",
+    "mascot": "Warriors"
+   },
+   "school": {
+    "globalId": 18,
+    "name": "University of Massachusetts",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/UMass.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.8718603964699,
+  "updatedAt": "2026-12-13T01:52:30.130Z",
+  "createdAt": "2026-09-24T19:29:03.049Z",
+  "hash": null,
+  "contentUid": "stcloudstate:allaccess-Live-8662",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "St. Cloud State vs. Denver",
+  "description": null,
+  "canonicalUrl": "https://scsuhuskies.com/watch/?Live=8662",
+  "publishDate": "2026-12-12T23:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T05:00:00.000Z",
+  "gameUid": "stcloudstate:16653",
+  "notificationSentAt": "2026-12-12T23:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF5501-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "St. Cloud State University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8718603964699,
+    "updatedAt": "2026-09-24T19:29:03.071Z",
+    "createdAt": "2026-09-24T19:29:03.071Z",
+    "hash": null,
+    "id": "3b77939c-d4ff-4f4f-90cd-f19770c9a94e",
+    "contentUid": "stcloudstate:allaccess-Live-8662",
+    "parentContentUid": null,
+    "gameUid": "stcloudstate:16653",
+    "sourceUid": "oas-677",
+    "conferenceShortname": "northern_s",
+    "sportConferenceShortname": "national_c",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "expireDate": "2026-12-13T05:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T01:30:00.376Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:52:27.473Z",
+    "createdAt": "2021-05-26T19:37:09.119Z",
+    "hash": "14e826d899dde5f3e95cd3450365590f47741066",
+    "sourceUid": "oas-677",
+    "name": "St. Cloud State University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "stcloudstate",
+    "globalSchoolId": 494,
+    "mogoLiverampDivisionId": 489,
+    "homePage": "https://scsuhuskies.com",
+    "mmr": "learfield",
+    "adSiteCode": "STCL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/northern_s/Saint-Cloud-State.png"
+    },
+    "colors": {
+     "primaryBackground": "#a10209",
+     "primaryText": "#fff",
+     "safeTextWhite": "#000",
+     "safeTextBlack": "#fff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:31:28.172Z",
+   "createdAt": "2026-04-21T20:43:11.241Z",
+   "hash": null,
+   "gameUid": "stcloudstate:16653",
+   "sourceUid": "oas-677",
+   "sportGlobalShortname": "mhockey",
+   "status": "A",
+   "promotionName": "Teddy Bear Toss | SCSU Ornament Giveaway",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-677/content/stcloudstate:allaccess-Live-8662",
+     "text": null
+    },
+    "video": {
+     "url": "https://nchchockey.com/tv/schedule/event/1682",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.scsuhuskies.com/opponenthistory.aspx?sport=7&opp=28"
+    },
+    "pregame": {
+     "url": "https://admin.scsuhuskies.com/news/2026/12/10/st-cloud-state-mens-hockey-begins-five-game-homestand-with-no-7-denver",
+     "text": "St. Cloud State Men's Hockey Begins Five-Game Homestand with No. 7 Denver",
+     "image": {
+      "url": "https://admin.scsuhuskies.com/images/2026/10/29/SCSU_Huskies_v__MT_Huskies_MHK_10-9-26-46.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://scsutickets.com/Online/default.asp?doWork::WScontent::loadArticle=Load&BOparam::WScontent::loadArticle::article_id=71CFAFDD-A52E-427D-AC95-C4A6A3F0B0E2&menu_id=FD275C5F-EEF2-4DF5-8384-449CED98A9D0"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://scsuhuskies.com/sidearmstats/mhockey/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T00:00:00.000Z"
+   },
+   "location": {
+    "name": "St. Cloud, Minn.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Herb Brooks National Hockey Center"
+   },
+   "tv": {
+    "name": "The CW",
+    "imageUrl": "https://admin.scsuhuskies.com/images/2026/10/21/logo_wucw_cw_station_cutout_blk_primary.png"
+   },
+   "opponent": {
+    "globalId": 266,
+    "name": "Denver",
+    "logo": "https://scsuhuskies.com/services/logo_handler.ashx?image_path=/images/logos/Denver_2022.png&thumb_prefix=rp_sched",
+    "location": "Denver, CO",
+    "mascot": "Pioneers"
+   },
+   "school": {
+    "globalId": 494,
+    "name": "St. Cloud State University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/northern_s/Saint-Cloud-State.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.8718603964699,
+  "updatedAt": "2026-12-13T01:52:11.553Z",
+  "createdAt": "2026-09-17T19:01:31.987Z",
+  "hash": null,
+  "contentUid": "minnesota:allaccess-Live-5965",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Minnesota @ Michigan State",
+  "description": null,
+  "canonicalUrl": "https://gophersports.com/watch/?Live=5965",
+  "publishDate": "2026-12-12T23:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:30:00.000Z",
+  "gameUid": "minnesota:23049",
+  "notificationSentAt": "2026-12-12T23:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8401-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Minnesota"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8718603964699,
+    "updatedAt": "2026-09-17T19:01:31.996Z",
+    "createdAt": "2026-09-17T19:01:31.996Z",
+    "hash": null,
+    "id": "a7041d3d-4f09-4cfd-af7e-0535f5833f85",
+    "contentUid": "minnesota:allaccess-Live-5965",
+    "parentContentUid": null,
+    "gameUid": "minnesota:23049",
+    "sourceUid": "oas-1469",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-12T23:30:00.000Z",
+    "expireDate": "2026-12-13T04:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T01:30:00.376Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:52:47.674Z",
+    "createdAt": "2021-05-26T16:09:26.199Z",
+    "hash": "5c4dac79392ff97bed123da526cdc72238e83eb6",
+    "sourceUid": "oas-1469",
+    "name": "University of Minnesota",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "minnesota",
+    "globalSchoolId": 72,
+    "mogoLiverampDivisionId": 260,
+    "homePage": "https://gophersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MINN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Minnesota-200.png"
+    },
+    "colors": {
+     "primaryBackground": "#612233",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:53:03.410Z",
+   "createdAt": "2026-06-18T19:10:42.826Z",
+   "hash": null,
+   "gameUid": "minnesota:23049",
+   "sourceUid": "oas-1469",
+   "sportGlobalShortname": "mhockey",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.gophersports.com/showcase?Live=5965",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.foxsports.com/live/btn",
+     "text": "Watch"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gophersports.com/news/2026/12/10/mens-hockey-gophers-close-2026-at-michigan-state-dec-11-12",
+     "text": "Gophers Close 2026 at Michigan State Dec. 11-12",
+     "image": {
+      "url": "https://admin.gophersports.com/images/2026/12/9/Pritchard_Tate_9882.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [
+     {
+      "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1469/content/minnesota:allaccess-Live-5964",
+      "text": "Varsity Network Audio"
+     }
+    ],
+    "livestats": {
+     "url": "https://gophersports.com/sidearmstats/mhockey/summary",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T00:00:00.000Z"
+   },
+   "location": {
+    "name": "East Lansing, MI",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "BTN",
+    "imageUrl": "https://admin.gophersports.com/images/2023/10/2/tv-btn-640-280_oWBiW.png"
+   },
+   "opponent": {
+    "globalId": 71,
+    "name": "Michigan State",
+    "logo": "https://gophersports.com/services/logo_handler.ashx?image_path=/images/logos/Michigan-State.png&thumb_prefix=rp_sched",
+    "location": "East Lansing, MI",
+    "mascot": "Spartans"
+   },
+   "school": {
+    "globalId": 72,
+    "name": "University of Minnesota",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Minnesota-200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9135630631366,
+  "updatedAt": "2026-12-13T01:31:12.806Z",
+  "createdAt": "2026-10-01T15:27:49.040Z",
+  "hash": null,
+  "contentUid": "stthomas:allaccess-Live-651",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "vs. Colorado College",
+  "description": null,
+  "canonicalUrl": "https://tommiesports.com/watch/?Live=651",
+  "publishDate": "2026-12-13T00:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T05:00:00.000Z",
+  "gameUid": "stthomas:9954",
+  "notificationSentAt": "2026-12-13T00:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF7802-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of St. Thomas"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9135630631366,
+    "updatedAt": "2026-10-01T15:27:49.047Z",
+    "createdAt": "2026-10-01T15:27:49.047Z",
+    "hash": null,
+    "id": "2c0d4315-7bf5-4f46-9f5b-821136bac6ca",
+    "contentUid": "stthomas:allaccess-Live-651",
+    "parentContentUid": null,
+    "gameUid": "stthomas:9954",
+    "sourceUid": "oas-1872",
+    "conferenceShortname": "the_summit",
+    "sportConferenceShortname": "national_c",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "expireDate": "2026-12-13T05:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T01:30:00.376Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:47:17.934Z",
+    "createdAt": "2021-05-26T16:08:28.553Z",
+    "hash": "93315e5587a27c7e5b74626972c54eddd323c869",
+    "sourceUid": "oas-1872",
+    "name": "University of St. Thomas",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "stthomas",
+    "globalSchoolId": 1118,
+    "mogoLiverampDivisionId": 249,
+    "homePage": "https://tommiesports.com",
+    "mmr": "learfield",
+    "adSiteCode": "STTHOMAS",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/the_summit/University_of-_St_Thomas.png"
+    },
+    "colors": {
+     "primaryBackground": "#510C76",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#510C76",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:47:49.092Z",
+   "createdAt": "2026-04-22T17:28:36.621Z",
+   "hash": null,
+   "gameUid": "stthomas:9954",
+   "sourceUid": "oas-1872",
+   "sportGlobalShortname": "mhockey",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.tommiesports.com/showcase?Live=651",
+     "text": null
+    },
+    "video": {
+     "url": "https://nchchockey.com/tv/subscriptions?returnTo=/",
+     "text": "NCHC.tv"
+    },
+    "history": {
+     "url": "https://admin.tommiesports.com/opponenthistory.aspx?sport=7&opp=5"
+    },
+    "pregame": {
+     "url": "https://admin.tommiesports.com/news/2026/12/10/mens-hockey-mens-hockey-hits-the-road-at-no-18-colorado-college",
+     "text": "Men\u2019s hockey hits the road at No. 18 Colorado College",
+     "image": {
+      "url": "https://admin.tommiesports.com/images/2026/12/10/INgemann_12.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://cctigers.com/sidearmstats/mhockey/summary",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T01:00:00.000Z"
+   },
+   "location": {
+    "name": "Colorado Springs, Colo.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 1271,
+    "name": "Colorado College",
+    "logo": "https://tommiesports.com/services/logo_handler.ashx?image_path=/images/logos/ColoradoCollege.png&thumb_prefix=rp_sched",
+    "location": "Colorado Springs, CO",
+    "mascot": "Tigers"
+   },
+   "school": {
+    "globalId": 1118,
+    "name": "University of St. Thomas",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/the_summit/University_of-_St_Thomas.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

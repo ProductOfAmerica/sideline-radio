@@ -1,0 +1,177 @@
+package app.sideline.radio.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.alarmsSet
+import app.sideline.radio.data.Car
+import app.sideline.radio.data.ListeningHistory
+import app.sideline.radio.data.Reset
+import app.sideline.radio.data.Settings
+import app.sideline.radio.reminders.Reminder
+import app.sideline.radio.reminders.ReminderStore
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import java.io.IOException
+import kotlin.time.Clock
+
+sealed interface SettingsPage {
+    /** The saved switches take a moment to read. Until then none is drawn, so none flips by itself. */
+    data object Reading : SettingsPage
+
+    data class Read(val liveScores: Boolean, val tipOffReminders: Boolean, val scheduledToday: Today) : SettingsPage
+}
+
+/** What "Scheduled today" shows. */
+sealed interface Today {
+    /** The reminders still to go off today, soonest first: none while reminders are switched off. */
+    data class Listed(val reminders: List<Reminder>) : Today
+
+    /** The phone's storage failed as the reminders' store was read at process start. */
+    data object Unreadable : Today
+}
+
+/** A store whose file could not be read and was reset, which the page tells of until the listener dismisses it. */
+enum class ResetStore { Settings, Reminders, Car }
+
+/** "Clear listening history", as the row stands. Frame 8 draws no confirmation, so a tap clears at once. */
+enum class HistoryRow {
+    Offered,
+    Clearing,
+    Cleared,
+
+    /** The phone's storage failed. A tap tries again. */
+    Failed,
+}
+
+internal enum class HistoryRowEvent {
+    Tapped,
+    Done,
+
+    /** The clearing threw: the phone's storage failed. */
+    Broke,
+}
+
+/** Every change to [HistoryRow]. A tap is passed on only while the row offers one (see [SettingsViewModel.clearHistory]). */
+internal fun HistoryRow.after(event: HistoryRowEvent): HistoryRow = when (this) {
+    HistoryRow.Offered, HistoryRow.Failed -> when (event) {
+        HistoryRowEvent.Tapped -> HistoryRow.Clearing
+        HistoryRowEvent.Done, HistoryRowEvent.Broke -> invalid(event)
+    }
+
+    HistoryRow.Clearing -> when (event) {
+        HistoryRowEvent.Done -> HistoryRow.Cleared
+        HistoryRowEvent.Broke -> HistoryRow.Failed
+        HistoryRowEvent.Tapped -> invalid(event)
+    }
+
+    HistoryRow.Cleared -> invalid(event)
+}
+
+class SettingsViewModel(
+    private val settings: Settings,
+    core: StateFlow<CoreState>,
+    private val history: ListeningHistory,
+    private val reminders: ReminderStore,
+    private val car: Car,
+) : ViewModel() {
+
+    private val _historyRow = MutableStateFlow(HistoryRow.Offered)
+    val historyRow: StateFlow<HistoryRow> = _historyRow.asStateFlow()
+
+    val state: StateFlow<SettingsPage> =
+        combine(settings.liveScores, settings.tipOffReminders, today(core)) { liveScores, tipOffReminders, today ->
+            // Switched off, nothing is posted, even while the alarms are still being cancelled.
+            SettingsPage.Read(liveScores, tipOffReminders, if (tipOffReminders) today else Today.Listed(emptyList()))
+        }
+            // Started again each time the page comes back on screen: a wait for the clock does not
+            // count the time the phone slept, so a page left open overnight would show yesterday's list.
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SettingsPage.Reading)
+
+    /** The stores the page tells of having been reset, in the order it shows them. */
+    val resets: StateFlow<List<ResetStore>> =
+        combine(ResetStore.entries.map { store -> resetOf(store).map { reset -> store.takeIfReset(reset) } }) { shown -> shown.filterNotNull() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
+
+    fun clearHistory() {
+        when (_historyRow.value) {
+            HistoryRow.Offered, HistoryRow.Failed -> Unit
+
+            // A second tap that reached the page before the row was drawn again without its button.
+            HistoryRow.Clearing, HistoryRow.Cleared -> return
+        }
+        _historyRow.update { it.after(HistoryRowEvent.Tapped) }
+        viewModelScope.launch {
+            val event = try {
+                history.clear()
+                HistoryRowEvent.Done
+            } catch (_: IOException) {
+                HistoryRowEvent.Broke
+            }
+            _historyRow.update { it.after(event) }
+        }
+    }
+
+    fun acknowledgeReset(store: ResetStore) {
+        viewModelScope.launch {
+            when (store) {
+                ResetStore.Settings -> settings.acknowledgeReset()
+                ResetStore.Reminders -> reminders.acknowledgeReset()
+                ResetStore.Car -> car.acknowledgeReset()
+            }
+        }
+    }
+
+    fun setLiveScores(on: Boolean) {
+        viewModelScope.launch { settings.setLiveScores(on) }
+    }
+
+    fun setTipOffReminders(on: Boolean) {
+        viewModelScope.launch { settings.setTipOffReminders(on) }
+    }
+
+    private fun resetOf(store: ResetStore): Flow<Reset> = when (store) {
+        ResetStore.Settings -> settings.reset
+        ResetStore.Reminders -> reminders.reset
+        ResetStore.Car -> car.reset
+    }
+}
+
+private fun ResetStore.takeIfReset(reset: Reset): ResetStore? = when (reset) {
+    Reset.None -> null
+    Reset.Unacknowledged -> this
+}
+
+private fun HistoryRow.invalid(event: HistoryRowEvent): Nothing = error("Clear listening history: $event is not valid while $this")
+
+/**
+ * [scheduledToday] each time the core's plan of the reminders changes, and again each time the clock alone changes it:
+ * nothing until what the plan is made from is read in.
+ */
+private fun today(core: StateFlow<CoreState>): Flow<Today> = channelFlow {
+    core.map { state -> state.reminders }.distinctUntilChanged().collectLatest { plan ->
+        // The reminders' store could not be read. The switches above still work.
+        if (plan.unreadable) return@collectLatest send(Today.Unreadable)
+        while (true) {
+            val now = Clock.System.now()
+            val scheduled = plan.alarmsSet(now) ?: return@collectLatest
+            val today = scheduledToday(scheduled, now, TimeZone.currentSystemDefault())
+            send(Today.Listed(today.reminders))
+            // By the wall clock, which delay does not follow, and past the millisecond toMillis cuts off.
+            while (Clock.System.now() < today.changesAt) delay((today.changesAt - Clock.System.now()).inWholeMilliseconds + 1)
+        }
+    }
+}

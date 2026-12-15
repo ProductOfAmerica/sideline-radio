@@ -1,0 +1,1345 @@
+[
+ {
+  "rank": 24.9271640870023,
+  "updatedAt": "2026-12-12T17:33:21.519Z",
+  "createdAt": "2026-10-09T23:45:55.369Z",
+  "hash": null,
+  "contentUid": "wisconsin:allaccess-Live-904",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Wisconsin vs. Villanova",
+  "description": null,
+  "canonicalUrl": "https://uwbadgers.com/watch/?Live=904",
+  "publishDate": "2026-12-12T16:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T22:00:00.000Z",
+  "gameUid": "wisconsin:17308",
+  "notificationSentAt": "2026-12-12T16:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8501-MP3"
+  },
+  "image": {
+   "url": "https://d1qwqe1acr1rnz.cloudfront.net/images/2026/1/28/UW-Hockey-Hour.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Wisconsin"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9271640870023,
+    "updatedAt": "2026-10-09T23:45:55.380Z",
+    "createdAt": "2026-10-09T23:45:55.380Z",
+    "hash": null,
+    "id": "bdbb2384-e0ed-42ed-9d84-e029c0267a37",
+    "contentUid": "wisconsin:allaccess-Live-904",
+    "parentContentUid": null,
+    "gameUid": "wisconsin:17308",
+    "sourceUid": "oas-1048",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T16:30:00.000Z",
+    "expireDate": "2026-12-12T22:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T17:30:00.285Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T17:33:20.572Z",
+    "createdAt": "2021-05-26T16:23:26.553Z",
+    "hash": "2b41d9caebed5770342aecc7c52e935bc65e518d",
+    "sourceUid": "oas-1048",
+    "name": "University of Wisconsin",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "wisconsin",
+    "globalSchoolId": 77,
+    "mogoLiverampDivisionId": 264,
+    "homePage": "https://uwbadgers.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "WISC",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Wisconsin.png"
+    },
+    "colors": {
+     "primaryBackground": "#A00000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T17:00:19.933Z",
+   "createdAt": "2026-08-03T17:12:34.738Z",
+   "hash": null,
+   "gameUid": "wisconsin:17308",
+   "sourceUid": "oas-1048",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1048/content/wisconsin:allaccess-Live-904",
+     "text": "Listen Live"
+    },
+    "video": {
+     "url": "https://www.foxsports.com/live/",
+     "text": "Watch Live"
+    },
+    "history": {
+     "url": "https://admin.uwbadgers.com/opponenthistory.aspx?sport=3&opp=251"
+    },
+    "pregame": {
+     "url": "https://admin.uwbadgers.com/news/2026/12/9/mens-basketball-five-things-to-know-wisconsin-set-to-face-villanova-for-second-consecutive-year",
+     "text": "Five Things to Know: UW set to face Villanova for second-straight year",
+     "image": {
+      "url": "https://admin.uwbadgers.com/images/2026/12/9/A7V00716.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.xfinitymobilearena.com/events/detail/hoops-showdown/"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=689964",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Philadelphia, PA",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "FOX",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 65,
+    "name": "Villanova ",
+    "logo": "https://uwbadgers.com/services/logo_handler.ashx?image_path=/images/logos/Villanova.png&thumb_prefix=rp_sched",
+    "location": "Villanova, PA",
+    "mascot": "Wildcats"
+   },
+   "school": {
+    "globalId": 77,
+    "name": "University of Wisconsin",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Wisconsin.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Philly Hoops Showdown"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9271640870023,
+  "updatedAt": "2026-12-12T16:55:33.145Z",
+  "createdAt": "2026-10-20T20:10:25.963Z",
+  "hash": null,
+  "contentUid": "ufl:allaccess-Live-6064",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Florida vs. Georgia Tech",
+  "description": null,
+  "canonicalUrl": "https://floridagators.com/watch/?Live=6064",
+  "publishDate": "2026-12-12T16:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T21:30:00.000Z",
+  "gameUid": "ufl:28108",
+  "notificationSentAt": "2026-12-12T16:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM3601-MP3"
+  },
+  "image": {
+   "url": "https://d2b5htfb6s9xp9.cloudfront.net/images/2021/4/8/Gators_Waveform.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Florida"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9271640870023,
+    "updatedAt": "2026-10-20T20:10:26.045Z",
+    "createdAt": "2026-10-20T20:10:26.045Z",
+    "hash": null,
+    "id": "16f05192-daf9-4854-a9be-2f143b5c8b0d",
+    "contentUid": "ufl:allaccess-Live-6064",
+    "parentContentUid": null,
+    "gameUid": "ufl:28108",
+    "sourceUid": "oas-1124",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T16:30:00.000Z",
+    "expireDate": "2026-12-12T21:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T17:30:00.285Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T17:22:50.307Z",
+    "createdAt": "2021-05-26T16:09:24.282Z",
+    "hash": "5f5f6f0cb6335206517f9c0a51bd75e78f7fdd62",
+    "sourceUid": "oas-1124",
+    "name": "University of Florida",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "ufl",
+    "globalSchoolId": 172,
+    "mogoLiverampDivisionId": 766,
+    "homePage": "https://floridagators.com",
+    "mmr": "img",
+    "adSiteCode": "UF",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Florida.png"
+    },
+    "colors": {
+     "primaryBackground": "#003087",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#003087",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T17:22:56.912Z",
+   "createdAt": "2026-07-27T15:26:25.678Z",
+   "hash": null,
+   "gameUid": "ufl:28108",
+   "sourceUid": "oas-1124",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.floridagators.com/showcase?Live=6064",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/bbde3513-767c-4074-af24-7a6b6e5363d1",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.floridagators.com/news/2026/12/11/mens-basketball-florida-vs-georgia-tech-stuff-dec-12",
+     "text": "No. 9 Florida vs Georgia Tech (Saturday, noon)",
+     "image": {
+      "url": "https://admin.floridagators.com/images/2026/10/16/PreGameStuff_CH_Denzel_Aberdeen.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/22006506BA033998?utm_source=WEB&utm_medium=SCHED&utm_campaign=MBK-SINGLE&camefrom=CFC_GATORS_WEB_SCHED_MBK-SINGLE"
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.floridagators.com/documents/2026/12/10/2026.12.12_GeorgiaTech.pdf",
+      "text": "2026.12.12_GeorgiaTech.pdf"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=690010",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Orlando, FL",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPNU",
+    "imageUrl": "https://admin.floridagators.com/images/2024/5/2/ESPNU_PueE6.png"
+   },
+   "opponent": {
+    "globalId": 2292,
+    "name": "Georgia Tech",
+    "logo": "https://floridagators.com/services/logo_handler.ashx?image_path=/images/logos/GT_WBG_200x200.png&thumb_prefix=rp_sched",
+    "location": "Atlanta, Ga.",
+    "mascot": "Yellow Jackets"
+   },
+   "school": {
+    "globalId": 172,
+    "name": "University of Florida",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Florida.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Hall of Fame Series"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9661268018866,
+  "updatedAt": "2026-12-12T16:56:34.024Z",
+  "createdAt": "2026-12-04T19:03:05.699Z",
+  "hash": null,
+  "contentUid": "princeton:allaccess-Live-271",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Princeton vs LIU",
+  "description": null,
+  "canonicalUrl": "https://goprincetontigers.com/watch/?Live=271",
+  "publishDate": "2026-12-12T17:40:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T22:00:00.000Z",
+  "gameUid": "princeton:21882",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM6301-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Princeton University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9661268018866,
+    "updatedAt": "2026-12-04T19:03:05.751Z",
+    "createdAt": "2026-12-04T19:03:05.751Z",
+    "hash": null,
+    "id": "9b1c0db6-5eab-4a50-8d43-7debd79aed1b",
+    "contentUid": "princeton:allaccess-Live-271",
+    "parentContentUid": null,
+    "gameUid": "princeton:21882",
+    "sourceUid": "oas-1179",
+    "conferenceShortname": "ivy_league",
+    "sportConferenceShortname": "ivy_league",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T17:40:00.000Z",
+    "expireDate": "2026-12-12T22:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T17:30:00.285Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T17:03:10.465Z",
+    "createdAt": "2021-05-26T17:40:19.797Z",
+    "hash": "b016bf44d83e8957700abf93dd3a76f5dab3d34f",
+    "sourceUid": "oas-1179",
+    "name": "Princeton University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "princeton",
+    "globalSchoolId": 167,
+    "mogoLiverampDivisionId": 735,
+    "homePage": "https://goprincetontigers.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "PRINCE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/ivy_league/Princeton_Tigers.png"
+    },
+    "colors": {
+     "primaryBackground": "#ff6000",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T17:03:29.367Z",
+   "createdAt": "2026-09-15T14:48:40.378Z",
+   "hash": null,
+   "gameUid": "princeton:21882",
+   "sourceUid": "oas-1179",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1179/content/princeton:allaccess-Live-271",
+     "text": null
+    },
+    "video": {
+     "url": "https://necfrontrow.com/watch.html?e=a9997430-0610-442f-85e7-8de5fdbdd76f",
+     "text": "NEC Front Row"
+    },
+    "history": {
+     "url": "https://admin.goprincetontigers.com/opponenthistory.aspx?sport=8&opp=1461"
+    },
+    "pregame": {
+     "url": "https://admin.goprincetontigers.com/news/2026/12/11/mens-basketball-heads-to-liu-saturday",
+     "text": "Men's Basketball Heads to LIU Saturday",
+     "image": {
+      "url": "https://admin.goprincetontigers.com/images/2026/12/11/YSH_1264.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://athletictickets.liu.edu/Guest.aspx?e=427"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.liuathletics.com/sidearmstats/mbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T18:00:00.000Z"
+   },
+   "location": {
+    "name": "Brooklyn, N.Y.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 3370,
+    "name": "LIU",
+    "logo": "https://goprincetontigers.com/services/logo_handler.ashx?image_path=/images/logos/LIU-Sharks.png&thumb_prefix=rp_sched",
+    "location": "Brooklyn, NY",
+    "mascot": "Sharks"
+   },
+   "school": {
+    "globalId": 167,
+    "name": "Princeton University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/ivy_league/Princeton_Tigers.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9314345796644,
+  "updatedAt": "2026-12-12T17:11:26.411Z",
+  "createdAt": "2026-10-15T20:43:49.769Z",
+  "hash": null,
+  "contentUid": "okstate:allaccess-Live-6922",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma State vs. Oklahoma",
+  "description": null,
+  "canonicalUrl": "https://okstate.com/watch/?Live=6922",
+  "publishDate": "2026-12-12T18:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T00:00:00.000Z",
+  "gameUid": "okstate:17606",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM9101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Oklahoma State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9314345796644,
+    "updatedAt": "2026-10-15T20:43:49.780Z",
+    "createdAt": "2026-10-15T20:43:49.780Z",
+    "hash": null,
+    "id": "12f1ad60-871c-46e0-920a-d126bd6a85ef",
+    "contentUid": "okstate:allaccess-Live-6922",
+    "parentContentUid": null,
+    "gameUid": "okstate:17606",
+    "sourceUid": "oas-1024",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T18:30:00.000Z",
+    "expireDate": "2026-12-13T00:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T17:30:00.285Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T17:11:24.135Z",
+    "createdAt": "2021-05-26T16:23:52.336Z",
+    "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+    "sourceUid": "oas-1024",
+    "name": "Oklahoma State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "okstate",
+    "globalSchoolId": 86,
+    "mogoLiverampDivisionId": 274,
+    "homePage": "https://okstate.com",
+    "mmr": "learfield",
+    "adSiteCode": "OKST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+    },
+    "colors": {
+     "primaryBackground": "#FE5C00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T17:10:42.164Z",
+   "createdAt": "2026-08-14T15:19:19.578Z",
+   "hash": null,
+   "gameUid": "okstate:17606",
+   "sourceUid": "oas-1024",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "Bedlam Basketball Doubleheader -- WBB at 11 a.m.",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1024/content/okstate:allaccess-Live-6922",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.okstate.com/opponenthistory.aspx?sport=5&opp=3"
+    },
+    "pregame": {
+     "url": "https://admin.okstate.com/news/2026/12/10/cowboy-basketball-cowboys-carry-five-game-winning-streak-into-bedlam",
+     "text": "Cowboys carry five-game winning streak into Bedlam",
+     "image": {
+      "url": "https://admin.okstate.com/images/2025/10/9/211219_mbb_paycom_16x9.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/0C0064F890E56F27"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=682553&vislive=okst",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T19:30:00.000Z"
+   },
+   "location": {
+    "name": "Oklahoma City, OK / Paycom Center",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN2",
+    "imageUrl": "https://admin.okstate.com/images/2020/9/16/tv_espn2.png"
+   },
+   "opponent": {
+    "globalId": 85,
+    "name": "Oklahoma",
+    "logo": "https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/Oklahoma_site_logo.png&thumb_prefix=rp_sched",
+    "location": "Norman, OK",
+    "mascot": "Sooners"
+   },
+   "school": {
+    "globalId": 86,
+    "name": "Oklahoma State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.9314345796644,
+    "updatedAt": "2026-12-12T17:11:26.411Z",
+    "createdAt": "2026-10-15T20:43:49.769Z",
+    "hash": null,
+    "contentUid": "okstate:allaccess-Live-6922",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma State vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://okstate.com/watch/?Live=6922",
+    "publishDate": "2026-12-12T18:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T00:00:00.000Z",
+    "gameUid": "okstate:17606",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9101-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Oklahoma State"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9314345796644,
+      "updatedAt": "2026-10-15T20:43:49.780Z",
+      "createdAt": "2026-10-15T20:43:49.780Z",
+      "hash": null,
+      "id": "12f1ad60-871c-46e0-920a-d126bd6a85ef",
+      "contentUid": "okstate:allaccess-Live-6922",
+      "parentContentUid": null,
+      "gameUid": "okstate:17606",
+      "sourceUid": "oas-1024",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T18:30:00.000Z",
+      "expireDate": "2026-12-13T00:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T17:30:00.285Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T17:11:24.135Z",
+      "createdAt": "2021-05-26T16:23:52.336Z",
+      "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+      "sourceUid": "oas-1024",
+      "name": "Oklahoma State",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "okstate",
+      "globalSchoolId": 86,
+      "mogoLiverampDivisionId": 274,
+      "homePage": "https://okstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "OKST",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+      },
+      "colors": {
+       "primaryBackground": "#FE5C00",
+       "primaryText": "#000000",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.910619246331,
+    "updatedAt": "2026-12-12T17:32:59.083Z",
+    "createdAt": "2026-10-10T15:53:21.163Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2585",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Oklahoma State",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2585",
+    "publishDate": "2026-12-12T19:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T00:30:00.000Z",
+    "gameUid": "oklahoma:15850",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9001-MP3"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_MBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.910619246331,
+      "updatedAt": "2026-10-10T15:53:21.189Z",
+      "createdAt": "2026-10-10T15:53:21.189Z",
+      "hash": null,
+      "id": "23b10e27-667f-449a-911c-0a06b68596e5",
+      "contentUid": "oklahoma:allaccess-Live-2585",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15850",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T19:00:00.000Z",
+      "expireDate": "2026-12-13T00:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T17:35:35.860Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.910619246331,
+  "updatedAt": "2026-12-12T17:32:59.083Z",
+  "createdAt": "2026-10-10T15:53:21.163Z",
+  "hash": null,
+  "contentUid": "oklahoma:allaccess-Live-2585",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma vs. Oklahoma State",
+  "description": null,
+  "canonicalUrl": "https://soonersports.com/watch/?Live=2585",
+  "publishDate": "2026-12-12T19:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T00:30:00.000Z",
+  "gameUid": "oklahoma:15850",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM9001-MP3"
+  },
+  "image": {
+   "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_MBB_Audio_Broadcast.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Oklahoma"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.910619246331,
+    "updatedAt": "2026-10-10T15:53:21.189Z",
+    "createdAt": "2026-10-10T15:53:21.189Z",
+    "hash": null,
+    "id": "23b10e27-667f-449a-911c-0a06b68596e5",
+    "contentUid": "oklahoma:allaccess-Live-2585",
+    "parentContentUid": null,
+    "gameUid": "oklahoma:15850",
+    "sourceUid": "oas-1680",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T19:00:00.000Z",
+    "expireDate": "2026-12-13T00:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T17:30:00.285Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T17:35:35.860Z",
+    "createdAt": "2021-05-26T17:22:01.807Z",
+    "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+    "sourceUid": "oas-1680",
+    "name": "University of Oklahoma",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "oklahoma",
+    "globalSchoolId": 85,
+    "mogoLiverampDivisionId": 294,
+    "homePage": "https://soonersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "OKL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#880000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T17:35:48.632Z",
+   "createdAt": "2026-07-24T19:13:43.419Z",
+   "hash": null,
+   "gameUid": "oklahoma:15850",
+   "sourceUid": "oas-1680",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1680/content/oklahoma:allaccess-Live-2585",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.soonersports.com/news/2026/12/10/mens-basketball-sooners-look-to-extend-bedlam-win-streak-saturday-at-paycom-center",
+     "text": "Sooners Look to Extend Bedlam Win Streak Saturday at Paycom Center",
+     "image": {
+      "url": "https://admin.soonersports.com/images/2026/12/9/20261207_MBB_Game_AlabamaState_SS_OUG05445.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/0C0064F890E56F27?did=ousth"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statbroadcast.php?t=1&gid=okla",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T19:30:00.000Z"
+   },
+   "location": {
+    "name": "Oklahoma City, Okla.",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": "Paycom Center"
+   },
+   "tv": {
+    "name": "ESPN2",
+    "imageUrl": "https://admin.soonersports.com/images/2019/9/30/schedule_espn2.png"
+   },
+   "opponent": {
+    "globalId": 86,
+    "name": "Oklahoma State",
+    "logo": "https://soonersports.com/services/logo_handler.ashx?image_path=/images/logos/ok-state.png&thumb_prefix=rp_sched",
+    "location": "Stillwater, OK",
+    "mascot": "Cowboys"
+   },
+   "school": {
+    "globalId": 85,
+    "name": "University of Oklahoma",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.910619246331,
+    "updatedAt": "2026-12-12T17:32:59.083Z",
+    "createdAt": "2026-10-10T15:53:21.163Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2585",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Oklahoma State",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2585",
+    "publishDate": "2026-12-12T19:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T00:30:00.000Z",
+    "gameUid": "oklahoma:15850",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9001-MP3"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_MBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.910619246331,
+      "updatedAt": "2026-10-10T15:53:21.189Z",
+      "createdAt": "2026-10-10T15:53:21.189Z",
+      "hash": null,
+      "id": "23b10e27-667f-449a-911c-0a06b68596e5",
+      "contentUid": "oklahoma:allaccess-Live-2585",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15850",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T19:00:00.000Z",
+      "expireDate": "2026-12-13T00:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T17:30:00.285Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T17:35:35.860Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.9314345796644,
+    "updatedAt": "2026-12-12T17:11:26.411Z",
+    "createdAt": "2026-10-15T20:43:49.769Z",
+    "hash": null,
+    "contentUid": "okstate:allaccess-Live-6922",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma State vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://okstate.com/watch/?Live=6922",
+    "publishDate": "2026-12-12T18:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T00:00:00.000Z",
+    "gameUid": "okstate:17606",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9101-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Oklahoma State"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9314345796644,
+      "updatedAt": "2026-10-15T20:43:49.780Z",
+      "createdAt": "2026-10-15T20:43:49.780Z",
+      "hash": null,
+      "id": "12f1ad60-871c-46e0-920a-d126bd6a85ef",
+      "contentUid": "okstate:allaccess-Live-6922",
+      "parentContentUid": null,
+      "gameUid": "okstate:17606",
+      "sourceUid": "oas-1024",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T18:30:00.000Z",
+      "expireDate": "2026-12-13T00:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T17:11:24.135Z",
+      "createdAt": "2021-05-26T16:23:52.336Z",
+      "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+      "sourceUid": "oas-1024",
+      "name": "Oklahoma State",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "okstate",
+      "globalSchoolId": 86,
+      "mogoLiverampDivisionId": 274,
+      "homePage": "https://okstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "OKST",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+      },
+      "colors": {
+       "primaryBackground": "#FE5C00",
+       "primaryText": "#000000",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

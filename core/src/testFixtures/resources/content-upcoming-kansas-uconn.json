@@ -1,0 +1,760 @@
+[
+ {
+  "rank": 18.0913733590625,
+  "updatedAt": "2026-12-06T03:30:59.573Z",
+  "createdAt": "2026-10-15T19:25:22.065Z",
+  "hash": null,
+  "contentUid": "ukansas:allaccess-Live-543",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Kansas @ UConn",
+  "description": null,
+  "canonicalUrl": "https://kuathletics.com/watch/?Live=543",
+  "publishDate": "2026-12-13T00:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T05:00:00.000Z",
+  "gameUid": "ukansas:20637",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM0101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Kansas"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.0913733590625,
+    "updatedAt": "2026-10-15T19:25:22.074Z",
+    "createdAt": "2026-10-15T19:25:22.074Z",
+    "hash": null,
+    "id": "6fadfe86-a868-43af-9893-ea5a09ffabcc",
+    "contentUid": "ukansas:allaccess-Live-543",
+    "parentContentUid": null,
+    "gameUid": "ukansas:20637",
+    "sourceUid": "oas-2566",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "expireDate": "2026-12-13T05:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:30:58.653Z",
+    "createdAt": "2024-07-01T17:48:58.293Z",
+    "hash": null,
+    "sourceUid": "oas-2566",
+    "name": "University of Kansas",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "ukansas",
+    "globalSchoolId": 81,
+    "mogoLiverampDivisionId": 767,
+    "homePage": "https://kuathletics.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "KANS",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+    },
+    "colors": {
+     "primaryBackground": "#0051BA",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#0051BA",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:21:35.196Z",
+   "createdAt": "2026-06-02T21:25:06.315Z",
+   "hash": null,
+   "gameUid": "ukansas:20637",
+   "sourceUid": "oas-2566",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://kuathletics.leanplayer.com/",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.kuathletics.com/opponenthistory.aspx?sport=4&opp=2955"
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=680218&vislive=kan",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T01:00:00.000Z"
+   },
+   "location": {
+    "name": "Storrs, Conn.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": "M&T Bank Center at Harry A. Gampel Pavilion"
+   },
+   "tv": {
+    "name": "FOX",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 54,
+    "name": "UConn",
+    "logo": "https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/Husky_.png&thumb_prefix=rp_sched",
+    "location": "Storrs, CT",
+    "mascot": "Huskies"
+   },
+   "school": {
+    "globalId": 81,
+    "name": "University of Kansas",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 18.0913733590625,
+    "updatedAt": "2026-12-06T03:30:59.573Z",
+    "createdAt": "2026-10-15T19:25:22.065Z",
+    "hash": null,
+    "contentUid": "ukansas:allaccess-Live-543",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Kansas @ UConn",
+    "description": null,
+    "canonicalUrl": "https://kuathletics.com/watch/?Live=543",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T05:00:00.000Z",
+    "gameUid": "ukansas:20637",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM0101-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Kansas"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.0913733590625,
+      "updatedAt": "2026-10-15T19:25:22.074Z",
+      "createdAt": "2026-10-15T19:25:22.074Z",
+      "hash": null,
+      "id": "6fadfe86-a868-43af-9893-ea5a09ffabcc",
+      "contentUid": "ukansas:allaccess-Live-543",
+      "parentContentUid": null,
+      "gameUid": "ukansas:20637",
+      "sourceUid": "oas-2566",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-13T00:30:00.000Z",
+      "expireDate": "2026-12-13T05:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.443Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:30:58.653Z",
+      "createdAt": "2024-07-01T17:48:58.293Z",
+      "hash": null,
+      "sourceUid": "oas-2566",
+      "name": "University of Kansas",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "ukansas",
+      "globalSchoolId": 81,
+      "mogoLiverampDivisionId": 767,
+      "homePage": "https://kuathletics.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "KANS",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+      },
+      "colors": {
+       "primaryBackground": "#0051BA",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#0051BA",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.0913733590625,
+    "updatedAt": "2026-12-06T03:04:33.202Z",
+    "createdAt": "2026-10-23T20:25:47.307Z",
+    "hash": null,
+    "contentUid": "uconn:allaccess-Live-7504",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "UCONN vs. Kansas",
+    "description": null,
+    "canonicalUrl": "https://uconnhuskies.com/watch/?Live=7504",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T06:00:00.000Z",
+    "gameUid": "uconn:25599",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM3401-MP3"
+    },
+    "image": {
+     "url": "https://admin.uconnhuskies.com/images/2025/3/21/Varsity_UConn.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Connecticut"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.0913733590625,
+      "updatedAt": "2026-10-23T20:25:47.320Z",
+      "createdAt": "2026-10-23T20:25:47.320Z",
+      "hash": null,
+      "id": "cdfc2976-595c-4213-ab5d-389a5b86c5ff",
+      "contentUid": "uconn:allaccess-Live-7504",
+      "parentContentUid": null,
+      "gameUid": "uconn:25599",
+      "sourceUid": "oas-1502",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-13T00:30:00.000Z",
+      "expireDate": "2026-12-13T06:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:08:46.920Z",
+      "createdAt": "2021-05-26T16:16:46.828Z",
+      "hash": "d872002baa5edbe778369224013970043b64be6a",
+      "sourceUid": "oas-1502",
+      "name": "University of Connecticut",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "uconn",
+      "globalSchoolId": 54,
+      "mogoLiverampDivisionId": 755,
+      "homePage": "https://uconnhuskies.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "CONN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png"
+      },
+      "colors": {
+       "primaryBackground": "#0C2340",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#0C2340",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 18.0913733590625,
+  "updatedAt": "2026-12-06T03:04:33.202Z",
+  "createdAt": "2026-10-23T20:25:47.307Z",
+  "hash": null,
+  "contentUid": "uconn:allaccess-Live-7504",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "UCONN vs. Kansas",
+  "description": null,
+  "canonicalUrl": "https://uconnhuskies.com/watch/?Live=7504",
+  "publishDate": "2026-12-13T00:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T06:00:00.000Z",
+  "gameUid": "uconn:25599",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM3401-MP3"
+  },
+  "image": {
+   "url": "https://admin.uconnhuskies.com/images/2025/3/21/Varsity_UConn.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Connecticut"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.0913733590625,
+    "updatedAt": "2026-10-23T20:25:47.320Z",
+    "createdAt": "2026-10-23T20:25:47.320Z",
+    "hash": null,
+    "id": "cdfc2976-595c-4213-ab5d-389a5b86c5ff",
+    "contentUid": "uconn:allaccess-Live-7504",
+    "parentContentUid": null,
+    "gameUid": "uconn:25599",
+    "sourceUid": "oas-1502",
+    "conferenceShortname": "big_east",
+    "sportConferenceShortname": "big_east",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "expireDate": "2026-12-13T06:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:08:46.920Z",
+    "createdAt": "2021-05-26T16:16:46.828Z",
+    "hash": "d872002baa5edbe778369224013970043b64be6a",
+    "sourceUid": "oas-1502",
+    "name": "University of Connecticut",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uconn",
+    "globalSchoolId": 54,
+    "mogoLiverampDivisionId": 755,
+    "homePage": "https://uconnhuskies.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "CONN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png"
+    },
+    "colors": {
+     "primaryBackground": "#0C2340",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#0C2340",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:08:59.211Z",
+   "createdAt": "2026-06-08T20:41:28.857Z",
+   "hash": null,
+   "gameUid": "uconn:25599",
+   "sourceUid": "oas-1502",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "Bleed Blue T-Shirt Giveaway",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1502/content/uconn:allaccess-Live-7504",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "program": null,
+    "tickets": {
+     "url": "https://uconnhuskies.evenue.net/event/BB26/MB04"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=680218",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T01:00:00.000Z"
+   },
+   "location": {
+    "name": "Storrs, Conn.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "M&T Bank Center at Harry A. Gampel Pavilion"
+   },
+   "tv": {
+    "name": "FOX",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 81,
+    "name": "Kansas",
+    "logo": "https://uconnhuskies.com/services/logo_handler.ashx?image_path=/images/logos/jhwk4C_RF_OL (3).png&thumb_prefix=rp_sched",
+    "location": "Lawrence, KS",
+    "mascot": "Jayhawks"
+   },
+   "school": {
+    "globalId": 54,
+    "name": "University of Connecticut",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 18.0913733590625,
+    "updatedAt": "2026-12-06T03:04:33.202Z",
+    "createdAt": "2026-10-23T20:25:47.307Z",
+    "hash": null,
+    "contentUid": "uconn:allaccess-Live-7504",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "UCONN vs. Kansas",
+    "description": null,
+    "canonicalUrl": "https://uconnhuskies.com/watch/?Live=7504",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T06:00:00.000Z",
+    "gameUid": "uconn:25599",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM3401-MP3"
+    },
+    "image": {
+     "url": "https://admin.uconnhuskies.com/images/2025/3/21/Varsity_UConn.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Connecticut"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.0913733590625,
+      "updatedAt": "2026-10-23T20:25:47.320Z",
+      "createdAt": "2026-10-23T20:25:47.320Z",
+      "hash": null,
+      "id": "cdfc2976-595c-4213-ab5d-389a5b86c5ff",
+      "contentUid": "uconn:allaccess-Live-7504",
+      "parentContentUid": null,
+      "gameUid": "uconn:25599",
+      "sourceUid": "oas-1502",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-13T00:30:00.000Z",
+      "expireDate": "2026-12-13T06:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.443Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:08:46.920Z",
+      "createdAt": "2021-05-26T16:16:46.828Z",
+      "hash": "d872002baa5edbe778369224013970043b64be6a",
+      "sourceUid": "oas-1502",
+      "name": "University of Connecticut",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "uconn",
+      "globalSchoolId": 54,
+      "mogoLiverampDivisionId": 755,
+      "homePage": "https://uconnhuskies.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "CONN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png"
+      },
+      "colors": {
+       "primaryBackground": "#0C2340",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#0C2340",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.0913733590625,
+    "updatedAt": "2026-12-06T03:30:59.573Z",
+    "createdAt": "2026-10-15T19:25:22.065Z",
+    "hash": null,
+    "contentUid": "ukansas:allaccess-Live-543",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Kansas @ UConn",
+    "description": null,
+    "canonicalUrl": "https://kuathletics.com/watch/?Live=543",
+    "publishDate": "2026-12-13T00:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T05:00:00.000Z",
+    "gameUid": "ukansas:20637",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM0101-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Kansas"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.0913733590625,
+      "updatedAt": "2026-10-15T19:25:22.074Z",
+      "createdAt": "2026-10-15T19:25:22.074Z",
+      "hash": null,
+      "id": "6fadfe86-a868-43af-9893-ea5a09ffabcc",
+      "contentUid": "ukansas:allaccess-Live-543",
+      "parentContentUid": null,
+      "gameUid": "ukansas:20637",
+      "sourceUid": "oas-2566",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-13T00:30:00.000Z",
+      "expireDate": "2026-12-13T05:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:30:58.653Z",
+      "createdAt": "2024-07-01T17:48:58.293Z",
+      "hash": null,
+      "sourceUid": "oas-2566",
+      "name": "University of Kansas",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "ukansas",
+      "globalSchoolId": 81,
+      "mogoLiverampDivisionId": 767,
+      "homePage": "https://kuathletics.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "KANS",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+      },
+      "colors": {
+       "primaryBackground": "#0051BA",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#0051BA",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

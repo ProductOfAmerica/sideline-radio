@@ -1,0 +1,1630 @@
+[
+ {
+  "rank": 24.7563485085107,
+  "updatedAt": "2026-12-06T02:47:08.164Z",
+  "createdAt": "2026-12-05T22:50:28.513Z",
+  "hash": null,
+  "contentUid": "utrockets:allaccess-Archive-10330",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Toledo vs. Buffalo - MAC Championship",
+  "description": null,
+  "canonicalUrl": "https://utrockets.com/watch/?Archive=10330",
+  "publishDate": "2026-12-05T22:32:25.277Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "utrockets:24884",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/BSzrggSZ.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/BSzrggSZ.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Toledo"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7632922071334,
+    "updatedAt": "2026-12-05T22:50:28.541Z",
+    "createdAt": "2026-12-05T22:50:28.541Z",
+    "hash": null,
+    "id": "425d94e6-d43f-43c6-802b-12971836bc8a",
+    "contentUid": "utrockets:allaccess-Archive-10330",
+    "parentContentUid": null,
+    "gameUid": "utrockets:24884",
+    "sourceUid": "oas-1041",
+    "conferenceShortname": "mid-americ",
+    "sportConferenceShortname": "mid-americ",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T22:32:25.277Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:01:06.058Z",
+    "createdAt": "2021-05-26T18:19:35.463Z",
+    "hash": "01186471b6ae10582ac1f143964a6fd2a4fe9ad3",
+    "sourceUid": "oas-1041",
+    "name": "University of Toledo",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utrockets",
+    "globalSchoolId": 212,
+    "mogoLiverampDivisionId": 285,
+    "homePage": "https://utrockets.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "TOL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#0B2240",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#0B2240",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:01:18.522Z",
+   "createdAt": "2026-11-27T20:51:05.749Z",
+   "hash": null,
+   "gameUid": "utrockets:24884",
+   "sourceUid": "oas-1041",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1041/content/utrockets:allaccess-Live-1294",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/503ca0b4-81d5-41e5-8fe2-35e78784d168",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.utrockets.com/opponenthistory.aspx?sport=2&opp=295"
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://utrockets.evenue.net/events/FB-CHAMP"
+    },
+    "boxscore": {
+     "url": "https://utrockets.com/boxscore.aspx?id=24884",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.utrockets.com/news/2026/12/5/football-champions-rockets-strike-late-to-take-mac-title-over-buffalo-17-16",
+     "text": "Champions! Rockets Strike Late to Take MAC Title over Buffalo, 17-16",
+     "image": {
+      "url": "https://admin.utrockets.com/images/2026/12/5/361A7282.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://getsomemaction.com/sidearmstats/football/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Detroit, Mich.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "Ford Field"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.utrockets.com/images/2025/8/26/ESPN_Crop_1.png"
+   },
+   "opponent": {
+    "globalId": 204,
+    "name": "Buffalo",
+    "logo": "https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/BuffaloLogo2019.png&thumb_prefix=rp_sched",
+    "location": "Buffalo, NY",
+    "mascot": "Bulls"
+   },
+   "school": {
+    "globalId": 212,
+    "name": "University of Toledo",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "17",
+    "opponentScore": "16",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "Mid-American Conference Championship Game"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7563415928185,
+  "updatedAt": "2026-12-06T02:46:33.345Z",
+  "createdAt": "2026-12-05T22:38:10.307Z",
+  "hash": null,
+  "contentUid": "iub:allaccess-Archive-18505",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Indiana @ Northwestern",
+  "description": null,
+  "canonicalUrl": "https://iuhoosiers.com/watch/?Archive=18505",
+  "publishDate": "2026-12-05T22:32:24.680Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "iub:28837",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/RLEzz1cl.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/RLEzz1cl.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Indiana University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7632852914412,
+    "updatedAt": "2026-12-05T22:38:10.323Z",
+    "createdAt": "2026-12-05T22:38:10.323Z",
+    "hash": null,
+    "id": "7a25c758-943f-469f-ad4e-704a3208d8fb",
+    "contentUid": "iub:allaccess-Archive-18505",
+    "parentContentUid": null,
+    "gameUid": "iub:28837",
+    "sourceUid": "oas-1026",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T22:32:24.680Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.446Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:20:29.662Z",
+    "createdAt": "2021-05-26T21:01:46.691Z",
+    "hash": "a01ce910e2d243b8498c36d931a767d824b1c57c",
+    "sourceUid": "oas-1026",
+    "name": "Indiana University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "iub",
+    "globalSchoolId": 68,
+    "mogoLiverampDivisionId": 178,
+    "homePage": "https://iuhoosiers.com",
+    "mmr": "learfield",
+    "adSiteCode": "INDIANA",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Indiana-University.png"
+    },
+    "colors": {
+     "primaryBackground": "#990000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#990000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:20:50.938Z",
+   "createdAt": "2026-09-16T21:56:01.515Z",
+   "hash": null,
+   "gameUid": "iub:28837",
+   "sourceUid": "oas-1026",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1026/content/iub:allaccess-Live-5227",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.foxsports.com/live/btn",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.iuhoosiers.com/opponenthistory.aspx?sport=13&opp=12"
+    },
+    "pregame": {
+     "url": "https://admin.iuhoosiers.com/news/2026/12/4/womens-basketball-hoosiers-open-big-ten-play-at-northwestern-on-saturday",
+     "text": "Hoosiers Open Big Ten Play At Northwestern On Saturday",
+     "image": {
+      "url": "https://admin.iuhoosiers.com/images/2026/12/3/Willie_Kenzie.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://iuhoosiers.com/boxscore.aspx?id=28837",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.iuhoosiers.com/news/2026/12/5/womens-basketball-hoosiers-set-back-at-northwestern",
+     "text": "Hoosiers Set Back At Northwestern",
+     "image": {
+      "url": "https://admin.iuhoosiers.com/images/2026/12/5/Addy.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.iuhoosiers.com/documents/2026/12/5/IND11_-_at_Northwestern.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=694163",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Evanston, Ill.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "BTN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 73,
+    "name": "Northwestern",
+    "logo": "https://iuhoosiers.com/services/logo_handler.ashx?image_path=/images/logos/Northwestern_university.png&thumb_prefix=rp_sched",
+    "location": "Evanston, IL",
+    "mascot": "Wildcats"
+   },
+   "school": {
+    "globalId": 68,
+    "name": "Indiana University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Indiana-University.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "79",
+    "opponentScore": "90",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7563022880552,
+  "updatedAt": "2026-12-06T03:19:13.716Z",
+  "createdAt": "2026-12-05T22:54:17.984Z",
+  "hash": null,
+  "contentUid": "uwmilwaukee:allaccess-Archive-173",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Men's Basketball vs. Northern Illinois",
+  "description": null,
+  "canonicalUrl": "https://mkepanthers.com/watch/?Archive=173",
+  "publishDate": "2026-12-05T22:32:21.287Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "uwmilwaukee:19184",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Xjsrdttl.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Xjsrdttl.m3u8"
+  },
+  "image": {
+   "url": "https://mkepanthers.com/images/2026/10/22/Broadcast_Slate_copy.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Milwaukee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7632459866779,
+    "updatedAt": "2026-12-05T22:54:18.003Z",
+    "createdAt": "2026-12-05T22:54:18.003Z",
+    "hash": null,
+    "id": "d821595e-2726-4fe4-8ad1-627c33e8168d",
+    "contentUid": "uwmilwaukee:allaccess-Archive-173",
+    "parentContentUid": null,
+    "gameUid": "uwmilwaukee:19184",
+    "sourceUid": "oas-970",
+    "conferenceShortname": "horizon_le",
+    "sportConferenceShortname": "horizon_le",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T22:32:21.287Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:31:15.382Z",
+    "createdAt": "2021-05-26T19:22:27.924Z",
+    "hash": "082c41c04e0650963601484293a4453c2911dab8",
+    "sourceUid": "oas-970",
+    "name": "Milwaukee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uwmilwaukee",
+    "globalSchoolId": 149,
+    "mogoLiverampDivisionId": 490,
+    "homePage": "https://mkepanthers.com",
+    "mmr": "learfield",
+    "adSiteCode": "UWM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png"
+    },
+    "colors": {
+     "primaryBackground": "#ffbd00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffbd00"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:31:22.373Z",
+   "createdAt": "2026-09-14T16:28:09.032Z",
+   "hash": null,
+   "gameUid": "uwmilwaukee:19184",
+   "sourceUid": "oas-970",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://mkepanthers.com/showcase?Live=163",
+     "text": "Listen Online"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/fd7898d9-a9ff-4f41-9f77-0ffecffab2c2",
+     "text": null
+    },
+    "history": {
+     "url": "https://mkepanthers.com/opponenthistory.aspx?sport=3&opp=51"
+    },
+    "pregame": {
+     "url": "https://mkepanthers.com/news/2026/12/4/mens-basketball-milwaukee-looks-to-bounce-back-at-northern-illinois-saturday.aspx",
+     "text": "PREVIEW: Milwaukee Looks To Bounce Back At Northern Illinois Saturday",
+     "image": {
+      "url": "https://mkepanthers.com/images/2026/12/4/20261203-MKE-MBB-vs-Wright-BM-0041.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://niuhuskies.evenue.net/event/MB27/MB03"
+    },
+    "boxscore": {
+     "url": "https://mkepanthers.com/boxscore.aspx?id=19184",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://mkepanthers.com/news/2026/12/5/mens-basketball-huskies-pull-away-from-panthers-in-second-half.aspx",
+     "text": "Huskies Pull Away From Panthers in Second Half",
+     "image": {
+      "url": "https://mkepanthers.com/images/2026/12/5/MBB_postgame_NIU1.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://mkepanthers.com/documents/2026/12/5/MKE_66_v_NIU_84_FULL_BOOK.PDF",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://niuhuskies.com/sidearmstats/mbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T20:00:00.000Z"
+   },
+   "location": {
+    "name": "DeKalb, Ill.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": "Convocation Center"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://mkepanthers.com/images/2024/9/25/ESPN_Plus_The_Truth.png"
+   },
+   "opponent": {
+    "globalId": 211,
+    "name": "Northern Illinois",
+    "logo": "https://mkepanthers.com/services/logo_handler.ashx?image_path=/images/logos/NIU_Huskies.png&thumb_prefix=rp_sched",
+    "location": "DeKalb, Ill.",
+    "mascot": "Huskies"
+   },
+   "school": {
+    "globalId": 149,
+    "name": "Milwaukee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "66",
+    "opponentScore": "84",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7557224588115,
+  "updatedAt": "2026-12-06T03:15:34.600Z",
+  "createdAt": "2026-12-05T22:47:05.445Z",
+  "hash": null,
+  "contentUid": "murraystate:allaccess-Archive-34",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Murray State vs. SIUE",
+  "description": null,
+  "canonicalUrl": "https://goracers.com/watch/?Archive=34",
+  "publishDate": "2026-12-05T22:31:31.233Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "murraystate:11915",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Gm8dbYCj.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Gm8dbYCj.m3u8"
+  },
+  "image": {
+   "url": "https://duh6zzwpj03ee.cloudfront.net/images/2026/8/20/Varsity_MurrayState.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Murray State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7626661574342,
+    "updatedAt": "2026-12-05T22:47:05.461Z",
+    "createdAt": "2026-12-05T22:47:05.461Z",
+    "hash": null,
+    "id": "d03a7a9b-2094-4349-a28a-b3a91442d2a0",
+    "contentUid": "murraystate:allaccess-Archive-34",
+    "parentContentUid": null,
+    "gameUid": "murraystate:11915",
+    "sourceUid": "oas-417",
+    "conferenceShortname": "ohio_valle",
+    "sportConferenceShortname": "missouri_v",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T22:31:31.233Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.446Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:14:53.483Z",
+    "createdAt": "2021-05-26T17:16:40.109Z",
+    "hash": "ce92790d07e99d25277fac7dd07ca7a331bef4ec",
+    "sourceUid": "oas-417",
+    "name": "Murray State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "murraystate",
+    "globalSchoolId": 117,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://goracers.com",
+    "mmr": "learfield",
+    "adSiteCode": "murrarystateuniversity",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/ohio_valle/Large-new-logos7.png"
+    },
+    "colors": {
+     "primaryBackground": "#002144",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#002144",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T02:15:53.871Z",
+   "createdAt": "2026-09-14T16:39:28.071Z",
+   "hash": null,
+   "gameUid": "murraystate:11915",
+   "sourceUid": "oas-417",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "Faculty/Staff Appreciation",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-417/content/murraystate:allaccess-Live-78",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/d62ac87e-1f49-4feb-94b1-41520823c13b",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.goracers.com/opponenthistory.aspx?sport=10&opp=60"
+    },
+    "pregame": {
+     "url": "https://admin.goracers.com/news/2026/12/5/womens-basketball-racers-host-siue-for-a-saturday-at-the-bank",
+     "text": "Racers Host SIUE for a Saturday at the Bank",
+     "image": {
+      "url": "https://admin.goracers.com/images/2026/12/5/MSU_WBB_vs_NKU_11_28_26_05352_Edit.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://goracers.com/boxscore.aspx?id=11915",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.goracers.com/news/2026/12/5/womens-basketball-racers-well-rounded-effort-dominates-as-poock-surpasses-2-000-points",
+     "text": "Racers Well Rounded Effort Dominates as Poock Surpasses 2,000 Points",
+     "image": {
+      "url": "https://admin.goracers.com/images/2026/12/5/0O0A8052.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.goracers.com/documents/2026/12/5/Box_Score_vs_SIUE.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=686961",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T20:00:00.000Z"
+   },
+   "location": {
+    "name": "Murray, Ky.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "CFSB Center "
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 414,
+    "name": "SIUE",
+    "logo": "https://goracers.com/services/logo_handler.ashx?image_path=/images/logos/CougarUpdatedLogo2023.png&thumb_prefix=rp_sched",
+    "location": "Edwardsville, IL",
+    "mascot": "Cougars"
+   },
+   "school": {
+    "globalId": 117,
+    "name": "Murray State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/ohio_valle/Large-new-logos7.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "106",
+    "opponentScore": "63",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7527842742633,
+  "updatedAt": "2026-12-06T03:07:40.356Z",
+  "createdAt": "2026-12-05T22:48:41.891Z",
+  "hash": null,
+  "contentUid": "stephenfaustin:allaccess-Archive-645",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "SFA vs. Lehigh (Audio Only)",
+  "description": null,
+  "canonicalUrl": "https://sfajacks.com/watch/?Archive=645",
+  "publishDate": "2026-12-05T22:27:17.593Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "stephenfaustin:14735",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/hXSGhGZE.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/hXSGhGZE.m3u8"
+  },
+  "image": {
+   "url": "https://admin.sfajacks.com/images/2026/11/30/FCS_Playoffs_Rd_2_Audio_Stream_Lehigh_Live_Event_Poster-Recovered.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Stephen F. Austin"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.759727972886,
+    "updatedAt": "2026-12-05T22:48:41.908Z",
+    "createdAt": "2026-12-05T22:48:41.908Z",
+    "hash": null,
+    "id": "4d259ebe-d5a2-4601-8770-b662b5686ccd",
+    "contentUid": "stephenfaustin:allaccess-Archive-645",
+    "parentContentUid": null,
+    "gameUid": "stephenfaustin:14735",
+    "sourceUid": "oas-1309",
+    "conferenceShortname": "southland",
+    "sportConferenceShortname": "southland",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T22:27:17.593Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:16:58.081Z",
+    "createdAt": "2021-05-26T16:23:51.624Z",
+    "hash": "ee126a118e40a843da1b3d6b8d6cdd5584229afb",
+    "sourceUid": "oas-1309",
+    "name": "Stephen F. Austin",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "stephenfaustin",
+    "globalSchoolId": 221,
+    "mogoLiverampDivisionId": 221,
+    "homePage": "https://sfajacks.com",
+    "mmr": "learfield",
+    "adSiteCode": "SAST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/southland/Stephen_F_Austin.png"
+    },
+    "colors": {
+     "primaryBackground": "#582899",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#582899",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:17:08.613Z",
+   "createdAt": "2026-11-22T17:38:17.601Z",
+   "hash": null,
+   "gameUid": "stephenfaustin:14735",
+   "sourceUid": "oas-1309",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.sfajacks.com/showcase?Live=120",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/7dd8c1c1-7fd1-4ee1-8905-669f6474caee",
+     "text": "ESPN+"
+    },
+    "history": {
+     "url": "https://admin.sfajacks.com/opponenthistory.aspx?sport=3&opp=753"
+    },
+    "pregame": {
+     "url": "https://admin.sfajacks.com/news/2026/11/30/football-preview",
+     "text": "PREVIEW: Jacks Open FCS Playoff Run with (12) Lehigh",
+     "image": {
+      "url": "https://admin.sfajacks.com/images/2026/11/30/FCS_Playoffs_Rd_2_Game_Preview_Lehigh_Live_Event_Poster.png"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/stephenfaustin/football/23551/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://sfajacks.evenue.net/list/FB"
+    },
+    "boxscore": {
+     "url": "https://sfajacks.com/boxscore.aspx?id=14735",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.sfajacks.com/news/2026/12/5/football-jacks-stymie-lehigh-52-7-will-host-austin-peay-in-fcs-quarterfinals",
+     "text": "Jacks Stymie Lehigh 52-7, Will Host Austin Peay in FCS Quarterfinals",
+     "image": {
+      "url": "https://admin.sfajacks.com/images/2026/12/5/sfavsleigh-00606.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://stats.statbroadcast.com/broadcast/?id=694910&vislive=sasu",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Nacogdoches, Texas",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Homer Bryce Stadium"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://admin.sfajacks.com/images/2022/7/22/espn_plus.png"
+   },
+   "opponent": {
+    "globalId": 159,
+    "name": "Lehigh",
+    "logo": "https://sfajacks.com/services/logo_handler.ashx?image_path=/images/logos/Lhawk-color.png&thumb_prefix=rp_sched",
+    "location": "Bethlehem, PA",
+    "mascot": "Mountain Hawks"
+   },
+   "school": {
+    "globalId": 221,
+    "name": "Stephen F. Austin",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/southland/Stephen_F_Austin.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "52",
+    "opponentScore": "7",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "FCS Playoffs"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.0582457063337,
+  "updatedAt": "2026-12-06T02:56:54.096Z",
+  "createdAt": "2026-12-05T06:29:14.492Z",
+  "hash": null,
+  "contentUid": "rice:allaccess-Archive-11977",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Rice vs. Sam Houston",
+  "description": null,
+  "canonicalUrl": "https://riceowls.com/watch/?Archive=11977",
+  "publishDate": "2026-12-05T05:48:01.263Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "rice:29039",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/PRlFyIkg.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/PRlFyIkg.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Rice University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.0651894049564,
+    "updatedAt": "2026-12-05T06:29:14.506Z",
+    "createdAt": "2026-12-05T06:29:14.506Z",
+    "hash": null,
+    "id": "4c2d58d9-c9cd-4ee2-a310-9d757cec9c7b",
+    "contentUid": "rice:allaccess-Archive-11977",
+    "parentContentUid": null,
+    "gameUid": "rice:29039",
+    "sourceUid": "oas-1458",
+    "conferenceShortname": "american_a",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T05:48:01.263Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:22:54.239Z",
+    "createdAt": "2021-05-26T16:56:47.538Z",
+    "hash": "79efd3898f21efada74b41b5fff8ec678aedd47f",
+    "sourceUid": "oas-1458",
+    "name": "Rice University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "rice",
+    "globalSchoolId": 104,
+    "mogoLiverampDivisionId": 736,
+    "homePage": "https://riceowls.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "RICE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/R-Sidearm200.png"
+    },
+    "colors": {
+     "primaryBackground": "#00205B",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#00205B",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:23:07.492Z",
+   "createdAt": "2026-09-14T19:18:40.527Z",
+   "hash": null,
+   "gameUid": "rice:29039",
+   "sourceUid": "oas-1458",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1458/content/rice:allaccess-Live-6797",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/eventCalendarId/401921099?gameId=401921099&sourceLang=en&om-navmethod=espn:globalsearch:results",
+     "text": "Watch"
+    },
+    "history": {
+     "url": "https://admin.riceowls.com/opponenthistory.aspx?sport=4&opp=309"
+    },
+    "pregame": {
+     "url": "https://admin.riceowls.com/news/2026/12/3/mens-basketball-mens-basketball-begins-homestand-against-in-state-foe-sam-houston",
+     "text": "Men\u2019s Basketball Begins Homestand against In-State Foe Sam Houston",
+     "image": {
+      "url": "https://admin.riceowls.com/images/2026/12/3/Adkins.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://riceowls.com/boxscore.aspx?id=29039",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.riceowls.com/news/2026/12/4/mens-basketball-balanced-scoring-leads-rice-comeback-over-sam-houston",
+     "text": "Balanced Scoring Leads Rice Comeback over Sam Houston",
+     "image": {
+      "url": "https://admin.riceowls.com/images/2026/12/4/game_vs_SH-4.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=691667",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T01:00:00.000Z"
+   },
+   "location": {
+    "name": "Houston, TX",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Tudor Fieldhouse"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.riceowls.com/images/2023/8/15/American_Conference_Horizontal_ESPN_.png"
+   },
+   "opponent": {
+    "globalId": 219,
+    "name": "Sam Houston",
+    "logo": "https://riceowls.com/services/logo_handler.ashx?image_path=/images/logos/Sam_Houston.png&thumb_prefix=rp_sched",
+    "location": "Huntsville, TX",
+    "mascot": "Bearkats"
+   },
+   "school": {
+    "globalId": 104,
+    "name": "Rice University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/R-Sidearm200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "79",
+    "opponentScore": "71",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.0484752348967,
+  "updatedAt": "2026-12-06T03:32:19.438Z",
+  "createdAt": "2026-12-05T06:28:52.239Z",
+  "hash": null,
+  "contentUid": "latech:allaccess-Archive-15865",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Louisiana Tech @ Georgia Southern - Sun Belt Championship",
+  "description": null,
+  "canonicalUrl": "https://latechsports.com/watch/?Archive=15865",
+  "publishDate": "2026-12-05T05:33:57.823Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "latech:15456",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/tmXlSPbo.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/tmXlSPbo.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Louisiana Tech"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.0554189335194,
+    "updatedAt": "2026-12-05T06:28:52.253Z",
+    "createdAt": "2026-12-05T06:28:52.253Z",
+    "hash": null,
+    "id": "d5eb9643-5ad6-4cb7-ac1f-3340bf5e0b9c",
+    "contentUid": "latech:allaccess-Archive-15865",
+    "parentContentUid": null,
+    "gameUid": "latech:15456",
+    "sourceUid": "oas-1441",
+    "conferenceShortname": "sun_belt",
+    "sportConferenceShortname": "sun_belt",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T05:33:57.823Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:32:16.012Z",
+    "createdAt": "2021-05-26T17:19:29.656Z",
+    "hash": "830a448071c87dadc84c04cb35223a0d71fae314",
+    "sourceUid": "oas-1441",
+    "name": "Louisiana Tech",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "latech",
+    "globalSchoolId": 317,
+    "mogoLiverampDivisionId": 214,
+    "homePage": "https://latechsports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "LATECH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/LATech.png"
+    },
+    "colors": {
+     "primaryBackground": "#003087",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#003087",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:17:55.779Z",
+   "createdAt": "2026-11-28T21:35:54.722Z",
+   "hash": null,
+   "gameUid": "latech:15456",
+   "sourceUid": "oas-1441",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1441?audioPlayer=latech:allaccess-Live-11293",
+     "text": "Radio"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/4cb2864e-4fc1-4f59-8e90-8606b59ff16b",
+     "text": "ESPN"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.latechsports.com/news/2026/12/2/football-preview-la-tech-at-georgia-southern-sun-belt-championship",
+     "text": "Preview: LA Tech at Georgia Southern \u2013 Sun Belt Championship",
+     "image": {
+      "url": "https://admin.latechsports.com/images/2026/12/2/story_image_SBC_champ_preview.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://latechsports.evenue.net/events/SBC?elqTrackId=adee383c7dd64b08b280b76168c89232&elq=659a4e7e0cc64aacb5342326151c87f9&elqaid=462&elqat=1&elqCampaignId=403&elqak=8AF6DB493BDB16356DCA394465001E00C2FE00FD88790CE6BB24ED43F7764F35712F"
+    },
+    "boxscore": {
+     "url": "https://latechsports.com/boxscore.aspx?id=15456",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.latechsports.com/news/2026/12/4/football-bulldogs-fall-to-georgia-southern-in-sun-belt-championship",
+     "text": "Bulldogs Fall to Georgia Southern in Sun Belt Championship",
+     "image": {
+      "url": "https://admin.latechsports.com/images/2026/12/4/story_image_SBC_champ_recap.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.latechsports.com/documents/2026/12/5/48277.PDF",
+      "text": "Game Book"
+     },
+     {
+      "url": "https://admin.latechsports.com/documents/2026/12/1/2026_Football_Game_Notes_SBC_Championship.pdf",
+      "text": "LA Tech Game Notes"
+     },
+     {
+      "url": "https://admin.latechsports.com/documents/2026/12/1/GS_Notes26_SBC_LT.pdf",
+      "text": "Georgia Southern Game Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=695051",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Statesboro, Ga.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": "Allen E. Paulson Stadium"
+   },
+   "tv": {
+    "name": "ESPN",
+    "imageUrl": "https://admin.latechsports.com/images/2024/12/16/ESPN_logo.png"
+   },
+   "opponent": {
+    "globalId": 197,
+    "name": "Georgia Southern",
+    "logo": "https://latechsports.com/services/logo_handler.ashx?image_path=/images/logos/Georgia-Southern.png&thumb_prefix=rp_sched",
+    "location": "Statesboro, GA",
+    "mascot": "Eagles"
+   },
+   "school": {
+    "globalId": 317,
+    "name": "Louisiana Tech",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/LATech.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "17",
+    "opponentScore": "41",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "Sun Belt Championship"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.0484752348967,
+    "updatedAt": "2026-12-06T03:32:19.438Z",
+    "createdAt": "2026-12-05T06:28:52.239Z",
+    "hash": null,
+    "contentUid": "latech:allaccess-Archive-15865",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisiana Tech @ Georgia Southern - Sun Belt Championship",
+    "description": null,
+    "canonicalUrl": "https://latechsports.com/watch/?Archive=15865",
+    "publishDate": "2026-12-05T05:33:57.823Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "latech:15456",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/tmXlSPbo.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/tmXlSPbo.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Louisiana Tech"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.0554189335194,
+      "updatedAt": "2026-12-05T06:28:52.253Z",
+      "createdAt": "2026-12-05T06:28:52.253Z",
+      "hash": null,
+      "id": "d5eb9643-5ad6-4cb7-ac1f-3340bf5e0b9c",
+      "contentUid": "latech:allaccess-Archive-15865",
+      "parentContentUid": null,
+      "gameUid": "latech:15456",
+      "sourceUid": "oas-1441",
+      "conferenceShortname": "sun_belt",
+      "sportConferenceShortname": "sun_belt",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-05T05:33:57.823Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:32:16.012Z",
+      "createdAt": "2021-05-26T17:19:29.656Z",
+      "hash": "830a448071c87dadc84c04cb35223a0d71fae314",
+      "sourceUid": "oas-1441",
+      "name": "Louisiana Tech",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "latech",
+      "globalSchoolId": 317,
+      "mogoLiverampDivisionId": 214,
+      "homePage": "https://latechsports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "LATECH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/LATech.png"
+      },
+      "colors": {
+       "primaryBackground": "#003087",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#003087",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.1112938614848,
+    "updatedAt": "2026-12-06T03:20:50.055Z",
+    "createdAt": "2026-12-05T07:08:13.301Z",
+    "hash": null,
+    "contentUid": "georgiasouthern:allaccess-Archive-8588",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Georgia Southern vs LA Tech - Sun Belt Championship",
+    "description": null,
+    "canonicalUrl": "https://gseagles.com/watch/?Archive=8588",
+    "publishDate": "2026-12-05T07:04:20.667Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "georgiasouthern:17917",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/OzC5T4cm.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/OzC5T4cm.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Georgia Southern University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.1182375601075,
+      "updatedAt": "2026-12-05T07:08:13.331Z",
+      "createdAt": "2026-12-05T07:08:13.331Z",
+      "hash": null,
+      "id": "1a71f407-2ef2-4d83-9431-8c02219f17c1",
+      "contentUid": "georgiasouthern:allaccess-Archive-8588",
+      "parentContentUid": null,
+      "gameUid": "georgiasouthern:17917",
+      "sourceUid": "oas-869",
+      "conferenceShortname": "sun_belt",
+      "sportConferenceShortname": "sun_belt",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-05T07:04:20.667Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:20:04.898Z",
+      "createdAt": "2021-05-26T16:14:42.427Z",
+      "hash": "96fa3110bb21725a07e126d13f441f511f60d2cb",
+      "sourceUid": "oas-869",
+      "name": "Georgia Southern University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "georgiasouthern",
+      "globalSchoolId": 197,
+      "mogoLiverampDivisionId": 620,
+      "homePage": "https://gseagles.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "GEOSO",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/Georgia-Southern.png"
+      },
+      "colors": {
+       "primaryBackground": "#041E42",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#041E42",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,9 @@
+# NavKeySerializer writes each route's runtime class name and looks up its serializer via
+# Class.forName(className).kotlin.serializer(), while navigation3-runtime ships no consumer rules.
+# Keep live @Serializable NavKey classes and their Companion objects unmerged while still obfuscating names.
+-keep,allowobfuscation,allowshrinking @kotlinx.serialization.Serializable class * implements androidx.navigation3.runtime.NavKey
+
+-if @kotlinx.serialization.Serializable class * implements androidx.navigation3.runtime.NavKey {
+    static **$* Companion;
+}
+-keep,allowobfuscation,allowshrinking class <2>$<3>

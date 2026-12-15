@@ -1,0 +1,1642 @@
+[
+ {
+  "rank": 24.5770353586578,
+  "updatedAt": "2026-12-06T11:11:29.719Z",
+  "createdAt": "2026-12-06T02:13:11.985Z",
+  "hash": null,
+  "contentUid": "umt:allaccess-Archive-6563",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Montana @ Tarleton State - FCS Playoffs",
+  "description": null,
+  "canonicalUrl": "https://gogriz.com/watch/?Archive=6563",
+  "publishDate": "2026-12-06T02:04:01.713Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "umt:6838",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/I0VhDeTq.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/I0VhDeTq.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Montana"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5770353586578,
+    "updatedAt": "2026-12-06T02:13:12.018Z",
+    "createdAt": "2026-12-06T02:13:12.018Z",
+    "hash": null,
+    "id": "a86dccfd-ef0e-42e2-8381-8c42d648a6a0",
+    "contentUid": "umt:allaccess-Archive-6563",
+    "parentContentUid": null,
+    "gameUid": "umt:6838",
+    "sourceUid": "oas-1039",
+    "conferenceShortname": "big_sky",
+    "sportConferenceShortname": "big_sky",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-06T02:04:01.713Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.207Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T11:11:27.514Z",
+    "createdAt": "2021-05-26T16:36:22.465Z",
+    "hash": "ecae46c2f03e8001ce8143a9f0bb4a20a3ecd0f0",
+    "sourceUid": "oas-1039",
+    "name": "University of Montana",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umt",
+    "globalSchoolId": 125,
+    "mogoLiverampDivisionId": 222,
+    "homePage": "https://gogriz.com",
+    "mmr": "learfield",
+    "adSiteCode": "UMT",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#5e001d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#262628",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:43:16.848Z",
+   "createdAt": "2026-11-29T06:37:00.028Z",
+   "hash": null,
+   "gameUid": "umt:6838",
+   "sourceUid": "oas-1039",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "FCS Playoffs 2nd Round",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1653",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/7d34c75b-aa53-4c51-ad52-1de6e140c6b3",
+     "text": "ESPN+"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gogriz.com/news/2026/12/1/football-montana-advances-to-face-no-2-tarleton-state",
+     "text": "Montana advances to face No. 2 Tarleton State",
+     "image": {
+      "url": "https://admin.gogriz.com/images/2026/11/28/20261128_FBvsCardinals_6671_jp.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://www.ncaa.com/DIFootball",
+     "icon": {
+      "url": "https://www.ncaa.com/apple-touch-icon.png"
+     },
+     "text": "Game Program",
+     "image": {
+      "url": "https://www.ncaa.com/modules/custom/casablanca_content/img/meta/share-default-med.jpg"
+     }
+    },
+    "tickets": null,
+    "boxscore": {
+     "url": "https://gogriz.com/boxscore.aspx?id=6838",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gogriz.com/news/2026/12/5/football-griz-season-comes-to-a-close-in-texas",
+     "text": "Griz season comes to a close in Texas",
+     "image": {
+      "url": "https://admin.gogriz.com/images/2026/12/5/20261204_griz-fb_184_rb.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://www.ncaa.com/brackets/football/fcs/2026",
+      "text": "Tournament Bracket"
+     },
+     {
+      "url": "https://admin.gogriz.com/watch?Archive=6558&type=Archive",
+      "text": "Press Conference"
+     },
+     {
+      "url": "https://admin.gogriz.com/documents/2026/12/5/UM-TSU_NOTES.pdf",
+      "text": "UM Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/statmonitr/?id=694914",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Stephenville, Texas",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://admin.gogriz.com/images/2019/6/28/ESPNPlus_small_web.png"
+   },
+   "opponent": {
+    "globalId": 473,
+    "name": "Tarleton State",
+    "logo": "https://gogriz.com/services/logo_handler.ashx?image_path=/images/2025/10/24/Tarleton.png&thumb_prefix=rp_sched",
+    "location": "Stephenville, TX",
+    "mascot": "Texans"
+   },
+   "school": {
+    "globalId": 125,
+    "name": "University of Montana",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "14",
+    "opponentScore": "49",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "FCS Playoffs"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.5764966297089,
+  "updatedAt": "2026-12-06T10:45:11.838Z",
+  "createdAt": "2026-12-06T02:10:50.757Z",
+  "hash": null,
+  "contentUid": "unlv:allaccess-Archive-1442",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "UNLV @ San Diego State",
+  "description": null,
+  "canonicalUrl": "https://unlvrebels.com/watch/?Archive=1442",
+  "publishDate": "2026-12-06T02:03:15.207Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "unlv:17959",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/adTRLSIr.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/adTRLSIr.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "UNLV"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5764966297089,
+    "updatedAt": "2026-12-06T02:10:50.797Z",
+    "createdAt": "2026-12-06T02:10:50.797Z",
+    "hash": null,
+    "id": "6f3e4821-1779-49a2-bffc-04af5b2a02fb",
+    "contentUid": "unlv:allaccess-Archive-1442",
+    "parentContentUid": null,
+    "gameUid": "unlv:17959",
+    "sourceUid": "oas-1463",
+    "conferenceShortname": "mountain_w",
+    "sportConferenceShortname": "mountain_w",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T02:03:15.207Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.203Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T10:45:09.808Z",
+    "createdAt": "2021-05-26T20:14:41.424Z",
+    "hash": "aae153a796259de43f1405d358b923ff479e4168",
+    "sourceUid": "oas-1463",
+    "name": "UNLV",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "unlv",
+    "globalSchoolId": 283,
+    "mogoLiverampDivisionId": 281,
+    "homePage": "https://unlvrebels.com",
+    "mmr": "learfield",
+    "adSiteCode": "UNLV",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mountain_w/UNLV_letters.png"
+    },
+    "colors": {
+     "primaryBackground": "#CF0000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:30:43.232Z",
+   "createdAt": "2026-08-11T17:19:25.355Z",
+   "hash": null,
+   "gameUid": "unlv:17959",
+   "sourceUid": "oas-1463",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1463/content/unlv:allaccess-Live-403",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.usanetwork.com/live",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.unlvrebels.com/opponenthistory.aspx?sport=6&opp=326"
+    },
+    "pregame": {
+     "url": "https://admin.unlvrebels.com/news/2026/12/4/mens-basketball-runnin-rebels-take-three-game-winning-streak-to-san-diego-state-saturday",
+     "text": "Runnin' Rebels Take Three-Game Winning Streak To San Diego State Saturday",
+     "image": {
+      "url": "https://admin.unlvrebels.com/images/2026/12/4/Tyrin_Jones_Web.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/0A00654CC5007BDA?brand=sdccuaztecs&wt.mc_id=NCAA_SDSU_SCHED_PG_MBB_3&utm_source=goaztecs.com&utm_medium=client_PM&utm_campaign=NCAA_SDSU&utm_content=SCHED_PG_MBB_3"
+    },
+    "boxscore": {
+     "url": "https://unlvrebels.com/boxscore.aspx?id=17959",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.unlvrebels.com/news/2026/12/5/mens-basketball-runnin-rebels-fall-at-san-diego-state-87-62",
+     "text": "Runnin' Rebels Fall At San Diego State 87-62",
+     "image": {
+      "url": "https://admin.unlvrebels.com/images/2026/12/5/Tyler_Harris_at_SDSU.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.unlvrebels.com/documents/2026/12/6/2907781.PDF",
+      "text": "Final Book (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=683069",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T21:30:00.000Z"
+   },
+   "location": {
+    "name": "San Diego, CA",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "USA Network",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 281,
+    "name": "San Diego State",
+    "logo": "https://unlvrebels.com/services/logo_handler.ashx?image_path=/images/logos/SDSU.png&thumb_prefix=rp_sched",
+    "location": "San Diego, CA",
+    "mascot": "Aztecs"
+   },
+   "school": {
+    "globalId": 283,
+    "name": "UNLV",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mountain_w/UNLV_letters.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "62",
+    "opponentScore": "87",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.5758900065019,
+  "updatedAt": "2026-12-06T11:11:20.495Z",
+  "createdAt": "2026-12-06T02:18:18.071Z",
+  "hash": null,
+  "contentUid": "providence:allaccess-Archive-2315",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Providence @ Vermont",
+  "description": null,
+  "canonicalUrl": "https://friars.com/watch/?Archive=2315",
+  "publishDate": "2026-12-06T02:02:22.840Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "providence:12613",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/pIpHZn9E.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/pIpHZn9E.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Providence College"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5758900065019,
+    "updatedAt": "2026-12-06T02:18:18.111Z",
+    "createdAt": "2026-12-06T02:18:18.111Z",
+    "hash": null,
+    "id": "13aa42d4-512e-4f29-be99-24bc27784212",
+    "contentUid": "providence:allaccess-Archive-2315",
+    "parentContentUid": null,
+    "gameUid": "providence:12613",
+    "sourceUid": "oas-1499",
+    "conferenceShortname": "big_east",
+    "sportConferenceShortname": "big_east",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-06T02:02:22.840Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.237Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T11:11:18.153Z",
+    "createdAt": "2021-05-26T16:09:24.169Z",
+    "hash": "6be281efe9865a8ea06acca8469c10144c0e82bf",
+    "sourceUid": "oas-1499",
+    "name": "Providence College",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "providence",
+    "globalSchoolId": 60,
+    "mogoLiverampDivisionId": 681,
+    "homePage": "https://friars.com",
+    "mmr": "learfield",
+    "adSiteCode": "PROV",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#000000",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:42:06.778Z",
+   "createdAt": "2026-07-22T15:21:08.772Z",
+   "hash": null,
+   "gameUid": "providence:12613",
+   "sourceUid": "oas-1499",
+   "sportGlobalShortname": "mhockey",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.friars.com/showcase?Live=1044",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/catalog/383aeb8b-cbb8-379f-9ef4-8a5c69f60702/ncaa-men-s-hockey#bucketId=7373",
+     "text": "ESPN+"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.friars.com/news/2026/12/4/mens-ice-hockey-no-3-mens-hockey-no-20-vermont-to-battle-for-first-place-on-saturday",
+     "text": "No. 3 Men's Hockey, No. 20 Vermont To Battle For First Place On Saturday",
+     "image": {
+      "url": "https://admin.friars.com/images/2026/12/4/Friars_v_Huskies_058.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://friars.com/boxscore.aspx?id=12613",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.friars.com/news/2026/12/5/mens-ice-hockey-no-3-4-mens-hockey-sets-hockey-east-record-in-5-1-win-at-vermont",
+     "text": "No. 3/4 Men's Hockey Sets Hockey East Record In 5-1 Win At Vermont",
+     "image": {
+      "url": "https://admin.friars.com/images/2026/12/5/_DSC1755_cOLfN.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://hockeyeast.tv/",
+      "text": "International Stream"
+     }
+    ],
+    "livestats": {
+     "url": "http://www.sidearmstats.com/uvmsid/mhockey/",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T22:00:00.000Z"
+   },
+   "location": {
+    "name": "Burlington, VT / Gutterson Fieldhouse",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.friars.com/images/2026/7/29/UPDATED_hockey_east___Espn_logo.png"
+   },
+   "opponent": {
+    "globalId": 11,
+    "name": "Vermont",
+    "logo": "https://friars.com/services/logo_handler.ashx?image_path=/images/logos/w20.png&thumb_prefix=rp_sched",
+    "location": "Burlington, VT",
+    "mascot": "Catamounts"
+   },
+   "school": {
+    "globalId": 60,
+    "name": "Providence College",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "5",
+    "opponentScore": "1",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.5758900065019,
+    "updatedAt": "2026-12-06T11:11:20.495Z",
+    "createdAt": "2026-12-06T02:18:18.071Z",
+    "hash": null,
+    "contentUid": "providence:allaccess-Archive-2315",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Providence @ Vermont",
+    "description": null,
+    "canonicalUrl": "https://friars.com/watch/?Archive=2315",
+    "publishDate": "2026-12-06T02:02:22.840Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "providence:12613",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/pIpHZn9E.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/pIpHZn9E.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Providence College"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5758900065019,
+      "updatedAt": "2026-12-06T02:18:18.111Z",
+      "createdAt": "2026-12-06T02:18:18.111Z",
+      "hash": null,
+      "id": "13aa42d4-512e-4f29-be99-24bc27784212",
+      "contentUid": "providence:allaccess-Archive-2315",
+      "parentContentUid": null,
+      "gameUid": "providence:12613",
+      "sourceUid": "oas-1499",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mhockey",
+      "type": "av",
+      "publishDate": "2026-12-06T02:02:22.840Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T11:25:00.237Z",
+       "createdAt": "2021-05-26T16:09:05.755Z",
+       "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+       "shortname": "mhockey",
+       "name": "Men's Ice Hockey",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T11:11:18.153Z",
+      "createdAt": "2021-05-26T16:09:24.169Z",
+      "hash": "6be281efe9865a8ea06acca8469c10144c0e82bf",
+      "sourceUid": "oas-1499",
+      "name": "Providence College",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "providence",
+      "globalSchoolId": 60,
+      "mogoLiverampDivisionId": 681,
+      "homePage": "https://friars.com",
+      "mmr": "learfield",
+      "adSiteCode": "PROV",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#000000",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.617643724183,
+    "updatedAt": "2026-12-06T11:10:43.871Z",
+    "createdAt": "2026-12-06T03:36:06.173Z",
+    "hash": null,
+    "contentUid": "uvm:allaccess-Archive-2374",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Vermont vs. Providence",
+    "description": null,
+    "canonicalUrl": "https://uvmathletics.com/watch/?Archive=2374",
+    "publishDate": "2026-12-06T03:02:27.247Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "uvm:6914",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/KQVV0hXw.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/KQVV0hXw.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Vermont"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.617643724183,
+      "updatedAt": "2026-12-06T03:36:06.211Z",
+      "createdAt": "2026-12-06T03:36:06.211Z",
+      "hash": null,
+      "id": "d83fb8b2-d7e0-4b73-ba09-741287d4e4e6",
+      "contentUid": "uvm:allaccess-Archive-2374",
+      "parentContentUid": null,
+      "gameUid": "uvm:6914",
+      "sourceUid": "oas-378",
+      "conferenceShortname": "america_ea",
+      "sportConferenceShortname": "america_ea",
+      "division": "DI",
+      "sportGlobalShortname": "mhockey",
+      "type": "av",
+      "publishDate": "2026-12-06T03:02:27.247Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T11:10:42.161Z",
+      "createdAt": "2021-05-26T17:24:35.882Z",
+      "hash": "e300cf3df57c54cd80f1b95ff67afadba81ece6b",
+      "sourceUid": "oas-378",
+      "name": "University of Vermont",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "uvm",
+      "globalSchoolId": 11,
+      "mogoLiverampDivisionId": 206,
+      "homePage": "https://uvmathletics.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "UVM",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/america_ea/w20.png"
+      },
+      "colors": {
+       "primaryBackground": "#005710",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#005710",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.429958903557,
+  "updatedAt": "2026-12-06T10:51:33.370Z",
+  "createdAt": "2026-12-05T22:50:28.513Z",
+  "hash": null,
+  "contentUid": "utrockets:allaccess-Archive-10330",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Toledo vs. Buffalo - MAC Championship",
+  "description": null,
+  "canonicalUrl": "https://utrockets.com/watch/?Archive=10330",
+  "publishDate": "2026-12-05T22:32:25.277Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "utrockets:24884",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/BSzrggSZ.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/BSzrggSZ.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Toledo"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.429958903557,
+    "updatedAt": "2026-12-05T22:50:28.541Z",
+    "createdAt": "2026-12-05T22:50:28.541Z",
+    "hash": null,
+    "id": "425d94e6-d43f-43c6-802b-12971836bc8a",
+    "contentUid": "utrockets:allaccess-Archive-10330",
+    "parentContentUid": null,
+    "gameUid": "utrockets:24884",
+    "sourceUid": "oas-1041",
+    "conferenceShortname": "mid-americ",
+    "sportConferenceShortname": "mid-americ",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T22:32:25.277Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.207Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T10:51:29.262Z",
+    "createdAt": "2021-05-26T18:19:35.463Z",
+    "hash": "01186471b6ae10582ac1f143964a6fd2a4fe9ad3",
+    "sourceUid": "oas-1041",
+    "name": "University of Toledo",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utrockets",
+    "globalSchoolId": 212,
+    "mogoLiverampDivisionId": 285,
+    "homePage": "https://utrockets.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "TOL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#0B2240",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#0B2240",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:49:06.079Z",
+   "createdAt": "2026-11-27T20:51:05.749Z",
+   "hash": null,
+   "gameUid": "utrockets:24884",
+   "sourceUid": "oas-1041",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1041/content/utrockets:allaccess-Live-1294",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/503ca0b4-81d5-41e5-8fe2-35e78784d168",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.utrockets.com/opponenthistory.aspx?sport=2&opp=295"
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://utrockets.evenue.net/events/FB-CHAMP"
+    },
+    "boxscore": {
+     "url": "https://utrockets.com/boxscore.aspx?id=24884",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.utrockets.com/news/2026/12/5/football-champions-rockets-strike-late-to-take-mac-title-over-buffalo-17-16",
+     "text": "Champions! Rockets Strike Late to Take MAC Title over Buffalo, 17-16",
+     "image": {
+      "url": "https://admin.utrockets.com/images/2026/12/5/361A7282.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://getsomemaction.com/sidearmstats/football/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Detroit, Mich.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "Ford Field"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.utrockets.com/images/2025/8/26/ESPN_Crop_1.png"
+   },
+   "opponent": {
+    "globalId": 204,
+    "name": "Buffalo",
+    "logo": "https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/BuffaloLogo2019.png&thumb_prefix=rp_sched",
+    "location": "Buffalo, NY",
+    "mascot": "Bulls"
+   },
+   "school": {
+    "globalId": 212,
+    "name": "University of Toledo",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "17",
+    "opponentScore": "16",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "Mid-American Conference Championship Game"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.4299519878648,
+  "updatedAt": "2026-12-06T11:25:05.766Z",
+  "createdAt": "2026-12-05T22:38:10.307Z",
+  "hash": null,
+  "contentUid": "iub:allaccess-Archive-18505",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Indiana @ Northwestern",
+  "description": null,
+  "canonicalUrl": "https://iuhoosiers.com/watch/?Archive=18505",
+  "publishDate": "2026-12-05T22:32:24.680Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "iub:28837",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/RLEzz1cl.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/RLEzz1cl.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Indiana University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4299519878648,
+    "updatedAt": "2026-12-05T22:38:10.323Z",
+    "createdAt": "2026-12-05T22:38:10.323Z",
+    "hash": null,
+    "id": "7a25c758-943f-469f-ad4e-704a3208d8fb",
+    "contentUid": "iub:allaccess-Archive-18505",
+    "parentContentUid": null,
+    "gameUid": "iub:28837",
+    "sourceUid": "oas-1026",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T22:32:24.680Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.205Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T11:25:02.987Z",
+    "createdAt": "2021-05-26T21:01:46.691Z",
+    "hash": "a01ce910e2d243b8498c36d931a767d824b1c57c",
+    "sourceUid": "oas-1026",
+    "name": "Indiana University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "iub",
+    "globalSchoolId": 68,
+    "mogoLiverampDivisionId": 178,
+    "homePage": "https://iuhoosiers.com",
+    "mmr": "learfield",
+    "adSiteCode": "INDIANA",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Indiana-University.png"
+    },
+    "colors": {
+     "primaryBackground": "#990000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#990000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:50:47.817Z",
+   "createdAt": "2026-09-16T21:56:01.515Z",
+   "hash": null,
+   "gameUid": "iub:28837",
+   "sourceUid": "oas-1026",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1026/content/iub:allaccess-Live-5227",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.foxsports.com/live/btn",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.iuhoosiers.com/opponenthistory.aspx?sport=13&opp=12"
+    },
+    "pregame": {
+     "url": "https://admin.iuhoosiers.com/news/2026/12/4/womens-basketball-hoosiers-open-big-ten-play-at-northwestern-on-saturday",
+     "text": "Hoosiers Open Big Ten Play At Northwestern On Saturday",
+     "image": {
+      "url": "https://admin.iuhoosiers.com/images/2026/12/3/Willie_Kenzie.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://iuhoosiers.com/boxscore.aspx?id=28837",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.iuhoosiers.com/news/2026/12/5/womens-basketball-hoosiers-set-back-at-northwestern",
+     "text": "Hoosiers Set Back At Northwestern",
+     "image": {
+      "url": "https://admin.iuhoosiers.com/images/2026/12/5/Addy.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.iuhoosiers.com/documents/2026/12/5/IND11_-_at_Northwestern.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=694163",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Evanston, Ill.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "BTN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 73,
+    "name": "Northwestern",
+    "logo": "https://iuhoosiers.com/services/logo_handler.ashx?image_path=/images/logos/Northwestern_university.png&thumb_prefix=rp_sched",
+    "location": "Evanston, IL",
+    "mascot": "Wildcats"
+   },
+   "school": {
+    "globalId": 68,
+    "name": "Indiana University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Indiana-University.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "79",
+    "opponentScore": "90",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.4299126831015,
+  "updatedAt": "2026-12-06T10:48:36.310Z",
+  "createdAt": "2026-12-05T22:54:17.984Z",
+  "hash": null,
+  "contentUid": "uwmilwaukee:allaccess-Archive-173",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Men's Basketball vs. Northern Illinois",
+  "description": null,
+  "canonicalUrl": "https://mkepanthers.com/watch/?Archive=173",
+  "publishDate": "2026-12-05T22:32:21.287Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "uwmilwaukee:19184",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Xjsrdttl.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Xjsrdttl.m3u8"
+  },
+  "image": {
+   "url": "https://mkepanthers.com/images/2026/10/22/Broadcast_Slate_copy.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Milwaukee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4299126831015,
+    "updatedAt": "2026-12-05T22:54:18.003Z",
+    "createdAt": "2026-12-05T22:54:18.003Z",
+    "hash": null,
+    "id": "d821595e-2726-4fe4-8ad1-627c33e8168d",
+    "contentUid": "uwmilwaukee:allaccess-Archive-173",
+    "parentContentUid": null,
+    "gameUid": "uwmilwaukee:19184",
+    "sourceUid": "oas-970",
+    "conferenceShortname": "horizon_le",
+    "sportConferenceShortname": "horizon_le",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T22:32:21.287Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.203Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T10:52:47.569Z",
+    "createdAt": "2021-05-26T19:22:27.924Z",
+    "hash": "082c41c04e0650963601484293a4453c2911dab8",
+    "sourceUid": "oas-970",
+    "name": "Milwaukee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uwmilwaukee",
+    "globalSchoolId": 149,
+    "mogoLiverampDivisionId": 490,
+    "homePage": "https://mkepanthers.com",
+    "mmr": "learfield",
+    "adSiteCode": "UWM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png"
+    },
+    "colors": {
+     "primaryBackground": "#ffbd00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffbd00"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:52:53.053Z",
+   "createdAt": "2026-09-14T16:28:09.032Z",
+   "hash": null,
+   "gameUid": "uwmilwaukee:19184",
+   "sourceUid": "oas-970",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://mkepanthers.com/showcase?Live=163",
+     "text": "Listen Online"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/fd7898d9-a9ff-4f41-9f77-0ffecffab2c2",
+     "text": null
+    },
+    "history": {
+     "url": "https://mkepanthers.com/opponenthistory.aspx?sport=3&opp=51"
+    },
+    "pregame": {
+     "url": "https://mkepanthers.com/news/2026/12/4/mens-basketball-milwaukee-looks-to-bounce-back-at-northern-illinois-saturday.aspx",
+     "text": "PREVIEW: Milwaukee Looks To Bounce Back At Northern Illinois Saturday",
+     "image": {
+      "url": "https://mkepanthers.com/images/2026/12/4/20261203-MKE-MBB-vs-Wright-BM-0041.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://niuhuskies.evenue.net/event/MB27/MB03"
+    },
+    "boxscore": {
+     "url": "https://mkepanthers.com/boxscore.aspx?id=19184",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://mkepanthers.com/news/2026/12/5/mens-basketball-huskies-pull-away-from-panthers-in-second-half.aspx",
+     "text": "Huskies Pull Away From Panthers in Second Half",
+     "image": {
+      "url": "https://mkepanthers.com/images/2026/12/5/MBB_postgame_NIU1.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://mkepanthers.com/documents/2026/12/5/MKE_66_v_NIU_84_FULL_BOOK.PDF",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://niuhuskies.com/sidearmstats/mbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T20:00:00.000Z"
+   },
+   "location": {
+    "name": "DeKalb, Ill.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": "Convocation Center"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://mkepanthers.com/images/2024/9/25/ESPN_Plus_The_Truth.png"
+   },
+   "opponent": {
+    "globalId": 211,
+    "name": "Northern Illinois",
+    "logo": "https://mkepanthers.com/services/logo_handler.ashx?image_path=/images/logos/NIU_Huskies.png&thumb_prefix=rp_sched",
+    "location": "DeKalb, Ill.",
+    "mascot": "Huskies"
+   },
+   "school": {
+    "globalId": 149,
+    "name": "Milwaukee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "66",
+    "opponentScore": "84",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.4293328538578,
+  "updatedAt": "2026-12-06T10:52:34.972Z",
+  "createdAt": "2026-12-05T22:47:05.445Z",
+  "hash": null,
+  "contentUid": "murraystate:allaccess-Archive-34",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Murray State vs. SIUE",
+  "description": null,
+  "canonicalUrl": "https://goracers.com/watch/?Archive=34",
+  "publishDate": "2026-12-05T22:31:31.233Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "murraystate:11915",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Gm8dbYCj.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Gm8dbYCj.m3u8"
+  },
+  "image": {
+   "url": "https://duh6zzwpj03ee.cloudfront.net/images/2026/8/20/Varsity_MurrayState.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Murray State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4293328538578,
+    "updatedAt": "2026-12-05T22:47:05.461Z",
+    "createdAt": "2026-12-05T22:47:05.461Z",
+    "hash": null,
+    "id": "d03a7a9b-2094-4349-a28a-b3a91442d2a0",
+    "contentUid": "murraystate:allaccess-Archive-34",
+    "parentContentUid": null,
+    "gameUid": "murraystate:11915",
+    "sourceUid": "oas-417",
+    "conferenceShortname": "ohio_valle",
+    "sportConferenceShortname": "missouri_v",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T22:31:31.233Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:25:00.205Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T10:56:49.364Z",
+    "createdAt": "2021-05-26T17:16:40.109Z",
+    "hash": "ce92790d07e99d25277fac7dd07ca7a331bef4ec",
+    "sourceUid": "oas-417",
+    "name": "Murray State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "murraystate",
+    "globalSchoolId": 117,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://goracers.com",
+    "mmr": "learfield",
+    "adSiteCode": "murrarystateuniversity",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/ohio_valle/Large-new-logos7.png"
+    },
+    "colors": {
+     "primaryBackground": "#002144",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#002144",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:57:08.526Z",
+   "createdAt": "2026-09-14T16:39:28.071Z",
+   "hash": null,
+   "gameUid": "murraystate:11915",
+   "sourceUid": "oas-417",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "Faculty/Staff Appreciation",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-417/content/murraystate:allaccess-Live-78",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/d62ac87e-1f49-4feb-94b1-41520823c13b",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.goracers.com/opponenthistory.aspx?sport=10&opp=60"
+    },
+    "pregame": {
+     "url": "https://admin.goracers.com/news/2026/12/5/womens-basketball-racers-host-siue-for-a-saturday-at-the-bank",
+     "text": "Racers Host SIUE for a Saturday at the Bank",
+     "image": {
+      "url": "https://admin.goracers.com/images/2026/12/5/MSU_WBB_vs_NKU_11_28_26_05352_Edit.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://goracers.com/boxscore.aspx?id=11915",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.goracers.com/news/2026/12/5/womens-basketball-racers-well-rounded-effort-dominates-as-poock-surpasses-2-000-points",
+     "text": "Racers Well Rounded Effort Dominates as Poock Surpasses 2,000 Points",
+     "image": {
+      "url": "https://admin.goracers.com/images/2026/12/5/0O0A8052.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.goracers.com/documents/2026/12/5/Box_Score_vs_SIUE.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=686961",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T20:00:00.000Z"
+   },
+   "location": {
+    "name": "Murray, Ky.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "CFSB Center "
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 414,
+    "name": "SIUE",
+    "logo": "https://goracers.com/services/logo_handler.ashx?image_path=/images/logos/CougarUpdatedLogo2023.png&thumb_prefix=rp_sched",
+    "location": "Edwardsville, IL",
+    "mascot": "Cougars"
+   },
+   "school": {
+    "globalId": 117,
+    "name": "Murray State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/ohio_valle/Large-new-logos7.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "106",
+    "opponentScore": "63",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

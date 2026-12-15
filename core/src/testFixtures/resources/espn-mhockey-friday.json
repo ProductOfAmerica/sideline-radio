@@ -1,0 +1,51 @@
+{
+ "events": [
+  {
+   "uid": "s:70~l:91~e:401923171",
+   "date": "2026-12-12T00:00Z",
+   "status": {
+    "clock": 281.0,
+    "displayClock": "4:41",
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final/OT",
+     "shortDetail": "Final/OT",
+     "altDetail": "OT"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "127",
+        "location": "Michigan State",
+        "shortDisplayName": "Michigan State",
+        "abbreviation": "MSU",
+        "displayName": "Michigan State Spartans"
+       },
+       "score": "3"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "135",
+        "location": "Minnesota",
+        "shortDisplayName": "Minnesota",
+        "abbreviation": "MINN",
+        "displayName": "Minnesota Golden Gophers"
+       },
+       "score": "2"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,590 @@
+== the second before Oklahoma State's window opens
+at 2026-12-12T18:29:59Z (Sat 12 Dec 12:29:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air: none
+lists, later:
+  okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's window opens
+at 2026-12-12T18:30:00Z (Sat 12 Dec 12:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air: none
+lists, later:
+  okstate:allaccess-Live-6922 | Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== the second before Oklahoma State's game starts, the feed with it in play
+at 2026-12-12T19:29:59Z (Sat 12 Dec 13:29:59 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's game starts
+at 2026-12-12T19:30:00Z (Sat 12 Dec 13:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's game on air, the feed current
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's game on air, the feed current, scores off
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores off | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's game on air, the feed current, no team starred
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred none | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite false | starred none
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's game on air, the feed stale
+at 2026-12-12T20:30:00Z (Sat 12 Dec 14:30:00 in America/Chicago)
+board men's basketball stale, as last current at 20:25:45.115Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 36 v 31 AsOf 2026-12-12T20:25:45.115Z | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's game held
+at 2026-12-12T20:25:46Z (Sat 12 Dec 14:25:46 in America/Chicago)
+board men's basketball current at 20:25:46Z, Oklahoma v Oklahoma State held as at 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Held "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== the second before Oklahoma State's wrestling, whose window opens at its start
+at 2026-12-12T22:59:59Z (Sat 12 Dec 16:59:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+lists, later:
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Oklahoma State's wrestling starts
+at 2026-12-12T23:00:00Z (Sat 12 Dec 17:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, later: none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== after every window
+at 2026-12-13T05:30:00Z (Sat 12 Dec 23:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1024 | entries oas-1024 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none
+lists, later: none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Toledo's men's game starts, its women's window not open
+at 2026-12-12T19:00:00Z (Sat 12 Dec 13:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1041 | entries oas-1041 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
+lists, later:
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  utrockets:allaccess-Archive-10330 | Replay 2026-12-05T17:00:00Z | score 17 v 16 | feed none
+last refresh Ok
+
+== night: Toledo's women's game over by the feed
+at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
+board women's basketball, both football groups and both hockeys current, their checkpoints of 01:46:12Z on the 13th
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1041 | entries oas-1041 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
+lists, later: none
+lists, finished:
+  utrockets:allaccess-Live-1255 | Final ends 2026-12-12T23:30:00Z | score none v none | feed 71 v 50 Final | crews uni:allaccess-Live-2705 Final ends 2026-12-12T23:45:00Z
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  utrockets:allaccess-Archive-10330 | Replay 2026-12-05T17:00:00Z | score 17 v 16 | feed none
+last refresh Ok
+
+== night: Toledo's women's game over by the feed, scores off
+at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
+board women's basketball, both football groups and both hockeys current, their checkpoints of 01:46:12Z on the 13th
+scores off | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1041 | entries oas-1041 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air:
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
+lists, later: none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  utrockets:allaccess-Archive-10330#2 | Replay 2026-12-05T17:00:00Z | score none v none | feed none
+last refresh Ok
+
+== Toledo's games on air, men's basketball chosen, which the school list gives it none of
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip sport mbball "Men's basketball"
+page oas-1041 | entries oas-1041 | today Answered | replays Loading
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips sport mbball "Men's basketball"
+lists, on air:
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd"
+lists, later: none
+lists, finished: none
+lists, replays: none
+day, on air:
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd"
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
+day, later: none
+day, finished: none
+day, replays: none
+chosen sport mbball "Men's basketball"
+replays: loading
+last refresh Ok
+
+== Toledo's games on air, neither request answered
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1041 | entries oas-1041 | today Loading | replays Loading
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loading
+chosen none
+replays: loading
+last refresh Ok
+
+== Toledo's games on air, both requests failed
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1041 | entries oas-1041 | today Failed | replays Failed
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: failed: No internet connection
+chosen none
+replays: failed: No internet connection
+last refresh Ok
+
+== Toledo's games on air, today's request failed with Live's saved list standing in, a refresh of the replays failed
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1041 | entries oas-1041 | today SavedThenFailed | replays AnsweredThenRefreshFailed
+favorite true | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Failed
+website none
+chips none
+lists, on air:
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd"
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
+lists, later: none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Failed
+replays:
+  utrockets:allaccess-Archive-10330 | Replay 2026-12-05T17:00:00Z | score 17 v 16 | feed none
+last refresh Failed
+
+== the second before Kansas at UConn's window opens
+at 2026-12-13T00:29:59Z (Sat 12 Dec 18:29:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+page oas-2566 | entries oas-2053, oas-2566 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-2566
+today: loaded, last refresh Ok
+website https://kuathletics.com/
+chips sport baseball "Baseball"; sport football "Football"; sport mbball "Men's basketball"; sport wbball "Women's basketball"; sport wvball "Women's volleyball"
+lists, on air: none
+lists, later:
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  ukansas:allaccess-Archive-3099 | Replay 2026-10-21T23:00:00Z | score 83 v 89 | feed none | crews louisville:allaccess-Archive-16511 Replay 2026-10-21T23:00:00Z
+last refresh Ok
+
+== Kansas at UConn's window opens
+at 2026-12-13T00:30:00Z (Sat 12 Dec 18:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+page oas-2566 | entries oas-2053, oas-2566 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-2566
+today: loaded, last refresh Ok
+website https://kuathletics.com/
+chips sport baseball "Baseball"; sport football "Football"; sport mbball "Men's basketball"; sport wbball "Women's basketball"; sport wvball "Women's volleyball"
+lists, on air: none
+lists, later:
+  ukansas:allaccess-Live-543 | Pregame 2026-12-13T01:00:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 Pregame 2026-12-13T01:00:00Z ends 2026-12-13T06:00:00Z
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  ukansas:allaccess-Archive-3099 | Replay 2026-10-21T23:00:00Z | score 83 v 89 | feed none | crews louisville:allaccess-Archive-16511 Replay 2026-10-21T23:00:00Z
+last refresh Ok
+
+== Kansas at UConn starts by Varsity Network, the feed not yet
+at 2026-12-13T01:00:00Z (Sat 12 Dec 19:00:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-2566 | chip none
+page oas-2566 | entries oas-2053, oas-2566 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-2566
+today: loaded, last refresh Ok
+website https://kuathletics.com/
+chips sport baseball "Baseball"; sport football "Football"; sport mbball "Men's basketball"; sport wbball "Women's basketball"; sport wvball "Women's volleyball"
+lists, on air: none
+lists, later:
+  ukansas:allaccess-Live-543 | Pregame 2026-12-13T01:00:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 Pregame 2026-12-13T01:00:00Z ends 2026-12-13T06:00:00Z
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  ukansas:allaccess-Archive-3099 | Replay 2026-10-21T23:00:00Z | score 83 v 89 | feed none | crews louisville:allaccess-Archive-16511 Replay 2026-10-21T23:00:00Z
+last refresh Ok
+
+== Kansas at UConn starts by Varsity Network, the feed stale
+at 2026-12-13T01:00:00Z (Sat 12 Dec 19:00:00 in America/Chicago)
+board men's basketball stale, as last current at 20:25:45.115Z
+scores on | starred oas-1024, oas-2566 | chip none
+page oas-2566 | entries oas-2053, oas-2566 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-2566
+today: loaded, last refresh Ok
+website https://kuathletics.com/
+chips sport baseball "Baseball"; sport football "Football"; sport mbball "Men's basketball"; sport wbball "Women's basketball"; sport wvball "Women's volleyball"
+lists, on air:
+  ukansas:allaccess-Live-543 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 OnAir ends 2026-12-13T06:00:00Z
+lists, later: none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 1, last refresh Ok
+replays:
+  ukansas:allaccess-Archive-3099 | Replay 2026-10-21T23:00:00Z | score 83 v 89 | feed none | crews louisville:allaccess-Archive-16511 Replay 2026-10-21T23:00:00Z
+last refresh Ok
+
+== Kansas at UConn on air, men's basketball chosen, its one replay of the sport
+at 2026-12-13T01:00:00Z (Sat 12 Dec 19:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip sport mbball "Men's basketball"
+page oas-2566 | entries oas-2053, oas-2566 | today Answered | replays Answered
+favorite true | starred oas-1024, oas-2566
+today: loaded, last refresh Ok
+website https://kuathletics.com/
+chips sport baseball "Baseball"; sport football "Football"; sport mbball "Men's basketball"; sport wbball "Women's basketball"; sport wvball "Women's volleyball"
+lists, on air:
+  ukansas:allaccess-Live-543 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 OnAir ends 2026-12-13T06:00:00Z
+lists, later: none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen sport mbball "Men's basketball"
+replays: loaded, 1, last refresh Ok
+replays:
+  ukansas:allaccess-Archive-3099 | Replay 2026-10-21T23:00:00Z | score 83 v 89 | feed none | crews louisville:allaccess-Archive-16511 Replay 2026-10-21T23:00:00Z
+last refresh Ok
+
+== the second before South Dakota State's window, of a game with no time, opens
+at 2026-12-12T08:59:59Z (Sat 12 Dec 02:59:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1156 | entries oas-1156 | today Answered | replays Answered
+favorite false | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air: none
+lists, later:
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== South Dakota State's window opens
+at 2026-12-12T09:00:00Z (Sat 12 Dec 03:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+page oas-1156 | entries oas-1156 | today Answered | replays Answered
+favorite false | starred oas-1024, oas-1041, oas-1856
+today: loaded, last refresh Ok
+website none
+chips none
+lists, on air: none
+lists, later:
+  sdstate:allaccess-Live-6108 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T09:30:00Z | score none v none | feed none
+lists, finished: none
+lists, replays: none
+day: the lists' rows
+chosen none
+replays: loaded, 0, last refresh Ok
+replays: none
+last refresh Ok
+
+== Rows: what the lines above do not say of each row
+okstate:allaccess-Live-6922
+  title "Oklahoma State vs. Oklahoma" | crew "Oklahoma State crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_12 "Big 12"
+  home "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png | away "Oklahoma" logo https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/Oklahoma_site_logo.png&thumb_prefix=rp_sched
+  school oas-1024 "Oklahoma State" full "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png color #FFFE5C00 | sources oas-1024
+  stream https://img.leanstream.co/IM9101-MP3 | carries its game | key mbball 2026-12-12T19:30:00Z "Oklahoma State" v "Oklahoma"
+  game site Neutral | city "Oklahoma City, OK / Paycom Center" | venue none | tv "ESPN2" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=682553&vislive=okst | watch none | box score none
+  crew oklahoma:allaccess-Live-2585 "Oklahoma crew" | school oas-1680 "Oklahoma" full "University of Oklahoma" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png color #FF880000 | stream https://img.leanstream.co/IM9001-MP3
+okstate:allaccess-Live-7007
+  title "Oklahoma State vs. TBD National Duals Invitational" | crew "Oklahoma State crew" | sport "Wrestling" | gendered wrestling "Wrestling" | conference big_12 "Big 12"
+  home "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png | away "No. 9 NC State" logo https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/WolfHeadLogo.png&thumb_prefix=rp_sched
+  school oas-1024 "Oklahoma State" full "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png color #FFFE5C00 | sources oas-1024
+  stream https://ice24.securenetsystems.net/KSPIFM | carries its game | key wrestling 2026-12-12T23:00:00Z "Oklahoma State" v "No. 9 NC State"
+  game site Neutral | city "Tulsa, Oklahoma" | venue none | tv "FloWrestling" | tournament "National Duals Invitational" | live stats none | watch none | box score none
+utrockets:allaccess-Live-1223
+  title "Toledo @ Western Michigan" | crew "Toledo crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference mid-americ "Mid-American"
+  home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Western Michigan" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/spirit mark-full color (1).png&thumb_prefix=rp_sched
+  school oas-1041 "Toledo" full "University of Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png color #FF0B2240 | sources oas-1041
+  stream https://img.leanstream.co/LF5901-MP3 | carries its game | key mbball 2026-12-12T19:00:00Z "Toledo" v "Western Michigan"
+  game site Away | city "Kalamazoo, Mich." | venue "Read Fieldhouse/University Arena" | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=684581 | watch https://www.espn.com/watch/player/_/id/cc7e69ac-acc8-4750-a4ec-022eb85a1e28 | box score none
+utrockets:allaccess-Live-1255
+  title "Toledo @ Northern Iowa" | crew "Toledo crew" | sport "Basketball" | gendered wbball "Women's basketball" | conference mid-americ "Mid-American"
+  home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Northern Iowa" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/UNI.png&thumb_prefix=rp_sched
+  school oas-1041 "Toledo" full "University of Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png color #FF0B2240 | sources oas-1041
+  stream https://img.leanstream.co/LF5902-MP3 | carries its game | key wbball 2026-12-12T20:00:00Z "Toledo" v "Northern Iowa"
+  game site Away | city "Cedar Falls, Iowa" | venue none | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=687136 | watch https://www.espn.com/watch/player/_/id/c7e2ea0e-c60a-49f3-936d-1bfb83c32d8e | box score none
+  crew uni:allaccess-Live-2705 "Northern Iowa crew" | school oas-1037 "Northern Iowa" full "University of Northern Iowa" logo https://clients.sidearmsports.com/sidearm_files/logos/missouri_v/UNI.png color #FF4B116F | stream https://img.leanstream.co/LF4603-MP3
+utrockets:allaccess-Archive-10330
+  title "Toledo vs. Buffalo - MAC Championship" | crew "Toledo crew" | sport "Football" | gendered football "Football" | conference mid-americ "Mid-American"
+  home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Buffalo" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/BuffaloLogo2019.png&thumb_prefix=rp_sched
+  school oas-1041 "Toledo" full "University of Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png color #FF0B2240 | sources oas-1041
+  stream https://cdn.jwplayer.com/manifests/BSzrggSZ.m3u8 | carries its game | key football 2026-12-05T17:00:00Z "Toledo" v "Buffalo"
+  game site Neutral | city "Detroit, Mich." | venue "Ford Field" | tv none | tournament "Mid-American Conference Championship Game" | live stats https://getsomemaction.com/sidearmstats/football/summary | watch https://www.espn.com/watch/player/_/id/503ca0b4-81d5-41e5-8fe2-35e78784d168 | box score https://utrockets.com/boxscore.aspx?id=24884
+utrockets:allaccess-Archive-10330#2
+  title "Toledo vs. Buffalo - MAC Championship" | crew "Toledo crew" | sport "Football" | gendered football "Football" | conference mid-americ "Mid-American"
+  home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Buffalo" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/BuffaloLogo2019.png&thumb_prefix=rp_sched
+  school oas-1041 "Toledo" full "University of Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png color #FF0B2240 | sources oas-1041
+  stream https://cdn.jwplayer.com/manifests/BSzrggSZ.m3u8 | carries its game | key football 2026-12-05T17:00:00Z "Toledo" v "Buffalo"
+  game site Neutral | city "Detroit, Mich." | venue "Ford Field" | tv none | tournament "Mid-American Conference Championship Game" | live stats none | watch https://www.espn.com/watch/player/_/id/503ca0b4-81d5-41e5-8fe2-35e78784d168 | box score none
+ukansas:allaccess-Live-543
+  title "Kansas @ UConn" | crew "Kansas crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_12 "Big 12"
+  home "Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png | away "UConn" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/Husky_.png&thumb_prefix=rp_sched
+  school oas-2566 "Kansas" full "University of Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png color #FF0051BA | sources oas-2566
+  stream https://img.leanstream.co/IM0101-MP3 | carries its game | key mbball 2026-12-13T01:00:00Z "Kansas" v "UConn"
+  game site Away | city "Storrs, Conn." | venue "M&T Bank Center at Harry A. Gampel Pavilion" | tv "FOX" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=680218&vislive=kan | watch none | box score none
+  crew uconn:allaccess-Live-7504 "Connecticut crew" | school oas-1502 "Connecticut" full "University of Connecticut" logo https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png color #FF0C2340 | stream https://img.leanstream.co/IM3401-MP3
+ukansas:allaccess-Archive-3099
+  title "Kansas vs. Louisville - Exhibition" | crew "Kansas crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_12 "Big 12"
+  home "Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png | away "Louisville (Exhibition)" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/Louisville_2026.png&thumb_prefix=rp_sched
+  school oas-2566 "Kansas" full "University of Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png color #FF0051BA | sources oas-2566
+  stream https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8 | carries its game | key mbball 2026-10-21T23:00:00Z "Kansas" v "Louisville (Exhibition)"
+  game site Home | city "Lawrence, Kan." | venue "Allen Fieldhouse" | tv "ESPNU" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=690357 | watch none | box score https://kuathletics.com/boxscore.aspx?id=20678
+  crew louisville:allaccess-Archive-16511 "Louisville crew" | school oas-1044 "Louisville" full "University of Louisville" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png color #FFC9001F | stream https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8
+sdstate:allaccess-Live-6108
+  title "South Dakota State vs. Idaho" | crew "South Dakota State crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference the_summit "The Summit League"
+  home "South Dakota State" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png | away "Idaho" logo https://gojacks.com/services/logo_handler.ashx?image_path=/images/logos/Idaho_200x200.png&thumb_prefix=rp_sched
+  school oas-1156 "South Dakota State" full "South Dakota State University" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png color #FF002F86 | sources oas-1156
+  stream https://img.leanstream.co/LF6801-MP3 | carries its game | key none
+  game site Home | city "Brookings, S.D." | venue "First Bank & Trust Arena" | tv none | tournament none | live stats https://www.statbroadcast.com/events/statbroadcast.php?gid=sdst | watch https://midcosportsplus.com/?sport=3-summit-league | box score none

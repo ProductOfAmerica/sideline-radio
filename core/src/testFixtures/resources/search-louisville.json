@@ -1,0 +1,1743 @@
+[
+ {
+  "rank": 20.4715712050347,
+  "updatedAt": "2026-12-06T12:05:34.041Z",
+  "createdAt": "2026-10-15T13:48:42.364Z",
+  "hash": null,
+  "contentUid": "louisville:allaccess-Live-12244",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Pat Kelsey Coaches Show",
+  "description": null,
+  "canonicalUrl": "https://gocards.com/watch/?Live=12244",
+  "publishDate": "2026-12-11T00:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-11T01:00:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7501-MP3"
+  },
+  "image": {
+   "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/PKRadioShow1920x1080.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Louisville"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 20.4715712050347,
+    "updatedAt": "2026-10-15T13:48:42.381Z",
+    "createdAt": "2026-10-15T13:48:42.381Z",
+    "hash": null,
+    "id": "a52d94dd-fcdc-480b-934a-0068e023cd8b",
+    "contentUid": "louisville:allaccess-Live-12244",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-1044",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-11T00:00:00.000Z",
+    "expireDate": "2026-12-11T01:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T12:05:00.261Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T12:05:31.944Z",
+    "createdAt": "2021-05-26T20:45:46.950Z",
+    "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+    "sourceUid": "oas-1044",
+    "name": "University of Louisville",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "louisville",
+    "globalSchoolId": 56,
+    "mogoLiverampDivisionId": 635,
+    "homePage": "https://gocards.com",
+    "mmr": "learfield",
+    "adSiteCode": "LOU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+    },
+    "colors": {
+     "primaryBackground": "#C9001F",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#C9001F",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.3614162952612,
+  "updatedAt": "2026-12-06T12:05:34.535Z",
+  "createdAt": "2026-12-05T21:50:19.434Z",
+  "hash": null,
+  "contentUid": "louisville:allaccess-Archive-16602",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Louisville vs. Michigan",
+  "description": null,
+  "canonicalUrl": "https://gocards.com/watch/?Archive=16602",
+  "publishDate": "2026-12-05T21:33:46.187Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "louisville:26500",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/JHKap6bC.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/JHKap6bC.m3u8"
+  },
+  "image": {
+   "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Louisville"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.3614162952612,
+    "updatedAt": "2026-12-05T21:50:19.452Z",
+    "createdAt": "2026-12-05T21:50:19.452Z",
+    "hash": null,
+    "id": "43aaa73d-b7dd-43ee-9c2f-9a9d2dd02524",
+    "contentUid": "louisville:allaccess-Archive-16602",
+    "parentContentUid": null,
+    "gameUid": "louisville:26500",
+    "sourceUid": "oas-1044",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T21:33:46.187Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T12:05:00.261Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T12:05:31.944Z",
+    "createdAt": "2021-05-26T20:45:46.950Z",
+    "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+    "sourceUid": "oas-1044",
+    "name": "University of Louisville",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "louisville",
+    "globalSchoolId": 56,
+    "mogoLiverampDivisionId": 635,
+    "homePage": "https://gocards.com",
+    "mmr": "learfield",
+    "adSiteCode": "LOU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+    },
+    "colors": {
+     "primaryBackground": "#C9001F",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#C9001F",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T11:47:38.404Z",
+   "createdAt": "2026-08-31T16:58:52.072Z",
+   "hash": null,
+   "gameUid": "louisville:26500",
+   "sourceUid": "oas-1044",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1044/content/louisville:allaccess-Live-12217",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.peacocktv.com/signin?return=/watch/asset/sports/louisville-vs.-michigan/bdc109cd-2deb-39dc-b5de-a76b55653356",
+     "text": "Watch"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gocards.com/news/2026/12/4/mens-basketball-cards-head-north-for-motor-city-madness",
+     "text": "Cards Head North for Motor City Madness",
+     "image": {
+      "url": "https://admin.gocards.com/images/2026/11/25/MP_BKCM2026-27vTEXAS_TECH_5866.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/mens-college-basketball-michigan-v-louisville-detroit-michigan-12-05-2026/event/0800653592512DEF"
+    },
+    "boxscore": {
+     "url": "https://gocards.com/boxscore.aspx?id=26500",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gocards.com/news/2026/12/5/mens-basketball-cardinals-defeated-by-wolverines-in-detroit",
+     "text": "Cardinals Defeated by Wolverines in Detroit",
+     "image": {
+      "url": "https://admin.gocards.com/images/2026/12/5/TSM_0961.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.gocards.com/documents/2026/12/5/10_-_Michigan_91__Louisville_74.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=681934",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Detroit, Mich. | Little Caesars Arena",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "Peacock/NBCSN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 70,
+    "name": "Michigan",
+    "logo": "https://gocards.com/services/logo_handler.ashx?image_path=/images/logos/michigan_logo_200x200.png&thumb_prefix=rp_sched",
+    "location": "Ann Arbor, MI",
+    "mascot": "Wolverines"
+   },
+   "school": {
+    "globalId": 56,
+    "name": "University of Louisville",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "74",
+    "opponentScore": "91",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.3614162952612,
+    "updatedAt": "2026-12-06T12:05:34.535Z",
+    "createdAt": "2026-12-05T21:50:19.434Z",
+    "hash": null,
+    "contentUid": "louisville:allaccess-Archive-16602",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisville vs. Michigan",
+    "description": null,
+    "canonicalUrl": "https://gocards.com/watch/?Archive=16602",
+    "publishDate": "2026-12-05T21:33:46.187Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "louisville:26500",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/JHKap6bC.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/JHKap6bC.m3u8"
+    },
+    "image": {
+     "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Louisville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3614162952612,
+      "updatedAt": "2026-12-05T21:50:19.452Z",
+      "createdAt": "2026-12-05T21:50:19.452Z",
+      "hash": null,
+      "id": "43aaa73d-b7dd-43ee-9c2f-9a9d2dd02524",
+      "contentUid": "louisville:allaccess-Archive-16602",
+      "parentContentUid": null,
+      "gameUid": "louisville:26500",
+      "sourceUid": "oas-1044",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T21:33:46.187Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T12:05:00.261Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T12:05:31.944Z",
+      "createdAt": "2021-05-26T20:45:46.950Z",
+      "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+      "sourceUid": "oas-1044",
+      "name": "University of Louisville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "louisville",
+      "globalSchoolId": 56,
+      "mogoLiverampDivisionId": 635,
+      "homePage": "https://gocards.com",
+      "mmr": "learfield",
+      "adSiteCode": "LOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+      },
+      "colors": {
+       "primaryBackground": "#C9001F",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#C9001F",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.3604642349653,
+    "updatedAt": "2026-12-06T12:09:00.035Z",
+    "createdAt": "2026-12-05T21:42:22.181Z",
+    "hash": null,
+    "contentUid": "umichigan:allaccess-Archive-35346",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Replay: Michigan Men's Basketball Radio vs. Louisville",
+    "description": null,
+    "canonicalUrl": "https://mgoblue.com/watch/?Archive=35346",
+    "publishDate": "2026-12-05T21:32:24.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "umichigan:30828",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/DgkhKLy4.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/DgkhKLy4.m3u8"
+    },
+    "image": {
+     "url": "https://admin.mgoblue.com/images/2026/2/14/MPHOTO-BKM26_UCLA_080_copy_IdHaG.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Michigan"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3604642349653,
+      "updatedAt": "2026-12-05T21:42:22.202Z",
+      "createdAt": "2026-12-05T21:42:22.202Z",
+      "hash": null,
+      "id": "8c696dbd-26af-4fd4-ac98-6a0335e6d2a1",
+      "contentUid": "umichigan:allaccess-Archive-35346",
+      "parentContentUid": null,
+      "gameUid": "umichigan:30828",
+      "sourceUid": "oas-1344",
+      "conferenceShortname": "big_ten",
+      "sportConferenceShortname": "big_ten",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T21:32:24.000Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T12:08:58.174Z",
+      "createdAt": "2021-05-26T18:23:02.041Z",
+      "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+      "sourceUid": "oas-1344",
+      "name": "University of Michigan",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "umichigan",
+      "globalSchoolId": 70,
+      "mogoLiverampDivisionId": 752,
+      "homePage": "https://mgoblue.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MICH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#01274c",
+       "primaryText": "#f5c300",
+       "safeTextWhite": "#01274c",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.3604642349653,
+  "updatedAt": "2026-12-06T12:09:00.035Z",
+  "createdAt": "2026-12-05T21:42:22.181Z",
+  "hash": null,
+  "contentUid": "umichigan:allaccess-Archive-35346",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Replay: Michigan Men's Basketball Radio vs. Louisville",
+  "description": null,
+  "canonicalUrl": "https://mgoblue.com/watch/?Archive=35346",
+  "publishDate": "2026-12-05T21:32:24.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "umichigan:30828",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/DgkhKLy4.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/DgkhKLy4.m3u8"
+  },
+  "image": {
+   "url": "https://admin.mgoblue.com/images/2026/2/14/MPHOTO-BKM26_UCLA_080_copy_IdHaG.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Michigan"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.3604642349653,
+    "updatedAt": "2026-12-05T21:42:22.202Z",
+    "createdAt": "2026-12-05T21:42:22.202Z",
+    "hash": null,
+    "id": "8c696dbd-26af-4fd4-ac98-6a0335e6d2a1",
+    "contentUid": "umichigan:allaccess-Archive-35346",
+    "parentContentUid": null,
+    "gameUid": "umichigan:30828",
+    "sourceUid": "oas-1344",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T21:32:24.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T12:05:00.261Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T12:08:58.174Z",
+    "createdAt": "2021-05-26T18:23:02.041Z",
+    "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+    "sourceUid": "oas-1344",
+    "name": "University of Michigan",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umichigan",
+    "globalSchoolId": 70,
+    "mogoLiverampDivisionId": 752,
+    "homePage": "https://mgoblue.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MICH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#01274c",
+     "primaryText": "#f5c300",
+     "safeTextWhite": "#01274c",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T11:36:43.471Z",
+   "createdAt": "2026-09-14T16:33:54.285Z",
+   "hash": null,
+   "gameUid": "umichigan:30828",
+   "sourceUid": "oas-1344",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.mgoblue.com/showcase?Live=2894",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.peacocktv.com/watch/asset/sports/louisville-vs.-michigan/bdc109cd-2deb-39dc-b5de-a76b55653356",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.mgoblue.com/news/2026/12/2/mens-basketball-wolverines-to-face-no-7-louisville-in-motor-city-madness",
+     "text": "Wolverines to Face No. 7 Louisville in Motor City Madness",
+     "image": {
+      "url": "https://admin.mgoblue.com/images/2026/12/2/20261205-bkm-louisville-lca.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://mgoblue.com/boxscore.aspx?id=30828",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.mgoblue.com/news/2026/12/5/mens-basketball-thiam-hits-season-high-as-michigan-rolls-past-no-7-louisville",
+     "text": "Thiam Hits Season High as Michigan Rolls Past No. 7 Louisville",
+     "image": {
+      "url": "https://admin.mgoblue.com/images/2026/12/5/MPHOTO_BKM27_Louisville_GAL_014.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.mgoblue.com/documents/2026/12/5/20261205-bkm-louisville.pdf",
+      "text": "PDF Boxscore"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=681934",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Detroit, Mich. | Little Caesars Arena",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": ""
+   },
+   "tv": {
+    "name": "Peacock/NBCSN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 56,
+    "name": "Louisville",
+    "logo": "https://mgoblue.com/services/logo_handler.ashx?image_path=/images/logos/Louisville_2026.png&thumb_prefix=rp_sched",
+    "location": "Louisville, KY",
+    "mascot": "Cardinals"
+   },
+   "school": {
+    "globalId": 70,
+    "name": "University of Michigan",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "91",
+    "opponentScore": "74",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.3604642349653,
+    "updatedAt": "2026-12-06T12:09:00.035Z",
+    "createdAt": "2026-12-05T21:42:22.181Z",
+    "hash": null,
+    "contentUid": "umichigan:allaccess-Archive-35346",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Replay: Michigan Men's Basketball Radio vs. Louisville",
+    "description": null,
+    "canonicalUrl": "https://mgoblue.com/watch/?Archive=35346",
+    "publishDate": "2026-12-05T21:32:24.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "umichigan:30828",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/DgkhKLy4.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/DgkhKLy4.m3u8"
+    },
+    "image": {
+     "url": "https://admin.mgoblue.com/images/2026/2/14/MPHOTO-BKM26_UCLA_080_copy_IdHaG.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Michigan"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3604642349653,
+      "updatedAt": "2026-12-05T21:42:22.202Z",
+      "createdAt": "2026-12-05T21:42:22.202Z",
+      "hash": null,
+      "id": "8c696dbd-26af-4fd4-ac98-6a0335e6d2a1",
+      "contentUid": "umichigan:allaccess-Archive-35346",
+      "parentContentUid": null,
+      "gameUid": "umichigan:30828",
+      "sourceUid": "oas-1344",
+      "conferenceShortname": "big_ten",
+      "sportConferenceShortname": "big_ten",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T21:32:24.000Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T12:05:00.261Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T12:08:58.174Z",
+      "createdAt": "2021-05-26T18:23:02.041Z",
+      "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+      "sourceUid": "oas-1344",
+      "name": "University of Michigan",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "umichigan",
+      "globalSchoolId": 70,
+      "mogoLiverampDivisionId": 752,
+      "homePage": "https://mgoblue.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MICH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#01274c",
+       "primaryText": "#f5c300",
+       "safeTextWhite": "#01274c",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.3614162952612,
+    "updatedAt": "2026-12-06T12:05:34.535Z",
+    "createdAt": "2026-12-05T21:50:19.434Z",
+    "hash": null,
+    "contentUid": "louisville:allaccess-Archive-16602",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisville vs. Michigan",
+    "description": null,
+    "canonicalUrl": "https://gocards.com/watch/?Archive=16602",
+    "publishDate": "2026-12-05T21:33:46.187Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "louisville:26500",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/JHKap6bC.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/JHKap6bC.m3u8"
+    },
+    "image": {
+     "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Louisville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3614162952612,
+      "updatedAt": "2026-12-05T21:50:19.452Z",
+      "createdAt": "2026-12-05T21:50:19.452Z",
+      "hash": null,
+      "id": "43aaa73d-b7dd-43ee-9c2f-9a9d2dd02524",
+      "contentUid": "louisville:allaccess-Archive-16602",
+      "parentContentUid": null,
+      "gameUid": "louisville:26500",
+      "sourceUid": "oas-1044",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T21:33:46.187Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T12:05:31.944Z",
+      "createdAt": "2021-05-26T20:45:46.950Z",
+      "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+      "sourceUid": "oas-1044",
+      "name": "University of Louisville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "louisville",
+      "globalSchoolId": 56,
+      "mogoLiverampDivisionId": 635,
+      "homePage": "https://gocards.com",
+      "mmr": "learfield",
+      "adSiteCode": "LOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+      },
+      "colors": {
+       "primaryBackground": "#C9001F",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#C9001F",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 17.94783983753,
+  "updatedAt": "2026-12-06T12:05:34.903Z",
+  "createdAt": "2026-11-15T23:47:16.934Z",
+  "hash": null,
+  "contentUid": "louisville:allaccess-Archive-16570",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Louisville @ Memphis",
+  "description": null,
+  "canonicalUrl": "https://gocards.com/watch/?Archive=16570",
+  "publishDate": "2026-11-15T23:06:23.753Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "louisville:26498",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/C4fggIrr.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/C4fggIrr.m3u8"
+  },
+  "image": {
+   "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Louisville"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.94783983753,
+    "updatedAt": "2026-11-15T23:47:16.979Z",
+    "createdAt": "2026-11-15T23:47:16.979Z",
+    "hash": null,
+    "id": "af7613b4-efba-49ac-be98-f27953a708d5",
+    "contentUid": "louisville:allaccess-Archive-16570",
+    "parentContentUid": null,
+    "gameUid": "louisville:26498",
+    "sourceUid": "oas-1044",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-11-15T23:06:23.753Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T12:05:00.261Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T12:05:31.944Z",
+    "createdAt": "2021-05-26T20:45:46.950Z",
+    "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+    "sourceUid": "oas-1044",
+    "name": "University of Louisville",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "louisville",
+    "globalSchoolId": 56,
+    "mogoLiverampDivisionId": 635,
+    "homePage": "https://gocards.com",
+    "mmr": "learfield",
+    "adSiteCode": "LOU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+    },
+    "colors": {
+     "primaryBackground": "#C9001F",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#C9001F",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T11:47:38.192Z",
+   "createdAt": "2026-08-31T16:58:51.967Z",
+   "hash": null,
+   "gameUid": "louisville:26498",
+   "sourceUid": "oas-1044",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1044/content/louisville:allaccess-Live-12211",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/2f46df56-857e-432f-af75-f5594256e504",
+     "text": "Watch"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gocards.com/news/2026/11/14/mens-basketball-cardinals-visit-memphis-for-92nd-meeting",
+     "text": "Cardinals Visit Memphis for 92nd Meeting",
+     "image": {
+      "url": "https://admin.gocards.com/images/2026/10/28/MP_BKCM2026-27vMERCYHURST_668.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://gocards.com/boxscore.aspx?id=26498",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gocards.com/news/2026/11/15/mens-basketball-cards-fall-at-memphis",
+     "text": "Cards Fall at Memphis",
+     "image": {
+      "url": "https://admin.gocards.com/images/2026/11/15/1A0A0256.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.gocards.com/documents/2026/11/15/3_-_Memphis_98__Louisville_78.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=681886&vislive=lou",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-11-15T00:00:00.000Z",
+    "startDateTime": "2026-11-15T18:00:00.000Z"
+   },
+   "location": {
+    "name": "Memphis, Tenn.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN",
+    "imageUrl": "https://admin.gocards.com/images/2020/10/12/espn_logo_schedule_71.png"
+   },
+   "opponent": {
+    "globalId": 103,
+    "name": "Memphis",
+    "logo": "https://gocards.com/services/logo_handler.ashx?image_path=/images/logos/Memphis.png&thumb_prefix=rp_sched",
+    "location": "Memphis, TN",
+    "mascot": "Tigers"
+   },
+   "school": {
+    "globalId": 56,
+    "name": "University of Louisville",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "78",
+    "opponentScore": "98",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 17.94783983753,
+    "updatedAt": "2026-12-06T12:05:34.903Z",
+    "createdAt": "2026-11-15T23:47:16.934Z",
+    "hash": null,
+    "contentUid": "louisville:allaccess-Archive-16570",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisville @ Memphis",
+    "description": null,
+    "canonicalUrl": "https://gocards.com/watch/?Archive=16570",
+    "publishDate": "2026-11-15T23:06:23.753Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "louisville:26498",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/C4fggIrr.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/C4fggIrr.m3u8"
+    },
+    "image": {
+     "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Louisville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.94783983753,
+      "updatedAt": "2026-11-15T23:47:16.979Z",
+      "createdAt": "2026-11-15T23:47:16.979Z",
+      "hash": null,
+      "id": "af7613b4-efba-49ac-be98-f27953a708d5",
+      "contentUid": "louisville:allaccess-Archive-16570",
+      "parentContentUid": null,
+      "gameUid": "louisville:26498",
+      "sourceUid": "oas-1044",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-11-15T23:06:23.753Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T12:05:00.261Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T12:05:31.944Z",
+      "createdAt": "2021-05-26T20:45:46.950Z",
+      "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+      "sourceUid": "oas-1044",
+      "name": "University of Louisville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "louisville",
+      "globalSchoolId": 56,
+      "mogoLiverampDivisionId": 635,
+      "homePage": "https://gocards.com",
+      "mmr": "learfield",
+      "adSiteCode": "LOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+      },
+      "colors": {
+       "primaryBackground": "#C9001F",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#C9001F",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 17.94780284223,
+    "updatedAt": "2026-12-06T11:30:36.540Z",
+    "createdAt": "2026-11-15T22:25:27.860Z",
+    "hash": null,
+    "contentUid": "memphis:allaccess-Archive-23664",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Memphis vs. Louisville",
+    "description": null,
+    "canonicalUrl": "https://gotigersgo.com/watch/?Archive=23664",
+    "publishDate": "2026-11-15T22:04:44.223Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "memphis:20279",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/Sq76OsEn.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/Sq76OsEn.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Memphis"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.94780284223,
+      "updatedAt": "2026-11-15T22:25:27.870Z",
+      "createdAt": "2026-11-15T22:25:27.870Z",
+      "hash": null,
+      "id": "946b6ca2-6bee-4cda-b738-15561e45e7b3",
+      "contentUid": "memphis:allaccess-Archive-23664",
+      "parentContentUid": null,
+      "gameUid": "memphis:20279",
+      "sourceUid": "oas-1055",
+      "conferenceShortname": "american_a",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-11-15T22:04:44.223Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T11:49:26.852Z",
+      "createdAt": "2021-05-26T20:27:44.840Z",
+      "hash": "417dee98cebad3e4e929387b5666fcaf0e7779f8",
+      "sourceUid": "oas-1055",
+      "name": "University of Memphis",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "memphis",
+      "globalSchoolId": 103,
+      "mogoLiverampDivisionId": 244,
+      "homePage": "https://gotigersgo.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MEM",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Memphis.png"
+      },
+      "colors": {
+       "primaryBackground": "#134B8E",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 17.94780284223,
+  "updatedAt": "2026-12-06T11:30:36.540Z",
+  "createdAt": "2026-11-15T22:25:27.860Z",
+  "hash": null,
+  "contentUid": "memphis:allaccess-Archive-23664",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Memphis vs. Louisville",
+  "description": null,
+  "canonicalUrl": "https://gotigersgo.com/watch/?Archive=23664",
+  "publishDate": "2026-11-15T22:04:44.223Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "memphis:20279",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Sq76OsEn.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Sq76OsEn.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Memphis"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.94780284223,
+    "updatedAt": "2026-11-15T22:25:27.870Z",
+    "createdAt": "2026-11-15T22:25:27.870Z",
+    "hash": null,
+    "id": "946b6ca2-6bee-4cda-b738-15561e45e7b3",
+    "contentUid": "memphis:allaccess-Archive-23664",
+    "parentContentUid": null,
+    "gameUid": "memphis:20279",
+    "sourceUid": "oas-1055",
+    "conferenceShortname": "american_a",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-11-15T22:04:44.223Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T12:05:00.261Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T11:49:26.852Z",
+    "createdAt": "2021-05-26T20:27:44.840Z",
+    "hash": "417dee98cebad3e4e929387b5666fcaf0e7779f8",
+    "sourceUid": "oas-1055",
+    "name": "University of Memphis",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "memphis",
+    "globalSchoolId": 103,
+    "mogoLiverampDivisionId": 244,
+    "homePage": "https://gotigersgo.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MEM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Memphis.png"
+    },
+    "colors": {
+     "primaryBackground": "#134B8E",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T11:49:42.012Z",
+   "createdAt": "2026-08-10T18:29:45.169Z",
+   "hash": null,
+   "gameUid": "memphis:20279",
+   "sourceUid": "oas-1055",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "Retro Game | Cello Jackson Jr. Trading Card",
+   "links": {
+    "audio": {
+     "url": "https://www.audacy.com/stations/newstalk989",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/2f46df56-857e-432f-af75-f5594256e504",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.gotigersgo.com/opponenthistory.aspx?sport=4&opp=31"
+    },
+    "pregame": {
+     "url": "https://admin.gotigersgo.com/news/2026/11/14/mens-basketball-rv-memphis-continues-season-opening-gauntlet-against-no-10-louisville-on-espn",
+     "text": "(RV) Memphis Continues Season-Opening Gauntlet against No. 10 Louisville on ESPN",
+     "image": {
+      "url": "https://admin.gotigersgo.com/images/2026/11/10/Photo_Nov_10_2026__7_09_33_AM__1_.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://gotigersgo.evenue.net/events/BKSGT"
+    },
+    "boxscore": {
+     "url": "https://gotigersgo.com/boxscore.aspx?id=20279",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gotigersgo.com/news/2026/11/15/mens-basketball-rv-memphis-erupts-in-second-half-to-thump-no-10-louisville-by-20",
+     "text": "(RV) Memphis Erupts in Second Half to Thump No. 10 Louisville by 20",
+     "image": {
+      "url": "https://admin.gotigersgo.com/images/2026/11/15/Photo_Nov_15_2026__2_04_15_AM__1_.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=681886",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-11-15T00:00:00.000Z",
+    "startDateTime": "2026-11-15T18:00:00.000Z"
+   },
+   "location": {
+    "name": "Memphis, Tenn.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "FedExForum"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.gotigersgo.com/images/2025/10/21/ESPN_Logo_Web_Size_SvgDM.png"
+   },
+   "opponent": {
+    "globalId": 56,
+    "name": "No. 10 Louisville",
+    "logo": "https://gotigersgo.com/services/logo_handler.ashx?image_path=/images/logos/Louisville.png&thumb_prefix=rp_sched",
+    "location": "Louisville, Ky.",
+    "mascot": "Cardinals"
+   },
+   "school": {
+    "globalId": 103,
+    "name": "University of Memphis",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Memphis.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "98",
+    "opponentScore": "78",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 17.94780284223,
+    "updatedAt": "2026-12-06T11:30:36.540Z",
+    "createdAt": "2026-11-15T22:25:27.860Z",
+    "hash": null,
+    "contentUid": "memphis:allaccess-Archive-23664",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Memphis vs. Louisville",
+    "description": null,
+    "canonicalUrl": "https://gotigersgo.com/watch/?Archive=23664",
+    "publishDate": "2026-11-15T22:04:44.223Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "memphis:20279",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/Sq76OsEn.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/Sq76OsEn.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Memphis"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.94780284223,
+      "updatedAt": "2026-11-15T22:25:27.870Z",
+      "createdAt": "2026-11-15T22:25:27.870Z",
+      "hash": null,
+      "id": "946b6ca2-6bee-4cda-b738-15561e45e7b3",
+      "contentUid": "memphis:allaccess-Archive-23664",
+      "parentContentUid": null,
+      "gameUid": "memphis:20279",
+      "sourceUid": "oas-1055",
+      "conferenceShortname": "american_a",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-11-15T22:04:44.223Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T12:05:00.261Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T11:49:26.852Z",
+      "createdAt": "2021-05-26T20:27:44.840Z",
+      "hash": "417dee98cebad3e4e929387b5666fcaf0e7779f8",
+      "sourceUid": "oas-1055",
+      "name": "University of Memphis",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "memphis",
+      "globalSchoolId": 103,
+      "mogoLiverampDivisionId": 244,
+      "homePage": "https://gotigersgo.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MEM",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/american_a/Memphis.png"
+      },
+      "colors": {
+       "primaryBackground": "#134B8E",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 17.94783983753,
+    "updatedAt": "2026-12-06T12:05:34.903Z",
+    "createdAt": "2026-11-15T23:47:16.934Z",
+    "hash": null,
+    "contentUid": "louisville:allaccess-Archive-16570",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisville @ Memphis",
+    "description": null,
+    "canonicalUrl": "https://gocards.com/watch/?Archive=16570",
+    "publishDate": "2026-11-15T23:06:23.753Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "louisville:26498",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/C4fggIrr.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/C4fggIrr.m3u8"
+    },
+    "image": {
+     "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Louisville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.94783983753,
+      "updatedAt": "2026-11-15T23:47:16.979Z",
+      "createdAt": "2026-11-15T23:47:16.979Z",
+      "hash": null,
+      "id": "af7613b4-efba-49ac-be98-f27953a708d5",
+      "contentUid": "louisville:allaccess-Archive-16570",
+      "parentContentUid": null,
+      "gameUid": "louisville:26498",
+      "sourceUid": "oas-1044",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-11-15T23:06:23.753Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T12:05:31.944Z",
+      "createdAt": "2021-05-26T20:45:46.950Z",
+      "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+      "sourceUid": "oas-1044",
+      "name": "University of Louisville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "louisville",
+      "globalSchoolId": 56,
+      "mogoLiverampDivisionId": 635,
+      "homePage": "https://gocards.com",
+      "mmr": "learfield",
+      "adSiteCode": "LOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+      },
+      "colors": {
+       "primaryBackground": "#C9001F",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#C9001F",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

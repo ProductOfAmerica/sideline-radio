@@ -1,0 +1,94 @@
+package app.sideline.radio.reminders
+
+import app.sideline.radio.data.BroadcastStatus
+import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.facts
+import app.sideline.radio.data.headline
+import app.sideline.radio.data.linkedAsRows
+import app.sideline.radio.data.present
+import app.sideline.radio.data.scores.Board
+import app.sideline.radio.data.shownStart
+import kotlinx.datetime.TimeZone
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+/** How long before a broadcast starts its reminder goes off. */
+val LEAD: Duration = 10.minutes
+
+/** A notification to post at [at], [LEAD] before the broadcast [contentUid] starts ([shownStart]: its game's start, when it has one). */
+data class Reminder(
+    val contentUid: String,
+    val at: Instant,
+    val startsAt: Instant,
+    /** "Iowa and Liberty", or the broadcast's title when it has no opponent. */
+    val title: String,
+    val sport: String?,
+    /** What favorites match on. Checked again when the reminder goes off. */
+    val sourceUids: List<String>,
+)
+
+/**
+ * The reminders to set for [items]: one for each live broadcast of a [starred] team whose
+ * reminder is still to come at [now], the soonest first. Of two copies of a broadcast, the first wins.
+ * Broadcasts linked as one game are one reminder, for the one its row stands for ([linkedAsRows]).
+ *
+ * [undelivered] are the broadcasts whose alarm was set and has not gone off, for instance because
+ * the phone was off at the time. Theirs are kept, already due, until the broadcast starts, though
+ * it may have opened for its pregame.
+ */
+fun reminders(items: List<ContentItem>, starred: Set<String>, now: Instant, undelivered: Set<String>): List<Reminder> {
+    val live = items.filter { item -> item.isLive && item.sources.any { source -> source.sourceUid in starred } }.distinctBy { it.contentUid }
+    // Two starred schools' crews of one game, a school's two calls of it, or a show linked to it.
+    val standing = live.map { it.rowAt(now) }.linkedAsRows(starred).mapTo(HashSet()) { it.id }
+    return live.asSequence()
+        .filter { it.contentUid in standing }
+        .mapNotNull { it.toReminder(now) }
+        // Any other whose time has passed was posted, or came to light too late to be of use.
+        .filter { it.at > now || (it.contentUid in undelivered && it.startsAt > now) }
+        .sortedBy { it.at }
+        .toList()
+}
+
+/**
+ * Of the live [items], what to keep for the refreshes that ask the server nothing (after a restart)
+ * or only about later days (the daily job): each broadcast of a [starred] team whose start is after
+ * [now], once. Not only those still to open: a game can start five hours after.
+ */
+fun keptForLater(items: List<ContentItem>, starred: Set<String>, now: Instant): List<ContentItem> = items.filter { item -> item.sources.any { source -> source.sourceUid in starred } && item.toReminder(now)?.startsAt?.let { starts -> starts > now } == true }
+    .distinctBy { it.contentUid }
+
+/**
+ * The reminders of the [scheduled] broadcasts, made from the [known] copies they were set from as
+ * [reminders] made them, so each reads as its alarm carries it. None for a game started by [now]:
+ * its reminder is past.
+ */
+fun scheduledReminders(known: List<ContentItem>, scheduled: Set<String>, now: Instant): List<Reminder> = known.filter { it.contentUid in scheduled }.mapNotNull { it.toReminder(now) }
+
+/**
+ * Null for a broadcast whose game has started, which leaves nothing to remind of, and for one with
+ * no clock time (to be decided, or all day): a later answer that gives it a time brings its reminder.
+ */
+private fun ContentItem.toReminder(now: Instant): Reminder? {
+    val row = rowAt(now)
+    val start = when (val status = row.status) {
+        is BroadcastStatus.NotStarted -> shownStart(status)
+
+        // A game over has started too, so an undelivered reminder is not kept for it either. A
+        // replay is not live: the callers take live items only.
+        is BroadcastStatus.Untimed, is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.Replay -> return null
+    }
+    return Reminder(
+        contentUid = contentUid,
+        at = start.minus(LEAD),
+        startsAt = start,
+        // As the player titles a broadcast.
+        title = row.headline,
+        sport = row.sport,
+        sourceUids = row.sourceUids,
+    )
+}
+
+/** This broadcast's row at [now] as [present] makes it with no board: its status and links Varsity Network's, all a reminder reads. */
+private fun ContentItem.rowAt(now: Instant): Matchup = present(facts(), now, TimeZone.currentSystemDefault(), Board(), scoresOn = true)

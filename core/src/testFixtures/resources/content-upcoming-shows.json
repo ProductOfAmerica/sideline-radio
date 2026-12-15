@@ -1,0 +1,2236 @@
+[
+ {
+  "rank": 24.3671963590625,
+  "updatedAt": "2026-12-06T03:25:06.227Z",
+  "createdAt": "2026-10-20T19:52:31.444Z",
+  "hash": null,
+  "contentUid": "duke:allaccess-Live-1592",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "The Duke Womens Basketball Countdown to Tipoff",
+  "description": null,
+  "canonicalUrl": "https://goduke.com/watch/?Live=1592",
+  "publishDate": "2026-12-06T17:45:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T18:40:00.000Z",
+  "gameUid": "duke:25768",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM3503-MP3"
+  },
+  "image": {
+   "url": "https://admin.goduke.com/images/2026/9/28/Duke_Logo_Blue.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Duke University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.3671963590625,
+    "updatedAt": "2026-10-20T19:52:31.453Z",
+    "createdAt": "2026-10-20T19:52:31.453Z",
+    "hash": null,
+    "id": "48a3fa63-315b-43ef-8e71-d74853c455a0",
+    "contentUid": "duke:allaccess-Live-1592",
+    "parentContentUid": null,
+    "gameUid": "duke:25768",
+    "sourceUid": "oas-1693",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-06T17:45:00.000Z",
+    "expireDate": "2026-12-06T18:40:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.446Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:32:49.276Z",
+    "createdAt": "2021-05-26T18:19:19.787Z",
+    "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+    "sourceUid": "oas-1693",
+    "name": "Duke University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "duke",
+    "globalSchoolId": 28,
+    "mogoLiverampDivisionId": 709,
+    "homePage": "https://goduke.com",
+    "mmr": "img",
+    "adSiteCode": "DUKE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+    },
+    "colors": {
+     "primaryBackground": "#0A2F87",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#454444",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T02:11:25.690Z",
+   "createdAt": "2026-09-02T18:39:18.490Z",
+   "hash": null,
+   "gameUid": "duke:25768",
+   "sourceUid": "oas-1693",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.goduke.com/showcase?Live=1592",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/8197b350-5a05-46f6-b255-bca151ebf2b3",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.goduke.com/opponenthistory.aspx?sport=16&opp=70"
+    },
+    "pregame": {
+     "url": "https://admin.goduke.com/news/2026/12/5/womens-basketball-no-9-duke-hosts-virginia-tech-sunday-to-open-acc-play",
+     "text": "No. 9 Duke Hosts Virginia Tech Sunday to Open ACC Play",
+     "image": {
+      "url": "https://admin.goduke.com/images/2026/12/5/DSC08864.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/duke/wbball/23447/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://goduke.evenue.net/event/WB27/WB05"
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.goduke.com/documents/2026/12/5/G9-Virginia_Tech.pdf",
+      "text": "Game Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://goduke.com/sidearmstats/wbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-06T00:00:00.000Z",
+    "startDateTime": "2026-12-06T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Durham, N.C.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Cameron Indoor Stadium"
+   },
+   "tv": {
+    "name": "CW",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 36,
+    "name": "Virginia Tech",
+    "logo": "https://goduke.com/services/logo_handler.ashx?image_path=/images/logos/Virginia-Tech.png&thumb_prefix=rp_sched",
+    "location": "Blacksburg, VA",
+    "mascot": "Hokies"
+   },
+   "school": {
+    "globalId": 28,
+    "name": "Duke University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.3671963590625,
+    "updatedAt": "2026-12-06T03:25:06.227Z",
+    "createdAt": "2026-10-20T19:52:31.444Z",
+    "hash": null,
+    "contentUid": "duke:allaccess-Live-1592",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "The Duke Womens Basketball Countdown to Tipoff",
+    "description": null,
+    "canonicalUrl": "https://goduke.com/watch/?Live=1592",
+    "publishDate": "2026-12-06T17:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T18:40:00.000Z",
+    "gameUid": "duke:25768",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM3503-MP3"
+    },
+    "image": {
+     "url": "https://admin.goduke.com/images/2026/9/28/Duke_Logo_Blue.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Duke University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3671963590625,
+      "updatedAt": "2026-10-20T19:52:31.453Z",
+      "createdAt": "2026-10-20T19:52:31.453Z",
+      "hash": null,
+      "id": "48a3fa63-315b-43ef-8e71-d74853c455a0",
+      "contentUid": "duke:allaccess-Live-1592",
+      "parentContentUid": null,
+      "gameUid": "duke:25768",
+      "sourceUid": "oas-1693",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-06T17:45:00.000Z",
+      "expireDate": "2026-12-06T18:40:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.446Z",
+       "createdAt": "2021-05-26T16:09:04.388Z",
+       "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+       "shortname": "wbball",
+       "name": "Women's Basketball",
+       "gender": "f",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:32:49.276Z",
+      "createdAt": "2021-05-26T18:19:19.787Z",
+      "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+      "sourceUid": "oas-1693",
+      "name": "Duke University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "duke",
+      "globalSchoolId": 28,
+      "mogoLiverampDivisionId": 709,
+      "homePage": "https://goduke.com",
+      "mmr": "img",
+      "adSiteCode": "DUKE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+      },
+      "colors": {
+       "primaryBackground": "#0A2F87",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#454444",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.3255656923958,
+    "updatedAt": "2026-12-06T03:25:06.273Z",
+    "createdAt": "2026-10-20T19:52:31.460Z",
+    "hash": null,
+    "contentUid": "duke:allaccess-Live-1593",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Duke vs. Virginia Tech",
+    "description": null,
+    "canonicalUrl": "https://goduke.com/watch/?Live=1593",
+    "publishDate": "2026-12-06T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T23:00:00.000Z",
+    "gameUid": "duke:25768",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM3502-MP3"
+    },
+    "image": {
+     "url": "https://admin.goduke.com/images/2026/9/28/Duke_Logo_Blue.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Duke University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3255656923958,
+      "updatedAt": "2026-10-20T19:52:31.473Z",
+      "createdAt": "2026-10-20T19:52:31.473Z",
+      "hash": null,
+      "id": "be366c67-e67c-45b2-83f1-655731beaf94",
+      "contentUid": "duke:allaccess-Live-1593",
+      "parentContentUid": null,
+      "gameUid": "duke:25768",
+      "sourceUid": "oas-1693",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-06T18:45:00.000Z",
+      "expireDate": "2026-12-06T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:32:49.276Z",
+      "createdAt": "2021-05-26T18:19:19.787Z",
+      "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+      "sourceUid": "oas-1693",
+      "name": "Duke University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "duke",
+      "globalSchoolId": 28,
+      "mogoLiverampDivisionId": 709,
+      "homePage": "https://goduke.com",
+      "mmr": "img",
+      "adSiteCode": "DUKE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+      },
+      "colors": {
+       "primaryBackground": "#0A2F87",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#454444",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.3255656923958,
+  "updatedAt": "2026-12-06T03:25:06.273Z",
+  "createdAt": "2026-10-20T19:52:31.460Z",
+  "hash": null,
+  "contentUid": "duke:allaccess-Live-1593",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Duke vs. Virginia Tech",
+  "description": null,
+  "canonicalUrl": "https://goduke.com/watch/?Live=1593",
+  "publishDate": "2026-12-06T18:45:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T23:00:00.000Z",
+  "gameUid": "duke:25768",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM3502-MP3"
+  },
+  "image": {
+   "url": "https://admin.goduke.com/images/2026/9/28/Duke_Logo_Blue.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Duke University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.3255656923958,
+    "updatedAt": "2026-10-20T19:52:31.473Z",
+    "createdAt": "2026-10-20T19:52:31.473Z",
+    "hash": null,
+    "id": "be366c67-e67c-45b2-83f1-655731beaf94",
+    "contentUid": "duke:allaccess-Live-1593",
+    "parentContentUid": null,
+    "gameUid": "duke:25768",
+    "sourceUid": "oas-1693",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-06T18:45:00.000Z",
+    "expireDate": "2026-12-06T23:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.446Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:32:49.276Z",
+    "createdAt": "2021-05-26T18:19:19.787Z",
+    "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+    "sourceUid": "oas-1693",
+    "name": "Duke University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "duke",
+    "globalSchoolId": 28,
+    "mogoLiverampDivisionId": 709,
+    "homePage": "https://goduke.com",
+    "mmr": "img",
+    "adSiteCode": "DUKE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+    },
+    "colors": {
+     "primaryBackground": "#0A2F87",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#454444",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T02:11:25.690Z",
+   "createdAt": "2026-09-02T18:39:18.490Z",
+   "hash": null,
+   "gameUid": "duke:25768",
+   "sourceUid": "oas-1693",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.goduke.com/showcase?Live=1592",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/8197b350-5a05-46f6-b255-bca151ebf2b3",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.goduke.com/opponenthistory.aspx?sport=16&opp=70"
+    },
+    "pregame": {
+     "url": "https://admin.goduke.com/news/2026/12/5/womens-basketball-no-9-duke-hosts-virginia-tech-sunday-to-open-acc-play",
+     "text": "No. 9 Duke Hosts Virginia Tech Sunday to Open ACC Play",
+     "image": {
+      "url": "https://admin.goduke.com/images/2026/12/5/DSC08864.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/duke/wbball/23447/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://goduke.evenue.net/event/WB27/WB05"
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.goduke.com/documents/2026/12/5/G9-Virginia_Tech.pdf",
+      "text": "Game Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://goduke.com/sidearmstats/wbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-06T00:00:00.000Z",
+    "startDateTime": "2026-12-06T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Durham, N.C.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Cameron Indoor Stadium"
+   },
+   "tv": {
+    "name": "CW",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 36,
+    "name": "Virginia Tech",
+    "logo": "https://goduke.com/services/logo_handler.ashx?image_path=/images/logos/Virginia-Tech.png&thumb_prefix=rp_sched",
+    "location": "Blacksburg, VA",
+    "mascot": "Hokies"
+   },
+   "school": {
+    "globalId": 28,
+    "name": "Duke University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.3255656923958,
+    "updatedAt": "2026-12-06T03:25:06.273Z",
+    "createdAt": "2026-10-20T19:52:31.460Z",
+    "hash": null,
+    "contentUid": "duke:allaccess-Live-1593",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Duke vs. Virginia Tech",
+    "description": null,
+    "canonicalUrl": "https://goduke.com/watch/?Live=1593",
+    "publishDate": "2026-12-06T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T23:00:00.000Z",
+    "gameUid": "duke:25768",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM3502-MP3"
+    },
+    "image": {
+     "url": "https://admin.goduke.com/images/2026/9/28/Duke_Logo_Blue.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Duke University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3255656923958,
+      "updatedAt": "2026-10-20T19:52:31.473Z",
+      "createdAt": "2026-10-20T19:52:31.473Z",
+      "hash": null,
+      "id": "be366c67-e67c-45b2-83f1-655731beaf94",
+      "contentUid": "duke:allaccess-Live-1593",
+      "parentContentUid": null,
+      "gameUid": "duke:25768",
+      "sourceUid": "oas-1693",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-06T18:45:00.000Z",
+      "expireDate": "2026-12-06T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.446Z",
+       "createdAt": "2021-05-26T16:09:04.388Z",
+       "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+       "shortname": "wbball",
+       "name": "Women's Basketball",
+       "gender": "f",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:32:49.276Z",
+      "createdAt": "2021-05-26T18:19:19.787Z",
+      "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+      "sourceUid": "oas-1693",
+      "name": "Duke University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "duke",
+      "globalSchoolId": 28,
+      "mogoLiverampDivisionId": 709,
+      "homePage": "https://goduke.com",
+      "mmr": "img",
+      "adSiteCode": "DUKE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+      },
+      "colors": {
+       "primaryBackground": "#0A2F87",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#454444",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.3671963590625,
+    "updatedAt": "2026-12-06T03:25:06.227Z",
+    "createdAt": "2026-10-20T19:52:31.444Z",
+    "hash": null,
+    "contentUid": "duke:allaccess-Live-1592",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "The Duke Womens Basketball Countdown to Tipoff",
+    "description": null,
+    "canonicalUrl": "https://goduke.com/watch/?Live=1592",
+    "publishDate": "2026-12-06T17:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-06T18:40:00.000Z",
+    "gameUid": "duke:25768",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM3503-MP3"
+    },
+    "image": {
+     "url": "https://admin.goduke.com/images/2026/9/28/Duke_Logo_Blue.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Duke University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.3671963590625,
+      "updatedAt": "2026-10-20T19:52:31.453Z",
+      "createdAt": "2026-10-20T19:52:31.453Z",
+      "hash": null,
+      "id": "48a3fa63-315b-43ef-8e71-d74853c455a0",
+      "contentUid": "duke:allaccess-Live-1592",
+      "parentContentUid": null,
+      "gameUid": "duke:25768",
+      "sourceUid": "oas-1693",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-06T17:45:00.000Z",
+      "expireDate": "2026-12-06T18:40:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:32:49.276Z",
+      "createdAt": "2021-05-26T18:19:19.787Z",
+      "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+      "sourceUid": "oas-1693",
+      "name": "Duke University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "duke",
+      "globalSchoolId": 28,
+      "mogoLiverampDivisionId": 709,
+      "homePage": "https://goduke.com",
+      "mmr": "img",
+      "adSiteCode": "DUKE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+      },
+      "colors": {
+       "primaryBackground": "#0A2F87",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#454444",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 18.3619726923958,
+  "updatedAt": "2026-12-06T03:09:13.105Z",
+  "createdAt": "2026-08-13T15:11:35.613Z",
+  "hash": null,
+  "contentUid": "goarmy:allaccess-Live-3447",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Army Football Tailgate Show",
+  "description": null,
+  "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3447",
+  "publishDate": "2026-12-12T18:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T19:30:00.000Z",
+  "gameUid": "goarmy:20144",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Army"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-08-13T15:11:35.628Z",
+    "createdAt": "2026-08-13T15:11:35.628Z",
+    "hash": null,
+    "id": "2dff0065-62ab-4a21-8360-909c1976da80",
+    "contentUid": "goarmy:allaccess-Live-3447",
+    "parentContentUid": null,
+    "gameUid": "goarmy:20144",
+    "sourceUid": "oas-1047",
+    "conferenceShortname": "patriot_le",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:09:11.832Z",
+    "createdAt": "2021-05-26T16:23:52.884Z",
+    "hash": "503f28df03290b858877cb867f63127d2327b92f",
+    "sourceUid": "oas-1047",
+    "name": "Army",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "goarmy",
+    "globalSchoolId": 154,
+    "mogoLiverampDivisionId": 225,
+    "homePage": "https://goarmywestpoint.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "ARMY",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+    },
+    "colors": {
+     "primaryBackground": "#2C2A29",
+     "primaryText": "#D3BC8D",
+     "safeTextWhite": "#2C2A29",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:04:53.015Z",
+   "createdAt": "2026-02-26T21:23:39.211Z",
+   "hash": null,
+   "gameUid": "goarmy:20144",
+   "sourceUid": "oas-1047",
+   "sportGlobalShortname": "football",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1047/content/goarmy:allaccess-Live-3438",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.cbssports.com/watch/college-football",
+     "text": "Watch"
+    },
+    "history": {
+     "url": "https://admin.goarmywestpoint.com/opponenthistory.aspx?sport=2&opp=229"
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=661298",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-12T20:00:00.000Z"
+   },
+   "location": {
+    "name": "East Rutherford, N.J.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "MetLife Stadium"
+   },
+   "tv": {
+    "name": "CBS",
+    "imageUrl": "https://admin.goarmywestpoint.com/images/2026/5/27/CBS.png"
+   },
+   "opponent": {
+    "globalId": 2029,
+    "name": "Navy",
+    "logo": "https://goarmywestpoint.com/services/logo_handler.ashx?image_path=/images/logos/Navy.png&thumb_prefix=rp_sched",
+    "location": "Annapolis, Md.",
+    "mascot": "Midshipmen "
+   },
+   "school": {
+    "globalId": 154,
+    "name": "Army",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-12-06T03:09:13.105Z",
+    "createdAt": "2026-08-13T15:11:35.613Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3447",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army Football Tailgate Show",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3447",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.3619726923958,
+      "updatedAt": "2026-08-13T15:11:35.628Z",
+      "createdAt": "2026-08-13T15:11:35.628Z",
+      "hash": null,
+      "id": "2dff0065-62ab-4a21-8360-909c1976da80",
+      "contentUid": "goarmy:allaccess-Live-3447",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T18:00:00.000Z",
+      "expireDate": "2026-12-12T19:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-12-06T03:09:13.059Z",
+    "createdAt": "2026-08-13T15:11:35.588Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3437",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army Football Tailgate Show",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3437",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.3619726923958,
+      "updatedAt": "2026-08-13T15:11:35.600Z",
+      "createdAt": "2026-08-13T15:11:35.600Z",
+      "hash": null,
+      "id": "4c6d1d2a-f2e8-4c61-9251-d61f29c5f38b",
+      "contentUid": "goarmy:allaccess-Live-3437",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T18:00:00.000Z",
+      "expireDate": "2026-12-12T19:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.2995266923958,
+    "updatedAt": "2026-12-06T03:09:13.150Z",
+    "createdAt": "2026-08-13T15:11:35.640Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3438",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army vs. Navy",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3438",
+    "publishDate": "2026-12-12T19:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T03:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.2995266923958,
+      "updatedAt": "2026-08-13T15:11:35.668Z",
+      "createdAt": "2026-08-13T15:11:35.668Z",
+      "hash": null,
+      "id": "43c87f1a-57e6-459d-936f-c2c834e61270",
+      "contentUid": "goarmy:allaccess-Live-3438",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T19:30:00.000Z",
+      "expireDate": "2026-12-13T03:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 18.3619726923958,
+  "updatedAt": "2026-12-06T03:09:13.059Z",
+  "createdAt": "2026-08-13T15:11:35.588Z",
+  "hash": null,
+  "contentUid": "goarmy:allaccess-Live-3437",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Army Football Tailgate Show",
+  "description": null,
+  "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3437",
+  "publishDate": "2026-12-12T18:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T19:30:00.000Z",
+  "gameUid": "goarmy:20144",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Army"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-08-13T15:11:35.600Z",
+    "createdAt": "2026-08-13T15:11:35.600Z",
+    "hash": null,
+    "id": "4c6d1d2a-f2e8-4c61-9251-d61f29c5f38b",
+    "contentUid": "goarmy:allaccess-Live-3437",
+    "parentContentUid": null,
+    "gameUid": "goarmy:20144",
+    "sourceUid": "oas-1047",
+    "conferenceShortname": "patriot_le",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:09:11.832Z",
+    "createdAt": "2021-05-26T16:23:52.884Z",
+    "hash": "503f28df03290b858877cb867f63127d2327b92f",
+    "sourceUid": "oas-1047",
+    "name": "Army",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "goarmy",
+    "globalSchoolId": 154,
+    "mogoLiverampDivisionId": 225,
+    "homePage": "https://goarmywestpoint.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "ARMY",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+    },
+    "colors": {
+     "primaryBackground": "#2C2A29",
+     "primaryText": "#D3BC8D",
+     "safeTextWhite": "#2C2A29",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:04:53.015Z",
+   "createdAt": "2026-02-26T21:23:39.211Z",
+   "hash": null,
+   "gameUid": "goarmy:20144",
+   "sourceUid": "oas-1047",
+   "sportGlobalShortname": "football",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1047/content/goarmy:allaccess-Live-3438",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.cbssports.com/watch/college-football",
+     "text": "Watch"
+    },
+    "history": {
+     "url": "https://admin.goarmywestpoint.com/opponenthistory.aspx?sport=2&opp=229"
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=661298",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-12T20:00:00.000Z"
+   },
+   "location": {
+    "name": "East Rutherford, N.J.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "MetLife Stadium"
+   },
+   "tv": {
+    "name": "CBS",
+    "imageUrl": "https://admin.goarmywestpoint.com/images/2026/5/27/CBS.png"
+   },
+   "opponent": {
+    "globalId": 2029,
+    "name": "Navy",
+    "logo": "https://goarmywestpoint.com/services/logo_handler.ashx?image_path=/images/logos/Navy.png&thumb_prefix=rp_sched",
+    "location": "Annapolis, Md.",
+    "mascot": "Midshipmen "
+   },
+   "school": {
+    "globalId": 154,
+    "name": "Army",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-12-06T03:09:13.059Z",
+    "createdAt": "2026-08-13T15:11:35.588Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3437",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army Football Tailgate Show",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3437",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.3619726923958,
+      "updatedAt": "2026-08-13T15:11:35.600Z",
+      "createdAt": "2026-08-13T15:11:35.600Z",
+      "hash": null,
+      "id": "4c6d1d2a-f2e8-4c61-9251-d61f29c5f38b",
+      "contentUid": "goarmy:allaccess-Live-3437",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T18:00:00.000Z",
+      "expireDate": "2026-12-12T19:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.2995266923958,
+    "updatedAt": "2026-12-06T03:09:13.150Z",
+    "createdAt": "2026-08-13T15:11:35.640Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3438",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army vs. Navy",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3438",
+    "publishDate": "2026-12-12T19:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T03:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.2995266923958,
+      "updatedAt": "2026-08-13T15:11:35.668Z",
+      "createdAt": "2026-08-13T15:11:35.668Z",
+      "hash": null,
+      "id": "43c87f1a-57e6-459d-936f-c2c834e61270",
+      "contentUid": "goarmy:allaccess-Live-3438",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T19:30:00.000Z",
+      "expireDate": "2026-12-13T03:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-12-06T03:09:13.105Z",
+    "createdAt": "2026-08-13T15:11:35.613Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3447",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army Football Tailgate Show",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3447",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.3619726923958,
+      "updatedAt": "2026-08-13T15:11:35.628Z",
+      "createdAt": "2026-08-13T15:11:35.628Z",
+      "hash": null,
+      "id": "2dff0065-62ab-4a21-8360-909c1976da80",
+      "contentUid": "goarmy:allaccess-Live-3447",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T18:00:00.000Z",
+      "expireDate": "2026-12-12T19:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 18.2995266923958,
+  "updatedAt": "2026-12-06T03:09:13.150Z",
+  "createdAt": "2026-08-13T15:11:35.640Z",
+  "hash": null,
+  "contentUid": "goarmy:allaccess-Live-3438",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Army vs. Navy",
+  "description": null,
+  "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3438",
+  "publishDate": "2026-12-12T19:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T03:30:00.000Z",
+  "gameUid": "goarmy:20144",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Army"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.2995266923958,
+    "updatedAt": "2026-08-13T15:11:35.668Z",
+    "createdAt": "2026-08-13T15:11:35.668Z",
+    "hash": null,
+    "id": "43c87f1a-57e6-459d-936f-c2c834e61270",
+    "contentUid": "goarmy:allaccess-Live-3438",
+    "parentContentUid": null,
+    "gameUid": "goarmy:20144",
+    "sourceUid": "oas-1047",
+    "conferenceShortname": "patriot_le",
+    "sportConferenceShortname": "american_a",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-12T19:30:00.000Z",
+    "expireDate": "2026-12-13T03:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:09:11.832Z",
+    "createdAt": "2021-05-26T16:23:52.884Z",
+    "hash": "503f28df03290b858877cb867f63127d2327b92f",
+    "sourceUid": "oas-1047",
+    "name": "Army",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "goarmy",
+    "globalSchoolId": 154,
+    "mogoLiverampDivisionId": 225,
+    "homePage": "https://goarmywestpoint.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "ARMY",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+    },
+    "colors": {
+     "primaryBackground": "#2C2A29",
+     "primaryText": "#D3BC8D",
+     "safeTextWhite": "#2C2A29",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:04:53.015Z",
+   "createdAt": "2026-02-26T21:23:39.211Z",
+   "hash": null,
+   "gameUid": "goarmy:20144",
+   "sourceUid": "oas-1047",
+   "sportGlobalShortname": "football",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1047/content/goarmy:allaccess-Live-3438",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.cbssports.com/watch/college-football",
+     "text": "Watch"
+    },
+    "history": {
+     "url": "https://admin.goarmywestpoint.com/opponenthistory.aspx?sport=2&opp=229"
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=661298",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-12T20:00:00.000Z"
+   },
+   "location": {
+    "name": "East Rutherford, N.J.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "MetLife Stadium"
+   },
+   "tv": {
+    "name": "CBS",
+    "imageUrl": "https://admin.goarmywestpoint.com/images/2026/5/27/CBS.png"
+   },
+   "opponent": {
+    "globalId": 2029,
+    "name": "Navy",
+    "logo": "https://goarmywestpoint.com/services/logo_handler.ashx?image_path=/images/logos/Navy.png&thumb_prefix=rp_sched",
+    "location": "Annapolis, Md.",
+    "mascot": "Midshipmen "
+   },
+   "school": {
+    "globalId": 154,
+    "name": "Army",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 18.2995266923958,
+    "updatedAt": "2026-12-06T03:09:13.150Z",
+    "createdAt": "2026-08-13T15:11:35.640Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3438",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army vs. Navy",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3438",
+    "publishDate": "2026-12-12T19:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T03:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.2995266923958,
+      "updatedAt": "2026-08-13T15:11:35.668Z",
+      "createdAt": "2026-08-13T15:11:35.668Z",
+      "hash": null,
+      "id": "43c87f1a-57e6-459d-936f-c2c834e61270",
+      "contentUid": "goarmy:allaccess-Live-3438",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T19:30:00.000Z",
+      "expireDate": "2026-12-13T03:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.449Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-12-06T03:09:13.059Z",
+    "createdAt": "2026-08-13T15:11:35.588Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3437",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army Football Tailgate Show",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3437",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.3619726923958,
+      "updatedAt": "2026-08-13T15:11:35.600Z",
+      "createdAt": "2026-08-13T15:11:35.600Z",
+      "hash": null,
+      "id": "4c6d1d2a-f2e8-4c61-9251-d61f29c5f38b",
+      "contentUid": "goarmy:allaccess-Live-3437",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T18:00:00.000Z",
+      "expireDate": "2026-12-12T19:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 18.3619726923958,
+    "updatedAt": "2026-12-06T03:09:13.105Z",
+    "createdAt": "2026-08-13T15:11:35.613Z",
+    "hash": null,
+    "contentUid": "goarmy:allaccess-Live-3447",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Army Football Tailgate Show",
+    "description": null,
+    "canonicalUrl": "https://goarmywestpoint.com/watch/?Live=3447",
+    "publishDate": "2026-12-12T18:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-12T19:30:00.000Z",
+    "gameUid": "goarmy:20144",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8601-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Army"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 18.3619726923958,
+      "updatedAt": "2026-08-13T15:11:35.628Z",
+      "createdAt": "2026-08-13T15:11:35.628Z",
+      "hash": null,
+      "id": "2dff0065-62ab-4a21-8360-909c1976da80",
+      "contentUid": "goarmy:allaccess-Live-3447",
+      "parentContentUid": null,
+      "gameUid": "goarmy:20144",
+      "sourceUid": "oas-1047",
+      "conferenceShortname": "patriot_le",
+      "sportConferenceShortname": "american_a",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-12T18:00:00.000Z",
+      "expireDate": "2026-12-12T19:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:09:11.832Z",
+      "createdAt": "2021-05-26T16:23:52.884Z",
+      "hash": "503f28df03290b858877cb867f63127d2327b92f",
+      "sourceUid": "oas-1047",
+      "name": "Army",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "goarmy",
+      "globalSchoolId": 154,
+      "mogoLiverampDivisionId": 225,
+      "homePage": "https://goarmywestpoint.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "ARMY",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png"
+      },
+      "colors": {
+       "primaryBackground": "#2C2A29",
+       "primaryText": "#D3BC8D",
+       "safeTextWhite": "#2C2A29",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

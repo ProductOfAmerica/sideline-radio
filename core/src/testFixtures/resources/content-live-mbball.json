@@ -1,0 +1,197 @@
+[
+ {
+  "rank": 24.7755169423148,
+  "updatedAt": "2026-12-06T03:26:31.700Z",
+  "createdAt": "2026-10-27T16:50:55.279Z",
+  "hash": null,
+  "contentUid": "umt:allaccess-Live-1180",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Montana @ Utah State",
+  "description": null,
+  "canonicalUrl": "https://gogriz.com/watch/?Live=1180",
+  "publishDate": "2026-12-05T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T04:30:00.000Z",
+  "gameUid": "umt:6745",
+  "notificationSentAt": "2026-12-05T22:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7702-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Montana"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7755169423148,
+    "updatedAt": "2026-10-27T16:50:55.291Z",
+    "createdAt": "2026-10-27T16:50:55.291Z",
+    "hash": null,
+    "id": "5b32edf2-ae4c-4db9-9ffa-e6bcb99d0a77",
+    "contentUid": "umt:allaccess-Live-1180",
+    "parentContentUid": null,
+    "gameUid": "umt:6745",
+    "sourceUid": "oas-1039",
+    "conferenceShortname": "big_sky",
+    "sportConferenceShortname": "big_sky",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T23:00:00.000Z",
+    "expireDate": "2026-12-06T04:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:26:30.631Z",
+    "createdAt": "2021-05-26T16:36:22.465Z",
+    "hash": "ecae46c2f03e8001ce8143a9f0bb4a20a3ecd0f0",
+    "sourceUid": "oas-1039",
+    "name": "University of Montana",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umt",
+    "globalSchoolId": 125,
+    "mogoLiverampDivisionId": 222,
+    "homePage": "https://gogriz.com",
+    "mmr": "learfield",
+    "adSiteCode": "UMT",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#5e001d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#262628",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:13:14.304Z",
+   "createdAt": "2026-09-14T16:27:39.313Z",
+   "hash": null,
+   "gameUid": "umt:6745",
+   "sourceUid": "oas-1039",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1039/content/umt:allaccess-Live-1180",
+     "text": "Listen"
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.gogriz.com/opponenthistory.aspx?sport=3&opp=112"
+    },
+    "pregame": {
+     "url": "https://admin.gogriz.com/news/2026/12/4/mens-basketball-griz-face-aggies-on-stew-morrill-court",
+     "text": "Griz face Aggies on Stew Morrill Court",
+     "image": {
+      "url": "https://admin.gogriz.com/images/2026/12/4/stew_morrill.jpeg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://gogriz.com/boxscore.aspx?id=6745",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gogriz.com/news/2026/12/5/mens-basketball-aggies-blitz-griz-early-in-big-win",
+     "text": "Aggies blitz Griz early in big win",
+     "image": {
+      "url": "https://admin.gogriz.com/images/2026/12/5/12-5-26_MBB_UtahState_Wagner_-28.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=695386&vislive=mont",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T23:30:00.000Z"
+   },
+   "location": {
+    "name": "Logan, Utah",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "CW",
+    "imageUrl": "https://admin.gogriz.com/images/2026/10/26/CW.png"
+   },
+   "opponent": {
+    "globalId": 321,
+    "name": "Utah State",
+    "logo": "https://gogriz.com/services/logo_handler.ashx?image_path=/images/logos/Utah-State.png&thumb_prefix=rp_sched",
+    "location": "Logan, UT",
+    "mascot": "Aggies"
+   },
+   "school": {
+    "globalId": 125,
+    "name": "University of Montana",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "47",
+    "opponentScore": "97",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

@@ -1,0 +1,73 @@
+package app.sideline.radio.ui.teams
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import app.sideline.radio.AppGraph
+import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.ui.components.LocalNotices
+import app.sideline.radio.ui.components.RowActions
+import app.sideline.radio.ui.components.isLoadedIn
+import app.sideline.radio.ui.components.tuneIn
+import app.sideline.radio.ui.game.GameRoute
+import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.nav.PlayerRoute
+import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playingNow
+import kotlinx.serialization.Serializable
+
+/**
+ * One school's page, or a national show's. Opened from Search, which already has the name, logo and color
+ * (the page's wash) to show. A route saved before it had a color comes back with none.
+ */
+@Serializable
+data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: String?, val color: Int? = null) : NavKey
+
+fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator) {
+    entry<TeamRoute> { route ->
+        val model: TeamViewModel = viewModel(
+            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid) } },
+        )
+        val page by model.state.collectAsStateWithLifecycle()
+        // The rows follow the clock and the live scores only while they can be seen.
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
+        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
+        val loadedId by app.core.collectPlaying(NowPlaying::id)
+        val notices = LocalNotices.current
+        val links = LocalUriHandler.current
+        TeamScreen(
+            name = route.name,
+            logoUrl = route.logoUrl,
+            color = route.color,
+            page = page,
+            playingId = playingId,
+            loadedId = loadedId,
+            rows = RowActions(
+                // As on Live: a first tap tunes in, or says when the broadcast starts; a tap on the game already tuned opens the player.
+                onOpen = { row ->
+                    if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices)
+                },
+                onStar = model::toggleRowStar,
+                onInfo = { row -> navigator.navigate(GameRoute(row.id)) },
+            ),
+            // close, not goBack: a second tap while the page slides away must not go back again.
+            onBack = { navigator.close(route) },
+            onStar = model::toggleStar,
+            // As the game sheet opens its links.
+            onWebsite = links::openUri,
+            onChip = model::choose,
+            onRetry = model::retry,
+            onRefresh = model::refresh,
+        )
+    }
+}

@@ -1,0 +1,284 @@
+[
+ {
+  "rank": 23.5049756978704,
+  "updatedAt": "2026-12-06T03:13:12.121Z",
+  "createdAt": "2026-12-04T16:04:59.051Z",
+  "hash": null,
+  "contentUid": "fairfielduni:podcast-episode-fe6798522d47fd8e1c10e431b2af44ea",
+  "parentContentUid": "fairfielduni:podcast-55aa66ed6e75d1898278351dd47fe765",
+  "type": "podcast-episode",
+  "title": "Open Court with Tony Williams: Being Butta",
+  "description": null,
+  "canonicalUrl": "https://fairfieldstags.com/podcasts/open-court-with-tony-williams-being-butta/238",
+  "publishDate": "2026-12-04T16:32:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-12-04T16:30:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/fairfielduni.sidearmsports.com/podcasts/2026/12/4/open-court-podcast-tony-butta-williams.mp3"
+  },
+  "image": {
+   "url": "https://fairfieldstags.com/images/2026/12/4/Butta_Open_Court_Dec_4.png?ftype=jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Fairfield University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 23.5049756978704,
+    "updatedAt": "2026-12-04T16:04:59.093Z",
+    "createdAt": "2026-12-04T16:04:59.093Z",
+    "hash": null,
+    "id": "44a79c8e-364d-44d4-94c1-83ba54a31a87",
+    "contentUid": "fairfielduni:podcast-episode-fe6798522d47fd8e1c10e431b2af44ea",
+    "parentContentUid": "fairfielduni:podcast-55aa66ed6e75d1898278351dd47fe765",
+    "gameUid": null,
+    "sourceUid": "oas-1291",
+    "conferenceShortname": "metro_atla",
+    "sportConferenceShortname": "metro_atla",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-12-04T16:32:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:12:25.088Z",
+    "createdAt": "2021-05-26T16:09:23.969Z",
+    "hash": "618ff0824690aaf450efe6112caa8b5fb726a0be",
+    "sourceUid": "oas-1291",
+    "name": "Fairfield University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "fairfielduni",
+    "globalSchoolId": 182,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://fairfieldstags.com",
+    "mmr": "learfield",
+    "adSiteCode": "fairfielduni",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/metro_atla/fairfield_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#e13a3e",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#231f20",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": {
+   "rank": 15.434712,
+   "updatedAt": "2026-12-06T03:13:11.946Z",
+   "createdAt": "2024-08-05T05:31:27.709Z",
+   "hash": null,
+   "contentUid": "fairfielduni:podcast-55aa66ed6e75d1898278351dd47fe765",
+   "parentContentUid": null,
+   "type": "podcast",
+   "title": "Stags Sports Network Podcast",
+   "description": "Stags Sports Network Podcast",
+   "canonicalUrl": "https://fairfieldstags.com/podcasts",
+   "publishDate": "2018-11-29T06:00:00.000Z",
+   "lastUpdatedDate": "2026-12-04T16:32:00.000Z",
+   "expireDate": "2027-12-04T16:32:00.000Z",
+   "gameUid": null,
+   "notificationSentAt": null,
+   "totalEpisodes": 236,
+   "itunesPodcastId": "1445074198",
+   "stitcherPodcastLink": null,
+   "spotifyPodcastLink": null,
+   "podcastFeedUrl": "https://fairfieldstags.com/api/podcast_rss",
+   "image": {
+    "url": "https://fairfieldstags.com/images/logos/site/site.png?ftype=jpg"
+   },
+   "credit": {
+    "name": null,
+    "organization": "Fairfield University"
+   },
+   "accessControl": {
+    "requiresSubscription": null,
+    "firstPartyContent": null
+   },
+   "ranking": {
+    "curationBoost": 0,
+    "curationBoostDecay": 0,
+    "popularityBoost": 0,
+    "popularityBoostVersion": "",
+    "curationPinned": false,
+    "curationBoostEpoch": null
+   },
+   "betterLinkedGameUid": null
+  },
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 23.4987202978704,
+  "updatedAt": "2026-12-06T03:13:12.161Z",
+  "createdAt": "2026-12-04T15:32:12.698Z",
+  "hash": null,
+  "contentUid": "fairfielduni:podcast-episode-29a67b78db37f9ec68470790c7959fc0",
+  "parentContentUid": "fairfielduni:podcast-55aa66ed6e75d1898278351dd47fe765",
+  "type": "podcast-episode",
+  "title": "Open Court with Chris Casey: On to the Metro",
+  "description": null,
+  "canonicalUrl": "https://fairfieldstags.com/podcasts/open-court-with-chris-casey-on-to-the-metro/237",
+  "publishDate": "2026-12-04T16:23:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-12-04T16:00:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/fairfielduni.sidearmsports.com/podcasts/2026/12/4/open-court-chris-casey-december-2.mp3"
+  },
+  "image": {
+   "url": "https://fairfieldstags.com/images/2026/12/4/Casey_Open_Court_Dec_4.png?ftype=jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Fairfield University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 23.4987202978704,
+    "updatedAt": "2026-12-04T15:32:12.711Z",
+    "createdAt": "2026-12-04T15:32:12.711Z",
+    "hash": null,
+    "id": "0f1b0faf-3a2c-4e8a-a11f-d4d4d2cc0237",
+    "contentUid": "fairfielduni:podcast-episode-29a67b78db37f9ec68470790c7959fc0",
+    "parentContentUid": "fairfielduni:podcast-55aa66ed6e75d1898278351dd47fe765",
+    "gameUid": null,
+    "sourceUid": "oas-1291",
+    "conferenceShortname": "metro_atla",
+    "sportConferenceShortname": "metro_atla",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-12-04T16:23:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:12:25.088Z",
+    "createdAt": "2021-05-26T16:09:23.969Z",
+    "hash": "618ff0824690aaf450efe6112caa8b5fb726a0be",
+    "sourceUid": "oas-1291",
+    "name": "Fairfield University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "fairfielduni",
+    "globalSchoolId": 182,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://fairfieldstags.com",
+    "mmr": "learfield",
+    "adSiteCode": "fairfielduni",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/metro_atla/fairfield_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#e13a3e",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#231f20",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": {
+   "rank": 15.434712,
+   "updatedAt": "2026-12-06T03:13:11.946Z",
+   "createdAt": "2024-08-05T05:31:27.709Z",
+   "hash": null,
+   "contentUid": "fairfielduni:podcast-55aa66ed6e75d1898278351dd47fe765",
+   "parentContentUid": null,
+   "type": "podcast",
+   "title": "Stags Sports Network Podcast",
+   "description": "Stags Sports Network Podcast",
+   "canonicalUrl": "https://fairfieldstags.com/podcasts",
+   "publishDate": "2018-11-29T06:00:00.000Z",
+   "lastUpdatedDate": "2026-12-04T16:32:00.000Z",
+   "expireDate": "2027-12-04T16:32:00.000Z",
+   "gameUid": null,
+   "notificationSentAt": null,
+   "totalEpisodes": 236,
+   "itunesPodcastId": "1445074198",
+   "stitcherPodcastLink": null,
+   "spotifyPodcastLink": null,
+   "podcastFeedUrl": "https://fairfieldstags.com/api/podcast_rss",
+   "image": {
+    "url": "https://fairfieldstags.com/images/logos/site/site.png?ftype=jpg"
+   },
+   "credit": {
+    "name": null,
+    "organization": "Fairfield University"
+   },
+   "accessControl": {
+    "requiresSubscription": null,
+    "firstPartyContent": null
+   },
+   "ranking": {
+    "curationBoost": 0,
+    "curationBoostDecay": 0,
+    "popularityBoost": 0,
+    "popularityBoostVersion": "",
+    "curationPinned": false,
+    "curationBoostEpoch": null
+   },
+   "betterLinkedGameUid": null
+  },
+  "betterLinkedGameUid": null
+ }
+]

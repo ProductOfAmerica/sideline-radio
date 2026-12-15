@@ -1,0 +1,360 @@
+[
+ {
+  "rank": 24.6405021493519,
+  "updatedAt": "2026-12-05T06:21:39.743Z",
+  "createdAt": "2026-10-28T20:29:15.156Z",
+  "hash": null,
+  "contentUid": "drexel:allaccess-Live-253",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "MBB at Big 5",
+  "description": null,
+  "canonicalUrl": "https://drexeldragons.com/watch/?Live=253",
+  "publishDate": "2026-12-05T14:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T23:00:00.000Z",
+  "gameUid": "drexel:12642",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/live/broadcast/2P0R0mv4.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/live/broadcast/2P0R0mv4.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Drexel University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.6405021493519,
+    "updatedAt": "2026-10-28T20:29:15.165Z",
+    "createdAt": "2026-10-28T20:29:15.165Z",
+    "hash": null,
+    "id": "a5bd02e8-e38c-43ed-9602-f48e57a1a9f4",
+    "contentUid": "drexel:allaccess-Live-253",
+    "parentContentUid": null,
+    "gameUid": "drexel:12642",
+    "sourceUid": "oas-41",
+    "conferenceShortname": "coastal_at",
+    "sportConferenceShortname": "coastal_at",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T14:00:00.000Z",
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.318Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:21:39.064Z",
+    "createdAt": "2021-05-26T17:40:51.084Z",
+    "hash": "57450e24dc89114f46da8fc2677f59034e80e713",
+    "sourceUid": "oas-41",
+    "name": "Drexel University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "drexel",
+    "globalSchoolId": 323,
+    "mogoLiverampDivisionId": 483,
+    "homePage": "https://drexeldragons.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "DREX",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/coastal_at/f9.png"
+    },
+    "colors": {
+     "primaryBackground": "#07294d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#07294d",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:01:09.997Z",
+   "createdAt": "2026-08-25T14:35:04.381Z",
+   "hash": null,
+   "gameUid": "drexel:12642",
+   "sourceUid": "oas-41",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.drexeldragons.com/showcase?Live=253",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.drexeldragons.com/opponenthistory.aspx?sport=2&opp=7"
+    },
+    "pregame": {
+     "url": "https://admin.drexeldragons.com/news/2026/12/4/mens-basketball-to-face-la-salle-at-xfinity-mobile-arena-on-saturday",
+     "text": "Men's Basketball to Face La Salle in the Toyota Big 5 Classic on Saturday at Xfinity Mobile Arena",
+     "image": {
+      "url": "https://admin.drexeldragons.com/images/2026/12/2/mbbstory_0001_2026-11-24DrexelMensBasketball_Penn2192.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/3000652BA04A4B72"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=695128",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Xfinity Mobile Arena",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.drexeldragons.com/images/2021/10/6/NBC_Sports_Philadelphia_71.png"
+   },
+   "opponent": {
+    "globalId": 17,
+    "name": "La Salle",
+    "logo": "https://drexeldragons.com/services/logo_handler.ashx?image_path=/images/logos/LASLlogo2PNG.png&thumb_prefix=rp_sched",
+    "location": "Philadelphia, PA",
+    "mascot": "Explorers"
+   },
+   "school": {
+    "globalId": 323,
+    "name": "Drexel University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/coastal_at/f9.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Toyota Men's Big 5 Classic"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.8902861493519,
+  "updatedAt": "2026-12-05T05:50:22.962Z",
+  "createdAt": "2026-08-13T14:48:02.967Z",
+  "hash": null,
+  "contentUid": "bgsu:allaccess-Live-423",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Bowling Green vs. TBD - MAC Championship",
+  "description": null,
+  "canonicalUrl": "https://bgsufalcons.com/watch/?Live=423",
+  "publishDate": "2026-12-05T08:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T08:01:00.000Z",
+  "gameUid": "bgsu:25020",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF0601-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Bowling Green"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8902861493519,
+    "updatedAt": "2026-08-13T14:48:02.987Z",
+    "createdAt": "2026-08-13T14:48:02.987Z",
+    "hash": null,
+    "id": "c95fab6f-0ab0-4d4a-b8da-820504cb7458",
+    "contentUid": "bgsu:allaccess-Live-423",
+    "parentContentUid": null,
+    "gameUid": "bgsu:25020",
+    "sourceUid": "oas-267",
+    "conferenceShortname": "mid-americ",
+    "sportConferenceShortname": "mid-americ",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T08:00:00.000Z",
+    "expireDate": "2026-12-05T08:01:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.338Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:06:21.058Z",
+    "createdAt": "2021-05-26T18:09:53.702Z",
+    "hash": "ff4e25c577f54ee9cd01640e4bfc661ff90379e1",
+    "sourceUid": "oas-267",
+    "name": "Bowling Green",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "bgsu",
+    "globalSchoolId": 203,
+    "mogoLiverampDivisionId": 235,
+    "homePage": "https://bgsufalcons.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "BGST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Bowling_Green_200x200_Logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#552500",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-11-18T12:40:50.245Z",
+   "createdAt": "2026-03-24T18:29:57.299Z",
+   "hash": null,
+   "gameUid": "bgsu:25020",
+   "sourceUid": "oas-267",
+   "sportGlobalShortname": "football",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-267/content/bgsu:allaccess-Live-423",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.bgsufalcons.com/opponenthistory.aspx?sport=2&opp=205"
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": true,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": null
+   },
+   "location": {
+    "name": "Detroit, Mich.",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": "Ford Field"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 2041,
+    "name": "MAC Championship Game",
+    "logo": "https://bgsufalcons.com/services/logo_handler.ashx?image_path=/images/logos/Mid-American-Conference.png&thumb_prefix=rp_sched",
+    "location": "Cleveland, OH",
+    "mascot": "MAC"
+   },
+   "school": {
+    "globalId": 203,
+    "name": "Bowling Green",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Bowling_Green_200x200_Logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "MAC Championship Game"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

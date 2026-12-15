@@ -1,0 +1,836 @@
+[
+ {
+  "rank": 24.5868363425459,
+  "updatedAt": "2026-12-06T11:08:02.354Z",
+  "createdAt": "2026-12-06T02:28:32.512Z",
+  "hash": null,
+  "contentUid": "houston:allaccess-Archive-4475",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Houston vs. Texas State",
+  "description": null,
+  "canonicalUrl": "https://uhcougars.com/watch/?Archive=4475",
+  "publishDate": "2026-12-06T02:18:07.787Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "houston:16901",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/B7hHGzIR.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/B7hHGzIR.m3u8"
+  },
+  "image": {
+   "url": "https://dtnbgpzadn69x.cloudfront.net/images/2025/3/21/Varsity_houston.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Houston"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5868363425459,
+    "updatedAt": "2026-12-06T02:28:32.536Z",
+    "createdAt": "2026-12-06T02:28:32.536Z",
+    "hash": null,
+    "id": "7bd1d3d8-1dce-48dd-9af7-a4f6bd726dac",
+    "contentUid": "houston:allaccess-Archive-4475",
+    "parentContentUid": null,
+    "gameUid": "houston:16901",
+    "sourceUid": "oas-1504",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T02:18:07.787Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:30:00.235Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T11:08:00.503Z",
+    "createdAt": "2021-05-26T16:09:25.322Z",
+    "hash": "246b4f3aed893aaf9f4cc87988c163aec0107941",
+    "sourceUid": "oas-1504",
+    "name": "University of Houston",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "houston",
+    "globalSchoolId": 101,
+    "mogoLiverampDivisionId": 756,
+    "homePage": "https://uhcougars.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "HOU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/houston.png"
+    },
+    "colors": {
+     "primaryBackground": "#E51A38",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#E51A38",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:49:50.113Z",
+   "createdAt": "2026-09-17T19:21:42.246Z",
+   "hash": null,
+   "gameUid": "houston:16901",
+   "sourceUid": "oas-1504",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1504/content/houston:allaccess-Live-1412",
+     "text": "Listen (Varsity Network)"
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.uhcougars.com/opponenthistory.aspx?sport=5&opp=135"
+    },
+    "pregame": {
+     "url": "https://admin.uhcougars.com/news/2026/12/4/mens-basketball-preview-1-1-mens-basketball-wraps-up-homestand-on-saturday",
+     "text": "PREVIEW: #1/1 Men\u2019s Basketball Wraps up Homestand on Saturday",
+     "image": {
+      "url": "https://admin.uhcougars.com/images/2026/12/4/Fans_Students_Newspapers_DSC00624_copy.jpeg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/houston/mbball/23505/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://uh.evenue.net/list/MB"
+    },
+    "boxscore": {
+     "url": "https://uhcougars.com/boxscore.aspx?id=16901",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.uhcougars.com/news/2026/12/5/-1-1-mens-basketball-vs-rv-texas-state",
+     "text": "#1/1 Men's Basketball Uses Strong Second Half to Take Down Texas State",
+     "image": {
+      "url": "https://admin.uhcougars.com/images/2026/12/5/mercy_cover_photo.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.uhcougars.com/documents/2026/12/6/2914054.PDF",
+      "text": "Game Book (PDF)"
+     }
+    ],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T22:30:00.000Z"
+   },
+   "location": {
+    "name": "Houston",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Fertitta Center"
+   },
+   "tv": {
+    "name": "ESPN2",
+    "imageUrl": "https://admin.uhcougars.com/images/2018/10/19/espn2_PRINT_red.jpg"
+   },
+   "opponent": {
+    "globalId": 225,
+    "name": "Texas State",
+    "logo": "https://uhcougars.com/services/logo_handler.ashx?image_path=/images/logos/texas_state_200x200.png&thumb_prefix=rp_sched",
+    "location": "San Marcos, TX",
+    "mascot": "Bobcats"
+   },
+   "school": {
+    "globalId": 101,
+    "name": "University of Houston",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/houston.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "73",
+    "opponentScore": "51",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.5868363425459,
+    "updatedAt": "2026-12-06T11:08:02.354Z",
+    "createdAt": "2026-12-06T02:28:32.512Z",
+    "hash": null,
+    "contentUid": "houston:allaccess-Archive-4475",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Houston vs. Texas State",
+    "description": null,
+    "canonicalUrl": "https://uhcougars.com/watch/?Archive=4475",
+    "publishDate": "2026-12-06T02:18:07.787Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "houston:16901",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/B7hHGzIR.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/B7hHGzIR.m3u8"
+    },
+    "image": {
+     "url": "https://dtnbgpzadn69x.cloudfront.net/images/2025/3/21/Varsity_houston.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Houston"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5868363425459,
+      "updatedAt": "2026-12-06T02:28:32.536Z",
+      "createdAt": "2026-12-06T02:28:32.536Z",
+      "hash": null,
+      "id": "7bd1d3d8-1dce-48dd-9af7-a4f6bd726dac",
+      "contentUid": "houston:allaccess-Archive-4475",
+      "parentContentUid": null,
+      "gameUid": "houston:16901",
+      "sourceUid": "oas-1504",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-06T02:18:07.787Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T11:30:00.235Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T11:08:00.503Z",
+      "createdAt": "2021-05-26T16:09:25.322Z",
+      "hash": "246b4f3aed893aaf9f4cc87988c163aec0107941",
+      "sourceUid": "oas-1504",
+      "name": "University of Houston",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "houston",
+      "globalSchoolId": 101,
+      "mogoLiverampDivisionId": 756,
+      "homePage": "https://uhcougars.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "HOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/houston.png"
+      },
+      "colors": {
+       "primaryBackground": "#E51A38",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#E51A38",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.5385511416274,
+    "updatedAt": "2026-12-06T10:58:09.488Z",
+    "createdAt": "2026-12-06T01:28:13.557Z",
+    "hash": null,
+    "contentUid": "txstate:allaccess-Archive-5474",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Texas State @ Houston",
+    "description": null,
+    "canonicalUrl": "https://txst.com/watch/?Archive=5474",
+    "publishDate": "2026-12-06T01:08:39.547Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "txstate:11400",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/uWDQ2HeR.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/uWDQ2HeR.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Texas State University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5385511416274,
+      "updatedAt": "2026-12-06T01:28:13.583Z",
+      "createdAt": "2026-12-06T01:28:13.583Z",
+      "hash": null,
+      "id": "d99598da-1830-4cea-9794-cb61e2f058c5",
+      "contentUid": "txstate:allaccess-Archive-5474",
+      "parentContentUid": null,
+      "gameUid": "txstate:11400",
+      "sourceUid": "oas-519",
+      "conferenceShortname": "pac-12",
+      "sportConferenceShortname": "pac-12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-06T01:08:39.547Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T10:58:07.645Z",
+      "createdAt": "2021-05-26T16:09:24.306Z",
+      "hash": "c78567f6e9db449c72127a0306626ab1f67dda49",
+      "sourceUid": "oas-519",
+      "name": "Texas State University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "txstate",
+      "globalSchoolId": 225,
+      "mogoLiverampDivisionId": 691,
+      "homePage": "https://txst.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "TXST",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/pac-12/texas_state_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#4C1F24",
+       "primaryText": "#CABA9B",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.5770353586578,
+  "updatedAt": "2026-12-06T11:11:29.719Z",
+  "createdAt": "2026-12-06T02:13:11.985Z",
+  "hash": null,
+  "contentUid": "umt:allaccess-Archive-6563",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Montana @ Tarleton State - FCS Playoffs",
+  "description": null,
+  "canonicalUrl": "https://gogriz.com/watch/?Archive=6563",
+  "publishDate": "2026-12-06T02:04:01.713Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "umt:6838",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/I0VhDeTq.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/I0VhDeTq.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Montana"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5770353586578,
+    "updatedAt": "2026-12-06T02:13:12.018Z",
+    "createdAt": "2026-12-06T02:13:12.018Z",
+    "hash": null,
+    "id": "a86dccfd-ef0e-42e2-8381-8c42d648a6a0",
+    "contentUid": "umt:allaccess-Archive-6563",
+    "parentContentUid": null,
+    "gameUid": "umt:6838",
+    "sourceUid": "oas-1039",
+    "conferenceShortname": "big_sky",
+    "sportConferenceShortname": "big_sky",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-06T02:04:01.713Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:30:00.246Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T11:11:27.514Z",
+    "createdAt": "2021-05-26T16:36:22.465Z",
+    "hash": "ecae46c2f03e8001ce8143a9f0bb4a20a3ecd0f0",
+    "sourceUid": "oas-1039",
+    "name": "University of Montana",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umt",
+    "globalSchoolId": 125,
+    "mogoLiverampDivisionId": 222,
+    "homePage": "https://gogriz.com",
+    "mmr": "learfield",
+    "adSiteCode": "UMT",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#5e001d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#262628",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:43:16.848Z",
+   "createdAt": "2026-11-29T06:37:00.028Z",
+   "hash": null,
+   "gameUid": "umt:6838",
+   "sourceUid": "oas-1039",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "FCS Playoffs 2nd Round",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1653",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/7d34c75b-aa53-4c51-ad52-1de6e140c6b3",
+     "text": "ESPN+"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gogriz.com/news/2026/12/1/football-montana-advances-to-face-no-2-tarleton-state",
+     "text": "Montana advances to face No. 2 Tarleton State",
+     "image": {
+      "url": "https://admin.gogriz.com/images/2026/11/28/20261128_FBvsCardinals_6671_jp.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://www.ncaa.com/DIFootball",
+     "icon": {
+      "url": "https://www.ncaa.com/apple-touch-icon.png"
+     },
+     "text": "Game Program",
+     "image": {
+      "url": "https://www.ncaa.com/modules/custom/casablanca_content/img/meta/share-default-med.jpg"
+     }
+    },
+    "tickets": null,
+    "boxscore": {
+     "url": "https://gogriz.com/boxscore.aspx?id=6838",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gogriz.com/news/2026/12/5/football-griz-season-comes-to-a-close-in-texas",
+     "text": "Griz season comes to a close in Texas",
+     "image": {
+      "url": "https://admin.gogriz.com/images/2026/12/5/20261204_griz-fb_184_rb.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://www.ncaa.com/brackets/football/fcs/2026",
+      "text": "Tournament Bracket"
+     },
+     {
+      "url": "https://admin.gogriz.com/watch?Archive=6558&type=Archive",
+      "text": "Press Conference"
+     },
+     {
+      "url": "https://admin.gogriz.com/documents/2026/12/5/UM-TSU_NOTES.pdf",
+      "text": "UM Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/statmonitr/?id=694914",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Stephenville, Texas",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": "https://admin.gogriz.com/images/2019/6/28/ESPNPlus_small_web.png"
+   },
+   "opponent": {
+    "globalId": 473,
+    "name": "Tarleton State",
+    "logo": "https://gogriz.com/services/logo_handler.ashx?image_path=/images/2025/10/24/Tarleton.png&thumb_prefix=rp_sched",
+    "location": "Stephenville, TX",
+    "mascot": "Texans"
+   },
+   "school": {
+    "globalId": 125,
+    "name": "University of Montana",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "14",
+    "opponentScore": "49",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "FCS Playoffs"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.5764966297089,
+  "updatedAt": "2026-12-06T10:45:11.838Z",
+  "createdAt": "2026-12-06T02:10:50.757Z",
+  "hash": null,
+  "contentUid": "unlv:allaccess-Archive-1442",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "UNLV @ San Diego State",
+  "description": null,
+  "canonicalUrl": "https://unlvrebels.com/watch/?Archive=1442",
+  "publishDate": "2026-12-06T02:03:15.207Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "unlv:17959",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/adTRLSIr.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/adTRLSIr.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "UNLV"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5764966297089,
+    "updatedAt": "2026-12-06T02:10:50.797Z",
+    "createdAt": "2026-12-06T02:10:50.797Z",
+    "hash": null,
+    "id": "6f3e4821-1779-49a2-bffc-04af5b2a02fb",
+    "contentUid": "unlv:allaccess-Archive-1442",
+    "parentContentUid": null,
+    "gameUid": "unlv:17959",
+    "sourceUid": "oas-1463",
+    "conferenceShortname": "mountain_w",
+    "sportConferenceShortname": "mountain_w",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T02:03:15.207Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T11:30:00.235Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T10:45:09.808Z",
+    "createdAt": "2021-05-26T20:14:41.424Z",
+    "hash": "aae153a796259de43f1405d358b923ff479e4168",
+    "sourceUid": "oas-1463",
+    "name": "UNLV",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "unlv",
+    "globalSchoolId": 283,
+    "mogoLiverampDivisionId": 281,
+    "homePage": "https://unlvrebels.com",
+    "mmr": "learfield",
+    "adSiteCode": "UNLV",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mountain_w/UNLV_letters.png"
+    },
+    "colors": {
+     "primaryBackground": "#CF0000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T10:30:43.232Z",
+   "createdAt": "2026-08-11T17:19:25.355Z",
+   "hash": null,
+   "gameUid": "unlv:17959",
+   "sourceUid": "oas-1463",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1463/content/unlv:allaccess-Live-403",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.usanetwork.com/live",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.unlvrebels.com/opponenthistory.aspx?sport=6&opp=326"
+    },
+    "pregame": {
+     "url": "https://admin.unlvrebels.com/news/2026/12/4/mens-basketball-runnin-rebels-take-three-game-winning-streak-to-san-diego-state-saturday",
+     "text": "Runnin' Rebels Take Three-Game Winning Streak To San Diego State Saturday",
+     "image": {
+      "url": "https://admin.unlvrebels.com/images/2026/12/4/Tyrin_Jones_Web.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/0A00654CC5007BDA?brand=sdccuaztecs&wt.mc_id=NCAA_SDSU_SCHED_PG_MBB_3&utm_source=goaztecs.com&utm_medium=client_PM&utm_campaign=NCAA_SDSU&utm_content=SCHED_PG_MBB_3"
+    },
+    "boxscore": {
+     "url": "https://unlvrebels.com/boxscore.aspx?id=17959",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.unlvrebels.com/news/2026/12/5/mens-basketball-runnin-rebels-fall-at-san-diego-state-87-62",
+     "text": "Runnin' Rebels Fall At San Diego State 87-62",
+     "image": {
+      "url": "https://admin.unlvrebels.com/images/2026/12/5/Tyler_Harris_at_SDSU.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.unlvrebels.com/documents/2026/12/6/2907781.PDF",
+      "text": "Final Book (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=683069",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T21:30:00.000Z"
+   },
+   "location": {
+    "name": "San Diego, CA",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "USA Network",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 281,
+    "name": "San Diego State",
+    "logo": "https://unlvrebels.com/services/logo_handler.ashx?image_path=/images/logos/SDSU.png&thumb_prefix=rp_sched",
+    "location": "San Diego, CA",
+    "mascot": "Aztecs"
+   },
+   "school": {
+    "globalId": 283,
+    "name": "UNLV",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mountain_w/UNLV_letters.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "62",
+    "opponentScore": "87",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

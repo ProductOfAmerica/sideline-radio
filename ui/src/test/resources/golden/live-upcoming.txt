@@ -1,0 +1,393 @@
+== as fetched on Saturday the 5th
+at 2026-12-05T18:00:00Z (Sat 5 Dec 12:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips:
+  sport football "Football"
+  sport mbball "Men's basketball"
+  sport wbball "Women's basketball"
+  sport wrestling "Wrestling"
+  conference acc "ACC"
+  conference american_a "American Athletic Conference"
+  conference big_12 "Big 12"
+  conference big_east "Big East"
+  conference big_sky "Big Sky"
+  conference patriot_le "Patriot League"
+  conference the_summit "The Summit League"
+chosen none
+mine:
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6994 | UntimedNotOpen AllDay 2026-12-06 opens 2026-12-06T09:00:00Z ends 2026-12-06T10:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  duke:allaccess-Live-1593 | StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T18:45:00Z ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T17:45:00Z ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== as fetched on Saturday the 5th, no team starred
+at 2026-12-05T18:00:00Z (Sat 5 Dec 12:00:00 in America/Chicago)
+board empty
+scores on | starred none | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine: none
+day 2026-12-06:
+  duke:allaccess-Live-1593 | StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T18:45:00Z ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T17:45:00Z ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+  okstate:allaccess-Live-6994 | UntimedNotOpen AllDay 2026-12-06 opens 2026-12-06T09:00:00Z ends 2026-12-06T10:00:00Z | score none v none | feed none
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  uconn:allaccess-Live-7504 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z | score none v none | feed none | crews ukansas:allaccess-Live-543 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred none
+
+== as fetched on Saturday the 5th, the answer cut
+at 2026-12-05T18:00:00Z (Sat 5 Dec 12:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until 2026-12-11T06:00:00Z
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6994 | UntimedNotOpen AllDay 2026-12-06 opens 2026-12-06T09:00:00Z ends 2026-12-06T10:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  duke:allaccess-Live-1593 | StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T18:45:00Z ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T17:45:00Z ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until 2026-12-11T06:00:00Z
+starred oas-1024, oas-2566
+
+== as fetched on Saturday the 5th, men's basketball chosen
+at 2026-12-05T18:00:00Z (Sat 5 Dec 12:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip sport mbball "Men's basketball"
+answer listed until none
+chips: as in the case before
+chosen sport mbball "Men's basketball"
+mine:
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== the second before Oklahoma State's all-day window opens
+at 2026-12-06T08:59:59Z (Sun 6 Dec 02:59:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6994 | UntimedNotOpen AllDay 2026-12-06 opens 2026-12-06T09:00:00Z ends 2026-12-06T10:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  duke:allaccess-Live-1593 | StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T18:45:00Z ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T17:45:00Z ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== Oklahoma State's all-day window opens
+at 2026-12-06T09:00:00Z (Sun 6 Dec 03:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  duke:allaccess-Live-1593 | StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T18:45:00Z ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T17:45:00Z ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== Duke's countdown show opens
+at 2026-12-06T17:45:00Z (Sun 6 Dec 11:45:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  duke:allaccess-Live-1593 | StartsAt 2026-12-06T19:00:00Z opens 2026-12-06T18:45:00Z ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 Pregame 2026-12-06T19:00:00Z ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== Duke's game starts
+at 2026-12-06T19:00:00Z (Sun 6 Dec 13:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6968 | StartsAt 2026-12-06T21:00:00Z opens 2026-12-06T20:30:00Z ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | StartsAt 2026-12-06T22:00:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-06:
+  duke:allaccess-Live-1593 | OnAir ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 OnAir ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | StartsAt 2026-12-06T20:35:00Z opens 2026-12-06T20:35:00Z ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | StartsAt 2026-12-06T21:30:00Z opens 2026-12-06T21:30:00Z ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 StartsAt 2026-12-07T00:00:00Z opens 2026-12-06T23:30:00Z ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== past midnight in Chicago, Tulsa at Missouri State still on air
+at 2026-12-07T06:00:00Z (Mon 7 Dec 00:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6968 | OnAir ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | OnAir ends 2026-12-07T02:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 StartsAt 2026-12-13T01:00:00Z opens 2026-12-13T00:30:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-07:
+  duke:allaccess-Live-1593 | OnAir ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 OnAir ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | OnAir ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | OnAir ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | OnAir ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 OnAir ends 2026-12-07T04:30:00Z
+day 2026-12-12:
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== Kansas at UConn starts by Varsity Network, the feed not yet
+at 2026-12-13T01:00:00Z (Sat 12 Dec 19:00:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6968 | OnAir ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | OnAir ends 2026-12-07T02:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | Pregame 2026-12-13T01:00:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 Pregame 2026-12-13T01:00:00Z ends 2026-12-13T06:00:00Z
+day 2026-12-12:
+  duke:allaccess-Live-1593 | OnAir ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 OnAir ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | OnAir ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | OnAir ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | OnAir ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 OnAir ends 2026-12-07T04:30:00Z
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== Kansas at UConn starts by Varsity Network, the feed stale
+at 2026-12-13T01:00:00Z (Sat 12 Dec 19:00:00 in America/Chicago)
+board men's basketball stale, as last current at 20:25:45.115Z
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6968 | OnAir ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | OnAir ends 2026-12-07T02:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 OnAir ends 2026-12-13T06:00:00Z
+day 2026-12-12:
+  duke:allaccess-Live-1593 | OnAir ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 OnAir ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | OnAir ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | OnAir ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | OnAir ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 OnAir ends 2026-12-07T04:30:00Z
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== night: Army v Navy over by the feed
+at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
+board women's basketball, both football groups and both hockeys current, their checkpoints of 01:46:12Z on the 13th
+scores on | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6968 | OnAir ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | OnAir ends 2026-12-07T02:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 OnAir ends 2026-12-13T06:00:00Z
+day 2026-12-12:
+  duke:allaccess-Live-1593 | OnAir ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 OnAir ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | OnAir ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | OnAir ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | OnAir ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 OnAir ends 2026-12-07T04:30:00Z
+  goarmy:allaccess-Live-3438 | Final ends 2026-12-13T03:30:00Z | score none v none | feed 27 v 24 Final | crews goarmy:allaccess-Live-3437 Final ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Final ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== night: Army v Navy over by the feed, scores off
+at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
+board women's basketball, both football groups and both hockeys current, their checkpoints of 01:46:12Z on the 13th
+scores off | starred oas-1024, oas-2566 | chip none
+answer listed until none
+chips: as in the case before
+chosen none
+mine:
+  okstate:allaccess-Live-6994 | UntimedOpen AllDay 2026-12-06 ends 2026-12-06T10:00:00Z | score none v none | feed none
+  okstate:allaccess-Live-6968 | OnAir ends 2026-12-07T00:30:00Z | score none v none | feed none
+  ukansas:allaccess-Live-542 | OnAir ends 2026-12-07T02:00:00Z | score none v none | feed none
+  ukansas:allaccess-Live-543 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed none | crews uconn:allaccess-Live-7504 OnAir ends 2026-12-13T06:00:00Z
+day 2026-12-12:
+  duke:allaccess-Live-1593 | OnAir ends 2026-12-06T23:00:00Z | score none v none | feed none | crews duke:allaccess-Live-1592 OnAir ends 2026-12-06T18:40:00Z
+  stanfordstream:allaccess-Live-231 | OnAir ends 2026-12-07T00:35:00Z | score none | feed none
+  unimissouristream:allaccess-Live-5030 | OnAir ends 2026-12-07T02:00:00Z | score none | feed none
+  utulsa:allaccess-Live-6399 | OnAir ends 2026-12-07T03:30:00Z | score none v none | feed none | crews missouristate:allaccess-Live-974 OnAir ends 2026-12-07T04:30:00Z
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z
+  sdstate:allaccess-Live-6108 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T09:30:00Z | score none v none | feed none
+  uidaho:allaccess-Live-8228 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T11:01:00Z | score none v none | feed none
+listed until none
+starred oas-1024, oas-2566
+
+== Rows: what the lines above do not say of each row
+okstate:allaccess-Live-6968
+  title "Oklahoma State @ South Carolina" | crew "Oklahoma State crew" | sport "Basketball" | gendered wbball "Women's basketball" | conference big_12 "Big 12"
+  home "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png | away "South Carolina" logo https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/south_carolina.png&thumb_prefix=rp_sched
+  school oas-1024 "Oklahoma State" full "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png color #FFFE5C00 | sources oas-1024
+  stream https://img.leanstream.co/IM9101-MP3 | carries its game | key wbball 2026-12-06T21:00:00Z "Oklahoma State" v "South Carolina"
+  game site Away | city "Columbia, SC" | venue none | tv "ABC" | tournament none | live stats https://www.statbroadcast.com/events/statmonitr.php?gid=okst | watch none | box score none
+ukansas:allaccess-Live-542
+  title "Kansas vs. Missouri" | crew "Kansas crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_12 "Big 12"
+  home "Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png | away "Missouri" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched
+  school oas-2566 "Kansas" full "University of Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png color #FF0051BA | sources oas-2566
+  stream https://img.leanstream.co/IM0101-MP3 | carries its game | key mbball 2026-12-06T22:00:00Z "Kansas" v "Missouri"
+  game site Neutral | city "Kansas City, Mo." | venue "T-Mobile Center" | tv "ESPN" | tournament "StorageMart Border Showdown" | live stats none | watch none | box score none
+okstate:allaccess-Live-6994
+  title "Oklahoma State vs. Cougar Clash" | crew "Oklahoma State crew" | sport "Wrestling" | gendered wrestling "Wrestling" | conference big_12 "Big 12"
+  home "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png | away "Cougar Clash" logo https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/CougarUpdatedLogo2023.png&thumb_prefix=rp_sched
+  school oas-1024 "Oklahoma State" full "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png color #FFFE5C00 | sources oas-1024
+  stream https://ice24.securenetsystems.net/KSPIFM | carries its game | key none
+  game site Neutral | city "Edwardsville, Illinois" | venue none | tv none | tournament none | live stats none | watch none | box score none
+ukansas:allaccess-Live-543
+  title "Kansas @ UConn" | crew "Kansas crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_12 "Big 12"
+  home "Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png | away "UConn" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/Husky_.png&thumb_prefix=rp_sched
+  school oas-2566 "Kansas" full "University of Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png color #FF0051BA | sources oas-2566
+  stream https://img.leanstream.co/IM0101-MP3 | carries its game | key mbball 2026-12-13T01:00:00Z "Kansas" v "UConn"
+  game site Away | city "Storrs, Conn." | venue "M&T Bank Center at Harry A. Gampel Pavilion" | tv "FOX" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=680218&vislive=kan | watch none | box score none
+  crew uconn:allaccess-Live-7504 "Connecticut crew" | school oas-1502 "Connecticut" full "University of Connecticut" logo https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png color #FF0C2340 | stream https://img.leanstream.co/IM3401-MP3
+duke:allaccess-Live-1593
+  title "Duke vs. Virginia Tech" | crew "Duke vs. Virginia Tech" | sport "Basketball" | gendered wbball "Women's basketball" | conference acc "ACC"
+  home "Duke" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png | away "Virginia Tech" logo https://goduke.com/services/logo_handler.ashx?image_path=/images/logos/Virginia-Tech.png&thumb_prefix=rp_sched
+  school oas-1693 "Duke" full "Duke University" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png color #FF0A2F87 | sources oas-1693
+  stream https://img.leanstream.co/IM3502-MP3 | carries its game | key wbball 2026-12-06T19:00:00Z "Duke" v "Virginia Tech"
+  game site Home | city "Durham, N.C." | venue "Cameron Indoor Stadium" | tv "CW" | tournament none | live stats https://goduke.com/sidearmstats/wbball/summary | watch https://www.espn.com/watch/player/_/id/8197b350-5a05-46f6-b255-bca151ebf2b3 | box score none
+  crew duke:allaccess-Live-1592 "The Duke Womens Basketball Countdown to Tipoff" | school oas-1693 "Duke" full "Duke University" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png color #FF0A2F87 | stream https://img.leanstream.co/IM3503-MP3
+stanfordstream:allaccess-Live-231
+  title "Stanford vs. Pacific" | crew "Stanford crew" | sport none | gendered none | conference none
+  home "Stanford" logo none | away none
+  school oas-2644 "Stanford" full "Stanford" logo none color none | sources oas-2644
+  stream https://img.leanstream.co/LF5602-MP3 | carries its game | key none
+  game none
+unimissouristream:allaccess-Live-5030
+  title "Mizzou vs. Kansas - T-Mobile Center" | crew "University Of Missouri Streaming crew" | sport none | gendered mbball "Men's basketball" | conference none
+  home "University Of Missouri Streaming" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched | away none
+  school oas-2749 "University Of Missouri Streaming" full "University Of Missouri Streaming" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched color #FF000000 | sources oas-2749
+  stream https://img.leanstream.co/IM8801-MP3 | carries its game | key none
+  game none
+utulsa:allaccess-Live-6399
+  title "Tulsa @ Missouri State" | crew "Tulsa crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference american_a "American Athletic Conference"
+  home "Tulsa" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulsa_Flags_WhtBG_200x200.png | away "Missouri State" logo https://tulsahurricane.com/services/logo_handler.ashx?image_path=/images/logos/missouristate_logo.png&thumb_prefix=rp_sched
+  school oas-1057 "Tulsa" full "University of Tulsa" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulsa_Flags_WhtBG_200x200.png color #FF003594 | sources oas-1057
+  stream https://img.leanstream.co/LF6001-MP3 | carries its game | key mbball 2026-12-07T00:00:00Z "Tulsa" v "Missouri State"
+  game site Away | city "Springfield, MO" | venue none | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=682072&vislive=tuls | watch https://www.espn.com/watch/player/_/eventCalendarId/401925868?gameId=401925868&sourceLang=en&om-navmethod=espn:globalsearch:results | box score none
+  crew missouristate:allaccess-Live-974 "Missouri State crew" | school oas-1228 "Missouri State" full "Missouri State University" logo https://clients.sidearmsports.com/sidearm_files/logos/conference/missouristate_logo.png color #FF5E0009 | stream https://img.leanstream.co/LF3601-MP3
+goarmy:allaccess-Live-3438
+  title "Army vs. Navy" | crew "Army vs. Navy" | sport "Football" | gendered football "Football" | conference patriot_le "Patriot League"
+  home "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png | away "Navy" logo https://goarmywestpoint.com/services/logo_handler.ashx?image_path=/images/logos/Navy.png&thumb_prefix=rp_sched
+  school oas-1047 "Army" full "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png color #FF2C2A29 | sources oas-1047
+  stream https://img.leanstream.co/IM8601-MP3 | carries its game | key football 2026-12-12T20:00:00Z "Army" v "Navy"
+  game site Neutral | city "East Rutherford, N.J." | venue "MetLife Stadium" | tv "CBS" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=661298 | watch https://www.cbssports.com/watch/college-football | box score none
+  crew goarmy:allaccess-Live-3437 "Army Football Tailgate Show" | school oas-1047 "Army" full "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png color #FF2C2A29 | stream https://img.leanstream.co/IM8601-MP3
+  crew goarmy:allaccess-Live-3447 "Army Football Tailgate Show" | school oas-1047 "Army" full "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png color #FF2C2A29 | stream https://img.leanstream.co/IM8601-MP3
+sdstate:allaccess-Live-6108
+  title "South Dakota State vs. Idaho" | crew "South Dakota State crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference the_summit "The Summit League"
+  home "South Dakota State" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png | away "Idaho" logo https://gojacks.com/services/logo_handler.ashx?image_path=/images/logos/Idaho_200x200.png&thumb_prefix=rp_sched
+  school oas-1156 "South Dakota State" full "South Dakota State University" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png color #FF002F86 | sources oas-1156
+  stream https://img.leanstream.co/LF6801-MP3 | carries its game | key none
+  game site Home | city "Brookings, S.D." | venue "First Bank & Trust Arena" | tv none | tournament none | live stats https://www.statbroadcast.com/events/statbroadcast.php?gid=sdst | watch https://midcosportsplus.com/?sport=3-summit-league | box score none
+uidaho:allaccess-Live-8228
+  title "Idaho @ South Dakota State" | crew "Idaho crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_sky "Big Sky"
+  home "Idaho" logo https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png | away "South Dakota State" logo https://govandals.com/services/logo_handler.ashx?image_path=/images/logos/South_Dakota_State.png&thumb_prefix=rp_sched
+  school oas-1209 "Idaho" full "University of Idaho" logo https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png color #FFF1B300 | sources oas-1209
+  stream https://img.leanstream.co/LF2501-MP3 | carries its game | key none
+  game site Away | city "Brookings, SD" | venue none | tv "Summit League Network" | tournament none | live stats none | watch none | box score none
+uconn:allaccess-Live-7504
+  title "UCONN vs. Kansas" | crew "Connecticut crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_east "Big East"
+  home "Connecticut" logo https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png | away "Kansas" logo https://uconnhuskies.com/services/logo_handler.ashx?image_path=/images/logos/jhwk4C_RF_OL (3).png&thumb_prefix=rp_sched
+  school oas-1502 "Connecticut" full "University of Connecticut" logo https://clients.sidearmsports.com/sidearm_files/logos/big_east/Husky_.png color #FF0C2340 | sources oas-1502
+  stream https://img.leanstream.co/IM3401-MP3 | carries its game | key mbball 2026-12-13T01:00:00Z "Connecticut" v "Kansas"
+  game site Home | city "Storrs, Conn." | venue "M&T Bank Center at Harry A. Gampel Pavilion" | tv "FOX" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=680218 | watch none | box score none
+  crew ukansas:allaccess-Live-543 "Kansas crew" | school oas-2566 "Kansas" full "University of Kansas" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png color #FF0051BA | stream https://img.leanstream.co/IM0101-MP3

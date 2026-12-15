@@ -1,0 +1,593 @@
+== before every window
+at 2026-12-12T08:59:59Z (Sat 12 Dec 02:59:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T08:59:59Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T17:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z | does not play
+  utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none | does not play
+  okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z | does not play
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | StartsAt 2026-12-12T16:30:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T21:30:00Z | score none | feed none | does not play
+  unc:allaccess-Live-5825 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:00:00Z ends 2026-12-12T22:00:00Z | score none v none | feed none | does not play
+  wisconsin:allaccess-Live-904 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T22:00:00Z | score none v none | feed none | does not play
+  ufl:allaccess-Live-6064 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | does not play
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  uwmilwaukee:allaccess-Live-165 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:25:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | does not play
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  sdstate:allaccess-Live-6108 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T09:00:00Z ends 2026-12-12T09:30:00Z | score none v none | feed none | does not play
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none | does not play
+
+== South Dakota State's window, of a game with no time, opens
+at 2026-12-12T09:00:00Z (Sat 12 Dec 03:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T09:00:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T17:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z | does not play
+  utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none | does not play
+  okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z | does not play
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | StartsAt 2026-12-12T16:30:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T21:30:00Z | score none | feed none | does not play
+  unc:allaccess-Live-5825 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:00:00Z ends 2026-12-12T22:00:00Z | score none v none | feed none | does not play
+  wisconsin:allaccess-Live-904 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T22:00:00Z | score none v none | feed none | does not play
+  ufl:allaccess-Live-6064 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | does not play
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  uwmilwaukee:allaccess-Live-165 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:25:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | does not play
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  sdstate:allaccess-Live-6108 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T09:30:00Z | score none v none | feed none | plays
+  uidaho:allaccess-Live-8228 | UntimedNotOpen TimeTbd 2026-12-12 opens 2026-12-12T11:00:00Z ends 2026-12-12T11:01:00Z | score none v none | feed none | does not play
+
+== South Dakota State's window has ended; Idaho's opens
+at 2026-12-12T11:00:00Z (Sat 12 Dec 05:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T11:00:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T17:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z | does not play
+  utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none | does not play
+  okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z | does not play
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | StartsAt 2026-12-12T16:30:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T21:30:00Z | score none | feed none | does not play
+  unc:allaccess-Live-5825 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:00:00Z ends 2026-12-12T22:00:00Z | score none v none | feed none | does not play
+  wisconsin:allaccess-Live-904 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T22:00:00Z | score none v none | feed none | does not play
+  ufl:allaccess-Live-6064 | StartsAt 2026-12-12T17:00:00Z opens 2026-12-12T16:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | does not play
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T18:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  uwmilwaukee:allaccess-Live-165 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:25:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | does not play
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  uidaho:allaccess-Live-8228 | UntimedOpen TimeTbd 2026-12-12 ends 2026-12-12T11:01:00Z | score none v none | feed none | plays
+
+== the second before Oklahoma State's window opens
+at 2026-12-12T18:29:59Z (Sat 12 Dec 12:29:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T18:29:59Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | Pregame 2026-12-12T19:00:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none | does not play
+  okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z | does not play
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  uwmilwaukee:allaccess-Live-165 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:25:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | does not play
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== Oklahoma State's window opens
+at 2026-12-12T18:30:00Z (Sat 12 Dec 12:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T18:30:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | Pregame 2026-12-12T19:00:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 Pregame 2026-12-12T19:00:00Z ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | Pregame 2026-12-12T19:00:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none | plays
+  okstate:allaccess-Live-6922 | Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  uwmilwaukee:allaccess-Live-165 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:25:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | does not play
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== the second before Oklahoma State's game starts
+at 2026-12-12T19:29:59Z (Sat 12 Dec 13:29:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T19:29:59Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none | plays
+  okstate:allaccess-Live-6922 | Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  uwmilwaukee:allaccess-Live-165 | Pregame 2026-12-12T20:00:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== the second before Oklahoma State's game starts, the feed with it in play
+at 2026-12-12T19:29:59Z (Sat 12 Dec 13:29:59 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T19:29:59Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 29 v 39 Current "17:17 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd" | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 20 v 17 Current "9:26 - 1st" | plays
+  goarmy:allaccess-Live-3438 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z | does not play
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== Oklahoma State's game starts
+at 2026-12-12T19:30:00Z (Sat 12 Dec 13:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T19:30:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | Pregame 2026-12-12T20:00:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | Pregame 2026-12-12T20:00:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | Pregame 2026-12-12T20:00:00Z ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Pregame 2026-12-12T20:00:00Z ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== games on air, no board
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T20:25:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== games on air, the feed current
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T20:25:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 29 v 39 Current "17:17 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd" | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 20 v 17 Current "9:26 - 1st" | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== games on air, the feed current, scores off
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores off | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T20:25:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825#2 | Final ends 2026-12-12T22:00:00Z | score none v none | feed none | plays
+  wisconsin:allaccess-Live-904#2 | Final ends 2026-12-12T22:00:00Z | score none v none | feed none | plays
+  ufl:allaccess-Live-6064#2 | Final ends 2026-12-12T21:30:00Z | score none v none | feed none | plays
+
+== games on air, the feed current, no team starred
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred none | chip none
+schedule saved 2026-12-12T20:25:00Z | saved on Today
+games kept none
+widget:
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  tulane:allaccess-Live-10493 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed 39 v 29 Current "17:17 - 2nd" | crews rhodeisland:allaccess-Live-540 OnAir ends 2026-12-12T21:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd" | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 20 v 17 Current "9:26 - 1st" | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== games on air, the feed stale
+at 2026-12-12T20:30:00Z (Sat 12 Dec 14:30:00 in America/Chicago)
+board men's basketball stale, as last current at 20:25:45.115Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T20:30:00Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 32 v 39 AsOf 2026-12-12T20:25:45.115Z | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 50 AsOf 2026-12-12T20:25:45.115Z | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 36 v 31 AsOf 2026-12-12T20:25:45.115Z | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 25 v 17 AsOf 2026-12-12T20:25:45.115Z | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== games on air, Oklahoma State's game held
+at 2026-12-12T20:25:46Z (Sat 12 Dec 14:25:46 in America/Chicago)
+board men's basketball current at 20:25:46Z, Oklahoma v Oklahoma State held as at 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T20:25:46Z | saved on Today
+games kept none
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 32 v 39 Current "17:01 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 50 Current "11:39 - 2nd" | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Held "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 25 v 17 Current "7:43 - 1st" | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== the second before Oklahoma State's wrestling, whose window opens at its start
+at 2026-12-12T22:59:59Z (Sat 12 Dec 16:59:59 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T22:59:59Z | saved on Today
+games kept none
+widget:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  tulane:allaccess-Live-10493 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews rhodeisland:allaccess-Live-540 OnAir ends 2026-12-12T21:30:00Z | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | Pregame 2026-12-12T23:00:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | plays
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+
+== Oklahoma State's wrestling starts
+at 2026-12-12T23:00:00Z (Sat 12 Dec 17:00:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T23:00:00Z | saved on Today
+games kept none
+widget:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | plays
+  tulane:allaccess-Live-10493 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews rhodeisland:allaccess-Live-540 OnAir ends 2026-12-12T21:30:00Z | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | OnAir ends 2026-12-13T02:30:00Z | score none v none | feed none | plays
+  marquette:allaccess-Live-451 | Pregame 2026-12-12T23:30:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 Pregame 2026-12-12T23:30:00Z ends 2026-12-13T04:00:00Z | plays
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+
+== Mississippi State at Marquette starts by Varsity Network, the feed not yet
+at 2026-12-12T23:30:00Z (Sat 12 Dec 17:30:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T23:30:00Z | saved on Today
+games kept none
+widget:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 20 v 17 Current "9:26 - 1st" | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | OnAir ends 2026-12-13T02:30:00Z | score none v none | feed none | plays
+  marquette:allaccess-Live-451 | Pregame 2026-12-12T23:30:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 Pregame 2026-12-12T23:30:00Z ends 2026-12-13T04:00:00Z | plays
+  usd:allaccess-Live-2092 | Pregame 2026-12-13T00:45:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | plays
+
+== the evening's games in play
+at 2026-12-12T23:46:56Z (Sat 12 Dec 17:46:56 in America/Chicago)
+board men's basketball current, its evening checkpoint of 23:46Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T23:46:56Z | saved on Today
+games kept none
+widget:
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | OnAir ends 2026-12-13T02:30:00Z | score none v none | feed none | plays
+  marquette:allaccess-Live-451 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed 0 v 3 Current "19:34 - 1st" | crews msstate:allaccess-Live-8011 OnAir ends 2026-12-13T04:00:00Z | plays
+  usd:allaccess-Live-2092 | Pregame 2026-12-13T00:45:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | plays
+
+== night: games over by the feed
+at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
+board women's basketball, both football groups and both hockeys current, their checkpoints of 01:46:12Z on the 13th
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-13T01:50:00Z | saved on Today
+games kept none
+widget:
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | plays
+  marquette:allaccess-Live-451 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 OnAir ends 2026-12-13T04:00:00Z | plays
+  usd:allaccess-Live-2092 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed 7 v 10 Current "7:35 - 2nd" | plays
+  goarmy:allaccess-Live-3438 | Final ends 2026-12-13T03:30:00Z | score none v none | feed 27 v 24 Final | crews goarmy:allaccess-Live-3437 Final ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 Final ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | Final ends 2026-12-13T02:30:00Z | score none v none | feed 64 v 63 Final | plays
+
+== night: games over by the feed, scores off
+at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
+board women's basketball, both football groups and both hockeys current, their checkpoints of 01:46:12Z on the 13th
+scores off | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-13T01:50:00Z | saved on Today
+games kept none
+widget:
+  okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | OnAir ends 2026-12-13T02:30:00Z | score none v none | feed none | plays
+  marquette:allaccess-Live-451 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 OnAir ends 2026-12-13T04:00:00Z | plays
+  usd:allaccess-Live-2092 | OnAir ends 2026-12-13T05:00:00Z | score none v none | feed none | plays
+
+== after every window
+at 2026-12-13T05:30:00Z (Sat 12 Dec 23:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-13T05:30:00Z | saved on Today
+games kept none
+widget: nothing on
+
+== games on air, no schedule ever saved
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved never | saved on Never
+games kept none
+widget: nothing saved
+
+== games on air, the schedule saved today, over twelve hours before
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T08:24:59Z | saved on Today
+games kept none
+widget: out of date
+
+== games on air, the schedule saved the day before
+at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
+board men's basketball current, its checkpoint of 20:23:47Z
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-11T20:00:00Z | saved on EarlierDay
+games kept none
+widget: out of date
+
+== past midnight in Chicago, the schedule saved the evening before with every window ended
+at 2026-12-13T06:30:00Z (Sun 13 Dec 00:30:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-13T05:30:00Z | saved on EarlierDay
+games kept none
+widget: out of date
+
+== games on air, nothing heard yet by a process started again since a draw
+at 2026-12-12T20:40:00Z (Sat 12 Dec 14:40:00 in America/Chicago)
+board empty
+scores on | starred oas-1024, oas-1041, oas-1856 | chip none
+schedule saved 2026-12-12T20:25:00Z | saved on Today
+games kept from a draw at 2026-12-12T20:25:00Z with the board men's basketball current, its checkpoint of 20:23:47Z, by a process since killed
+widget:
+  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 29 v 39 AsOf 2026-12-12T20:25:00Z | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z | plays
+  utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 AsOf 2026-12-12T20:25:00Z | plays
+  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 AsOf 2026-12-12T20:25:00Z | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z | plays
+  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z | plays
+  okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | does not play
+  unisouthcarolinastream:allaccess-Live-801 | OnAir ends 2026-12-12T21:30:00Z | score none | feed none | plays
+  uwmilwaukee:allaccess-Live-165 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 20 v 17 AsOf 2026-12-12T20:25:00Z | plays
+  goarmy:allaccess-Live-3438 | OnAir ends 2026-12-13T03:30:00Z | score none v none | feed none | crews goarmy:allaccess-Live-3437 OnAir ends 2026-12-12T19:30:00Z; goarmy:allaccess-Live-3447 OnAir ends 2026-12-12T19:30:00Z | plays
+  kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none | does not play
+  marquette:allaccess-Live-451 | StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none | crews msstate:allaccess-Live-8011 StartsAt 2026-12-12T23:30:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | does not play
+  usd:allaccess-Live-2092 | StartsAt 2026-12-13T00:45:00Z opens 2026-12-12T23:30:00Z ends 2026-12-13T05:00:00Z | score none v none | feed none | does not play
+  unc:allaccess-Live-5825 | Final ends 2026-12-12T22:00:00Z | score 79 v 71 | feed none | plays
+  wisconsin:allaccess-Live-904 | Final ends 2026-12-12T22:00:00Z | score 52 v 60 | feed none | plays
+  ufl:allaccess-Live-6064 | Final ends 2026-12-12T21:30:00Z | score 92 v 77 | feed none | plays
+
+== Rows: what the lines above do not say of each row
+rhodeisland:allaccess-Live-540
+  title "Rhode Island MBB vs. Tulane" | crew "Rhode Island crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference atlantic_1 "Atlantic 10"
+  home "Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png | away "Tulane" logo https://gorhody.com/services/logo_handler.ashx?image_path=/images/logos/Tulane-Wave.png&thumb_prefix=rp_sched
+  school oas-1856 "Rhode Island" full "University of Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png color #FF091F40 | sources oas-1856
+  stream https://img.leanstream.co/LF4901-MP3 | carries its game | key mbball 2026-12-12T19:00:00Z "Rhode Island" v "Tulane"
+  game site Away | city "New Orleans, LA" | venue none | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=683814 | watch https://www.espn.com/watch/player/_/eventCalendarId/401919011?gameId=401919011&sourceLang=en&om-navmethod=espn:globalsearch:results | box score none
+  crew tulane:allaccess-Live-10493 "Tulane crew" | school oas-1202 "Tulane" full "Tulane University" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulane-Wave.png color #FF4CA94F | stream https://img.leanstream.co/IM5701-MP3
+utrockets:allaccess-Live-1223
+  title "Toledo @ Western Michigan" | crew "Toledo crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference mid-americ "Mid-American"
+  home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Western Michigan" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/spirit mark-full color (1).png&thumb_prefix=rp_sched
+  school oas-1041 "Toledo" full "University of Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png color #FF0B2240 | sources oas-1041
+  stream https://img.leanstream.co/LF5901-MP3 | carries its game | key mbball 2026-12-12T19:00:00Z "Toledo" v "Western Michigan"
+  game site Away | city "Kalamazoo, Mich." | venue "Read Fieldhouse/University Arena" | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=684581 | watch https://www.espn.com/watch/player/_/id/cc7e69ac-acc8-4750-a4ec-022eb85a1e28 | box score none
+okstate:allaccess-Live-6922
+  title "Oklahoma State vs. Oklahoma" | crew "Oklahoma State crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_12 "Big 12"
+  home "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png | away "Oklahoma" logo https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/Oklahoma_site_logo.png&thumb_prefix=rp_sched
+  school oas-1024 "Oklahoma State" full "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png color #FFFE5C00 | sources oas-1024
+  stream https://img.leanstream.co/IM9101-MP3 | carries its game | key mbball 2026-12-12T19:30:00Z "Oklahoma State" v "Oklahoma"
+  game site Neutral | city "Oklahoma City, OK / Paycom Center" | venue none | tv "ESPN2" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=682553&vislive=okst | watch none | box score none
+  crew oklahoma:allaccess-Live-2585 "Oklahoma crew" | school oas-1680 "Oklahoma" full "University of Oklahoma" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png color #FF880000 | stream https://img.leanstream.co/IM9001-MP3
+utrockets:allaccess-Live-1255
+  title "Toledo @ Northern Iowa" | crew "Toledo crew" | sport "Basketball" | gendered wbball "Women's basketball" | conference mid-americ "Mid-American"
+  home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Northern Iowa" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/UNI.png&thumb_prefix=rp_sched
+  school oas-1041 "Toledo" full "University of Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png color #FF0B2240 | sources oas-1041
+  stream https://img.leanstream.co/LF5902-MP3 | carries its game | key wbball 2026-12-12T20:00:00Z "Toledo" v "Northern Iowa"
+  game site Away | city "Cedar Falls, Iowa" | venue none | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=687136 | watch https://www.espn.com/watch/player/_/id/c7e2ea0e-c60a-49f3-936d-1bfb83c32d8e | box score none
+  crew uni:allaccess-Live-2705 "Northern Iowa crew" | school oas-1037 "Northern Iowa" full "University of Northern Iowa" logo https://clients.sidearmsports.com/sidearm_files/logos/missouri_v/UNI.png color #FF4B116F | stream https://img.leanstream.co/LF4603-MP3
+okstate:allaccess-Live-7007
+  title "Oklahoma State vs. TBD National Duals Invitational" | crew "Oklahoma State crew" | sport "Wrestling" | gendered wrestling "Wrestling" | conference big_12 "Big 12"
+  home "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png | away "No. 9 NC State" logo https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/WolfHeadLogo.png&thumb_prefix=rp_sched
+  school oas-1024 "Oklahoma State" full "Oklahoma State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png color #FFFE5C00 | sources oas-1024
+  stream https://ice24.securenetsystems.net/KSPIFM | carries its game | key wrestling 2026-12-12T23:00:00Z "Oklahoma State" v "No. 9 NC State"
+  game site Neutral | city "Tulsa, Oklahoma" | venue none | tv "FloWrestling" | tournament "National Duals Invitational" | live stats none | watch none | box score none
+unisouthcarolinastream:allaccess-Live-801
+  title "South Carolina vs Wofford" | crew "South Carolina crew" | sport none | gendered none | conference sec "SEC"
+  home "South Carolina" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png | away none
+  school oas-2245 "South Carolina" full "University of South Carolina" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png color none | sources oas-2245
+  stream https://img.leanstream.co/IM1702-MP3 | carries its game | key none
+  game none
+unc:allaccess-Live-5825
+  title "North Carolina @ Georgetown" | crew "North Carolina crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference acc "ACC"
+  home "North Carolina" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/UNC_logo_200x200.png | away "Georgetown" logo https://goheels.com/services/logo_handler.ashx?image_path=/images/logos/Georgetown_Hoyas_200x200.png&thumb_prefix=rp_sched
+  school oas-1323 "North Carolina" full "University of North Carolina" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/UNC_logo_200x200.png color #FF13294B | sources oas-1323
+  stream https://img.leanstream.co/IM9201-MP3 | carries its game | key mbball 2026-12-12T17:00:00Z "North Carolina" v "Georgetown"
+  game site Away | city "Washington, DC" | venue "Capital One Arena" | tv "Peacock" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=680988 | watch https://www.peacocktv.com/ | box score https://goheels.com/boxscore.aspx?id=26970
+unc:allaccess-Live-5825#2
+  title "North Carolina @ Georgetown" | crew "North Carolina crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference acc "ACC"
+  home "North Carolina" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/UNC_logo_200x200.png | away "Georgetown" logo https://goheels.com/services/logo_handler.ashx?image_path=/images/logos/Georgetown_Hoyas_200x200.png&thumb_prefix=rp_sched
+  school oas-1323 "North Carolina" full "University of North Carolina" logo https://clients.sidearmsports.com/sidearm_files/logos/acc/UNC_logo_200x200.png color #FF13294B | sources oas-1323
+  stream https://img.leanstream.co/IM9201-MP3 | carries its game | key mbball 2026-12-12T17:00:00Z "North Carolina" v "Georgetown"
+  game site Away | city "Washington, DC" | venue "Capital One Arena" | tv "Peacock" | tournament none | live stats none | watch https://www.peacocktv.com/ | box score none
+wisconsin:allaccess-Live-904
+  title "Wisconsin vs. Villanova" | crew "Wisconsin crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_ten "Big Ten"
+  home "Wisconsin" logo https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Wisconsin.png | away "Villanova" logo https://uwbadgers.com/services/logo_handler.ashx?image_path=/images/logos/Villanova.png&thumb_prefix=rp_sched
+  school oas-1048 "Wisconsin" full "University of Wisconsin" logo https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Wisconsin.png color #FFA00000 | sources oas-1048
+  stream https://img.leanstream.co/IM8501-MP3 | carries its game | key mbball 2026-12-12T17:00:00Z "Wisconsin" v "Villanova"
+  game site Neutral | city "Philadelphia, PA" | venue none | tv "FOX" | tournament "Philly Hoops Showdown" | live stats https://stats.statbroadcast.com/broadcast/?id=689964 | watch https://www.foxsports.com/live/ | box score https://uwbadgers.com/boxscore.aspx?id=17308
+wisconsin:allaccess-Live-904#2
+  title "Wisconsin vs. Villanova" | crew "Wisconsin crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_ten "Big Ten"
+  home "Wisconsin" logo https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Wisconsin.png | away "Villanova" logo https://uwbadgers.com/services/logo_handler.ashx?image_path=/images/logos/Villanova.png&thumb_prefix=rp_sched
+  school oas-1048 "Wisconsin" full "University of Wisconsin" logo https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Wisconsin.png color #FFA00000 | sources oas-1048
+  stream https://img.leanstream.co/IM8501-MP3 | carries its game | key mbball 2026-12-12T17:00:00Z "Wisconsin" v "Villanova"
+  game site Neutral | city "Philadelphia, PA" | venue none | tv "FOX" | tournament "Philly Hoops Showdown" | live stats none | watch https://www.foxsports.com/live/ | box score none
+ufl:allaccess-Live-6064
+  title "Florida vs. Georgia Tech" | crew "Florida crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference sec "SEC"
+  home "Florida" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/Florida.png | away "Georgia Tech" logo https://floridagators.com/services/logo_handler.ashx?image_path=/images/logos/GT_WBG_200x200.png&thumb_prefix=rp_sched
+  school oas-1124 "Florida" full "University of Florida" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/Florida.png color #FF003087 | sources oas-1124
+  stream https://img.leanstream.co/IM3601-MP3 | carries its game | key mbball 2026-12-12T17:00:00Z "Florida" v "Georgia Tech"
+  game site Neutral | city "Orlando, FL" | venue none | tv "ESPNU" | tournament "Hall of Fame Series" | live stats https://stats.statbroadcast.com/broadcast/?id=690010 | watch https://www.espn.com/watch/player/_/id/bbde3513-767c-4074-af24-7a6b6e5363d1 | box score none
+ufl:allaccess-Live-6064#2
+  title "Florida vs. Georgia Tech" | crew "Florida crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference sec "SEC"
+  home "Florida" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/Florida.png | away "Georgia Tech" logo https://floridagators.com/services/logo_handler.ashx?image_path=/images/logos/GT_WBG_200x200.png&thumb_prefix=rp_sched
+  school oas-1124 "Florida" full "University of Florida" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/Florida.png color #FF003087 | sources oas-1124
+  stream https://img.leanstream.co/IM3601-MP3 | carries its game | key mbball 2026-12-12T17:00:00Z "Florida" v "Georgia Tech"
+  game site Neutral | city "Orlando, FL" | venue none | tv "ESPNU" | tournament "Hall of Fame Series" | live stats none | watch https://www.espn.com/watch/player/_/id/bbde3513-767c-4074-af24-7a6b6e5363d1 | box score none
+goarmy:allaccess-Live-3438
+  title "Army vs. Navy" | crew "Army vs. Navy" | sport "Football" | gendered football "Football" | conference patriot_le "Patriot League"
+  home "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png | away "Navy" logo https://goarmywestpoint.com/services/logo_handler.ashx?image_path=/images/logos/Navy.png&thumb_prefix=rp_sched
+  school oas-1047 "Army" full "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png color #FF2C2A29 | sources oas-1047
+  stream https://img.leanstream.co/IM8601-MP3 | carries its game | key football 2026-12-12T20:00:00Z "Army" v "Navy"
+  game site Neutral | city "East Rutherford, N.J." | venue "MetLife Stadium" | tv "CBS" | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=661298 | watch https://www.cbssports.com/watch/college-football | box score none
+  crew goarmy:allaccess-Live-3437 "Army Football Tailgate Show" | school oas-1047 "Army" full "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png color #FF2C2A29 | stream https://img.leanstream.co/IM8601-MP3
+  crew goarmy:allaccess-Live-3447 "Army Football Tailgate Show" | school oas-1047 "Army" full "Army" logo https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png color #FF2C2A29 | stream https://img.leanstream.co/IM8601-MP3
+uwmilwaukee:allaccess-Live-165
+  title "Men's Basketball vs. UIC" | crew "Milwaukee crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference horizon_le "Horizon League"
+  home "Milwaukee" logo https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png | away "UIC" logo https://mkepanthers.com/services/logo_handler.ashx?image_path=/images/logos/uic_200x200.png&thumb_prefix=rp_sched
+  school oas-970 "Milwaukee" full "Milwaukee" logo https://clients.sidearmsports.com/sidearm_files/logos/horizon_le/Milwaukee_Panthers.png color #FFFFBD00 | sources oas-970
+  stream https://img.leanstream.co/LF7701-MP3 | carries its game | key mbball 2026-12-12T20:00:00Z "Milwaukee" v "UIC"
+  game site Home | city "Milwaukee, Wis." | venue "UWM Panther Arena" | tv "ESPN+" | tournament none | live stats http://statb.us/b/684532 | watch https://www.espn.com/watch/player/_/id/9b7af7ba-d4c7-4897-a185-9b144c20fee2 | box score none
+kstate:allaccess-Live-6312
+  title "K State vs. Creighton" | crew "Kansas State crew" | sport "Basketball" | gendered wbball "Women's basketball" | conference big_12 "Big 12"
+  home "Kansas State" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/Kansas_State.png | away "Creighton" logo https://kstatesports.com/services/logo_handler.ashx?image_path=/images/logos/creighton_logo.png&thumb_prefix=rp_sched
+  school oas-1358 "Kansas State" full "Kansas State University" logo https://clients.sidearmsports.com/sidearm_files/logos/big_12/Kansas_State.png color #FF320B57 | sources oas-1358
+  stream https://img.leanstream.co/IM8001-MP3 | carries its game | key wbball 2026-12-12T23:00:00Z "Kansas State" v "Creighton"
+  game site Neutral | city "St. Joseph, Mo." | venue none | tv "Hudl TV" | tournament none | live stats https://bearcatsports.com/sidearmstats/wbball/media | watch https://vcloud.hudl.com/broadcast/embed/5050289?autoplay=0 | box score none
+marquette:allaccess-Live-451
+  title "Marquette vs. Mississippi State" | crew "Marquette crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_east "Big East"
+  home "Marquette" logo https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png | away "Mississippi State" logo https://gomarquette.com/services/logo_handler.ashx?image_path=/images/logos/ScriptState_Maroon-GrayStroke(RGB).png&thumb_prefix=rp_sched
+  school oas-1450 "Marquette" full "Marquette University" logo https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png color #FF003366 | sources oas-1450
+  stream https://img.leanstream.co/LF3001-MP3 | carries its game | key mbball 2026-12-12T23:30:00Z "Marquette" v "Mississippi State"
+  game site Home | city "Milwaukee, WI" | venue "Fiserv Forum" | tv "FS1" | tournament "Championship Blue Out" | live stats https://stats.statbroadcast.com/broadcast/?id=677461 | watch none | box score none
+  crew msstate:allaccess-Live-8011 "Mississippi State crew" | school oas-1176 "Mississippi State" full "Mississippi State University" logo https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png color #FF5D1725 | stream https://img.leanstream.co/IM8301-MP3
+usd:allaccess-Live-2092
+  title "South Dakota vs Tarleton State - FCS Playoffs" | crew "South Dakota crew" | sport "Football" | gendered football "Football" | conference the_summit "The Summit League"
+  home "South Dakota" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_200x200.png | away "Tarleton State" logo https://goyotes.com/services/logo_handler.ashx?image_path=/images/logos/Tarleton_2022.png&thumb_prefix=rp_sched
+  school oas-1036 "South Dakota" full "University of South Dakota" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_200x200.png color #FFD21533 | sources oas-1036
+  stream https://img.leanstream.co/LF5201-MP3 | carries its game | key football 2026-12-13T00:45:00Z "South Dakota" v "Tarleton State"
+  game site Away | city "Stephenville, Texas" | venue none | tv "ESPN" | tournament "FCS Playoffs" | live stats https://stats.statbroadcast.com/broadcast/?id=695551&vislive=sdak | watch none | box score none
+sdstate:allaccess-Live-6108
+  title "South Dakota State vs. Idaho" | crew "South Dakota State crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference the_summit "The Summit League"
+  home "South Dakota State" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png | away "Idaho" logo https://gojacks.com/services/logo_handler.ashx?image_path=/images/logos/Idaho_200x200.png&thumb_prefix=rp_sched
+  school oas-1156 "South Dakota State" full "South Dakota State University" logo https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png color #FF002F86 | sources oas-1156
+  stream https://img.leanstream.co/LF6801-MP3 | carries its game | key none
+  game site Home | city "Brookings, S.D." | venue "First Bank & Trust Arena" | tv none | tournament none | live stats https://www.statbroadcast.com/events/statbroadcast.php?gid=sdst | watch https://midcosportsplus.com/?sport=3-summit-league | box score none
+uidaho:allaccess-Live-8228
+  title "Idaho @ South Dakota State" | crew "Idaho crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference big_sky "Big Sky"
+  home "Idaho" logo https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png | away "South Dakota State" logo https://govandals.com/services/logo_handler.ashx?image_path=/images/logos/South_Dakota_State.png&thumb_prefix=rp_sched
+  school oas-1209 "Idaho" full "University of Idaho" logo https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png color #FFF1B300 | sources oas-1209
+  stream https://img.leanstream.co/LF2501-MP3 | carries its game | key none
+  game site Away | city "Brookings, SD" | venue none | tv "Summit League Network" | tournament none | live stats none | watch none | box score none
+tulane:allaccess-Live-10493
+  title "Tulane vs. Rhode Island" | crew "Tulane crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference american_a "American Athletic Conference"
+  home "Tulane" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulane-Wave.png | away "Rhode Island" logo https://tulanegreenwave.com/services/logo_handler.ashx?image_path=/images/logos/Split-RI.png&thumb_prefix=rp_sched
+  school oas-1202 "Tulane" full "Tulane University" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulane-Wave.png color #FF4CA94F | sources oas-1202
+  stream https://img.leanstream.co/IM5701-MP3 | carries its game | key mbball 2026-12-12T19:00:00Z "Tulane" v "Rhode Island"
+  game site Home | city "NEW ORLEANS" | venue "Avron B. Fogelman Arena in the Devlin Fieldhouse" | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=683814 | watch https://www.espn.com/watch/player/_/id/a3b608f5-b39c-4aa9-87d2-92c6ab3f3f9c | box score none
+  crew rhodeisland:allaccess-Live-540 "Rhode Island crew" | school oas-1856 "Rhode Island" full "University of Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png color #FF091F40 | stream https://img.leanstream.co/LF4901-MP3

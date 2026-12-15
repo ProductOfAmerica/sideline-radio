@@ -1,0 +1,44 @@
+# AGENTS.md
+
+## Versioning & Releases
+
+- **Single source of truth:** Annotated `vX.Y.Z` Git tags drive versioning via `GitDescribeValueSource` in `app/build.gradle.kts`. Do **not** create `version.properties` or version-bump commits.
+- **Computed values:**
+  - `versionCode` = `major * 1_000_000 + minor * 1_000 + patch` (`minor` and `patch` must stay in `0..999`; e.g., `v0.2.4` -> `2004`).
+  - `versionName` = `"X.Y.Z"` on a clean exact `vX.Y.Z` tag; `"X.Y.Z-<ahead>-g<sha>[-dirty]"` (or `"X.Y.Z-dirty"`) on untagged/dirty dev builds.
+- **Build types & signing:**
+  - `debug`: debug-signed, includes `src/debug` test receivers.
+  - `release`: compiled release build **signed with the debug key** so `:app:installRelease` upgrades over `debug` installs on the owner's phone without wiping data.
+  - `share`: `release` signed with the owner's private key from `signing/keystore.properties` (gitignored). **Never read, log, or modify anything in `signing/`.**
+  - `:app:dist`: packages `share` into `dist/SidelineRadio-<versionName>.apk` alongside its R8 mapping file `dist/SidelineRadio-<versionName>-mapping.txt` (gitignored). Fails if `HEAD` is untagged, the working tree is dirty, or the target APK already exists.
+- **Cutting a release (requires a clean working tree and new commits since the last `vX.Y.Z` tag):**
+  ```powershell
+  .\release.ps1               # next patch (e.g. v0.2.3 -> v0.2.4)
+  .\release.ps1 minor         # next minor (v0.3.0)
+  .\release.ps1 major         # next major (v1.0.0)
+  .\release.ps1 X.Y.Z         # explicit semver
+  .\release.ps1 -NoInstall    # skip :app:installRelease on connected phone
+  .\release.ps1 -DryRun       # preview next tag & APK path without tagging or building
+  ```
+  `release.ps1` creates the annotated `vX.Y.Z` tag, runs `:app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test :app:assembleRelease :app:dist` (deleting the tag automatically if anything fails), installs `release` on a connected `adb` device unless `-NoInstall` is set, and prints the `apksigner` SHA-256 digest.
+
+## Linting
+
+Kotlin is checked by ktlint (`intellij_idea` style, set in `.editorconfig`) and detekt (`config/detekt/detekt.yml`, which also configures the project's own `sideline` rules from the `detekt-rules` module).
+
+- **Commands:** check with `./gradlew ktlintCheck` and `./gradlew --no-daemon :app:detektDebug :app:detektDebugUnitTest :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest`; fix formatting with `./gradlew ktlintFormat`; test the rules with `./gradlew :detekt-rules:test`; the unit tests are `./gradlew :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test`.
+- **Hook:** install once per clone with `git config core.hooksPath .githooks` (this clone has it). A commit runs no check. `pre-push` runs ktlint on every file and detekt on every module as a whole when the commits pushed add, change or delete Kotlin or a Gradle build script, or change `.editorconfig`, `gradle/libs.versions.toml`, or detekt's configuration or rules. A push of a tag, or one that deletes a branch, runs nothing.
+- **What the checks read:** the files on disk, untracked `.kt` files included, which the hook lists. So a push that needs the checks is refused before they run unless the commit pushed is the one checked out and no tracked file has an uncommitted change: commit or stash, or check the branch out, and push again.
+- **Between pushes:** nothing checks a commit, so a branch that is never pushed is never checked. `release.ps1` tags and builds without pushing, so it runs no lint check either.
+- **During a push's checks:** run no other Gradle build, and do not commit or edit tracked files in the same worktree; the hook removes ktlint's last findings before its own run and stops the push if the commit checked out or a tracked file changes.
+- **Push timeout:** a push that runs the checks takes about 70 s, and up to 100 s from a clean build (the same Gradle run, timed at a commit on 2026-12-08). Give `git push` a timeout of at least 300000 ms.
+- **`--no-daemon` for detekt:** detekt keeps the jars it analyzed open until its JVM exits, and on Windows an open `classes.jar` stops the next build from rewriting it. A daemon can also keep running an older build of the `sideline` rules (see https://detekt.dev/docs/introduction/extensions/, "Pitfalls").
+- **Stale ktlint errors:** after files are deleted, `ktlintCheck` can keep reporting them; run `./gradlew ktlintCheck --rerun-tasks`, which reruns only ktlint's tasks. The hook's runs are not affected.
+- **`:core` stays free of the JVM's time, concurrent, zip and Base64 classes:** the `sideline` rule `ForbiddenJvmApi` reports `java.time`, `java.util.concurrent`, `java.util.zip` and `java.util.Base64` in `:core`'s main sources (`config/detekt/detekt.yml`); use `kotlin.time`, kotlinx-datetime, `kotlin.io.encoding.Base64` and the helpers in `app.sideline.radio.sync`. `java.io` and `java.net` are allowed there.
+- **Suppressions:** each `@Suppress` has a one-line comment above it giving the reason.
+- **detekt is pinned to `2.0.0-alpha.7`:** the stable 1.23.8 has no type-aware tasks with this AGP setup, and its plain task fails on JDK 25 (`Invalid value (25) passed to --jvm-target`), measured 2026-12-07.
+- **Worktrees:** `.worktreeinclude` copies `local.properties` (the SDK path) into worktrees Claude Code creates; without it Gradle, and so the hook, cannot run there.
+
+## Testing on a device
+
+- Test on the phone attached over `adb`, not on an emulator. It is strictly for development: install, replace, clear data or uninstall on it freely.

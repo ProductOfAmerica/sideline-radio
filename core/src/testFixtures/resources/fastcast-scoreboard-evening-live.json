@@ -1,0 +1,967 @@
+[
+ {
+  "rank": 24.9412866408681,
+  "updatedAt": "2026-12-12T23:34:24.011Z",
+  "createdAt": "2026-10-21T16:36:58.328Z",
+  "hash": null,
+  "contentUid": "msstate:allaccess-Live-8011",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Mississippi State @ Marquette",
+  "description": null,
+  "canonicalUrl": "https://hailstate.com/watch/?Live=8011",
+  "publishDate": "2026-12-12T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:00:00.000Z",
+  "gameUid": "msstate:27752",
+  "notificationSentAt": "2026-12-12T22:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM8301-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Mississippi State University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9412866408681,
+    "updatedAt": "2026-10-21T16:36:58.377Z",
+    "createdAt": "2026-10-21T16:36:58.377Z",
+    "hash": null,
+    "id": "1930f00f-164f-42cb-b7dd-2f7064dfac94",
+    "contentUid": "msstate:allaccess-Live-8011",
+    "parentContentUid": null,
+    "gameUid": "msstate:27752",
+    "sourceUid": "oas-1176",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T23:30:00.251Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T23:34:21.078Z",
+    "createdAt": "2021-05-26T17:12:29.127Z",
+    "hash": "6f88894b5152930a00c94e104540701d18821cba",
+    "sourceUid": "oas-1176",
+    "name": "Mississippi State University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "msstate",
+    "globalSchoolId": 177,
+    "mogoLiverampDivisionId": 242,
+    "homePage": "https://hailstate.com",
+    "mmr": "learfield",
+    "adSiteCode": "MSSTATE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png"
+    },
+    "colors": {
+     "primaryBackground": "#5D1725",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#5D1725",
+     "safeTextBlack": "#fff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T23:09:28.881Z",
+   "createdAt": "2026-06-26T16:24:42.043Z",
+   "hash": null,
+   "gameUid": "msstate:27752",
+   "sourceUid": "oas-1176",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.hailstate.com/showcase?Live=8011",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.fox.com/detail/event/college-basketball-big-east-men-s-mississippi-st-at-marquette-epi01539296kvra-evt",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.hailstate.com/news/2026/12/11/mens-basketball-mens-hoops-meets-marquette-in-ncaa-net-top-50-non-conference-matchup",
+     "text": "Men\u2019s Hoops Meets Marquette In NCAA NET Top 50 Non-Conference Matchup",
+     "image": {
+      "url": "https://admin.hailstate.com/images/2026/12/8/20261207_MB_vs_AlabamaA_M_MM_0012.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://gomarquette.com/sports/2026/6/22/mubbticketcentral"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/statmonitr/?id=689847",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T23:30:00.000Z"
+   },
+   "location": {
+    "name": "Milwaukee, Wis.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.hailstate.com/images/2024/6/28/24ATH_TVLogo_FS1_IdatV.png"
+   },
+   "opponent": {
+    "globalId": 57,
+    "name": "Marquette",
+    "logo": "https://hailstate.com/services/logo_handler.ashx?image_path=/images/logos/Marquette_.png&thumb_prefix=rp_sched",
+    "location": "Milwaukee, WI",
+    "mascot": "Golden Eagles"
+   },
+   "school": {
+    "globalId": 177,
+    "name": "Mississippi State University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.9412866408681,
+    "updatedAt": "2026-12-12T23:34:24.011Z",
+    "createdAt": "2026-10-21T16:36:58.328Z",
+    "hash": null,
+    "contentUid": "msstate:allaccess-Live-8011",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Mississippi State @ Marquette",
+    "description": null,
+    "canonicalUrl": "https://hailstate.com/watch/?Live=8011",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "msstate:27752",
+    "notificationSentAt": "2026-12-12T22:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8301-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Mississippi State University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9412866408681,
+      "updatedAt": "2026-10-21T16:36:58.377Z",
+      "createdAt": "2026-10-21T16:36:58.377Z",
+      "hash": null,
+      "id": "1930f00f-164f-42cb-b7dd-2f7064dfac94",
+      "contentUid": "msstate:allaccess-Live-8011",
+      "parentContentUid": null,
+      "gameUid": "msstate:27752",
+      "sourceUid": "oas-1176",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T23:30:00.251Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T23:34:21.078Z",
+      "createdAt": "2021-05-26T17:12:29.127Z",
+      "hash": "6f88894b5152930a00c94e104540701d18821cba",
+      "sourceUid": "oas-1176",
+      "name": "Mississippi State University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "msstate",
+      "globalSchoolId": 177,
+      "mogoLiverampDivisionId": 242,
+      "homePage": "https://hailstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "MSSTATE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png"
+      },
+      "colors": {
+       "primaryBackground": "#5D1725",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#5D1725",
+       "safeTextBlack": "#fff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.9412866408681,
+    "updatedAt": "2026-12-12T23:27:05.599Z",
+    "createdAt": "2026-10-06T19:42:03.869Z",
+    "hash": null,
+    "contentUid": "marquette:allaccess-Live-451",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Marquette vs. Mississippi State",
+    "description": null,
+    "canonicalUrl": "https://gomarquette.com/watch/?Live=451",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "marquette:14180",
+    "notificationSentAt": "2026-12-12T22:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF3001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Marquette University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9412866408681,
+      "updatedAt": "2026-10-06T19:42:03.887Z",
+      "createdAt": "2026-10-06T19:42:03.887Z",
+      "hash": null,
+      "id": "d79f0f5f-aff8-4893-ba19-d336cb0c15f3",
+      "contentUid": "marquette:allaccess-Live-451",
+      "parentContentUid": null,
+      "gameUid": "marquette:14180",
+      "sourceUid": "oas-1450",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T23:27:04.120Z",
+      "createdAt": "2021-05-26T16:41:18.276Z",
+      "hash": "d85706b714bd809a081f48d02bd27e4c1f49454d",
+      "sourceUid": "oas-1450",
+      "name": "Marquette University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "marquette",
+      "globalSchoolId": 57,
+      "mogoLiverampDivisionId": 695,
+      "homePage": "https://gomarquette.com",
+      "mmr": "learfield",
+      "adSiteCode": "MARQ",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png"
+      },
+      "colors": {
+       "primaryBackground": "#003366",
+       "primaryText": "#FFCC00",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.9412866408681,
+  "updatedAt": "2026-12-12T23:27:05.599Z",
+  "createdAt": "2026-10-06T19:42:03.869Z",
+  "hash": null,
+  "contentUid": "marquette:allaccess-Live-451",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Marquette vs. Mississippi State",
+  "description": null,
+  "canonicalUrl": "https://gomarquette.com/watch/?Live=451",
+  "publishDate": "2026-12-12T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T04:00:00.000Z",
+  "gameUid": "marquette:14180",
+  "notificationSentAt": "2026-12-12T22:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF3001-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Marquette University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9412866408681,
+    "updatedAt": "2026-10-06T19:42:03.887Z",
+    "createdAt": "2026-10-06T19:42:03.887Z",
+    "hash": null,
+    "id": "d79f0f5f-aff8-4893-ba19-d336cb0c15f3",
+    "contentUid": "marquette:allaccess-Live-451",
+    "parentContentUid": null,
+    "gameUid": "marquette:14180",
+    "sourceUid": "oas-1450",
+    "conferenceShortname": "big_east",
+    "sportConferenceShortname": "big_east",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T23:30:00.251Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T23:27:04.120Z",
+    "createdAt": "2021-05-26T16:41:18.276Z",
+    "hash": "d85706b714bd809a081f48d02bd27e4c1f49454d",
+    "sourceUid": "oas-1450",
+    "name": "Marquette University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "marquette",
+    "globalSchoolId": 57,
+    "mogoLiverampDivisionId": 695,
+    "homePage": "https://gomarquette.com",
+    "mmr": "learfield",
+    "adSiteCode": "MARQ",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png"
+    },
+    "colors": {
+     "primaryBackground": "#003366",
+     "primaryText": "#FFCC00",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T23:18:13.085Z",
+   "createdAt": "2026-06-26T16:03:54.042Z",
+   "hash": null,
+   "gameUid": "marquette:14180",
+   "sourceUid": "oas-1450",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1450",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gomarquette.com/news/2026/12/10/mens-basketball-mubb-concludes-homestand-against-mississippi-state-saturday-night",
+     "text": "#MUBB Continues Homestand Against Mississippi State Saturday Night",
+     "image": {
+      "url": "https://admin.gomarquette.com/images/2026/12/9/8101_-_Upcoming_Game_12.12.png"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/marquette/mbball/23593/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://gomarquette.com/sports/2026/6/22/mubbticketcentral"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=677461",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T23:30:00.000Z"
+   },
+   "location": {
+    "name": "Milwaukee, WI",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Fiserv Forum"
+   },
+   "tv": {
+    "name": "FS1",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 177,
+    "name": "Mississippi State",
+    "logo": "https://gomarquette.com/services/logo_handler.ashx?image_path=/images/logos/ScriptState_Maroon-GrayStroke(RGB).png&thumb_prefix=rp_sched",
+    "location": "Starkville, MS",
+    "mascot": "Bulldogs"
+   },
+   "school": {
+    "globalId": 57,
+    "name": "Marquette University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Championship Blue Out"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.9412866408681,
+    "updatedAt": "2026-12-12T23:27:05.599Z",
+    "createdAt": "2026-10-06T19:42:03.869Z",
+    "hash": null,
+    "contentUid": "marquette:allaccess-Live-451",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Marquette vs. Mississippi State",
+    "description": null,
+    "canonicalUrl": "https://gomarquette.com/watch/?Live=451",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "marquette:14180",
+    "notificationSentAt": "2026-12-12T22:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF3001-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Marquette University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9412866408681,
+      "updatedAt": "2026-10-06T19:42:03.887Z",
+      "createdAt": "2026-10-06T19:42:03.887Z",
+      "hash": null,
+      "id": "d79f0f5f-aff8-4893-ba19-d336cb0c15f3",
+      "contentUid": "marquette:allaccess-Live-451",
+      "parentContentUid": null,
+      "gameUid": "marquette:14180",
+      "sourceUid": "oas-1450",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-12T23:30:00.251Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T23:27:04.120Z",
+      "createdAt": "2021-05-26T16:41:18.276Z",
+      "hash": "d85706b714bd809a081f48d02bd27e4c1f49454d",
+      "sourceUid": "oas-1450",
+      "name": "Marquette University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "marquette",
+      "globalSchoolId": 57,
+      "mogoLiverampDivisionId": 695,
+      "homePage": "https://gomarquette.com",
+      "mmr": "learfield",
+      "adSiteCode": "MARQ",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Marquette_.png"
+      },
+      "colors": {
+       "primaryBackground": "#003366",
+       "primaryText": "#FFCC00",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.9412866408681,
+    "updatedAt": "2026-12-12T23:34:24.011Z",
+    "createdAt": "2026-10-21T16:36:58.328Z",
+    "hash": null,
+    "contentUid": "msstate:allaccess-Live-8011",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Mississippi State @ Marquette",
+    "description": null,
+    "canonicalUrl": "https://hailstate.com/watch/?Live=8011",
+    "publishDate": "2026-12-12T23:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-13T04:00:00.000Z",
+    "gameUid": "msstate:27752",
+    "notificationSentAt": "2026-12-12T22:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM8301-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Mississippi State University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9412866408681,
+      "updatedAt": "2026-10-21T16:36:58.377Z",
+      "createdAt": "2026-10-21T16:36:58.377Z",
+      "hash": null,
+      "id": "1930f00f-164f-42cb-b7dd-2f7064dfac94",
+      "contentUid": "msstate:allaccess-Live-8011",
+      "parentContentUid": null,
+      "gameUid": "msstate:27752",
+      "sourceUid": "oas-1176",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-12T23:00:00.000Z",
+      "expireDate": "2026-12-13T04:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-12T23:34:21.078Z",
+      "createdAt": "2021-05-26T17:12:29.127Z",
+      "hash": "6f88894b5152930a00c94e104540701d18821cba",
+      "sourceUid": "oas-1176",
+      "name": "Mississippi State University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "msstate",
+      "globalSchoolId": 177,
+      "mogoLiverampDivisionId": 242,
+      "homePage": "https://hailstate.com",
+      "mmr": "learfield",
+      "adSiteCode": "MSSTATE",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ScriptState_Maroon-GrayStroke(RGB).png"
+      },
+      "colors": {
+       "primaryBackground": "#5D1725",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#5D1725",
+       "safeTextBlack": "#fff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.9517123075347,
+  "updatedAt": "2026-12-12T23:30:45.870Z",
+  "createdAt": "2026-10-22T21:47:22.773Z",
+  "hash": null,
+  "contentUid": "saintlouisu:allaccess-Live-451",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Saint Louis vs. DePaul",
+  "description": null,
+  "canonicalUrl": "https://slubillikens.com/watch/?Live=451",
+  "publishDate": "2026-12-12T23:15:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T02:45:00.000Z",
+  "gameUid": "saintlouisu:18857",
+  "notificationSentAt": "2026-12-12T23:13:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF5001-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Saint Louis University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9517123075347,
+    "updatedAt": "2026-10-22T21:47:22.787Z",
+    "createdAt": "2026-10-22T21:47:22.787Z",
+    "hash": null,
+    "id": "7cd703e3-4a63-4a65-bade-6c06b6a2d892",
+    "contentUid": "saintlouisu:allaccess-Live-451",
+    "parentContentUid": null,
+    "gameUid": "saintlouisu:18857",
+    "sourceUid": "oas-1707",
+    "conferenceShortname": "atlantic_1",
+    "sportConferenceShortname": "atlantic_1",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T23:15:00.000Z",
+    "expireDate": "2026-12-13T02:45:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T23:30:00.251Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T23:30:44.896Z",
+    "createdAt": "2021-05-26T16:43:59.887Z",
+    "hash": "bc392b52f3d0b39be3373333db9df2e6fa60f9d4",
+    "sourceUid": "oas-1707",
+    "name": "Saint Louis University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "saintlouisu",
+    "globalSchoolId": 23,
+    "mogoLiverampDivisionId": 204,
+    "homePage": "https://slubillikens.com",
+    "mmr": "learfield",
+    "adSiteCode": "STLOU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/StLouis.png"
+    },
+    "colors": {
+     "primaryBackground": "#003DA5",
+     "primaryText": "#fff",
+     "safeTextWhite": "#003DA5",
+     "safeTextBlack": "#fff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T23:24:11.792Z",
+   "createdAt": "2026-08-06T20:35:25.322Z",
+   "hash": null,
+   "gameUid": "saintlouisu:18857",
+   "sourceUid": "oas-1707",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1707/content/saintlouisu:allaccess-Live-451",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://slubillikens.com/opponenthistory.aspx?sport=5&opp=491"
+    },
+    "pregame": {
+     "url": "https://slubillikens.com/news/2026/12/10/mens-basketball-mbb-preview-billikens-blue-demons-clash-on-saturday.aspx",
+     "text": "MBB PREVIEW: Billikens, Blue Demons Clash on Saturday",
+     "image": {
+      "url": "https://slubillikens.com/images/2026/12/10/Sheek_Pearson.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/event/0600653E3763F8FD"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?%20id=690525",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T23:30:00.000Z"
+   },
+   "location": {
+    "name": "Chaifetz Arena",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "USA",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 53,
+    "name": "DePaul",
+    "logo": "https://slubillikens.com/services/logo_handler.ashx?image_path=/images/logos/DePaul_2025.png&thumb_prefix=rp_sched",
+    "location": "Chicago, IL",
+    "mascot": "Blue Demons"
+   },
+   "school": {
+    "globalId": 23,
+    "name": "Saint Louis University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/StLouis.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

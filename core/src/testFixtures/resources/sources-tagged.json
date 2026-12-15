@@ -1,0 +1,190 @@
+[
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:51:50.636Z",
+  "createdAt": "2021-11-03T19:54:42.440Z",
+  "hash": "e423df9ad03d11bd0324fcfb151a4bc8e9517261",
+  "sourceUid": "oas-2058",
+  "name": "Varsity Network National Programing",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "nationalprogramming",
+  "globalSchoolId": 3541,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://nationalprogramming.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true,
+   "isNationalProgramming": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/varsity_ne/LF_logo.png"
+  },
+  "colors": {
+   "primaryBackground": "#D44500",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#D44500",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:09:32.615Z",
+  "createdAt": "2021-12-03T18:10:40.878Z",
+  "hash": "e6f1c84180c6973ff6105b0e0cf08fe6abb63853",
+  "sourceUid": "oas-2052",
+  "name": "Southeastern Conference Streaming",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "sec",
+  "globalSchoolId": null,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://sec.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isConference": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/conferences/SEC.png"
+  },
+  "colors": {
+   "primaryBackground": "#004b8d",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#000000",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:59:20.863Z",
+  "createdAt": "2021-09-08T19:16:04.857Z",
+  "hash": "c1f9f5af34ec012dbe25e9f3b888e23dcb98e42a",
+  "sourceUid": "oas-2063",
+  "name": "College Football Blitz",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "cfbblitz",
+  "globalSchoolId": 3545,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://cfbblitz.sidearmstreaming.com",
+  "mmr": "learfield",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true,
+   "isNationalProgramming": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/varsity_ne/cfb-blitz.png"
+  },
+  "colors": {
+   "primaryBackground": "#3da1ed",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#4e4e50",
+   "safeTextBlack": "#3da1ed"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:08:56.453Z",
+  "createdAt": "2021-05-26T18:23:33.437Z",
+  "hash": "b871395af759518c4452a88e4791dd44a315ca6f",
+  "sourceUid": "oas-1474",
+  "name": "Dartmouth College",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "dartmouth",
+  "globalSchoolId": 164,
+  "mogoLiverampDivisionId": 219,
+  "homePage": "https://dartmouthsports.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": "DART",
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/ivy_league/Dartmouth 200x200 (1).png"
+  },
+  "colors": {
+   "primaryBackground": "#00693E",
+   "primaryText": "#FFFFFF",
+   "safeTextWhite": "#00693E",
+   "safeTextBlack": "#FFFFFF"
+  },
+  "sportGlobalShortnames": [
+   "football",
+   "mbball",
+   "mhockey",
+   "wbball",
+   "whockey"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:58:04.855Z",
+  "createdAt": "2023-08-28T20:01:35.335Z",
+  "hash": null,
+  "sourceUid": "oas-2482",
+  "name": "Compass Media",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "compassmedia",
+  "globalSchoolId": 3747,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://compassmedia.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true,
+   "isNationalProgramming": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/varsity_ne/CemblemC_neon.png"
+  },
+  "colors": {
+   "primaryBackground": null,
+   "primaryText": null,
+   "safeTextWhite": null,
+   "safeTextBlack": null
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:53:30.247Z",
+  "createdAt": "2022-03-14T17:54:45.035Z",
+  "hash": null,
+  "sourceUid": "oas-2114",
+  "name": "Westwood One Sports",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "westwoodone",
+  "globalSchoolId": 3588,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://westwoodone.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true,
+   "isNationalProgramming": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/varsity_ne/Westwood.png"
+  },
+  "colors": {
+   "primaryBackground": null,
+   "primaryText": null,
+   "safeTextWhite": null,
+   "safeTextBlack": null
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ }
+]

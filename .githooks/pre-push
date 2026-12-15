@@ -1,0 +1,84 @@
+#!/bin/sh
+# Before a push: ktlint on every file and detekt on the whole of each module, when the commits pushed change Kotlin, a
+# Gradle build script or the lint setup. Install once per clone with: git config core.hooksPath .githooks
+# The checks read the files on disk. So they run only when the commit pushed is the one checked out and no tracked file
+# has a change that is not committed: then what is on disk is what is pushed.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+remote="$1"
+# No commit yet: nothing to push.
+head=$(git rev-parse -q --verify HEAD) || exit 0
+# What git gives for the commit of a ref that does not exist, as long as this repository's hashes.
+zero=$(printf '%s' "$head" | tr '0-9a-f' '0')
+
+# What the checks read: Kotlin and the Gradle build scripts, ktlint's rules, the tools' versions, detekt's
+# configuration and rules.
+read_by_checks='\.kts?$|(^|/)\.editorconfig$|^gradle/libs\.versions\.toml$|^config/detekt/|^detekt-rules/'
+
+needed=0
+elsewhere=""
+# One line for each ref pushed: <local ref> <local commit> <remote ref> <remote commit>.
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$local_ref" in
+        # A tag's commits are checked when their branch is pushed.
+        refs/tags/*) continue ;;
+    esac
+    # A branch deleted on the remote pushes no commit.
+    [ "$local_sha" = "$zero" ] && continue
+    # -z: a path with spaces or other characters comes through as it is. Without renames, a rename is a deletion and
+    # an addition, so a Kotlin or setup file that goes away still sets off the checks.
+    if [ "$remote_sha" = "$zero" ]; then
+        # New on the remote: what its commits change that no branch of the remote holds yet. -m: a merge's changes too.
+        git log -m --format= --name-only --no-renames -z "$local_sha" --not --remotes="$remote" | tr '\0' '\n' | grep -q -E "$read_by_checks" || continue
+    elif git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        git diff --name-only --no-renames -z "$remote_sha" "$local_sha" | tr '\0' '\n' | grep -q -E "$read_by_checks" || continue
+    fi
+    # Otherwise the remote's commit is not in this clone, so what the push changes cannot be told, and it is checked.
+    needed=1
+    [ "$local_sha" = "$head" ] || elsewhere="$elsewhere $local_ref"
+done
+[ $needed -eq 1 ] || exit 0
+
+if [ -n "$elsewhere" ]; then
+    echo "pre-push: the checks read the files on disk, so they can check only the commit checked out. These push another:$elsewhere" >&2
+    echo "Check it out and push it from there." >&2
+    exit 1
+fi
+uncommitted=$(git status --porcelain --untracked-files=no)
+if [ -n "$uncommitted" ]; then
+    echo "pre-push: these tracked files have changes that are not committed, so the files on disk are not what is pushed:" >&2
+    echo "$uncommitted" >&2
+    echo "Commit or stash them, then push again." >&2
+    exit 1
+fi
+
+if [ ! -f local.properties ] && [ -z "$ANDROID_HOME" ] && [ -z "$ANDROID_SDK_ROOT" ]; then
+    echo "pre-push: Gradle can't find the Android SDK here; copy local.properties from the main checkout." >&2
+    exit 1
+fi
+
+# detekt and ktlint read whole source folders, so they also see untracked files.
+untracked=$(git ls-files --others --exclude-standard -- 'app/src/*.kt' 'platform-android/src/*.kt' 'ui/src/*.kt' 'core/src/*.kt' 'detekt-rules/src/*.kt')
+if [ -n "$untracked" ]; then
+    echo "pre-push: the checks will also read these untracked files:" >&2
+    echo "$untracked" >&2
+fi
+
+# --no-daemon: detekt leaves the jars it analyzed open until its JVM exits, and on Windows an open classes.jar stops the
+# next build from rewriting it. A JVM that exits with the hook leaves nothing open.
+# --warn, not --quiet: ktlint logs each violation as a warning.
+detekt_tasks=":app:detektDebug :app:detektDebugUnitTest :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest"
+# ktlint keeps what each check found in these files (ktlint-gradle 15.0.0), and can report a finding again for a file
+# deleted since. Removed, each check lints its files afresh.
+rm -f app/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin platform-android/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin ui/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin core/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin detekt-rules/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin
+# Not the hook's own input, the list of refs, which Gradle must not read.
+./gradlew --no-daemon --warn --continue ktlintCheck $detekt_tasks < /dev/null
+status=$?
+if [ "$(git rev-parse -q --verify HEAD)" != "$head" ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "pre-push: the commit checked out or a tracked file changed while the checks ran; push again so what is pushed is checked." >&2
+    exit 1
+fi
+if [ $status -ne 0 ]; then
+    echo "pre-push: fix the findings above (formatting: ./gradlew ktlintFormat), commit, then push again." >&2
+fi
+exit $status

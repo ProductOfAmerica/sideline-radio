@@ -1,0 +1,20 @@
+Store files as written by release 0.3.0.
+
+Build:   tag v0.3.0, commit cca0f5139474dffe055924d9ed584fda31d071b5, debug build
+Captured: 2026-12-14, from a phone with the app's data cleared first
+Made by: tools/capture_store_fixtures.py (two teams starred, one replay played for about 23 s and paused, the Scores switch turned off)
+
+Each file was copied with `adb exec-out run-as app.sideline.radio cat <path>`:
+  favorites.preferences_pb  files/datastore/favorites.preferences_pb
+  settings.preferences_pb   files/datastore/settings.preferences_pb
+  reminders.preferences_pb  files/datastore/reminders.preferences_pb
+  listening_history.json    files/datastore/listening_history.json
+  reminders.json            files/reminders.json
+
+schedule.json was not copied from the phone. It is the file release 0.3.0's own code writes, made on
+2026-12-14 in a worktree at tag v0.3.0 by a scratch unit test (not committed): ContentApi.liveAndUpcoming at
+2026-12-12T18:00:00Z, America/Chicago, against a MockWebServer answering with content-live-saved-1212.json (Live's
+list as the API answered it on 2026-12-12), with savedDir set to a temporary folder. On a phone 0.3.0 keeps it in
+cache/saved/schedule.json and dates it by the file's time, which the copy here does not keep.
+
+The car store is left out: 0.3.0 marks a car only from Drive mode's list of connected Bluetooth audio outputs, which the phone had none of.

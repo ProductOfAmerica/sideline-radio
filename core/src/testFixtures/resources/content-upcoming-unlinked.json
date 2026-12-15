@@ -1,0 +1,352 @@
+[
+ {
+  "rank": 18.7366486923958,
+  "updatedAt": "2026-12-06T03:30:13.867Z",
+  "createdAt": "2026-11-02T15:49:42.738Z",
+  "hash": null,
+  "contentUid": "sdstate:allaccess-Live-6108",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "South Dakota State vs. Idaho",
+  "description": null,
+  "canonicalUrl": "https://gojacks.com/watch/?Live=6108",
+  "publishDate": "2026-12-12T09:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T09:30:00.000Z",
+  "gameUid": "sdstate:15282",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF6801-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "South Dakota State University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.7366486923958,
+    "updatedAt": "2026-11-02T15:49:42.755Z",
+    "createdAt": "2026-11-02T15:49:42.755Z",
+    "hash": null,
+    "id": "57fde950-3f8c-41ca-a012-0a99aed6e1c2",
+    "contentUid": "sdstate:allaccess-Live-6108",
+    "parentContentUid": null,
+    "gameUid": "sdstate:15282",
+    "sourceUid": "oas-1156",
+    "conferenceShortname": "the_summit",
+    "sportConferenceShortname": "the_summit",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T09:00:00.000Z",
+    "expireDate": "2026-12-12T09:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:30:12.423Z",
+    "createdAt": "2021-05-26T16:08:28.811Z",
+    "hash": "fdeb9ebafbd4b74953dc87e91827bd4b09b73e1d",
+    "sourceUid": "oas-1156",
+    "name": "South Dakota State University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "sdstate",
+    "globalSchoolId": 376,
+    "mogoLiverampDivisionId": 230,
+    "homePage": "https://gojacks.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "SDKST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png"
+    },
+    "colors": {
+     "primaryBackground": "#002f86",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#002f86",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:04:27.092Z",
+   "createdAt": "2026-09-14T16:34:29.434Z",
+   "hash": null,
+   "gameUid": "sdstate:15282",
+   "sourceUid": "oas-1156",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "FEED THE STUDENTS + DAIRY DRIVE",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1156/content/sdstate:allaccess-Live-6108",
+     "text": null
+    },
+    "video": {
+     "url": "https://midcosportsplus.com/?sport=3-summit-league",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.gojacks.com/opponenthistory.aspx?sport=7&opp=72"
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://gojacks.evenue.net/events/BB-SINGLE"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statbroadcast.php?gid=sdst",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": true,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": null
+   },
+   "location": {
+    "name": "Brookings, S.D.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "First Bank & Trust Arena"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.gojacks.com/images/2024/10/22/Midco_Sports_2_Logo.png"
+   },
+   "opponent": {
+    "globalId": 316,
+    "name": "Idaho",
+    "logo": "https://gojacks.com/services/logo_handler.ashx?image_path=/images/logos/Idaho_200x200.png&thumb_prefix=rp_sched",
+    "location": "Moscow, ID",
+    "mascot": "Vandals"
+   },
+   "school": {
+    "globalId": 376,
+    "name": "South Dakota State University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 18.6533873590625,
+  "updatedAt": "2026-12-06T03:31:33.204Z",
+  "createdAt": "2026-10-02T16:45:42.771Z",
+  "hash": null,
+  "contentUid": "uidaho:allaccess-Live-8228",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Idaho @ South Dakota State",
+  "description": null,
+  "canonicalUrl": "https://govandals.com/watch/?Live=8228",
+  "publishDate": "2026-12-12T11:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T11:01:00.000Z",
+  "gameUid": "uidaho:12082",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF2501-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Idaho"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.6533873590625,
+    "updatedAt": "2026-10-02T16:45:42.779Z",
+    "createdAt": "2026-10-02T16:45:42.779Z",
+    "hash": null,
+    "id": "3247b04e-95ad-404e-b97a-13717e5993e6",
+    "contentUid": "uidaho:allaccess-Live-8228",
+    "parentContentUid": null,
+    "gameUid": "uidaho:12082",
+    "sourceUid": "oas-1209",
+    "conferenceShortname": "big_sky",
+    "sportConferenceShortname": "big_sky",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T11:00:00.000Z",
+    "expireDate": "2026-12-12T11:01:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:31:32.192Z",
+    "createdAt": "2021-05-26T16:23:53.205Z",
+    "hash": "14ae091759786c4b1845074e480dd9b79a4322dd",
+    "sourceUid": "oas-1209",
+    "name": "University of Idaho",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uidaho",
+    "globalSchoolId": 316,
+    "mogoLiverampDivisionId": 172,
+    "homePage": "https://govandals.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "IDA",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#F1B300",
+     "primaryText": "#191919",
+     "safeTextWhite": "#191919",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:30:51.766Z",
+   "createdAt": "2026-08-26T21:36:48.721Z",
+   "hash": null,
+   "gameUid": "uidaho:12082",
+   "sourceUid": "oas-1209",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1209/content/uidaho:allaccess-Live-8228",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": true,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": null
+   },
+   "location": {
+    "name": "Brookings, SD",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "Summit League Network",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 376,
+    "name": "South Dakota State",
+    "logo": "https://govandals.com/services/logo_handler.ashx?image_path=/images/logos/South_Dakota_State.png&thumb_prefix=rp_sched",
+    "location": "Brookings, SD",
+    "mascot": "Jackrabbits"
+   },
+   "school": {
+    "globalId": 316,
+    "name": "University of Idaho",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

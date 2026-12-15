@@ -1,0 +1,96 @@
+{
+ "events": [
+  {
+   "uid": "s:40~l:41~e:401909510",
+   "date": "2026-12-12T23:30Z",
+   "status": {
+    "clock": 934.0,
+    "displayClock": "15:34",
+    "period": 1,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "15:34 - 1st Half",
+     "shortDetail": "15:34 - 1st"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "139",
+        "location": "Saint Louis",
+        "shortDisplayName": "Saint Louis",
+        "abbreviation": "SLU",
+        "displayName": "Saint Louis Billikens"
+       },
+       "score": "12"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "305",
+        "location": "DePaul",
+        "shortDisplayName": "DePaul",
+        "abbreviation": "DEP",
+        "displayName": "DePaul Blue Demons"
+       },
+       "score": "12"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401906797",
+   "date": "2026-12-12T23:30Z",
+   "status": {
+    "clock": 1174.0,
+    "displayClock": "19:34",
+    "period": 1,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "19:34 - 1st Half",
+     "shortDetail": "19:34 - 1st"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "269",
+        "location": "Marquette",
+        "shortDisplayName": "Marquette",
+        "abbreviation": "MARQ",
+        "displayName": "Marquette Golden Eagles"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "344",
+        "location": "Mississippi State",
+        "shortDisplayName": "Mississippi St",
+        "abbreviation": "MSST",
+        "displayName": "Mississippi State Bulldogs"
+       },
+       "score": "3"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

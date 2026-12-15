@@ -1,0 +1,363 @@
+[
+ {
+  "rank": 24.7314646923958,
+  "updatedAt": "2026-12-06T02:55:16.565Z",
+  "createdAt": "2026-10-22T16:08:52.583Z",
+  "hash": null,
+  "contentUid": "okstate:allaccess-Live-6994",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma State vs. Cougar Clash",
+  "description": null,
+  "canonicalUrl": "https://okstate.com/watch/?Live=6994",
+  "publishDate": "2026-12-06T09:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T10:00:00.000Z",
+  "gameUid": "okstate:17748",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://ice24.securenetsystems.net/KSPIFM"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Oklahoma State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7314646923958,
+    "updatedAt": "2026-10-22T16:08:52.593Z",
+    "createdAt": "2026-10-22T16:08:52.593Z",
+    "hash": null,
+    "id": "b10af5de-4d1c-45d3-8d6c-801b63d7cdb5",
+    "contentUid": "okstate:allaccess-Live-6994",
+    "parentContentUid": null,
+    "gameUid": "okstate:17748",
+    "sourceUid": "oas-1024",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "wrestling",
+    "type": "av",
+    "publishDate": "2026-12-06T09:00:00.000Z",
+    "expireDate": "2026-12-06T10:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.542Z",
+     "createdAt": "2021-05-26T16:09:07.975Z",
+     "hash": "c1b37645b9b7db8313650f7fd4ade65b95268f84",
+     "shortname": "wrestling",
+     "name": "Wrestling",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:07:52.165Z",
+    "createdAt": "2021-05-26T16:23:52.336Z",
+    "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+    "sourceUid": "oas-1024",
+    "name": "Oklahoma State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "okstate",
+    "globalSchoolId": 86,
+    "mogoLiverampDivisionId": 274,
+    "homePage": "https://okstate.com",
+    "mmr": "learfield",
+    "adSiteCode": "OKST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+    },
+    "colors": {
+     "primaryBackground": "#FE5C00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:08:12.845Z",
+   "createdAt": "2026-09-24T16:18:37.784Z",
+   "hash": null,
+   "gameUid": "okstate:17748",
+   "sourceUid": "oas-1024",
+   "sportGlobalShortname": "wrestling",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1024/content/okstate:allaccess-Live-6994",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.okstate.com/news/2026/12/4/cowboy-wrestling-set-for-multi-tournament-weekend",
+     "text": "Cowboy Wrestling set for multi-tournament weekend",
+     "image": {
+      "url": "https://admin.okstate.com/images/2026/12/4/261120_wrestling_arizona_state_aw__23.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": true,
+    "startDate": "2026-12-06T00:00:00.000Z",
+    "startDateTime": null
+   },
+   "location": {
+    "name": "Edwardsville, Illinois",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 414,
+    "name": "Cougar Clash",
+    "logo": "https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/CougarUpdatedLogo2023.png&thumb_prefix=rp_sched",
+    "location": "Edwardsville, IL",
+    "mascot": "Cougars"
+   },
+   "school": {
+    "globalId": 86,
+    "name": "Oklahoma State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.2527120257292,
+  "updatedAt": "2026-12-06T02:55:16.583Z",
+  "createdAt": "2026-10-15T20:43:49.721Z",
+  "hash": null,
+  "contentUid": "okstate:allaccess-Live-6968",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma State @ South Carolina",
+  "description": null,
+  "canonicalUrl": "https://okstate.com/watch/?Live=6968",
+  "publishDate": "2026-12-06T20:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-07T00:30:00.000Z",
+  "gameUid": "okstate:17590",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM9101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Oklahoma State"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.2527120257292,
+    "updatedAt": "2026-10-15T20:43:49.730Z",
+    "createdAt": "2026-10-15T20:43:49.730Z",
+    "hash": null,
+    "id": "7791ab16-fe11-46e0-882b-abb50e2cc71b",
+    "contentUid": "okstate:allaccess-Live-6968",
+    "parentContentUid": null,
+    "gameUid": "okstate:17590",
+    "sourceUid": "oas-1024",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-06T20:30:00.000Z",
+    "expireDate": "2026-12-07T00:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.446Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:07:52.165Z",
+    "createdAt": "2021-05-26T16:23:52.336Z",
+    "hash": "5fe3db310837689b2b95c33a4190f36d8a6e5434",
+    "sourceUid": "oas-1024",
+    "name": "Oklahoma State",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "okstate",
+    "globalSchoolId": 86,
+    "mogoLiverampDivisionId": 274,
+    "homePage": "https://okstate.com",
+    "mmr": "learfield",
+    "adSiteCode": "OKST",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png"
+    },
+    "colors": {
+     "primaryBackground": "#FE5C00",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:08:15.718Z",
+   "createdAt": "2026-08-07T17:52:47.102Z",
+   "hash": null,
+   "gameUid": "okstate:17590",
+   "sourceUid": "oas-1024",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1024/content/okstate:allaccess-Live-6968",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.okstate.com/opponenthistory.aspx?sport=11&opp=46"
+    },
+    "pregame": {
+     "url": "https://admin.okstate.com/news/2026/12/4/cowgirl-basketball-cowgirls-set-for-first-ever-meeting-with-no-1-1-south-carolina",
+     "text": "Cowgirls set for first-ever meeting with No. 1/1 South Carolina",
+     "image": {
+      "url": "https://admin.okstate.com/images/2026/12/4/261201_WBB_OralRoberts_TL_148.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statmonitr.php?gid=okst",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-06T00:00:00.000Z",
+    "startDateTime": "2026-12-06T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Columbia, SC",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ABC",
+    "imageUrl": "https://admin.okstate.com/images/2022/3/28/tv_abc.png"
+   },
+   "opponent": {
+    "globalId": 178,
+    "name": "South Carolina",
+    "logo": "https://okstate.com/services/logo_handler.ashx?image_path=/images/logos/south_carolina.png&thumb_prefix=rp_sched",
+    "location": "Columbia, SC",
+    "mascot": "Gamecocks"
+   },
+   "school": {
+    "globalId": 86,
+    "name": "Oklahoma State",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/ok-state.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

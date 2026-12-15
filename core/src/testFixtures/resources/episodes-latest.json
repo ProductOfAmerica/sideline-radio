@@ -1,0 +1,299 @@
+[
+ {
+  "rank": 24.8186096978704,
+  "updatedAt": "2026-12-06T03:16:13.313Z",
+  "createdAt": "2026-12-05T23:11:03.046Z",
+  "hash": null,
+  "contentUid": "umichigan:podcast-episode-bd1fedbb76905ba65cf6547ca48f37e8",
+  "parentContentUid": "umichigan:podcast-754ef3bbc640e991885d6d47e45666d5",
+  "type": "podcast-episode",
+  "title": "Defend the Block 421 - Louisville Recap",
+  "description": null,
+  "canonicalUrl": "https://admin.mgoblue.com/podcasts/defend-the-block-421-louisville-recap/1670",
+  "publishDate": "2026-12-06T00:02:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-12-05T23:30:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/mgoblue.com/podcasts/2026/12/5/Defend_the_Block_-_Episode_421_-_12-05-26.mp3"
+  },
+  "image": {
+   "url": "https://admin.mgoblue.com/images/2021/10/26/Defend_the_Block_logo_VARSITY.png?ftype=jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Michigan"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8255533964931,
+    "updatedAt": "2026-12-05T23:11:03.078Z",
+    "createdAt": "2026-12-05T23:11:03.078Z",
+    "hash": null,
+    "id": "26ad3835-9bf1-4cf8-ac4c-0ce6844f282a",
+    "contentUid": "umichigan:podcast-episode-bd1fedbb76905ba65cf6547ca48f37e8",
+    "parentContentUid": "umichigan:podcast-754ef3bbc640e991885d6d47e45666d5",
+    "gameUid": null,
+    "sourceUid": "oas-1344",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-12-06T00:02:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:13:19.050Z",
+    "createdAt": "2021-05-26T18:23:02.041Z",
+    "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+    "sourceUid": "oas-1344",
+    "name": "University of Michigan",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umichigan",
+    "globalSchoolId": 70,
+    "mogoLiverampDivisionId": 752,
+    "homePage": "https://mgoblue.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MICH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#01274c",
+     "primaryText": "#f5c300",
+     "safeTextWhite": "#01274c",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7755169423148,
+  "updatedAt": "2026-12-06T03:22:13.039Z",
+  "createdAt": "2026-12-06T00:39:27.445Z",
+  "hash": null,
+  "contentUid": "wvuni:podcast-episode-1a9e9d39b2daafc2ea377a204ed8b6fe",
+  "parentContentUid": "wvuni:podcast-3ab70a0817a58e446ca84cd42fe0e79f",
+  "type": "podcast-episode",
+  "title": "Ross Hodge Postgame Interview | December 5, 2026 vs. Virginia Tech",
+  "description": null,
+  "canonicalUrl": "https://art19.com/shows/west-virginia-university-mountaineers/episodes/ee202730-7248-42b4-b052-f7d083d577a7/embed",
+  "publishDate": "2026-12-05T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-12-06T01:00:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://dts.podtrac.com/redirect.mp3/rss.art19.com/episodes/ee202730-7248-42b4-b052-f7d083d577a7.mp3?rss_browser=BAhJIgxQcm9qZWN0BjoGRVQ%3D--cfecbbb58c8dbcf77fdff0a96e05e2f4353325fa"
+  },
+  "image": {
+   "url": "https://content.production.cdn.art19.com/images/d7/21/f5/d5/d721f5d5-01b8-4146-afdd-872c569ddae7/44d56d760dae0a0953862000af0bf94e3c0264840358c489d49ed6e935f5527ef408784a4537e23d112ece09b4be49f0b8fadbfd7d74079bb34263d2247b24ab.jpeg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "West Virginia University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7824606409375,
+    "updatedAt": "2026-12-06T00:39:27.463Z",
+    "createdAt": "2026-12-06T00:39:27.463Z",
+    "hash": null,
+    "id": "7907bae3-45f2-4914-b5bf-817639423ae3",
+    "contentUid": "wvuni:podcast-episode-1a9e9d39b2daafc2ea377a204ed8b6fe",
+    "parentContentUid": "wvuni:podcast-3ab70a0817a58e446ca84cd42fe0e79f",
+    "gameUid": null,
+    "sourceUid": "oas-1350",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-12-05T23:00:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:32:15.623Z",
+    "createdAt": "2021-05-26T16:32:21.921Z",
+    "hash": "cc7ff29eb2a97119d1aaa46ec319f090b3998b0c",
+    "sourceUid": "oas-1350",
+    "name": "West Virginia University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "wvuni",
+    "globalSchoolId": 66,
+    "mogoLiverampDivisionId": 777,
+    "homePage": "https://wvusports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "WVU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/West-Virginia-University.png"
+    },
+    "colors": {
+     "primaryBackground": "#002855",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#262628",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.5670036089815,
+  "updatedAt": "2026-12-06T03:33:41.244Z",
+  "createdAt": "2026-12-05T18:27:20.885Z",
+  "hash": null,
+  "contentUid": "duke:podcast-episode-6897ebea23acb22c630a6d134e1d57e5",
+  "parentContentUid": "duke:podcast-cedbfe863f9fc7453816a5d2ef469be7",
+  "type": "podcast-episode",
+  "title": "Game Rewind - Harvard",
+  "description": null,
+  "canonicalUrl": "https://art19.com/shows/the-duke-basketball-podcast/episodes/82352c22-a6a9-4107-8ca4-d940da7f2df6/embed",
+  "publishDate": "2026-12-05T18:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-12-05T18:30:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://dts.podtrac.com/redirect.mp3/rss.art19.com/episodes/82352c22-a6a9-4107-8ca4-d940da7f2df6.mp3?rss_browser=BAhJIgxQcm9qZWN0BjoGRVQ%3D--cfecbbb58c8dbcf77fdff0a96e05e2f4353325fa"
+  },
+  "image": {
+   "url": "https://content.production.cdn.art19.com/images/9a/c1/e5/b1/9ac1e5b1-67d4-496a-b57a-ac10dbab8027/bef16195dc1d1b026a70975412b726ae700968d06639f56ae7439815922e86f4041a50adf4afad6c678d3402d1eaa94f7923025a3e1a03463be5c7d08a167d3f.jpeg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Duke University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5739473076042,
+    "updatedAt": "2026-12-05T18:27:20.937Z",
+    "createdAt": "2026-12-05T18:27:20.937Z",
+    "hash": null,
+    "id": "72f473ca-1ab9-4480-a343-6de4964d7be3",
+    "contentUid": "duke:podcast-episode-6897ebea23acb22c630a6d134e1d57e5",
+    "parentContentUid": "duke:podcast-cedbfe863f9fc7453816a5d2ef469be7",
+    "gameUid": null,
+    "sourceUid": "oas-1693",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-12-05T18:00:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:32:49.276Z",
+    "createdAt": "2021-05-26T18:19:19.787Z",
+    "hash": "c78f229f80eeab8313f75af932feb6d523e576a6",
+    "sourceUid": "oas-1693",
+    "name": "Duke University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "duke",
+    "globalSchoolId": 28,
+    "mogoLiverampDivisionId": 709,
+    "homePage": "https://goduke.com",
+    "mmr": "img",
+    "adSiteCode": "DUKE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Duke.png"
+    },
+    "colors": {
+     "primaryBackground": "#0A2F87",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#454444",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "betterLinkedGameUid": null
+ }
+]

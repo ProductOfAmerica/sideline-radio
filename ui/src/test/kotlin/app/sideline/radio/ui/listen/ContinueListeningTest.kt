@@ -1,0 +1,52 @@
+package app.sideline.radio.ui.listen
+
+import app.sideline.radio.data.InProgress
+import app.sideline.radio.data.Listened
+import app.sideline.radio.data.ListenedItem
+import app.sideline.radio.data.Progress
+import app.sideline.radio.data.Reset
+import app.sideline.radio.time.EPOCH
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+/** Verifies [Opening] transitions for Continue listening rows, including yielding when the app starts audio elsewhere. */
+class ContinueListeningTest {
+
+    @Test
+    fun `tapping fetches, playing returns to Idle, and a newer audio start cancels Fetching without touching Failed`() {
+        val fetching = Opening.Idle.after(OpeningEvent.Tapped("ep-1"))
+        assertEquals(Opening.Fetching("ep-1"), fetching)
+
+        // The listener starts something else while ep-1 is fetching: cancelled back to Idle.
+        assertEquals(Opening.Idle, fetching.after(OpeningEvent.Cancelled))
+        // A start with nothing being fetched changes nothing.
+        assertEquals(Opening.Idle, Opening.Idle.after(OpeningEvent.Cancelled))
+
+        // A failure stays shown on its row until the listener taps again, even if another item plays meanwhile.
+        val failed = Opening.Idle
+            .after(OpeningEvent.Tapped("ep-1"))
+            .after(OpeningEvent.FetchFailed("ep-1", Why.Unloadable))
+        assertEquals(Opening.Failed("ep-1", Why.Unloadable), failed)
+        assertEquals(failed, failed.after(OpeningEvent.Cancelled))
+
+        // Normal completion returns to Idle; stale completion for another id is rejected.
+        val retried = failed.after(OpeningEvent.Tapped("ep-1"))
+        assertThrows(IllegalStateException::class.java) { retried.after(OpeningEvent.Played("ep-2")) }
+        assertEquals(Opening.Idle, retried.after(OpeningEvent.Played("ep-1")))
+    }
+
+    @Test
+    fun `Listen is washed in the newest unfinished item's color, and not at all while reading, with none unfinished or when its record has no color`() {
+        fun row(color: Int?) = InProgress(Listened("id", ListenedItem.Episode(title = "T", show = "S", artworkUrl = null, color = color), Progress.Unfinished(1_000), 60_000, EPOCH), 1_000)
+        fun card(vararg rows: InProgress) = ContinueCard.Read(rows.toList(), Reset.None, Opening.Idle)
+        val red = 0xFFCC0000.toInt()
+
+        assertNull(ContinueCard.Reading.resumeColor())
+        assertNull(card().resumeColor())
+        assertEquals(red, card(row(red), row(null)).resumeColor())
+        // An older item's color does not stand in for the newest's.
+        assertNull(card(row(null), row(red)).resumeColor())
+    }
+}

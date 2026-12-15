@@ -1,0 +1,419 @@
+{
+ "events": [
+  {
+   "uid": "s:40~l:41~e:401925776",
+   "date": "2026-12-06T19:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "232",
+        "location": "Charleston",
+        "shortDisplayName": "Charleston",
+        "abbreviation": "COFC",
+        "displayName": "Charleston Cougars"
+       },
+       "score": "79"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2166",
+        "location": "Davidson",
+        "shortDisplayName": "Davidson",
+        "abbreviation": "DAV",
+        "displayName": "Davidson Wildcats"
+       },
+       "score": "98"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401920240",
+   "date": "2026-12-06T19:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "159",
+        "location": "Dartmouth",
+        "shortDisplayName": "Dartmouth",
+        "abbreviation": "DART",
+        "displayName": "Dartmouth Big Green"
+       },
+       "score": "98"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "274",
+        "location": "Maine Maritime",
+        "shortDisplayName": "Maine Maritime",
+        "abbreviation": "UMMA",
+        "displayName": "Maine Maritime Mariners"
+       },
+       "score": "61"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401909802",
+   "date": "2026-12-09T02:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2306",
+        "location": "Kansas State",
+        "shortDisplayName": "Kansas St",
+        "abbreviation": "KSU",
+        "displayName": "Kansas State Wildcats"
+       },
+       "score": "81"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "85",
+        "location": "IU Indianapolis",
+        "shortDisplayName": "IU Indy",
+        "abbreviation": "IUIN",
+        "displayName": "IU Indianapolis Jaguars"
+       },
+       "score": "66"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401922287",
+   "date": "2026-12-12T21:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2166",
+        "location": "Davidson",
+        "shortDisplayName": "Davidson",
+        "abbreviation": "DAV",
+        "displayName": "Davidson Wildcats"
+       },
+       "score": "69"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2908",
+        "location": "South Carolina Upstate",
+        "shortDisplayName": "SC Upstate",
+        "abbreviation": "UPST",
+        "displayName": "South Carolina Upstate Spartans"
+       },
+       "score": "62"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401917986",
+   "date": "2026-12-12T19:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "145",
+        "location": "Ole Miss",
+        "shortDisplayName": "Ole Miss",
+        "abbreviation": "MISS",
+        "displayName": "Ole Miss Rebels"
+       },
+       "score": "85"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2433",
+        "location": "UL Monroe",
+        "shortDisplayName": "UL Monroe",
+        "abbreviation": "ULM",
+        "displayName": "UL Monroe Warhawks"
+       },
+       "score": "58"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401921178",
+   "date": "2026-12-13T01:00Z",
+   "status": {
+    "clock": 1136.0,
+    "displayClock": "18:56",
+    "period": 2,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "18:56 - 2nd Half",
+     "shortDetail": "18:56 - 2nd"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2350",
+        "location": "Loyola Chicago",
+        "shortDisplayName": "Loyola Chicago",
+        "abbreviation": "LUC",
+        "displayName": "Loyola Chicago Ramblers"
+       },
+       "score": "43"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "85",
+        "location": "IU Indianapolis",
+        "shortDisplayName": "IU Indy",
+        "abbreviation": "IUIN",
+        "displayName": "IU Indianapolis Jaguars"
+       },
+       "score": "38"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401906872",
+   "date": "2026-12-12T22:50Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 3,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final/OT",
+     "shortDetail": "Final/OT",
+     "altDetail": "OT"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "251",
+        "location": "Texas",
+        "shortDisplayName": "Texas",
+        "abbreviation": "TEX",
+        "displayName": "Texas Longhorns"
+       },
+       "score": "85"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2390",
+        "location": "Miami",
+        "shortDisplayName": "Miami",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes"
+       },
+       "score": "80"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:54~e:401924636",
+   "date": "2026-12-12T18:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "145",
+        "location": "Ole Miss",
+        "shortDisplayName": "Ole Miss",
+        "abbreviation": "MISS",
+        "displayName": "Ole Miss Rebels"
+       },
+       "score": "100"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2569",
+        "location": "South Carolina State",
+        "shortDisplayName": "SC State",
+        "abbreviation": "SCST",
+        "displayName": "South Carolina State Lady Bulldogs"
+       },
+       "score": "36"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:54~e:401927109",
+   "date": "2026-12-09T03:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "30",
+        "location": "USC",
+        "shortDisplayName": "USC",
+        "abbreviation": "USC",
+        "displayName": "USC Trojans"
+       },
+       "score": "120"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2755",
+        "location": "Grambling",
+        "shortDisplayName": "Grambling",
+        "abbreviation": "GRAM",
+        "displayName": "Grambling Lady Tigers"
+       },
+       "score": "55"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+root = true
+
+[*.{kt,kts}]
+# ktlint's style based on the Kotlin coding conventions and the IDE formatter. It sets no line-length limit.
+ktlint_code_style = intellij_idea
+# detekt owns these checks (naming, and a type-aware unused-import check), so ktlint leaves them alone.
+ktlint_standard_function-naming = disabled
+ktlint_standard_property-naming = disabled
+ktlint_standard_class-naming = disabled
+ktlint_standard_package-name = disabled
+ktlint_standard_enum-entry-name-case = disabled
+ktlint_standard_no-unused-imports = disabled

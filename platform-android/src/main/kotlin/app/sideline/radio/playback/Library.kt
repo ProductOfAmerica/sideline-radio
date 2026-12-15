@@ -1,0 +1,198 @@
+package app.sideline.radio.playback
+
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import app.sideline.radio.core.CatalogList
+import app.sideline.radio.core.Core
+import app.sideline.radio.core.Picked
+import app.sideline.radio.core.need
+import app.sideline.radio.core.picked
+import app.sideline.radio.core.restored
+import app.sideline.radio.core.shownAs
+import app.sideline.radio.core.todayListed
+import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.SCHOOL_ORDER
+import app.sideline.radio.data.School
+import app.sideline.radio.data.api.ContentApi
+import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.api.ContextFilter
+import app.sideline.radio.data.api.item
+import app.sideline.radio.data.api.liveAndUpcoming
+import app.sideline.radio.data.api.podcastEpisodes
+import app.sideline.radio.data.api.podcastShows
+import app.sideline.radio.data.api.replays
+import app.sideline.radio.data.facts
+import app.sideline.radio.data.playableAt
+import app.sideline.radio.data.present
+import app.sideline.radio.data.toPlayable
+import app.sideline.radio.data.toPodcastEpisode
+import app.sideline.radio.data.toPodcastShow
+import app.sideline.radio.data.toSchool
+import app.sideline.radio.rules.Load
+import app.sideline.radio.rules.Playable
+import app.sideline.radio.rules.ShownAs
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.datetime.TimeZone
+import java.io.IOException
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+private const val ROOT = "root"
+private const val ON_AIR = "on-air"
+private const val MY_TEAMS = "my-teams"
+private const val TEAMS = "teams"
+private const val PODCASTS = "podcasts"
+
+// No contentUid starts with these, so a prefix tells a folder from a broadcast.
+private const val TEAM = "team/"
+private const val SHOW = "show/"
+
+/**
+ * The browse tree a car shows: On air, My teams, Teams and Podcasts. On air and My teams are made from
+ * today's list in the [core]'s catalog, which the phone's screens read too. The rest is built from the
+ * same requests as the phone's screens, so the two share the HTTP cache.
+ *
+ * A playable item's id is its contentUid, as on the phone.
+ */
+internal class Library(
+    private val api: ContentApi,
+    private val core: Core,
+    private val artwork: ArtworkAddresses,
+) {
+
+    val root: MediaItem = folder(id = ROOT, title = "Sideline Radio")
+
+    suspend fun children(parentId: String): List<MediaItem> {
+        val now = Clock.System.now()
+        val zone = TimeZone.currentSystemDefault()
+        return when {
+            parentId == ROOT -> listOf(
+                folder(id = ON_AIR, title = "On air"),
+                folder(id = MY_TEAMS, title = "My teams"),
+                folder(id = TEAMS, title = "Teams"),
+                folder(id = PODCASTS, title = "Podcasts"),
+            )
+
+            parentId == ON_AIR -> {
+                val shownAs = shownAs()
+                val mine = shownAs.starred
+                onAir(carRows(today(), shownAs, now, zone), now)
+                    .sortedByDescending { row -> row.sourceUids.any(mine::contains) }
+                    .mapNotNull(::playable)
+            }
+
+            parentId == MY_TEAMS -> {
+                val shownAs = shownAs()
+                val mine = shownAs.starred
+                onAir(carRows(today(), shownAs, now, zone), now)
+                    .filter { row -> row.sourceUids.any(mine::contains) }
+                    .mapNotNull(::playable)
+            }
+
+            parentId == TEAMS -> {
+                val mine = shownAs().starred
+                api.sources().asSequence().map { it.toSchool() }
+                    .sortedWith(compareByDescending<School> { it.id in mine }.then(SCHOOL_ORDER))
+                    .map { folder(id = TEAM + it.id, title = it.name, artworkUrl = it.logoUrl) }
+                    .toList()
+            }
+
+            parentId.startsWith(TEAM) -> {
+                val team = listOf(ContextFilter(sourceUids = listOf(parentId.removePrefix(TEAM))))
+                val shownAs = shownAs()
+                val live = onAir(carRows(api.liveAndUpcoming(now, zone, team), shownAs, now, zone), now)
+                val replays = carRows(api.replays(now, team), shownAs, now, zone)
+                (live + replays).mapNotNull(::playable)
+            }
+
+            parentId == PODCASTS ->
+                api.podcastShows(now, zone).map { it.toPodcastShow() }
+                    .map { folder(id = SHOW + it.id, title = it.title, subtitle = it.school, artworkUrl = it.artworkUrl) }
+
+            parentId.startsWith(SHOW) -> episodes(parentId.removePrefix(SHOW), now, zone).map(::entry)
+
+            else -> emptyList()
+        }
+    }
+
+    /**
+     * What an id a controller asked to play plays, fetched by id, with the facts of its broadcast: its record's, or an
+     * episode's own. When the record cannot be fetched, today's list in the [core]'s catalog stands in for it, as on the
+     * phone (MainActivity.startBroadcast); with neither, the fetch's IOException. Null when the API has nothing playable for it.
+     */
+    suspend fun playable(contentUid: String): Picked? {
+        val item = try {
+            api.item(contentUid)
+        } catch (e: IOException) {
+            // A request cancelled while its answer was read still lands here: it plays nothing.
+            currentCoroutineContext().ensureActive()
+            core.restored().todayListed(Clock.System.now())?.firstOrNull { listed -> listed.contentUid == contentUid } ?: throw e
+        }
+        val show = item.parentContentUid
+        return if (show == null) {
+            val now = Clock.System.now()
+            carRows(listOf(item), shownAs(), now, TimeZone.currentSystemDefault()).single().playableAt(now)?.let { playable -> Picked(playable, item.facts()) }
+        } else {
+            episodes(show, Clock.System.now(), TimeZone.currentSystemDefault()).firstOrNull { it.id == contentUid }?.picked()
+        }
+    }
+
+    private fun playable(row: Matchup): MediaItem? = row.toPlayable()?.let(::entry)
+
+    /** Today's list as the catalog holds it once a need of it is met. With none, the failure, as an IOException like a failed request's. */
+    private suspend fun today(): List<ContentItem> = when (val listed = core.need(CatalogList.Today).catalog.today.load) {
+        is Load.Loaded -> listed.value
+
+        is Load.Failed -> throw IOException(listed.reason)
+
+        // Not after a need is met, with the media service attached: it asks, and the request ends one way or the other.
+        Load.Loading -> throw IOException("Today's list was never asked for")
+    }
+
+    /** The listener's stars, scores switch and board as the core holds them, once the stores are read. */
+    private suspend fun shownAs(): ShownAs = core.state.mapNotNull { state -> state.shownAs }.first()
+
+    private suspend fun episodes(showUid: String, now: Instant, zone: TimeZone): List<Playable> {
+        val show = api.item(showUid).toPodcastShow()
+        return api.podcastEpisodes(showUid, now, zone).mapNotNull { it.toPodcastEpisode().toPlayable(show) }
+    }
+
+    // What can be played now: a broadcast open for its pregame too.
+    private fun onAir(rows: List<Matchup>, now: Instant): List<Matchup> = rows.filter { it.playableAt(now) != null }
+
+    /** A playable row. The stream URL is left out on purpose: the service adds it when the row is played. */
+    private fun entry(playable: Playable): MediaItem = MediaItem.Builder()
+        .setMediaId(playable.id)
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(playable.title)
+                .setArtist(playable.subtitle)
+                .setArtworkUri(playable.artworkUrl?.let { ArtworkProvider.uriFor(it, artwork) })
+                .setIsBrowsable(false)
+                .setIsPlayable(true)
+                .build(),
+        )
+        .build()
+
+    private fun folder(id: String, title: String?, subtitle: String? = null, artworkUrl: String? = null): MediaItem = MediaItem.Builder()
+        .setMediaId(id)
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(title)
+                .setArtist(subtitle)
+                .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(it, artwork) })
+                .setIsBrowsable(true)
+                .setIsPlayable(false)
+                .build(),
+        )
+        .build()
+}
+
+/**
+ * The car's selector: [items]' rows as the phone's lists present them, with the stars, scores switch, board and hold
+ * [shownAs], at [now], the moment the car asked. Nothing wakes the core for the car: it lists again when it asks again.
+ */
+internal fun carRows(items: List<ContentItem>, shownAs: ShownAs, now: Instant, zone: TimeZone): List<Matchup> = items.map { item -> present(item.facts(), now, zone, shownAs.board, shownAs.scores, shownAs.hold) }

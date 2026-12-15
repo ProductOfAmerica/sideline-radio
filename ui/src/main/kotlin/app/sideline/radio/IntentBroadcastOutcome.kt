@@ -1,0 +1,49 @@
+package app.sideline.radio
+
+import app.sideline.radio.core.Picked
+import app.sideline.radio.data.BroadcastFacts
+import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.facts
+import app.sideline.radio.data.playableAt
+import app.sideline.radio.data.present
+import app.sideline.radio.rules.Playable
+import app.sideline.radio.rules.ShownBoard
+import app.sideline.radio.rules.notStartedNotice
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
+
+/** What a home screen widget row or a reminder does once its broadcast is looked up. See [resolveIntentBroadcast]. */
+sealed interface IntentBroadcastOutcome {
+    /** Play [playable], with [facts], its record's, which give its phase while the catalog does not hold it. */
+    data class Play(val playable: Playable, val facts: BroadcastFacts) : IntentBroadcastOutcome {
+        val picked: Picked get() = Picked(playable, facts)
+    }
+
+    /** Not open yet: [notice] says when it starts. */
+    data class SayNotStarted(val notice: String) : IntentBroadcastOutcome
+
+    /** Nothing to play or to say: the app simply opens. */
+    data object OpenQuietly : IntentBroadcastOutcome
+}
+
+/**
+ * What an intent for the broadcast [contentUid] does at [now], as a tap on its Live row would. It reads
+ * [fetched], the broadcast's record from the API, or when that could not be fetched (null), [saved]:
+ * today's list as the core's catalog holds it ([app.sideline.radio.core.todayListed]), whose answers are
+ * saved as the schedule widget rows are made from. A reminder's broadcast was found in a list filtered
+ * by team, which the catalog does not hold, so offline it is there only if today's whole list held it
+ * too. Its status is decided with the live scores' [board] and the playing game's hold, as the widget
+ * row's is: empty, with no hold, with scores switched off, so the row is Varsity Network's.
+ */
+fun resolveIntentBroadcast(fetched: ContentItem?, saved: List<ContentItem>, contentUid: String, now: Instant, board: ShownBoard): IntentBroadcastOutcome {
+    val item = fetched ?: saved.firstOrNull { it.contentUid == contentUid } ?: return IntentBroadcastOutcome.OpenQuietly
+    // The saved list holds the logo of a school without one that this item alone does not (schoolLogo).
+    val facts = item.facts(held = listOf(item) + saved)
+    val row = present(facts, now, TimeZone.currentSystemDefault(), board.board, scoresOn = true, board.hold)
+    val playable = row.playableAt(now)
+    return if (playable != null) {
+        IntentBroadcastOutcome.Play(playable, facts)
+    } else {
+        notStartedNotice(row, now)?.let { notice -> IntentBroadcastOutcome.SayNotStarted(notice) } ?: IntentBroadcastOutcome.OpenQuietly
+    }
+}

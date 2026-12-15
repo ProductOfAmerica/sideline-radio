@@ -1,0 +1,117 @@
+== before every window
+at 2026-12-12T08:59:59Z (Sat 12 Dec 02:59:59 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  rhodeisland:allaccess-Live-540 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Rhode Island and Tulane" | sport "Basketball" | sources oas-1856
+  utrockets:allaccess-Live-1223 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Toledo and Western Michigan" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the second before Oklahoma State's window opens
+at 2026-12-12T18:29:59Z (Sat 12 Dec 12:29:59 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  rhodeisland:allaccess-Live-540 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Rhode Island and Tulane" | sport "Basketball" | sources oas-1856
+  utrockets:allaccess-Live-1223 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Toledo and Western Michigan" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the second before the reminders of the games at 19:00Z go off
+at 2026-12-12T18:49:59Z (Sat 12 Dec 12:49:59 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  rhodeisland:allaccess-Live-540 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Rhode Island and Tulane" | sport "Basketball" | sources oas-1856
+  utrockets:allaccess-Live-1223 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Toledo and Western Michigan" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the reminders of the games at 19:00Z go off
+at 2026-12-12T18:50:00Z (Sat 12 Dec 12:50:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== Toledo's reminder of 18:50Z not delivered
+at 2026-12-12T18:55:00Z (Sat 12 Dec 12:55:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered utrockets:allaccess-Live-1223 | answers of the day
+reminders:
+  utrockets:allaccess-Live-1223 | at 2026-12-12T18:50:00Z | starts 2026-12-12T19:00:00Z | title "Toledo and Western Michigan" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== Toledo's men's game starts, its reminder still not delivered
+at 2026-12-12T19:00:00Z (Sat 12 Dec 13:00:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered utrockets:allaccess-Live-1223 | answers of the day
+reminders:
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the second before Oklahoma State's game starts
+at 2026-12-12T19:29:59Z (Sat 12 Dec 13:29:59 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== Oklahoma State's game starts
+at 2026-12-12T19:30:00Z (Sat 12 Dec 13:30:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  utrockets:allaccess-Live-1255 | at 2026-12-12T19:50:00Z | starts 2026-12-12T20:00:00Z | title "Toledo and Northern Iowa" | sport "Basketball" | sources oas-1041
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the second before the wrestling's reminder goes off
+at 2026-12-12T22:49:59Z (Sat 12 Dec 16:49:59 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders:
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the wrestling's reminder goes off
+at 2026-12-12T22:50:00Z (Sat 12 Dec 16:50:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders: none
+
+== Oklahoma State's wrestling starts
+at 2026-12-12T23:00:00Z (Sat 12 Dec 17:00:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders: none
+
+== after every window
+at 2026-12-13T05:30:00Z (Sat 12 Dec 23:30:00 in America/Chicago)
+starred oas-1024, oas-1041, oas-1856 | undelivered none | answers of the day
+reminders: none
+
+== the second before Oklahoma State's window opens, no team starred
+at 2026-12-12T18:29:59Z (Sat 12 Dec 12:29:59 in America/Chicago)
+starred none | undelivered none | answers of the day
+reminders: none
+
+== the second before Oklahoma State's window opens, both Oklahoma schools starred
+at 2026-12-12T18:29:59Z (Sat 12 Dec 12:29:59 in America/Chicago)
+starred oas-1024, oas-1680 | undelivered none | answers of the day
+reminders:
+  okstate:allaccess-Live-6922 | at 2026-12-12T19:20:00Z | starts 2026-12-12T19:30:00Z | title "Oklahoma State and Oklahoma" | sport "Basketball" | sources oas-1024
+  okstate:allaccess-Live-7007 | at 2026-12-12T22:50:00Z | starts 2026-12-12T23:00:00Z | title "Oklahoma State and No. 9 NC State" | sport "Wrestling" | sources oas-1024
+
+== the week as fetched on Saturday the 5th
+at 2026-12-05T18:00:00Z (Sat 5 Dec 12:00:00 in America/Chicago)
+starred oas-1024, oas-2566 | undelivered none | answers of the week
+reminders:
+  okstate:allaccess-Live-6968 | at 2026-12-06T20:50:00Z | starts 2026-12-06T21:00:00Z | title "Oklahoma State and South Carolina" | sport "Basketball" | sources oas-1024
+  ukansas:allaccess-Live-542 | at 2026-12-06T21:50:00Z | starts 2026-12-06T22:00:00Z | title "Kansas and Missouri" | sport "Basketball" | sources oas-2566
+  ukansas:allaccess-Live-543 | at 2026-12-13T00:50:00Z | starts 2026-12-13T01:00:00Z | title "Kansas and UConn" | sport "Basketball" | sources oas-2566
+
+== the week, Oklahoma State's all-day window open
+at 2026-12-06T09:00:00Z (Sun 6 Dec 03:00:00 in America/Chicago)
+starred oas-1024, oas-2566 | undelivered none | answers of the week
+reminders:
+  okstate:allaccess-Live-6968 | at 2026-12-06T20:50:00Z | starts 2026-12-06T21:00:00Z | title "Oklahoma State and South Carolina" | sport "Basketball" | sources oas-1024
+  ukansas:allaccess-Live-542 | at 2026-12-06T21:50:00Z | starts 2026-12-06T22:00:00Z | title "Kansas and Missouri" | sport "Basketball" | sources oas-2566
+  ukansas:allaccess-Live-543 | at 2026-12-13T00:50:00Z | starts 2026-12-13T01:00:00Z | title "Kansas and UConn" | sport "Basketball" | sources oas-2566

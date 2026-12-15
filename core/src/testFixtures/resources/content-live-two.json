@@ -1,0 +1,285 @@
+[
+ {
+  "rank": 24.7120988332639,
+  "updatedAt": "2026-12-05T02:58:10.157Z",
+  "createdAt": "2026-12-02T15:34:22.469Z",
+  "hash": null,
+  "contentUid": "libertyuni:allaccess-Live-772",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "CUSA Championship vs. Jacksonville State",
+  "description": null,
+  "canonicalUrl": "https://libertyflames.com/watch/?Live=772",
+  "publishDate": "2026-12-04T21:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T06:00:00.000Z",
+  "gameUid": "libertyuni:15503",
+  "notificationSentAt": "2026-12-04T21:28:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/live/broadcast/HTCxSM8E.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/live/broadcast/HTCxSM8E.m3u8"
+  },
+  "image": {
+   "url": "https://admin.libertyflames.com/images/2026/3/20/LFSN_Alternate3_Blue_white_bg.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Liberty University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7120988332639,
+    "updatedAt": "2026-12-02T15:34:22.480Z",
+    "createdAt": "2026-12-02T15:34:22.480Z",
+    "hash": null,
+    "id": "80254d00-803d-4065-aa9a-0dcd988890c1",
+    "contentUid": "libertyuni:allaccess-Live-772",
+    "parentContentUid": null,
+    "gameUid": "libertyuni:15503",
+    "sourceUid": "oas-2308",
+    "conferenceShortname": "conference",
+    "sportConferenceShortname": "conference",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-04T21:30:00.000Z",
+    "expireDate": "2026-12-05T06:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T03:25:00.221Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T03:27:58.315Z",
+    "createdAt": "2023-07-13T17:20:22.051Z",
+    "hash": null,
+    "sourceUid": "oas-2308",
+    "name": "Liberty University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "libertyuni",
+    "globalSchoolId": 1958,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://libertyflames.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "VanWagner/liberty",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/Liberty_Site_Logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#0A254E",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#0A254E",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T03:28:10.698Z",
+   "createdAt": "2026-05-27T21:40:53.270Z",
+   "hash": null,
+   "gameUid": "libertyuni:15503",
+   "sourceUid": "oas-2308",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.libertyflames.com/showcase?Live=681",
+     "text": null
+    },
+    "video": null,
+    "history": null,
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://libertyflames.com/boxscore.aspx?id=15503",
+     "text": "Box"
+    },
+    "gamefiles": [
+     {
+      "url": "https://libertyflames.com/gameday/football-vs-jacksonville-state/football/511/",
+      "text": "Game Day Central"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=695029&vislive=libe",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-04T23:00:00.000Z"
+   },
+   "location": {
+    "name": "Lynchburg, Va.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Williams Stadium"
+   },
+   "tv": {
+    "name": "CBS Sports Network",
+    "imageUrl": "https://admin.libertyflames.com/images/2023/6/16/CBS_Sports_Network_2021_copy_HiSDe.png"
+   },
+   "opponent": {
+    "globalId": 115,
+    "name": "Jacksonville State",
+    "logo": "https://libertyflames.com/services/logo_handler.ashx?image_path=/images/logos/jax_state_200x200.png&thumb_prefix=rp_sched",
+    "location": "Jacksonville, AL",
+    "mascot": "Gamecocks"
+   },
+   "school": {
+    "globalId": 1958,
+    "name": "Liberty University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/conference/Liberty_Site_Logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "17",
+    "opponentScore": "20",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "CUSA Football Championship"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7642271665972,
+  "updatedAt": "2026-12-05T03:03:45.925Z",
+  "createdAt": "2026-11-02T18:06:32.174Z",
+  "hash": null,
+  "contentUid": "uiowa:allaccess-Live-1126",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Iowa @ Pitt",
+  "description": null,
+  "canonicalUrl": "https://uiowa.sidearmstreaming.com/watch/?Live=1126",
+  "publishDate": "2026-12-04T22:45:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T04:45:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": "2026-12-04T22:43:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF0004-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Iowa"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7642271665972,
+    "updatedAt": "2026-11-02T18:06:32.182Z",
+    "createdAt": "2026-11-02T18:06:32.182Z",
+    "hash": null,
+    "id": "6e02c7eb-48ac-4143-b369-ec1e5de967be",
+    "contentUid": "uiowa:allaccess-Live-1126",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-2055",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "av",
+    "publishDate": "2026-12-04T22:45:00.000Z",
+    "expireDate": "2026-12-05T04:45:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T03:29:22.833Z",
+    "createdAt": "2021-08-26T16:34:09.188Z",
+    "hash": "82fb9d81c64fff59fd959de37bb8cef0776c02c4",
+    "sourceUid": "oas-2055",
+    "name": "University of Iowa",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "uiowa",
+    "globalSchoolId": 69,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://uiowa.sidearmstreaming.com",
+    "mmr": "learfield",
+    "adSiteCode": null,
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/uiowa.png"
+    },
+    "colors": {
+     "primaryBackground": "#FFD200",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

@@ -1,0 +1,321 @@
+package app.sideline.radio.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.NavigationBackHandler
+import androidx.navigation3.scene.Scene
+import androidx.navigation3.scene.SceneStrategy
+import androidx.navigation3.scene.rememberNavigationEventState
+import androidx.navigation3.scene.rememberSceneState
+import androidx.navigation3.ui.NavDisplay
+import app.sideline.radio.AppGraph
+import app.sideline.radio.reminders.ExactAlarmsRoute
+import app.sideline.radio.reminders.TipOffReminders
+import app.sideline.radio.reminders.exactAlarmsEntries
+import app.sideline.radio.ui.components.ControlIndication
+import app.sideline.radio.ui.components.Icon
+import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.LocalBottomChrome
+import app.sideline.radio.ui.components.LocalNotices
+import app.sideline.radio.ui.components.LocalStatusStrip
+import app.sideline.radio.ui.components.NoticeLine
+import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.statusStrip
+import app.sideline.radio.ui.drive.DriveSwitchOver
+import app.sideline.radio.ui.drive.driveEntries
+import app.sideline.radio.ui.game.gameEntries
+import app.sideline.radio.ui.listen.listenEntries
+import app.sideline.radio.ui.live.liveEntries
+import app.sideline.radio.ui.nav.DriveRoute
+import app.sideline.radio.ui.nav.ListenRoute
+import app.sideline.radio.ui.nav.LiveRoute
+import app.sideline.radio.ui.nav.NavigationState
+import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.nav.PlayerRoute
+import app.sideline.radio.ui.nav.SearchRoute
+import app.sideline.radio.ui.nav.Sheet
+import app.sideline.radio.ui.nav.SheetSceneStrategy
+import app.sideline.radio.ui.nav.rememberNavigationState
+import app.sideline.radio.ui.player.MiniPlayer
+import app.sideline.radio.ui.player.playerEntries
+import app.sideline.radio.ui.podcasts.podcastsEntries
+import app.sideline.radio.ui.search.searchEntries
+import app.sideline.radio.ui.settings.settingsEntries
+import app.sideline.radio.ui.teams.teamsEntries
+import app.sideline.radio.ui.theme.Sideline
+
+private val TABS = listOf(
+    Tab(LiveRoute, Icons.Radio, "Live"),
+    Tab(SearchRoute, Icons.Search, "Search"),
+    Tab(ListenRoute, Icons.Headphones, "Listen"),
+)
+
+private val QUICK_FADE = fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+private val QUICK_TRANSITION: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = { QUICK_FADE }
+
+/** The field, the screens on it, the bottom bar and [notices]. Each feature adds its own screens. [gate] holds the launch screen for the first. */
+@Composable
+fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
+    val navigation = rememberNavigationState(LiveRoute, TABS.mapTo(LinkedHashSet()) { it.route })
+    val navigator = remember(navigation) { Navigator(navigation) }
+    val sheets = remember(navigation, navigator) { SheetSceneStrategy(navigation, navigator) }
+    val sceneStrategies = remember(sheets) { listOf(sheets) }
+    val entries = rememberEntries(app, navigator, gate)
+    val decoratedByTab = navigation.toDecoratedEntriesByTab(entries)
+    val visitedTabs = remember { mutableStateListOf<NavKey>() }
+    if (navigation.topLevelRoute !in visitedTabs) {
+        visitedTabs.add(navigation.topLevelRoute)
+    }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(navigation.topLevelRoute) {
+        focusManager.clearFocus()
+    }
+    // A restored session can open on another screen, and the launch screen is held for Live only.
+    if (navigation.current != LiveRoute) SideEffect { gate.post(FirstFrameEvent.ScreenShown) }
+    DriveSwitchOver(app, navigator, driveShowing = navigation.current == DriveRoute)
+    TipOffReminders(app, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
+
+    // A sheet, the player's too, goes over the bar and the mini player, which stay under it.
+    val showBar = navigation.current != DriveRoute
+    var chromeHeight by remember { mutableStateOf(0.dp) }
+
+    // What a screen must keep clear at its bottom edge: the mini player, when shown, and the bar,
+    // which float over the list. The bar's height includes the system inset.
+    val bottomChrome = if (showBar) chromeHeight else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val statusBar = WindowInsets.statusBars
+    val strip = remember { mutableStateOf<(() -> Color)?>(null) }
+    // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
+    val underStatusBar = remember(statusBar, strip) { Modifier.statusStrip(statusBar, strip) }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Sideline.colors.field)
+            .then(underStatusBar),
+    ) {
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalNotices provides notices, LocalStatusStrip provides strip) {
+            // Keep each visited tab mounted so switching tabs flips layout visibility instead of
+            // tearing down and cold-composing the entire LazyColumn tree on every tap.
+            Box(Modifier.fillMaxSize()) {
+                for (tab in TABS) {
+                    if (tab.route !in visitedTabs) continue
+                    key(tab.route) {
+                        TabScreens(tab.route, navigation, navigator, decoratedByTab.getValue(tab.route), sceneStrategies)
+                    }
+                }
+            }
+        }
+        // Just above the mini player and the bar, as wide as the mini player, as the spec stacks the
+        // three; or above the system bar when they are hidden. A sheet's window would hide it, so the
+        // sheet on top shows it instead.
+        if (navigation.current !is Sheet) {
+            NoticeLine(notices, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottomChrome + 8.dp).fillMaxWidth())
+        }
+        if (showBar) {
+            MiniPlayerAndBar(app, navigation, navigator, onHeight = { chromeHeight = it })
+        } else {
+            // Drive's list, with no bar over it, is kept from showing through the navigation bar as the bar's is. Taps
+            // and drags on it do not reach the rows it covers.
+            NavigationBarGround(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) {})
+        }
+    }
+}
+
+private data class Tab(val route: NavKey, val icon: ImageVector, val label: String)
+
+@Composable
+private fun rememberEntries(app: AppGraph, navigator: Navigator, gate: FirstFrameGate): (NavKey) -> NavEntry<NavKey> = remember(app, navigator, gate) {
+    entryProvider {
+        liveEntries(app, navigator, gate)
+        listenEntries(app, navigator)
+        searchEntries(app, navigator)
+        gameEntries(app, navigator)
+        // The school page, opened from Search; All shows and the show page, opened from Listen (a show also from the player).
+        teamsEntries(app, navigator)
+        podcastsEntries(app, navigator)
+        playerEntries(app, navigator)
+        driveEntries(app, navigator)
+        settingsEntries(app, navigator)
+        exactAlarmsEntries(navigator)
+    }
+}
+
+/** The screens of the tab at [route], with their own lifecycle and back handling. A tab not shown keeps them, laid out at no size. */
+@Composable
+private fun TabScreens(
+    route: NavKey,
+    navigation: NavigationState,
+    navigator: Navigator,
+    decorated: List<NavEntry<NavKey>>,
+    sceneStrategies: List<SceneStrategy<NavKey>>,
+) {
+    val active = route == navigation.topLevelRoute
+    val stack = navigation.backStacks.getValue(route)
+    // An inactive tab must not keep a Dialog sheet window mounted over the active tab.
+    val tabEntries = if (!active && stack.lastOrNull() is Sheet && decorated.size > 1) {
+        decorated.dropLast(1)
+    } else {
+        decorated
+    }
+    val tabLifecycle = rememberTabLifecycleOwner(if (active) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
+    val sceneState = rememberSceneState(
+        entries = tabEntries,
+        sceneStrategies = sceneStrategies,
+        onBack = navigator::goBack,
+    )
+    val navigationEventState = rememberNavigationEventState(sceneState)
+    if (active) {
+        NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
+        // Back from a non-start tab at its root lands on the start tab before leaving the app.
+        BackHandler(enabled = route != navigation.startRoute && tabEntries.size == 1, onBack = navigator::goBack)
+    }
+    CompositionLocalProvider(LocalLifecycleOwner provides tabLifecycle) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .layout { measurable, constraints ->
+                    if (!active) {
+                        layout(0, 0) {}
+                    } else {
+                        val placeable = measurable.measure(constraints)
+                        layout(width = placeable.width, height = placeable.height) { placeable.place(0, 0) }
+                    }
+                },
+        ) {
+            NavDisplay(
+                sceneState = sceneState,
+                navigationEventState = navigationEventState,
+                // The library's default is a 700 ms cross-fade, which makes navigation feel slow.
+                transitionSpec = QUICK_TRANSITION,
+                popTransitionSpec = QUICK_TRANSITION,
+            )
+        }
+    }
+}
+
+/** The mini player over the bottom bar, telling [onHeight] how tall the two are together. */
+@Composable
+private fun BoxScope.MiniPlayerAndBar(app: AppGraph, navigation: NavigationState, navigator: Navigator, onHeight: (Dp) -> Unit) {
+    val density = LocalDensity.current
+    Column(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .onSizeChanged { onHeight(with(density) { it.height.toDp() }) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        MiniPlayer(
+            app.core,
+            app.player,
+            onOpen = { navigator.navigate(PlayerRoute) },
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        BottomBar(selected = navigation.topLevelRoute, onSelect = navigator::navigate)
+    }
+}
+
+/** Full-width bottom tab bar on the field, opaque so a list scrolled under it does not show through. */
+@Composable
+private fun BottomBar(selected: NavKey, onSelect: (NavKey) -> Unit) {
+    val field = Sideline.colors.field
+    // Block taps and drags on the bar's background from reaching list rows scrolled behind it.
+    Column(Modifier.fillMaxWidth().pointerInput(Unit) {}) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(field)
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                .padding(top = 6.dp, bottom = 10.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TABS.forEach { tab -> TabButton(tab, selected = tab.route == selected, onSelect) }
+        }
+        NavigationBarGround()
+    }
+}
+
+/** The field under the navigation bar, whose three buttons the system shades without hiding a list scrolled under them. */
+@Composable
+private fun NavigationBarGround(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .background(Sideline.colors.field)
+            .windowInsetsBottomHeight(WindowInsets.navigationBars),
+    )
+}
+
+@Composable
+private fun TabButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
+    val colors = Sideline.colors
+    val tint = if (selected) colors.ink else colors.secondary
+    Column(
+        Modifier
+            .heightIn(min = 48.dp)
+            .selectable(selected = selected, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(tab.route) })
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(tab.icon, tint, Modifier.size(22.dp))
+        BasicText(tab.label, style = Sideline.type.body.copy(color = tint, fontSize = 11.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}

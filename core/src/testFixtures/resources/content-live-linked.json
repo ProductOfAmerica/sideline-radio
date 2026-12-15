@@ -1,0 +1,2723 @@
+[
+ {
+  "rank": 24.6218391839815,
+  "updatedAt": "2026-12-05T05:45:50.735Z",
+  "createdAt": "2026-11-30T16:17:01.748Z",
+  "hash": null,
+  "contentUid": "georgiasouthern:allaccess-Live-2977",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Georgia Southern vs LA Tech - Sun Belt Championship",
+  "description": null,
+  "canonicalUrl": "https://gseagles.com/watch/?Live=2977",
+  "publishDate": "2026-12-04T22:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T07:00:00.000Z",
+  "gameUid": "georgiasouthern:17917",
+  "notificationSentAt": "2026-12-04T21:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF2401-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Georgia Southern University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.6218391839815,
+    "updatedAt": "2026-11-30T16:17:01.767Z",
+    "createdAt": "2026-11-30T16:17:01.767Z",
+    "hash": null,
+    "id": "31ff7bcd-e7e5-4cf9-912a-56f6acac9228",
+    "contentUid": "georgiasouthern:allaccess-Live-2977",
+    "parentContentUid": null,
+    "gameUid": "georgiasouthern:17917",
+    "sourceUid": "oas-869",
+    "conferenceShortname": "sun_belt",
+    "sportConferenceShortname": "sun_belt",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-04T22:00:00.000Z",
+    "expireDate": "2026-12-05T07:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.338Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T05:45:49.435Z",
+    "createdAt": "2021-05-26T16:14:42.427Z",
+    "hash": "96fa3110bb21725a07e126d13f441f511f60d2cb",
+    "sourceUid": "oas-869",
+    "name": "Georgia Southern University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "georgiasouthern",
+    "globalSchoolId": 197,
+    "mogoLiverampDivisionId": 620,
+    "homePage": "https://gseagles.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "GEOSO",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/Georgia-Southern.png"
+    },
+    "colors": {
+     "primaryBackground": "#041E42",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#041E42",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T05:02:28.141Z",
+   "createdAt": "2026-11-28T21:19:15.777Z",
+   "hash": null,
+   "gameUid": "georgiasouthern:17917",
+   "sourceUid": "oas-869",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-869/content/georgiasouthern:allaccess-Live-2977",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.gseagles.com/opponenthistory.aspx?sport=3&opp=1454"
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://gseagles.evenue.net/list/FB"
+    },
+    "boxscore": {
+     "url": "https://gseagles.com/boxscore.aspx?id=17917",
+     "text": "Box"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=695051",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Statesboro, GA",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Allen E. Paulson Stadium"
+   },
+   "tv": {
+    "name": "ESPN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 317,
+    "name": "Louisiana Tech",
+    "logo": "https://gseagles.com/services/logo_handler.ashx?image_path=/images/logos/LATech.png&thumb_prefix=rp_sched",
+    "location": "Ruston, LA",
+    "mascot": "Bulldogs"
+   },
+   "school": {
+    "globalId": 197,
+    "name": "Georgia Southern University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/Georgia-Southern.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "41",
+    "opponentScore": "17",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "2026 Credit Union 1 Sun Belt Football Championship Presented by Visit Pensacola"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.6218391839815,
+    "updatedAt": "2026-12-05T05:45:50.735Z",
+    "createdAt": "2026-11-30T16:17:01.748Z",
+    "hash": null,
+    "contentUid": "georgiasouthern:allaccess-Live-2977",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Georgia Southern vs LA Tech - Sun Belt Championship",
+    "description": null,
+    "canonicalUrl": "https://gseagles.com/watch/?Live=2977",
+    "publishDate": "2026-12-04T22:00:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T07:00:00.000Z",
+    "gameUid": "georgiasouthern:17917",
+    "notificationSentAt": "2026-12-04T21:58:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF2401-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Georgia Southern University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.6218391839815,
+      "updatedAt": "2026-11-30T16:17:01.767Z",
+      "createdAt": "2026-11-30T16:17:01.767Z",
+      "hash": null,
+      "id": "31ff7bcd-e7e5-4cf9-912a-56f6acac9228",
+      "contentUid": "georgiasouthern:allaccess-Live-2977",
+      "parentContentUid": null,
+      "gameUid": "georgiasouthern:17917",
+      "sourceUid": "oas-869",
+      "conferenceShortname": "sun_belt",
+      "sportConferenceShortname": "sun_belt",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-04T22:00:00.000Z",
+      "expireDate": "2026-12-05T07:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-05T06:05:00.338Z",
+       "createdAt": "2021-05-26T16:09:04.510Z",
+       "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+       "shortname": "football",
+       "name": "Football",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T05:45:49.435Z",
+      "createdAt": "2021-05-26T16:14:42.427Z",
+      "hash": "96fa3110bb21725a07e126d13f441f511f60d2cb",
+      "sourceUid": "oas-869",
+      "name": "Georgia Southern University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "georgiasouthern",
+      "globalSchoolId": 197,
+      "mogoLiverampDivisionId": 620,
+      "homePage": "https://gseagles.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "GEOSO",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/Georgia-Southern.png"
+      },
+      "colors": {
+       "primaryBackground": "#041E42",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#041E42",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.6426905173148,
+    "updatedAt": "2026-12-05T05:29:43.305Z",
+    "createdAt": "2026-11-30T17:08:12.366Z",
+    "hash": null,
+    "contentUid": "latech:allaccess-Live-11376",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisiana Tech @ Georgia Southern - Sun Belt Championship",
+    "description": null,
+    "canonicalUrl": "https://latechsports.com/watch/?Live=11376",
+    "publishDate": "2026-12-04T22:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T05:30:00.000Z",
+    "gameUid": "latech:15456",
+    "notificationSentAt": "2026-12-04T22:28:00.000Z",
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF2701-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Louisiana Tech"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.6426905173148,
+      "updatedAt": "2026-11-30T17:08:12.376Z",
+      "createdAt": "2026-11-30T17:08:12.376Z",
+      "hash": null,
+      "id": "82c36495-3a9e-48e1-b4d7-d2bac2016ee4",
+      "contentUid": "latech:allaccess-Live-11376",
+      "parentContentUid": null,
+      "gameUid": "latech:15456",
+      "sourceUid": "oas-1441",
+      "conferenceShortname": "sun_belt",
+      "sportConferenceShortname": "sun_belt",
+      "division": "DI",
+      "sportGlobalShortname": "football",
+      "type": "av",
+      "publishDate": "2026-12-04T22:30:00.000Z",
+      "expireDate": "2026-12-05T05:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:08:38.856Z",
+      "createdAt": "2021-05-26T17:19:29.656Z",
+      "hash": "830a448071c87dadc84c04cb35223a0d71fae314",
+      "sourceUid": "oas-1441",
+      "name": "Louisiana Tech",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "latech",
+      "globalSchoolId": 317,
+      "mogoLiverampDivisionId": 214,
+      "homePage": "https://latechsports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "LATECH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/LATech.png"
+      },
+      "colors": {
+       "primaryBackground": "#003087",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#003087",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.5364254826852,
+  "updatedAt": "2026-12-05T06:09:31.514Z",
+  "createdAt": "2026-10-19T19:20:02.537Z",
+  "hash": null,
+  "contentUid": "rhodeisland:allaccess-Live-539",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Rhode Island MBB vs. Providence",
+  "description": null,
+  "canonicalUrl": "https://gorhody.com/watch/?Live=539",
+  "publishDate": "2026-12-05T16:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T20:30:00.000Z",
+  "gameUid": "rhodeisland:12020",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF4901-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Rhode Island"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5364254826852,
+    "updatedAt": "2026-10-19T19:20:02.554Z",
+    "createdAt": "2026-10-19T19:20:02.554Z",
+    "hash": null,
+    "id": "61947b93-bcd0-4db3-ac0d-b3927c069d17",
+    "contentUid": "rhodeisland:allaccess-Live-539",
+    "parentContentUid": null,
+    "gameUid": "rhodeisland:12020",
+    "sourceUid": "oas-1856",
+    "conferenceShortname": "atlantic_1",
+    "sportConferenceShortname": "atlantic_1",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T16:30:00.000Z",
+    "expireDate": "2026-12-05T20:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.318Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:09:31.014Z",
+    "createdAt": "2021-08-26T15:34:54.364Z",
+    "hash": "ebd7e226c9a157b08646c7edbc9a492151c93203",
+    "sourceUid": "oas-1856",
+    "name": "University of Rhode Island",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "rhodeisland",
+    "globalSchoolId": 19,
+    "mogoLiverampDivisionId": 682,
+    "homePage": "https://gorhody.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "URI",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png"
+    },
+    "colors": {
+     "primaryBackground": "#091F40",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:00:07.979Z",
+   "createdAt": "2026-08-20T17:04:06.998Z",
+   "hash": null,
+   "gameUid": "rhodeisland:12020",
+   "sourceUid": "oas-1856",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://rhody.leanplayer.com/",
+     "text": "Listen: Varsity Network"
+    },
+    "video": {
+     "url": "https://www.cbssports.com/watch/live",
+     "text": "Watch: CBSSN"
+    },
+    "history": {
+     "url": "https://gorhody.com/opponenthistory.aspx?sport=4&opp=67"
+    },
+    "pregame": {
+     "url": "https://gorhody.com/news/2026/12/4/mens-basketball-rams-friars-set-for-annual-clash-on-cbssn.aspx",
+     "text": "Rams, Friars Set for Annual Clash on CBSSN",
+     "image": {
+      "url": "https://gorhody.com/images/2026/12/4/GameDay-PC-Hinton.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=684124",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Kingston, RI",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Thomas M. Ryan Center"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://gorhody.com/images/2024/10/9/CBSSB.png"
+   },
+   "opponent": {
+    "globalId": 60,
+    "name": "Providence",
+    "logo": "https://gorhody.com/services/logo_handler.ashx?image_path=/images/logos/Providence_College_200x200.png&thumb_prefix=rp_sched",
+    "location": "Providence, RI",
+    "mascot": "Friars"
+   },
+   "school": {
+    "globalId": 19,
+    "name": "University of Rhode Island",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.5364254826852,
+    "updatedAt": "2026-12-05T06:09:31.514Z",
+    "createdAt": "2026-10-19T19:20:02.537Z",
+    "hash": null,
+    "contentUid": "rhodeisland:allaccess-Live-539",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Rhode Island MBB vs. Providence",
+    "description": null,
+    "canonicalUrl": "https://gorhody.com/watch/?Live=539",
+    "publishDate": "2026-12-05T16:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T20:30:00.000Z",
+    "gameUid": "rhodeisland:12020",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF4901-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Rhode Island"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5364254826852,
+      "updatedAt": "2026-10-19T19:20:02.554Z",
+      "createdAt": "2026-10-19T19:20:02.554Z",
+      "hash": null,
+      "id": "61947b93-bcd0-4db3-ac0d-b3927c069d17",
+      "contentUid": "rhodeisland:allaccess-Live-539",
+      "parentContentUid": null,
+      "gameUid": "rhodeisland:12020",
+      "sourceUid": "oas-1856",
+      "conferenceShortname": "atlantic_1",
+      "sportConferenceShortname": "atlantic_1",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T16:30:00.000Z",
+      "expireDate": "2026-12-05T20:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-05T06:05:00.318Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:09:31.014Z",
+      "createdAt": "2021-08-26T15:34:54.364Z",
+      "hash": "ebd7e226c9a157b08646c7edbc9a492151c93203",
+      "sourceUid": "oas-1856",
+      "name": "University of Rhode Island",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "rhodeisland",
+      "globalSchoolId": 19,
+      "mogoLiverampDivisionId": 682,
+      "homePage": "https://gorhody.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "URI",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png"
+      },
+      "colors": {
+       "primaryBackground": "#091F40",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.5294870382407,
+    "updatedAt": "2026-12-05T06:18:35.242Z",
+    "createdAt": "2026-10-08T18:08:28.854Z",
+    "hash": null,
+    "contentUid": "providence:allaccess-Live-1083",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Providence @ Rhode Island",
+    "description": null,
+    "canonicalUrl": "https://friars.com/watch/?Live=1083",
+    "publishDate": "2026-12-05T16:40:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T22:00:00.000Z",
+    "gameUid": "providence:12815",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF4801-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Providence College"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5294870382407,
+      "updatedAt": "2026-10-08T18:08:28.865Z",
+      "createdAt": "2026-10-08T18:08:28.865Z",
+      "hash": null,
+      "id": "8f417a41-8847-4451-9635-564becbe6594",
+      "contentUid": "providence:allaccess-Live-1083",
+      "parentContentUid": null,
+      "gameUid": "providence:12815",
+      "sourceUid": "oas-1499",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T16:40:00.000Z",
+      "expireDate": "2026-12-05T22:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:33.360Z",
+      "createdAt": "2021-05-26T16:09:24.169Z",
+      "hash": "6be281efe9865a8ea06acca8469c10144c0e82bf",
+      "sourceUid": "oas-1499",
+      "name": "Providence College",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "providence",
+      "globalSchoolId": 60,
+      "mogoLiverampDivisionId": 681,
+      "homePage": "https://friars.com",
+      "mmr": "learfield",
+      "adSiteCode": "PROV",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#000000",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.5294870382407,
+  "updatedAt": "2026-12-05T06:18:35.242Z",
+  "createdAt": "2026-10-08T18:08:28.854Z",
+  "hash": null,
+  "contentUid": "providence:allaccess-Live-1083",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Providence @ Rhode Island",
+  "description": null,
+  "canonicalUrl": "https://friars.com/watch/?Live=1083",
+  "publishDate": "2026-12-05T16:40:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T22:00:00.000Z",
+  "gameUid": "providence:12815",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF4801-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Providence College"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.5294870382407,
+    "updatedAt": "2026-10-08T18:08:28.865Z",
+    "createdAt": "2026-10-08T18:08:28.865Z",
+    "hash": null,
+    "id": "8f417a41-8847-4451-9635-564becbe6594",
+    "contentUid": "providence:allaccess-Live-1083",
+    "parentContentUid": null,
+    "gameUid": "providence:12815",
+    "sourceUid": "oas-1499",
+    "conferenceShortname": "big_east",
+    "sportConferenceShortname": "big_east",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T16:40:00.000Z",
+    "expireDate": "2026-12-05T22:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.318Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:18:33.360Z",
+    "createdAt": "2021-05-26T16:09:24.169Z",
+    "hash": "6be281efe9865a8ea06acca8469c10144c0e82bf",
+    "sourceUid": "oas-1499",
+    "name": "Providence College",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "providence",
+    "globalSchoolId": 60,
+    "mogoLiverampDivisionId": 681,
+    "homePage": "https://friars.com",
+    "mmr": "learfield",
+    "adSiteCode": "PROV",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#000000",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:15:51.866Z",
+   "createdAt": "2026-07-21T14:05:48.216Z",
+   "hash": null,
+   "gameUid": "providence:12815",
+   "sourceUid": "oas-1499",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.friars.com/showcase?Live=1083",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.cbssports.com/watch/college-basketball/LET-211535352",
+     "text": "CBS Sports Network"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.friars.com/news/2026/12/3/mens-basketball-game-notes-at-rhode-island",
+     "text": "Men's Basketball Game Notes At Rhode Island",
+     "image": {
+      "url": "https://admin.friars.com/images/2026/11/23/16_x_9_-_47_BtvTy.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=684124",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Kingston, R.I.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": "Ryan Center"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.friars.com/images/2024/10/3/CBS_SPORTS_NETWORK_LOGO_ON_LIGHT_MNAsc.png"
+   },
+   "opponent": {
+    "globalId": 19,
+    "name": "Rhode Island",
+    "logo": "https://friars.com/services/logo_handler.ashx?image_path=/images/logos/Split-RI.png&thumb_prefix=rp_sched",
+    "location": "Kingston, RI",
+    "mascot": "Rams"
+   },
+   "school": {
+    "globalId": 60,
+    "name": "Providence College",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.5294870382407,
+    "updatedAt": "2026-12-05T06:18:35.242Z",
+    "createdAt": "2026-10-08T18:08:28.854Z",
+    "hash": null,
+    "contentUid": "providence:allaccess-Live-1083",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Providence @ Rhode Island",
+    "description": null,
+    "canonicalUrl": "https://friars.com/watch/?Live=1083",
+    "publishDate": "2026-12-05T16:40:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T22:00:00.000Z",
+    "gameUid": "providence:12815",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF4801-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Providence College"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5294870382407,
+      "updatedAt": "2026-10-08T18:08:28.865Z",
+      "createdAt": "2026-10-08T18:08:28.865Z",
+      "hash": null,
+      "id": "8f417a41-8847-4451-9635-564becbe6594",
+      "contentUid": "providence:allaccess-Live-1083",
+      "parentContentUid": null,
+      "gameUid": "providence:12815",
+      "sourceUid": "oas-1499",
+      "conferenceShortname": "big_east",
+      "sportConferenceShortname": "big_east",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T16:40:00.000Z",
+      "expireDate": "2026-12-05T22:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-05T06:05:00.318Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:33.360Z",
+      "createdAt": "2021-05-26T16:09:24.169Z",
+      "hash": "6be281efe9865a8ea06acca8469c10144c0e82bf",
+      "sourceUid": "oas-1499",
+      "name": "Providence College",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "providence",
+      "globalSchoolId": 60,
+      "mogoLiverampDivisionId": 681,
+      "homePage": "https://friars.com",
+      "mmr": "learfield",
+      "adSiteCode": "PROV",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_east/Providence_College_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#000000",
+       "primaryText": "#FFFFFF",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#FFFFFF"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.5364254826852,
+    "updatedAt": "2026-12-05T06:09:31.514Z",
+    "createdAt": "2026-10-19T19:20:02.537Z",
+    "hash": null,
+    "contentUid": "rhodeisland:allaccess-Live-539",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Rhode Island MBB vs. Providence",
+    "description": null,
+    "canonicalUrl": "https://gorhody.com/watch/?Live=539",
+    "publishDate": "2026-12-05T16:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T20:30:00.000Z",
+    "gameUid": "rhodeisland:12020",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/LF4901-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Rhode Island"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.5364254826852,
+      "updatedAt": "2026-10-19T19:20:02.554Z",
+      "createdAt": "2026-10-19T19:20:02.554Z",
+      "hash": null,
+      "id": "61947b93-bcd0-4db3-ac0d-b3927c069d17",
+      "contentUid": "rhodeisland:allaccess-Live-539",
+      "parentContentUid": null,
+      "gameUid": "rhodeisland:12020",
+      "sourceUid": "oas-1856",
+      "conferenceShortname": "atlantic_1",
+      "sportConferenceShortname": "atlantic_1",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T16:30:00.000Z",
+      "expireDate": "2026-12-05T20:30:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:09:31.014Z",
+      "createdAt": "2021-08-26T15:34:54.364Z",
+      "hash": "ebd7e226c9a157b08646c7edbc9a492151c93203",
+      "sourceUid": "oas-1856",
+      "name": "University of Rhode Island",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "rhodeisland",
+      "globalSchoolId": 19,
+      "mogoLiverampDivisionId": 682,
+      "homePage": "https://gorhody.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "URI",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png"
+      },
+      "colors": {
+       "primaryBackground": "#091F40",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.4531641493519,
+  "updatedAt": "2026-12-05T06:07:07.859Z",
+  "createdAt": "2026-10-10T15:53:21.012Z",
+  "hash": null,
+  "contentUid": "oklahoma:allaccess-Live-2617",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma vs. Michigan",
+  "description": null,
+  "canonicalUrl": "https://soonersports.com/watch/?Live=2617",
+  "publishDate": "2026-12-05T18:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T23:00:00.000Z",
+  "gameUid": "oklahoma:15921",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM9002-MP3"
+  },
+  "image": {
+   "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_WBB_Audio_Broadcast.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Oklahoma"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4531641493519,
+    "updatedAt": "2026-10-10T15:53:21.030Z",
+    "createdAt": "2026-10-10T15:53:21.030Z",
+    "hash": null,
+    "id": "d7d575f4-f66e-468a-a051-14c25b76a647",
+    "contentUid": "oklahoma:allaccess-Live-2617",
+    "parentContentUid": null,
+    "gameUid": "oklahoma:15921",
+    "sourceUid": "oas-1680",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T18:30:00.000Z",
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.322Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:18:08.661Z",
+    "createdAt": "2021-05-26T17:22:01.807Z",
+    "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+    "sourceUid": "oas-1680",
+    "name": "University of Oklahoma",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "oklahoma",
+    "globalSchoolId": 85,
+    "mogoLiverampDivisionId": 294,
+    "homePage": "https://soonersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "OKL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#880000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:18:42.499Z",
+   "createdAt": "2026-08-18T14:42:02.357Z",
+   "hash": null,
+   "gameUid": "oklahoma:15921",
+   "sourceUid": "oas-1680",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1680/content/oklahoma:allaccess-Live-2651",
+     "text": "Listen"
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.soonersports.com/news/2026/12/4/womens-basketball-oklahoma-matches-up-with-no-2-michigan-saturday-in-brooklyn",
+     "text": "Oklahoma Matches Up With No. 2 Michigan Saturday in Brooklyn",
+     "image": {
+      "url": "https://admin.soonersports.com/images/2026/11/30/20261123_WBB_Game_Virginia_MRG_MG106639.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://soonersports.evenue.net/events/BARCLAYS"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://stats.statbroadcast.com/broadcast/?id=693460",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Barclays Center • Brooklyn, N.Y.",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "FOX",
+    "imageUrl": "https://admin.soonersports.com/images/2025/12/8/Fox_Broadcasting_Company_logo__2019_.svg.png"
+   },
+   "opponent": {
+    "globalId": 70,
+    "name": "Michigan",
+    "logo": "https://soonersports.com/services/logo_handler.ashx?image_path=/images/logos/michigan_logo_200x200.png&thumb_prefix=rp_sched",
+    "location": "Ann Arbor, MI",
+    "mascot": "Wolverines"
+   },
+   "school": {
+    "globalId": 85,
+    "name": "University of Oklahoma",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.4531641493519,
+    "updatedAt": "2026-12-05T06:07:07.859Z",
+    "createdAt": "2026-10-10T15:53:21.012Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2617",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2617",
+    "publishDate": "2026-12-05T18:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9002-MP3"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_WBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4531641493519,
+      "updatedAt": "2026-10-10T15:53:21.030Z",
+      "createdAt": "2026-10-10T15:53:21.030Z",
+      "hash": null,
+      "id": "d7d575f4-f66e-468a-a051-14c25b76a647",
+      "contentUid": "oklahoma:allaccess-Live-2617",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:30:00.000Z",
+      "expireDate": "2026-12-05T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-05T06:05:00.322Z",
+       "createdAt": "2021-05-26T16:09:04.388Z",
+       "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+       "shortname": "wbball",
+       "name": "Women's Basketball",
+       "gender": "f",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:08.661Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-12-05T06:07:07.884Z",
+    "createdAt": "2026-10-15T20:26:59.915Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2651",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan - Spanish",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2651",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T22:15:00.000Z",
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9004-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4427564826852,
+      "updatedAt": "2026-10-15T20:26:59.927Z",
+      "createdAt": "2026-10-15T20:26:59.927Z",
+      "hash": null,
+      "id": "8e9282f6-f990-4497-ac55-c0f95ab82580",
+      "contentUid": "oklahoma:allaccess-Live-2651",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:45:00.000Z",
+      "expireDate": "2026-12-05T22:15:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:08.661Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-12-05T06:14:53.844Z",
+    "createdAt": "2026-10-20T20:53:55.469Z",
+    "hash": null,
+    "contentUid": "umichigan:allaccess-Live-2931",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Michigan vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://mgoblue.com/watch/?Live=2931",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "gameUid": "umichigan:30906",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM4002-MP3"
+    },
+    "image": {
+     "url": "https://admin.mgoblue.com/images/2026/11/6/20261106-bkw-cirsler-center.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Michigan"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4427564826852,
+      "updatedAt": "2026-10-20T20:53:55.524Z",
+      "createdAt": "2026-10-20T20:53:55.524Z",
+      "hash": null,
+      "id": "1b0bfd1a-974f-4270-a129-727a51c7d0bf",
+      "contentUid": "umichigan:allaccess-Live-2931",
+      "parentContentUid": null,
+      "gameUid": "umichigan:30906",
+      "sourceUid": "oas-1344",
+      "conferenceShortname": "big_ten",
+      "sportConferenceShortname": "big_ten",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:45:00.000Z",
+      "expireDate": "2026-12-05T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:16:28.036Z",
+      "createdAt": "2021-05-26T18:23:02.041Z",
+      "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+      "sourceUid": "oas-1344",
+      "name": "University of Michigan",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "umichigan",
+      "globalSchoolId": 70,
+      "mogoLiverampDivisionId": 752,
+      "homePage": "https://mgoblue.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MICH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#01274c",
+       "primaryText": "#f5c300",
+       "safeTextWhite": "#01274c",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.4427564826852,
+  "updatedAt": "2026-12-05T06:14:53.844Z",
+  "createdAt": "2026-10-20T20:53:55.469Z",
+  "hash": null,
+  "contentUid": "umichigan:allaccess-Live-2931",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Michigan vs. Oklahoma",
+  "description": null,
+  "canonicalUrl": "https://mgoblue.com/watch/?Live=2931",
+  "publishDate": "2026-12-05T18:45:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T23:00:00.000Z",
+  "gameUid": "umichigan:30906",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM4002-MP3"
+  },
+  "image": {
+   "url": "https://admin.mgoblue.com/images/2026/11/6/20261106-bkw-cirsler-center.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Michigan"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-10-20T20:53:55.524Z",
+    "createdAt": "2026-10-20T20:53:55.524Z",
+    "hash": null,
+    "id": "1b0bfd1a-974f-4270-a129-727a51c7d0bf",
+    "contentUid": "umichigan:allaccess-Live-2931",
+    "parentContentUid": null,
+    "gameUid": "umichigan:30906",
+    "sourceUid": "oas-1344",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.322Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:16:28.036Z",
+    "createdAt": "2021-05-26T18:23:02.041Z",
+    "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+    "sourceUid": "oas-1344",
+    "name": "University of Michigan",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umichigan",
+    "globalSchoolId": 70,
+    "mogoLiverampDivisionId": 752,
+    "homePage": "https://mgoblue.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MICH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#01274c",
+     "primaryText": "#f5c300",
+     "safeTextWhite": "#01274c",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:17:14.666Z",
+   "createdAt": "2026-09-16T22:21:55.054Z",
+   "hash": null,
+   "gameUid": "umichigan:30906",
+   "sourceUid": "oas-1344",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.mgoblue.com/showcase?Live=2931",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.foxsports.com/womens-college-basketball/oklahoma-sooners-vs-michigan-wolverines-dec-05-2026-game-boxscore-390854",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.mgoblue.com/news/2026/12/3/womens-basketball-michigan-to-head-to-brooklyn-for-top-15-showdown-with-oklahoma",
+     "text": "Michigan to Head to Brooklyn for Top-15 Showdown with Oklahoma",
+     "image": {
+      "url": "https://admin.mgoblue.com/images/2026/12/3/20261203-bkw-group-huddle.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://statb.us/v/mich/693460",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Brooklyn, N.Y.",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": ""
+   },
+   "tv": {
+    "name": "Fox",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 85,
+    "name": "Oklahoma",
+    "logo": "https://mgoblue.com/services/logo_handler.ashx?image_path=/images/logos/Oklahoma_site_logo.png&thumb_prefix=rp_sched",
+    "location": "Norman, OK",
+    "mascot": "Sooners"
+   },
+   "school": {
+    "globalId": 70,
+    "name": "University of Michigan",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-12-05T06:14:53.844Z",
+    "createdAt": "2026-10-20T20:53:55.469Z",
+    "hash": null,
+    "contentUid": "umichigan:allaccess-Live-2931",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Michigan vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://mgoblue.com/watch/?Live=2931",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "gameUid": "umichigan:30906",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM4002-MP3"
+    },
+    "image": {
+     "url": "https://admin.mgoblue.com/images/2026/11/6/20261106-bkw-cirsler-center.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Michigan"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4427564826852,
+      "updatedAt": "2026-10-20T20:53:55.524Z",
+      "createdAt": "2026-10-20T20:53:55.524Z",
+      "hash": null,
+      "id": "1b0bfd1a-974f-4270-a129-727a51c7d0bf",
+      "contentUid": "umichigan:allaccess-Live-2931",
+      "parentContentUid": null,
+      "gameUid": "umichigan:30906",
+      "sourceUid": "oas-1344",
+      "conferenceShortname": "big_ten",
+      "sportConferenceShortname": "big_ten",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:45:00.000Z",
+      "expireDate": "2026-12-05T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-05T06:05:00.322Z",
+       "createdAt": "2021-05-26T16:09:04.388Z",
+       "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+       "shortname": "wbball",
+       "name": "Women's Basketball",
+       "gender": "f",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:16:28.036Z",
+      "createdAt": "2021-05-26T18:23:02.041Z",
+      "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+      "sourceUid": "oas-1344",
+      "name": "University of Michigan",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "umichigan",
+      "globalSchoolId": 70,
+      "mogoLiverampDivisionId": 752,
+      "homePage": "https://mgoblue.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MICH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#01274c",
+       "primaryText": "#f5c300",
+       "safeTextWhite": "#01274c",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.4531641493519,
+    "updatedAt": "2026-12-05T06:07:07.859Z",
+    "createdAt": "2026-10-10T15:53:21.012Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2617",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2617",
+    "publishDate": "2026-12-05T18:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9002-MP3"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_WBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4531641493519,
+      "updatedAt": "2026-10-10T15:53:21.030Z",
+      "createdAt": "2026-10-10T15:53:21.030Z",
+      "hash": null,
+      "id": "d7d575f4-f66e-468a-a051-14c25b76a647",
+      "contentUid": "oklahoma:allaccess-Live-2617",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:30:00.000Z",
+      "expireDate": "2026-12-05T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:08.661Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-12-05T06:07:07.884Z",
+    "createdAt": "2026-10-15T20:26:59.915Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2651",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan - Spanish",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2651",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T22:15:00.000Z",
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9004-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4427564826852,
+      "updatedAt": "2026-10-15T20:26:59.927Z",
+      "createdAt": "2026-10-15T20:26:59.927Z",
+      "hash": null,
+      "id": "8e9282f6-f990-4497-ac55-c0f95ab82580",
+      "contentUid": "oklahoma:allaccess-Live-2651",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:45:00.000Z",
+      "expireDate": "2026-12-05T22:15:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:08.661Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.4427564826852,
+  "updatedAt": "2026-12-05T06:07:07.884Z",
+  "createdAt": "2026-10-15T20:26:59.915Z",
+  "hash": null,
+  "contentUid": "oklahoma:allaccess-Live-2651",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma vs. Michigan - Spanish",
+  "description": null,
+  "canonicalUrl": "https://soonersports.com/watch/?Live=2651",
+  "publishDate": "2026-12-05T18:45:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T22:15:00.000Z",
+  "gameUid": "oklahoma:15921",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM9004-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Oklahoma"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-10-15T20:26:59.927Z",
+    "createdAt": "2026-10-15T20:26:59.927Z",
+    "hash": null,
+    "id": "8e9282f6-f990-4497-ac55-c0f95ab82580",
+    "contentUid": "oklahoma:allaccess-Live-2651",
+    "parentContentUid": null,
+    "gameUid": "oklahoma:15921",
+    "sourceUid": "oas-1680",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "expireDate": "2026-12-05T22:15:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.322Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:18:08.661Z",
+    "createdAt": "2021-05-26T17:22:01.807Z",
+    "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+    "sourceUid": "oas-1680",
+    "name": "University of Oklahoma",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "oklahoma",
+    "globalSchoolId": 85,
+    "mogoLiverampDivisionId": 294,
+    "homePage": "https://soonersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "OKL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#880000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T06:18:42.499Z",
+   "createdAt": "2026-08-18T14:42:02.357Z",
+   "hash": null,
+   "gameUid": "oklahoma:15921",
+   "sourceUid": "oas-1680",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1680/content/oklahoma:allaccess-Live-2651",
+     "text": "Listen"
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.soonersports.com/news/2026/12/4/womens-basketball-oklahoma-matches-up-with-no-2-michigan-saturday-in-brooklyn",
+     "text": "Oklahoma Matches Up With No. 2 Michigan Saturday in Brooklyn",
+     "image": {
+      "url": "https://admin.soonersports.com/images/2026/11/30/20261123_WBB_Game_Virginia_MRG_MG106639.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://soonersports.evenue.net/events/BARCLAYS"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://stats.statbroadcast.com/broadcast/?id=693460",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Barclays Center • Brooklyn, N.Y.",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "FOX",
+    "imageUrl": "https://admin.soonersports.com/images/2025/12/8/Fox_Broadcasting_Company_logo__2019_.svg.png"
+   },
+   "opponent": {
+    "globalId": 70,
+    "name": "Michigan",
+    "logo": "https://soonersports.com/services/logo_handler.ashx?image_path=/images/logos/michigan_logo_200x200.png&thumb_prefix=rp_sched",
+    "location": "Ann Arbor, MI",
+    "mascot": "Wolverines"
+   },
+   "school": {
+    "globalId": 85,
+    "name": "University of Oklahoma",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-12-05T06:07:07.884Z",
+    "createdAt": "2026-10-15T20:26:59.915Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2651",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan - Spanish",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2651",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T22:15:00.000Z",
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9004-MP3"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4427564826852,
+      "updatedAt": "2026-10-15T20:26:59.927Z",
+      "createdAt": "2026-10-15T20:26:59.927Z",
+      "hash": null,
+      "id": "8e9282f6-f990-4497-ac55-c0f95ab82580",
+      "contentUid": "oklahoma:allaccess-Live-2651",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:45:00.000Z",
+      "expireDate": "2026-12-05T22:15:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-05T06:05:00.322Z",
+       "createdAt": "2021-05-26T16:09:04.388Z",
+       "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+       "shortname": "wbball",
+       "name": "Women's Basketball",
+       "gender": "f",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:08.661Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.4531641493519,
+    "updatedAt": "2026-12-05T06:07:07.859Z",
+    "createdAt": "2026-10-10T15:53:21.012Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Live-2617",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Live=2617",
+    "publishDate": "2026-12-05T18:30:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM9002-MP3"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_WBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4531641493519,
+      "updatedAt": "2026-10-10T15:53:21.030Z",
+      "createdAt": "2026-10-10T15:53:21.030Z",
+      "hash": null,
+      "id": "d7d575f4-f66e-468a-a051-14c25b76a647",
+      "contentUid": "oklahoma:allaccess-Live-2617",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:30:00.000Z",
+      "expireDate": "2026-12-05T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:18:08.661Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.4427564826852,
+    "updatedAt": "2026-12-05T06:14:53.844Z",
+    "createdAt": "2026-10-20T20:53:55.469Z",
+    "hash": null,
+    "contentUid": "umichigan:allaccess-Live-2931",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Michigan vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://mgoblue.com/watch/?Live=2931",
+    "publishDate": "2026-12-05T18:45:00.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "gameUid": "umichigan:30906",
+    "notificationSentAt": null,
+    "isLive": true,
+    "streamType": "audio",
+    "playbackFormats": {
+     "MobileH264": "https://img.leanstream.co/IM4002-MP3"
+    },
+    "image": {
+     "url": "https://admin.mgoblue.com/images/2026/11/6/20261106-bkw-cirsler-center.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Michigan"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.4427564826852,
+      "updatedAt": "2026-10-20T20:53:55.524Z",
+      "createdAt": "2026-10-20T20:53:55.524Z",
+      "hash": null,
+      "id": "1b0bfd1a-974f-4270-a129-727a51c7d0bf",
+      "contentUid": "umichigan:allaccess-Live-2931",
+      "parentContentUid": null,
+      "gameUid": "umichigan:30906",
+      "sourceUid": "oas-1344",
+      "conferenceShortname": "big_ten",
+      "sportConferenceShortname": "big_ten",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T18:45:00.000Z",
+      "expireDate": "2026-12-05T23:00:00.000Z",
+      "streamType": "audio",
+      "isLive": true,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-05T06:16:28.036Z",
+      "createdAt": "2021-05-26T18:23:02.041Z",
+      "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+      "sourceUid": "oas-1344",
+      "name": "University of Michigan",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "umichigan",
+      "globalSchoolId": 70,
+      "mogoLiverampDivisionId": 752,
+      "homePage": "https://mgoblue.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MICH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#01274c",
+       "primaryText": "#f5c300",
+       "safeTextWhite": "#01274c",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.4184719271296,
+  "updatedAt": "2026-12-05T06:08:53.705Z",
+  "createdAt": "2026-11-09T15:50:31.216Z",
+  "hash": null,
+  "contentUid": "bradley:allaccess-Live-337",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Women's Basketball vs. Western Illinois University",
+  "description": null,
+  "canonicalUrl": "https://bradleybraves.com/watch/?Live=337",
+  "publishDate": "2026-12-05T19:20:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-05T23:00:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://playerservices.streamtheworld.com/api/livestream-redirect/WPBGHD3.mp3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Bradley University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4184719271296,
+    "updatedAt": "2026-11-09T15:50:31.223Z",
+    "createdAt": "2026-11-09T15:50:31.223Z",
+    "hash": null,
+    "id": "31d24011-eeb2-4c53-93ce-c993898719d3",
+    "contentUid": "bradley:allaccess-Live-337",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-1178",
+    "conferenceShortname": "missouri_v",
+    "sportConferenceShortname": "missouri_v",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T19:20:00.000Z",
+    "expireDate": "2026-12-05T23:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T06:05:00.322Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T06:08:50.833Z",
+    "createdAt": "2021-05-26T19:50:57.772Z",
+    "hash": "e660d4f6c9c5fea6becd4869f898a474f20b7a48",
+    "sourceUid": "oas-1178",
+    "name": "Bradley University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "bradley",
+    "globalSchoolId": 254,
+    "mogoLiverampDivisionId": 625,
+    "homePage": "https://bradleybraves.com",
+    "mmr": "learfield",
+    "adSiteCode": "BRADLEY",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/missouri_v/bradley_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#a50000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

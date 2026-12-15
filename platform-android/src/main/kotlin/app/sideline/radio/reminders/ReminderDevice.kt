@@ -1,0 +1,204 @@
+package app.sideline.radio.reminders
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequest
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import app.sideline.radio.core.DailyRefresh
+import app.sideline.radio.core.ReminderAlarms
+import app.sideline.radio.core.ReminderNotices
+import app.sideline.radio.core.ScheduledStore
+import app.sideline.radio.data.Reset
+import app.sideline.radio.data.asDocument
+import app.sideline.radio.data.edit
+import app.sideline.radio.data.listenerPreferences
+import app.sideline.radio.platform.R
+import app.sideline.radio.playIntent
+import app.sideline.radio.rules.startTime
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlin.time.toJavaDuration
+
+// The core's reminders as they reach this device: the ports Reminding carries a plan out through.
+
+// One instance per process, as DataStore requires. A damaged file starts again empty and marked, as every store of the
+// listener's does: the alarms are then listed again by the next plan, and the permission is asked for once more.
+private val Context.remindersStore: DataStore<Preferences> by listenerPreferences("reminders")
+
+private const val CHANNEL = "tip_off_reminders"
+
+private const val EXTRA_TITLE = "app.sideline.radio.reminders.TITLE"
+private const val EXTRA_SPORT = "app.sideline.radio.reminders.SPORT"
+private const val EXTRA_STARTS_AT = "app.sideline.radio.reminders.STARTS_AT"
+private const val EXTRA_SOURCES = "app.sideline.radio.reminders.SOURCES"
+
+/** The broadcasts whose alarm is set and has not gone off, so each can be cancelled or set again. */
+private val SCHEDULED = stringSetPreferencesKey("scheduled")
+private val ASKED = booleanPreferencesKey("asked_for_notifications")
+private val OFFERED_EXACT = booleanPreferencesKey("offered_exact_alarms")
+
+private const val DAILY_WORK = "tip-off-reminders"
+
+/** The `reminders` store: the plan's `scheduled` key, whether notifications were asked for, and whether exact alarms were offered. */
+class ReminderStore internal constructor(store: DataStore<Preferences>) : ScheduledStore {
+    private val document = store.asDocument()
+
+    /** Whether the store could not be read and was emptied, and the listener not yet told. */
+    val reset: Flow<Reset> = document.reset
+
+    constructor(context: Context) : this(context.remindersStore)
+
+    override suspend fun read(): Set<String> = document.data.first()[SCHEDULED].orEmpty()
+
+    override suspend fun write(scheduled: Set<String>?) {
+        document.edit { prefs -> if (scheduled == null) prefs.remove(SCHEDULED) else prefs[SCHEDULED] = scheduled }
+    }
+
+    suspend fun askedForNotifications(): Boolean = document.data.first()[ASKED] ?: false
+
+    suspend fun markAskedForNotifications() {
+        document.edit { it[ASKED] = true }
+    }
+
+    /**
+     * Marks exact alarms offered. True only the first time ever, so the offer is made once whichever of the places that
+     * make it gets there first: DataStore applies one change at a time.
+     */
+    suspend fun claimExactAlarmsOffer(): Boolean {
+        var first = false
+        document.edit { prefs ->
+            first = prefs[OFFERED_EXACT] != true
+            prefs[OFFERED_EXACT] = true
+        }
+        return first
+    }
+
+    suspend fun acknowledgeReset() {
+        document.acknowledgeReset()
+    }
+}
+
+/** The reminders' alarms. Each broadcast has its own, told apart by the intent's data; extras do not count. */
+class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
+    private val manager = context.getSystemService(AlarmManager::class.java)
+
+    override fun set(reminder: Reminder, exact: Boolean) {
+        val intent = intent(reminder.contentUid)
+            .putExtra(EXTRA_TITLE, reminder.title)
+            .putExtra(EXTRA_SPORT, reminder.sport)
+            .putExtra(EXTRA_STARTS_AT, reminder.startsAt.toEpochMilliseconds())
+            .putExtra(EXTRA_SOURCES, reminder.sourceUids.toTypedArray())
+        val operation = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val at = reminder.at.toEpochMilliseconds()
+        // One already due goes off at once: Android fires an alarm set in the past straight away.
+        if (exact) {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+        } else {
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+        }
+    }
+
+    override fun cancel(contentUid: String) {
+        val operation = PendingIntent.getBroadcast(context, 0, intent(contentUid), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE)
+            ?: return
+        manager.cancel(operation)
+        operation.cancel()
+    }
+
+    private fun intent(contentUid: String): Intent = Intent(context, ReminderReceiver::class.java).setData(reminderUri(contentUid))
+}
+
+/** The reminders' notifications, in their own channel. */
+class NoticesOnDevice(private val context: Context) : ReminderNotices {
+    override fun makeChannel() {
+        val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+            .setName("Tip-off reminders")
+            .build()
+        NotificationManagerCompat.from(context).createNotificationChannel(channel)
+    }
+
+    override fun show(reminder: Reminder) {
+        // Refused or not yet asked. Android would drop the notification anyway.
+        if (!permitted()) return
+        makeChannel()
+        val open = PendingIntent.getActivity(
+            context,
+            0,
+            // The data keeps each reminder's tap apart from the others'.
+            playIntent(context, reminder.contentUid).setData(reminderUri(reminder.contentUid)),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_sideline)
+            .setContentTitle(reminder.title)
+            .setContentText(listOfNotNull(reminder.sport, startTime(reminder.startsAt)).joinToString(", "))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(reminder.contentUid, 0, notification)
+    }
+
+    /**
+     * Whether a reminder posted now would be seen: notifications allowed for the app (the
+     * permission, from Android 13) and its reminders channel not switched off in Android's settings.
+     */
+    fun notificationsShown(): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        // Null until the first plan makes the channel, and a channel not made yet is not switched off.
+        return permitted() && manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(CHANNEL)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
+
+    private fun permitted(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+}
+
+/** The once-a-day job, [ReminderWorker], kept as WorkManager's unique periodic work. */
+class DailyWork(private val context: Context) : DailyRefresh {
+    override fun keep(on: Boolean) {
+        val work = WorkManager.getInstance(context)
+        if (on) work.enqueueUniquePeriodicWork(DAILY_WORK, ExistingPeriodicWorkPolicy.KEEP, daily()) else work.cancelUniqueWork(DAILY_WORK)
+    }
+
+    private fun daily(): PeriodicWorkRequest = PeriodicWorkRequestBuilder<ReminderWorker>(1.days.toJavaDuration())
+        // The app has just asked; the first run in the background is a day from now.
+        .setInitialDelay(1.days.toJavaDuration())
+        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+        .build()
+}
+
+/** The reminder an alarm carries, as [AlarmsOnDevice] set it, and as 0.3 did. */
+internal fun Intent.toReminder(): Reminder {
+    require(hasExtra(EXTRA_STARTS_AT)) { "A reminder alarm carries its start time" }
+    val startsAt = Instant.fromEpochMilliseconds(getLongExtra(EXTRA_STARTS_AT, 0))
+    return Reminder(
+        contentUid = requireNotNull(data?.schemeSpecificPart) { "A reminder alarm carries its broadcast in its data" },
+        at = startsAt.minus(LEAD),
+        startsAt = startsAt,
+        title = requireNotNull(getStringExtra(EXTRA_TITLE)) { "A reminder alarm carries its title" },
+        sport = getStringExtra(EXTRA_SPORT),
+        sourceUids = getStringArrayExtra(EXTRA_SOURCES).orEmpty().toList(),
+    )
+}
+
+private fun reminderUri(contentUid: String): Uri = Uri.fromParts("sideline-reminder", contentUid, null)

@@ -1,0 +1,393 @@
+[
+ {
+  "rank": 24.088402635582,
+  "updatedAt": "2026-12-05T02:57:36.893Z",
+  "createdAt": "2026-12-04T06:46:39.834Z",
+  "hash": null,
+  "contentUid": "utennessee:allaccess-Archive-25760",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Tennessee at Virginia Tech",
+  "description": null,
+  "canonicalUrl": "https://utsports.com/watch/?Archive=25760",
+  "publishDate": "2026-12-04T06:32:39.167Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "utennessee:30105",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/QgBmatbX.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/QgBmatbX.m3u8"
+  },
+  "image": {
+   "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNetwork.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Tennessee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.088402635582,
+    "updatedAt": "2026-12-04T06:46:39.859Z",
+    "createdAt": "2026-12-04T06:46:39.859Z",
+    "hash": null,
+    "id": "295b1f38-845b-43b8-888b-b8527b3d378c",
+    "contentUid": "utennessee:allaccess-Archive-25760",
+    "parentContentUid": null,
+    "gameUid": "utennessee:30105",
+    "sourceUid": "oas-1320",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-04T06:32:39.167Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T03:25:00.201Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T03:12:05.167Z",
+    "createdAt": "2021-05-26T16:37:30.125Z",
+    "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+    "sourceUid": "oas-1320",
+    "name": "University of Tennessee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utennessee",
+    "globalSchoolId": 179,
+    "mogoLiverampDivisionId": 770,
+    "homePage": "https://utsports.com",
+    "mmr": "img",
+    "adSiteCode": "TENN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#ff8200",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#373a36",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T03:12:22.349Z",
+   "createdAt": "2026-06-05T17:17:11.883Z",
+   "hash": null,
+   "gameUid": "utennessee:30105",
+   "sourceUid": "oas-1320",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.utsports.com/showcase?Live=5689",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.utsports.com/opponenthistory.aspx?sport=15&opp=84"
+    },
+    "pregame": {
+     "url": "https://admin.utsports.com/news/2026/12/2/womens-basketball-wbb-preview-rv-rv-lady-vols-at-virginia-tech",
+     "text": "WBB Preview: SEC/ACC Challenge: RV/RV Lady Vols at RV/RV Va. Tech",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/11/30/HC_VT.jpeg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://utsports.com/boxscore.aspx?id=30105",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.utsports.com/news/2026/12/4/womens-basketball-lady-vols-drop-heartbreaker-at-virginia-tech-75-74",
+     "text": "Lady Vols Drop Heartbreaker At Virginia Tech, 75-74",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/12/3/KL1_1822.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-03T00:00:00.000Z",
+    "startDateTime": "2026-12-04T02:00:00.000Z"
+   },
+   "location": {
+    "name": "Blacksburg, VA",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN2",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 36,
+    "name": "Virginia Tech",
+    "logo": "https://utsports.com/services/logo_handler.ashx?image_path=/images/logos/Virginia-Tech.png&thumb_prefix=rp_sched",
+    "location": "Blacksburg, VA",
+    "mascot": "Hokies"
+   },
+   "school": {
+    "globalId": 179,
+    "name": "University of Tennessee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "74",
+    "opponentScore": "75",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "SEC/ACC Women's Basketball Challenge"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 22.0450384615006,
+  "updatedAt": "2026-12-05T02:57:37.091Z",
+  "createdAt": "2026-12-02T06:33:36.098Z",
+  "hash": null,
+  "contentUid": "utennessee:allaccess-Archive-25747",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Tennessee vs Florida State + Mike Keith Show",
+  "description": null,
+  "canonicalUrl": "https://utsports.com/watch/?Archive=25747",
+  "publishDate": "2026-12-02T05:32:44.907Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "utennessee:30171",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/sQ0bp2yh.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/sQ0bp2yh.m3u8"
+  },
+  "image": {
+   "url": "https://dudh74xyv196a.cloudfront.net/images/2026/8/31/Varsity_VolNetwork.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Tennessee"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 22.0450384615006,
+    "updatedAt": "2026-12-02T06:33:36.138Z",
+    "createdAt": "2026-12-02T06:33:36.138Z",
+    "hash": null,
+    "id": "384bd7a4-62c3-4a57-8873-37e9ab491859",
+    "contentUid": "utennessee:allaccess-Archive-25747",
+    "parentContentUid": null,
+    "gameUid": "utennessee:30171",
+    "sourceUid": "oas-1320",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-02T05:32:44.907Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-05T03:25:00.194Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-05T03:12:05.167Z",
+    "createdAt": "2021-05-26T16:37:30.125Z",
+    "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+    "sourceUid": "oas-1320",
+    "name": "University of Tennessee",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utennessee",
+    "globalSchoolId": 179,
+    "mogoLiverampDivisionId": 770,
+    "homePage": "https://utsports.com",
+    "mmr": "img",
+    "adSiteCode": "TENN",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#ff8200",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#373a36",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-05T03:12:13.373Z",
+   "createdAt": "2026-07-22T14:02:13.215Z",
+   "hash": null,
+   "gameUid": "utennessee:30171",
+   "sourceUid": "oas-1320",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.utsports.com/showcase?Live=5660",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.utsports.com/opponenthistory.aspx?sport=4&opp=20"
+    },
+    "pregame": {
+     "url": "https://admin.utsports.com/news/2026/11/30/mens-basketball-hoops-central-11-12-tennessee-vs-florida-state",
+     "text": "HOOPS CENTRAL: #11/12 Tennessee vs. Florida State",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/11/30/20261012_MB_Photo_Day_AF_399.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ticketmaster.com/tennessee-volunteers-mens-basketball-vs-florida-knoxville-tennessee-12-01-2026/event/1B00650E84297103?CAMEFROM=CFC_TBO_UTKMBB_WEB_UTSPORTS_B26-SCHEDULE-FSU"
+    },
+    "boxscore": {
+     "url": "https://utsports.com/boxscore.aspx?id=30171",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.utsports.com/news/2026/12/1/mens-basketball-11-12-vols-handle-florida-state-87-75-in-sec-acc-challenge",
+     "text": "#11/12 Vols Handle Florida State, 87-75, in SEC/ACC Challenge",
+     "image": {
+      "url": "https://admin.utsports.com/images/2026/12/1/UT5_3630.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://statb.us/b/683676",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-01T00:00:00.000Z",
+    "startDateTime": "2026-12-02T00:00:00.000Z"
+   },
+   "location": {
+    "name": "Knoxville, TN",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Food City Center"
+   },
+   "tv": {
+    "name": "ESPN2",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 29,
+    "name": "Florida State",
+    "logo": "https://utsports.com/services/logo_handler.ashx?image_path=/images/logos/Florida-State.png&thumb_prefix=rp_sched",
+    "location": "Tallahassee, FL",
+    "mascot": "Seminoles"
+   },
+   "school": {
+    "globalId": 179,
+    "name": "University of Tennessee",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "87",
+    "opponentScore": "75",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": "SEC/ACC Challenge"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

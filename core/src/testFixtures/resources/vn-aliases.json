@@ -1,0 +1,1750 @@
+[
+ {
+  "rank": 18.8614195519469,
+  "updatedAt": "2026-12-13T02:00:30.063Z",
+  "createdAt": "2026-12-06T23:47:38.340Z",
+  "hash": null,
+  "contentUid": "davidson:allaccess-Archive-2460",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Davidson @ College of Charleston",
+  "description": null,
+  "canonicalUrl": "https://davidsonwildcats.com/watch/?Archive=2460",
+  "publishDate": "2026-12-06T23:32:25.697Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "davidson:11465",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/rFrJq0yD.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/rFrJq0yD.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Davidson College"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.8614195519469,
+    "updatedAt": "2026-12-06T23:47:38.357Z",
+    "createdAt": "2026-12-06T23:47:38.357Z",
+    "hash": null,
+    "id": "29487d2a-2e71-4344-b3b7-7765fc1869f8",
+    "contentUid": "davidson:allaccess-Archive-2460",
+    "parentContentUid": null,
+    "gameUid": "davidson:11465",
+    "sourceUid": "oas-92",
+    "conferenceShortname": "atlantic_1",
+    "sportConferenceShortname": "atlantic_1",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T23:32:25.697Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T02:05:00.135Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T02:00:03.316Z",
+    "createdAt": "2021-05-26T16:14:42.471Z",
+    "hash": "9cc35403086692153bdc8420ea1fdd36db6ba749",
+    "sourceUid": "oas-92",
+    "name": "Davidson College",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "davidson",
+    "globalSchoolId": 194,
+    "mogoLiverampDivisionId": 223,
+    "homePage": "https://davidsonwildcats.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "DAV",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/DC-Wildcat-CMYK-Full-Color-Outline.png"
+    },
+    "colors": {
+     "primaryBackground": "#cf102d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:53:49.512Z",
+   "createdAt": "2026-09-23T15:56:44.756Z",
+   "hash": null,
+   "gameUid": "davidson:11465",
+   "sourceUid": "oas-92",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-92/content/davidson:allaccess-Live-1552",
+     "text": null
+    },
+    "video": {
+     "url": "https://go.flocollege.com/teams/caa-cofc?utm_medium=partner&utm_source=multiple&utm_content=school-landing-page&utm_term=charleston",
+     "text": "WATCH"
+    },
+    "history": {
+     "url": "https://admin.davidsonwildcats.com/opponenthistory.aspx?sport=4&opp=25"
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://davidsonwildcats.com/boxscore.aspx?id=11465",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.davidsonwildcats.com/news/2026/12/6/mens-basketball-cats-roll-past-college-of-charleston-98-79-on-the-road",
+     "text": "'Cats Roll Past College of Charleston 98-79 On The Road",
+     "image": {
+      "url": "https://admin.davidsonwildcats.com/images/2026/12/6/DSC01951-2.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statbroadcast.php?gid=chac",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-06T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Charleston, SC",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.davidsonwildcats.com/images/2026/10/29/flocollege.png"
+   },
+   "opponent": {
+    "globalId": 192,
+    "name": "College of Charleston",
+    "logo": "https://davidsonwildcats.com/services/logo_handler.ashx?image_path=/images/logos/Charleston.png&thumb_prefix=rp_sched",
+    "location": "Charleston, SC",
+    "mascot": "Cougars"
+   },
+   "school": {
+    "globalId": 194,
+    "name": "Davidson College",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/DC-Wildcat-CMYK-Full-Color-Outline.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "98",
+    "opponentScore": "79",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7995629312616,
+  "updatedAt": "2026-12-12T16:21:58.359Z",
+  "createdAt": "2026-10-21T19:23:15.780Z",
+  "hash": null,
+  "contentUid": "davidson:allaccess-Live-1554",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Davidson vs. USC Upstate",
+  "description": null,
+  "canonicalUrl": "https://davidsonwildcats.com/watch/?Live=1554",
+  "publishDate": "2026-12-12T20:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T01:30:00.000Z",
+  "gameUid": "davidson:11467",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF1801-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Davidson College"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7995629312616,
+    "updatedAt": "2026-10-21T19:23:15.797Z",
+    "createdAt": "2026-10-21T19:23:15.797Z",
+    "hash": null,
+    "id": "a96a3f89-b26f-459b-b367-f119f2faa4d5",
+    "contentUid": "davidson:allaccess-Live-1554",
+    "parentContentUid": null,
+    "gameUid": "davidson:11467",
+    "sourceUid": "oas-92",
+    "conferenceShortname": "atlantic_1",
+    "sportConferenceShortname": "atlantic_1",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T20:30:00.000Z",
+    "expireDate": "2026-12-13T01:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T16:30:00.282Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T16:21:57.665Z",
+    "createdAt": "2021-05-26T16:14:42.471Z",
+    "hash": "9cc35403086692153bdc8420ea1fdd36db6ba749",
+    "sourceUid": "oas-92",
+    "name": "Davidson College",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "davidson",
+    "globalSchoolId": 194,
+    "mogoLiverampDivisionId": 223,
+    "homePage": "https://davidsonwildcats.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "DAV",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/DC-Wildcat-CMYK-Full-Color-Outline.png"
+    },
+    "colors": {
+     "primaryBackground": "#cf102d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T16:05:38.262Z",
+   "createdAt": "2026-09-23T15:56:44.957Z",
+   "hash": null,
+   "gameUid": "davidson:11467",
+   "sourceUid": "oas-92",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-92/content/davidson:allaccess-Live-1554",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/ef81365e-2972-40e9-bec9-b4c229123a71",
+     "text": "WATCH"
+    },
+    "history": {
+     "url": "https://admin.davidsonwildcats.com/opponenthistory.aspx?sport=4&opp=110"
+    },
+    "pregame": {
+     "url": "https://admin.davidsonwildcats.com/news/2026/12/11/mens-basketball-davidson-hosts-usc-upstate-on-saturday-afternoon",
+     "text": "Davidson Hosts USC Upstate On Saturday Afternoon",
+     "image": {
+      "url": "https://admin.davidsonwildcats.com/images/2026/12/10/mbbvcampbell_55.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://davidsonwildcats.com/sidearmstats/mbball/summary",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-12T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Davidson, N.C.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "John M. Belk Arena"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.davidsonwildcats.com/images/2018/8/20/ESPN_Primary_71.png"
+   },
+   "opponent": {
+    "globalId": 538,
+    "name": "USC Upstate",
+    "logo": "https://davidsonwildcats.com/services/logo_handler.ashx?image_path=/images/logos/USC_Upstate_logo.png&thumb_prefix=rp_sched",
+    "location": "Spartanburg, SC",
+    "mascot": "Spartans"
+   },
+   "school": {
+    "globalId": 194,
+    "name": "Davidson College",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/DC-Wildcat-CMYK-Full-Color-Outline.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.8828242645949,
+  "updatedAt": "2026-12-12T16:12:21.624Z",
+  "createdAt": "2026-10-28T17:22:48.641Z",
+  "hash": null,
+  "contentUid": "olemiss:allaccess-Live-1394",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Ole Miss vs. ULM",
+  "description": null,
+  "canonicalUrl": "https://olemisssports.com/watch/?Live=1394",
+  "publishDate": "2026-12-12T18:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T23:30:00.000Z",
+  "gameUid": "olemiss:16587",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM4101-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Mississippi"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8828242645949,
+    "updatedAt": "2026-10-28T17:22:48.648Z",
+    "createdAt": "2026-10-28T17:22:48.648Z",
+    "hash": null,
+    "id": "0604ca6d-afe6-441a-813c-f48d02576a22",
+    "contentUid": "olemiss:allaccess-Live-1394",
+    "parentContentUid": null,
+    "gameUid": "olemiss:16587",
+    "sourceUid": "oas-1518",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T18:30:00.000Z",
+    "expireDate": "2026-12-12T23:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T16:30:00.282Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T16:19:28.563Z",
+    "createdAt": "2021-05-26T16:09:24.349Z",
+    "hash": "521a7ac85359cf6a46502d2898761019243a1f5d",
+    "sourceUid": "oas-1518",
+    "name": "University of Mississippi",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "olemiss",
+    "globalSchoolId": 176,
+    "mogoLiverampDivisionId": 733,
+    "homePage": "https://olemisssports.com",
+    "mmr": "img",
+    "adSiteCode": "OLEM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/olemiss_200x200_02.png"
+    },
+    "colors": {
+     "primaryBackground": "#CE1126",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T16:19:42.494Z",
+   "createdAt": "2026-09-22T15:26:39.916Z",
+   "hash": null,
+   "gameUid": "olemiss:16587",
+   "sourceUid": "oas-1518",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.olemisssports.com/showcase?Live=1394",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.olemisssports.com/news/2026/12/9/mens-basketball-to-face-ulm-in-southaven",
+     "text": "Men's Basketball to Face ULM in Southaven",
+     "image": {
+      "url": "https://admin.olemisssports.com/images/2026/12/9/20261207_MBB_William_Mary_MG_1672.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/olemiss/mbball/23390/",
+     "text": "Digital Game Program"
+    },
+    "tickets": {
+     "url": "https://www.ticketmaster.com/ole-miss-rebels-mens-basketball-tickets/artist/1265437?landing=c&awtrc=true&c=SEM_TMNCAA_ggl_24460607684_203114027458_ole%20miss%20mens%20basketball%20tickets&GCID=0&gclsrc=aw.ds&gad_source=1&gad_campaignid=24460607684&gbraid=0AAAAAD_KsMIUoF8xnGgNuIqNSJfsgKIOF&gclid=CjwKCAiAleTYBhA6EiwA9YSDKdMangsUpV4NCdkZx3wWytYGnaVOMXhx3I7jOgZ06pkBr4eUphUhXhoCmi0QAvD_BwE"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statmonitr.php?gid=ole",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Southaven, MS",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": ""
+   },
+   "tv": {
+    "name": "SECN+",
+    "imageUrl": "https://admin.olemisssports.com/images/2024/8/15/SEC_Network_Plus_NEW.png"
+   },
+   "opponent": {
+    "globalId": 270,
+    "name": "ULM",
+    "logo": "https://olemisssports.com/services/logo_handler.ashx?image_path=/images/logos/ULM_200x200.png&thumb_prefix=rp_sched",
+    "location": "Monroe, LA",
+    "mascot": "Warhawks"
+   },
+   "school": {
+    "globalId": 176,
+    "name": "University of Mississippi",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/olemiss_200x200_02.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9066243202199,
+  "updatedAt": "2026-12-13T01:46:04.371Z",
+  "createdAt": "2026-12-09T17:35:54.640Z",
+  "hash": null,
+  "contentUid": "luc:allaccess-Live-279",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "MBB vs. IU Indy",
+  "description": null,
+  "canonicalUrl": "https://loyolaramblers.com/watch/?Live=279",
+  "publishDate": "2026-12-13T00:40:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T05:00:00.000Z",
+  "gameUid": "luc:7328",
+  "notificationSentAt": "2026-12-13T00:38:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF7301-MP3"
+  },
+  "image": {
+   "url": "https://d2h9rpscrkfck0.cloudfront.net/images/2026/12/9/LUCMBB-12-4-89__1_.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Loyola University Chicago"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9135688982176,
+    "updatedAt": "2026-12-09T17:35:54.663Z",
+    "createdAt": "2026-12-09T17:35:54.663Z",
+    "hash": null,
+    "id": "a4df6170-ca4d-4166-b8ee-6e013768ad51",
+    "contentUid": "luc:allaccess-Live-279",
+    "parentContentUid": null,
+    "gameUid": "luc:7328",
+    "sourceUid": "oas-1340",
+    "conferenceShortname": "missouri_v",
+    "sportConferenceShortname": "atlantic_1",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-13T00:40:00.000Z",
+    "expireDate": "2026-12-13T05:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T02:05:00.135Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:46:03.528Z",
+    "createdAt": "2021-05-26T16:08:28.608Z",
+    "hash": "2a354087cc3654d814b24b99a3fa071bb438d7f9",
+    "sourceUid": "oas-1340",
+    "name": "Loyola University Chicago",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "luc",
+    "globalSchoolId": 147,
+    "mogoLiverampDivisionId": 238,
+    "homePage": "https://loyolaramblers.com",
+    "mmr": "learfield",
+    "adSiteCode": "LOYOCH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/missouri_v/Loyola_Chicago_Logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#fdb913",
+     "primaryText": "#712d3d",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:30:27.693Z",
+   "createdAt": "2026-09-24T18:23:42.522Z",
+   "hash": null,
+   "gameUid": "luc:7328",
+   "sourceUid": "oas-1340",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "http://loyolaramblers.com/showcase?Live=279",
+     "text": "Radio: RSN powered by Go.AI"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/dc7913f8-3595-4f13-974e-27000f4b4595",
+     "text": null
+    },
+    "history": {
+     "url": "http://loyolaramblers.com/opponenthistory.aspx?sport=3&opp=59"
+    },
+    "pregame": {
+     "url": "http://loyolaramblers.com/news/2026/12/11/mens-basketball-ramblers-gear-up-for-jaguars.aspx",
+     "text": "Ramblers Gear Up for Jaguars",
+     "image": {
+      "url": "https://loyolaramblers.com/images/2026/12/11/LUCMBB-12-4-23.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.ramblertickets.com/p/mbb"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=681702#google_vignette",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-13T01:00:00.000Z"
+   },
+   "location": {
+    "name": "Chicago, Ill.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Gentile Arena"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "http://loyolaramblers.com/images/2024/12/2/Marquee.png"
+   },
+   "opponent": {
+    "globalId": 227,
+    "name": "IU Indy",
+    "logo": "https://loyolaramblers.com/services/logo_handler.ashx?image_path=/images/logos/iupui_logo_calendar.png&thumb_prefix=rp_sched",
+    "location": "Indianapolis, IN",
+    "mascot": "Jaguars"
+   },
+   "school": {
+    "globalId": 147,
+    "name": "Loyola University Chicago",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/missouri_v/Loyola_Chicago_Logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 21.1558672109994,
+  "updatedAt": "2026-12-13T01:54:19.414Z",
+  "createdAt": "2026-12-09T06:53:06.314Z",
+  "hash": null,
+  "contentUid": "kstate:allaccess-Archive-24973",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "K State vs. IU Indy",
+  "description": null,
+  "canonicalUrl": "https://kstatesports.com/watch/?Archive=24973",
+  "publishDate": "2026-12-09T06:33:34.843Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "kstate:19325",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/X5ETLADV.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/X5ETLADV.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Kansas State University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 21.1558672109994,
+    "updatedAt": "2026-12-09T06:53:06.332Z",
+    "createdAt": "2026-12-09T06:53:06.332Z",
+    "hash": null,
+    "id": "12803f5a-8840-4eb4-812f-7367403746f2",
+    "contentUid": "kstate:allaccess-Archive-24973",
+    "parentContentUid": null,
+    "gameUid": "kstate:19325",
+    "sourceUid": "oas-1358",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-09T06:33:34.843Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T02:05:00.135Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T02:00:35.662Z",
+    "createdAt": "2021-05-26T17:25:10.040Z",
+    "hash": "d9078dfed122e897781b448565a1a2e12c0a3d2b",
+    "sourceUid": "oas-1358",
+    "name": "Kansas State University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "kstate",
+    "globalSchoolId": 82,
+    "mogoLiverampDivisionId": 180,
+    "homePage": "https://kstatesports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "KSU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/Kansas_State.png"
+    },
+    "colors": {
+     "primaryBackground": "#320B57",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T02:00:57.059Z",
+   "createdAt": "2026-07-20T16:37:21.625Z",
+   "hash": null,
+   "gameUid": "kstate:19325",
+   "sourceUid": "oas-1358",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1358/content/kstate:allaccess-Live-6276",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.kstatesports.com/opponenthistory.aspx?sport=4&opp=1289"
+    },
+    "pregame": {
+     "url": "https://admin.kstatesports.com/news/2026/12/7/mens-basketball-k-state-hosts-iu-indy-tuesday-night",
+     "text": "K-State Hosts IU-Indy Tuesday Night",
+     "image": {
+      "url": "https://admin.kstatesports.com/images/2026/12/7/Wheeler_Action.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://kstatesports.com/mbbprogram",
+     "text": "Game Program",
+     "image": {
+      "url": "https://www.kstatesports.com/images/logos/site/site.png"
+     }
+    },
+    "tickets": {
+     "url": "https://kstatesports.evenue.net/event/MB26/M07?RSRC=External&RDAT=MB26-SchedulePage-M07"
+    },
+    "boxscore": {
+     "url": "https://kstatesports.com/boxscore.aspx?id=19325",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.kstatesports.com/news/2026/12/9/mens-basketball-k-state-snaps-losing-streak-with-81-66-win-over-iu-indy",
+     "text": "K-State Snaps Losing Streak with 81-66 win over IU-Indy",
+     "image": {
+      "url": "https://admin.kstatesports.com/images/2026/12/9/Vice_Dunk.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": null
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-08T00:00:00.000Z",
+    "startDateTime": "2026-12-09T02:00:00.000Z"
+   },
+   "location": {
+    "name": "Manhattan, Kan.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Bramlage Coliseum"
+   },
+   "tv": {
+    "name": "ESPN+",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 227,
+    "name": "IU Indy",
+    "logo": "https://kstatesports.com/services/logo_handler.ashx?image_path=/images/logos/iupui_logo_calendar.png&thumb_prefix=rp_sched",
+    "location": "Indianapolis, IN",
+    "mascot": "Jaguars"
+   },
+   "school": {
+    "globalId": 82,
+    "name": "Kansas State University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/Kansas_State.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "81",
+    "opponentScore": "66",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7954172091088,
+  "updatedAt": "2026-12-13T02:00:08.608Z",
+  "createdAt": "2026-10-23T20:12:27.613Z",
+  "hash": null,
+  "contentUid": "utexas:allaccess-Live-935",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Texas vs. Miami (Fla.)",
+  "description": null,
+  "canonicalUrl": "https://texaslonghorns.com/watch/?Live=935",
+  "publishDate": "2026-12-12T22:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-13T03:00:00.000Z",
+  "gameUid": "utexas:22749",
+  "notificationSentAt": "2026-12-12T21:58:00.000Z",
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM0201-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Texas"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8023617871065,
+    "updatedAt": "2026-10-23T20:12:27.622Z",
+    "createdAt": "2026-10-23T20:12:27.622Z",
+    "hash": null,
+    "id": "62dfa4f0-64fd-428c-9490-fb76a6da98c0",
+    "contentUid": "utexas:allaccess-Live-935",
+    "parentContentUid": null,
+    "gameUid": "utexas:22749",
+    "sourceUid": "oas-824",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-12T22:00:00.000Z",
+    "expireDate": "2026-12-13T03:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T02:05:00.135Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T02:00:03.316Z",
+    "createdAt": "2021-05-26T16:23:26.416Z",
+    "hash": "8956a0332280329f496782a54c4c45827319c2dc",
+    "sourceUid": "oas-824",
+    "name": "University of Texas",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "utexas",
+    "globalSchoolId": 87,
+    "mogoLiverampDivisionId": 771,
+    "homePage": "https://texaslonghorns.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "TEX",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/texas_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#b54d00",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#584e47",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:40:20.993Z",
+   "createdAt": "2026-07-22T15:55:50.158Z",
+   "hash": null,
+   "gameUid": "utexas:22749",
+   "sourceUid": "oas-824",
+   "sportGlobalShortname": "mbball",
+   "status": "A",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://texaslonghorns.com/sports/2014/11/19/GEN_1119144623",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/c8204676-9668-4613-a87d-bb407de27b62",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.texaslonghorns.com/news/2026/12/10/no-3-3-mens-basketball-preview-vs-no-16-15-miami-texas-childrens-hoopfest",
+     "text": "Preview",
+     "image": {
+      "url": "https://admin.texaslonghorns.com/images/2026/7/16/Toyota_Center_overhead_of_court__courtesy_Kenneth_Richmond_-_Getty_Images_.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://www.axs.com/events/1559321/houston-hoopfest-1212-tickets"
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/statmonitr/?id=695718",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T22:30:00.000Z"
+   },
+   "location": {
+    "name": "Houston, Texas",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": "Toyota Center"
+   },
+   "tv": {
+    "name": "ESPN",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 32,
+    "name": "Miami (Fla.)",
+    "logo": "https://texaslonghorns.com/services/logo_handler.ashx?image_path=/images/logos/Miami.png&thumb_prefix=rp_sched",
+    "location": "Coral Gables, FL",
+    "mascot": "Hurricanes"
+   },
+   "school": {
+    "globalId": 87,
+    "name": "University of Texas",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/texas_200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": "Texas Children's Hoopfest"
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 18.7520521423917,
+  "updatedAt": "2026-12-13T01:44:57.605Z",
+  "createdAt": "2026-12-06T21:27:39.099Z",
+  "hash": null,
+  "contentUid": "dartmouth:allaccess-Archive-8396",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "12/6/26 vs Maine Maritime",
+  "description": null,
+  "canonicalUrl": "https://dartmouthsports.com/watch/?Archive=8396",
+  "publishDate": "2026-12-06T20:55:04.510Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "dartmouth:31750",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/Zo9wBEbw.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/Zo9wBEbw.m3u8"
+  },
+  "image": {
+   "url": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/dartmouthsports.com/images/2026/12/6/Zo9wBEbw.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Dartmouth College"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 18.7520521423917,
+    "updatedAt": "2026-12-06T21:27:39.114Z",
+    "createdAt": "2026-12-06T21:27:39.114Z",
+    "hash": null,
+    "id": "6df6b81f-87b8-46b3-a2c8-01a8164ee30b",
+    "contentUid": "dartmouth:allaccess-Archive-8396",
+    "parentContentUid": null,
+    "gameUid": "dartmouth:31750",
+    "sourceUid": "oas-1474",
+    "conferenceShortname": "ivy_league",
+    "sportConferenceShortname": "ivy_league",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-06T20:55:04.510Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T02:05:00.135Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T01:55:17.880Z",
+    "createdAt": "2021-05-26T18:23:33.437Z",
+    "hash": "b871395af759518c4452a88e4791dd44a315ca6f",
+    "sourceUid": "oas-1474",
+    "name": "Dartmouth College",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "dartmouth",
+    "globalSchoolId": 164,
+    "mogoLiverampDivisionId": 219,
+    "homePage": "https://dartmouthsports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "DART",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/ivy_league/Dartmouth 200x200 (1).png"
+    },
+    "colors": {
+     "primaryBackground": "#00693E",
+     "primaryText": "#FFFFFF",
+     "safeTextWhite": "#00693E",
+     "safeTextBlack": "#FFFFFF"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T01:56:00.966Z",
+   "createdAt": "2026-08-19T13:57:16.526Z",
+   "hash": null,
+   "gameUid": "dartmouth:31750",
+   "sourceUid": "oas-1474",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.dartmouthsports.com/showcase?Live=1443",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/6d4d3f6b-1e66-4e0a-ad82-aa0a26b0265e",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.dartmouthsports.com/opponenthistory.aspx?sport=6&opp=299"
+    },
+    "pregame": {
+     "url": "https://admin.dartmouthsports.com/news/2026/12/4/maine-maritime-up-next-for-mens-basketball",
+     "text": "Maine Maritime up Next for Men's Basketball",
+     "image": {
+      "url": "https://admin.dartmouthsports.com/images/2026/12/3/Ben_Brown.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": {
+     "url": "https://digitalprograms.learfield.com/dartmouth/mbball/23424/",
+     "text": "Game Program"
+    },
+    "tickets": {
+     "url": "https://dartmouthsports.evenue.net/event/BK26/BKMDD"
+    },
+    "boxscore": {
+     "url": "https://dartmouthsports.com/boxscore.aspx?id=31750",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.dartmouthsports.com/news/2026/12/6/mens-basketball-mens-basketball-rolls-past-maine-maritime-98-61",
+     "text": "Men\u2019s Basketball Rolls Past Maine Maritime, 98-61",
+     "image": {
+      "url": "https://admin.dartmouthsports.com/images/2026/12/6/Jake_Pollack.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://lively-grass-055f5711e.7.azurestaticapps.net/watch/936",
+      "text": "International Stream"
+     },
+     {
+      "url": "https://admin.dartmouthsports.com/documents/2026/12/3/2026-27_MBB_Notes_vs_Maine_Maritime.pdf",
+      "text": "Game Notes"
+     }
+    ],
+    "livestats": {
+     "url": "https://dartmouthsports.com/sidearmstats/mbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-06T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Hanover, N.H.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Leede Arena"
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 1208,
+    "name": "Maine Maritime Academy",
+    "logo": "https://dartmouthsports.com/services/logo_handler.ashx?image_path=/images/logos/nav_main.png&thumb_prefix=rp_sched",
+    "location": "Castine, ME",
+    "mascot": "Mariners"
+   },
+   "school": {
+    "globalId": 164,
+    "name": "Dartmouth College",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/ivy_league/Dartmouth 200x200 (1).png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "98",
+    "opponentScore": "61",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.9140472645949,
+  "updatedAt": "2026-12-12T16:12:21.540Z",
+  "createdAt": "2026-10-28T17:22:48.616Z",
+  "hash": null,
+  "contentUid": "olemiss:allaccess-Live-1426",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Ole Miss vs. SC State",
+  "description": null,
+  "canonicalUrl": "https://olemisssports.com/watch/?Live=1426",
+  "publishDate": "2026-12-12T17:45:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-12T22:45:00.000Z",
+  "gameUid": "olemiss:16574",
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM4102-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Mississippi"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.9140472645949,
+    "updatedAt": "2026-10-28T17:22:48.624Z",
+    "createdAt": "2026-10-28T17:22:48.624Z",
+    "hash": null,
+    "id": "0b5b626e-384a-4e56-805d-6ecc218a4ce0",
+    "contentUid": "olemiss:allaccess-Live-1426",
+    "parentContentUid": null,
+    "gameUid": "olemiss:16574",
+    "sourceUid": "oas-1518",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-12T17:45:00.000Z",
+    "expireDate": "2026-12-12T22:45:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-12T16:30:00.299Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-12T16:19:28.563Z",
+    "createdAt": "2021-05-26T16:09:24.349Z",
+    "hash": "521a7ac85359cf6a46502d2898761019243a1f5d",
+    "sourceUid": "oas-1518",
+    "name": "University of Mississippi",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "olemiss",
+    "globalSchoolId": 176,
+    "mogoLiverampDivisionId": 733,
+    "homePage": "https://olemisssports.com",
+    "mmr": "img",
+    "adSiteCode": "OLEM",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/olemiss_200x200_02.png"
+    },
+    "colors": {
+     "primaryBackground": "#CE1126",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-12T16:20:03.068Z",
+   "createdAt": "2026-09-24T15:08:59.791Z",
+   "hash": null,
+   "gameUid": "olemiss:16574",
+   "sourceUid": "oas-1518",
+   "sportGlobalShortname": "wbball",
+   "status": "A",
+   "promotionName": "Wear Your Best Christmas Sweater ",
+   "links": {
+    "audio": {
+     "url": "https://admin.olemisssports.com/showcase?Live=1426",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/7e2839b3-e742-422b-bf5f-a4681ccd89b3",
+     "text": null
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.olemisssports.com/news/2026/12/11/womens-basketball-set-to-close-out-five-game-homestand-against-south-carolina-state",
+     "text": "Women's Basketball Set to Close Out Five-Game Homestand Against South Carolina State",
+     "image": {
+      "url": "https://admin.olemisssports.com/images/2026/12/11/Desrae_Kyles_vs_Memphis.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=687365",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-12T00:00:00.000Z",
+    "startDateTime": "2026-12-12T18:00:00.000Z"
+   },
+   "location": {
+    "name": "Oxford, Miss.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.olemisssports.com/images/2024/8/15/SEC_Network_Plus_NEW.png"
+   },
+   "opponent": {
+    "globalId": 243,
+    "name": "SC State",
+    "logo": "https://olemisssports.com/services/logo_handler.ashx?image_path=/images/logos/s5.png&thumb_prefix=rp_sched",
+    "location": "Orangeburg, SC",
+    "mascot": "Bulldogs"
+   },
+   "school": {
+    "globalId": 176,
+    "name": "University of Mississippi",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/olemiss_200x200_02.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 21.2169398859431,
+  "updatedAt": "2026-12-13T01:39:14.868Z",
+  "createdAt": "2026-12-09T08:12:51.033Z",
+  "hash": null,
+  "contentUid": "usc:allaccess-Archive-9864",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "USC Women's Basketball vs. Grambling State (Radio)",
+  "description": null,
+  "canonicalUrl": "https://usctrojans.com/watch/?Archive=9864",
+  "publishDate": "2026-12-09T08:01:26.967Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "usc:35627",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/gpDOwLuq.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/gpDOwLuq.m3u8"
+  },
+  "image": {
+   "url": "https://admin.usctrojans.com/images/2026/9/23/CM-26-USC-WEB-Matchups-Grambling__1__CYtIN.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Southern California"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 21.2169398859431,
+    "updatedAt": "2026-12-09T08:12:51.042Z",
+    "createdAt": "2026-12-09T08:12:51.042Z",
+    "hash": null,
+    "id": "f61d69cd-6232-4008-8599-2c93224ce816",
+    "contentUid": "usc:allaccess-Archive-9864",
+    "parentContentUid": null,
+    "gameUid": "usc:35627",
+    "sourceUid": "oas-1322",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "pac-12",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-09T08:01:26.967Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-13T02:05:00.143Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-13T02:09:57.640Z",
+    "createdAt": "2026-08-21T14:05:07.796Z",
+    "hash": null,
+    "sourceUid": "oas-1322",
+    "name": "University of Southern California",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "usc",
+    "globalSchoolId": 97,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://usctrojans.com",
+    "mmr": "learfield",
+    "adSiteCode": "usc",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/usc-primary-200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#9d2235",
+     "primaryText": "#ffc72c",
+     "safeTextWhite": "#9d2235",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-13T02:10:14.569Z",
+   "createdAt": "2026-09-16T21:22:08.928Z",
+   "hash": null,
+   "gameUid": "usc:35627",
+   "sourceUid": "oas-1322",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "Saniyah Hall Trading Card Night",
+   "links": {
+    "audio": {
+     "url": "https://admin.usctrojans.com/showcase?Live=1561",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.foxsports.com/womens-college-basketball/grambling-state-lady-tigers-vs-usc-trojans-dec-08-2026-game-boxscore-390977",
+     "text": null
+    },
+    "history": {
+     "url": "https://admin.usctrojans.com/opponenthistory.aspx?sport=12&opp=90"
+    },
+    "pregame": {
+     "url": "https://admin.usctrojans.com/news/2026/12/7/womens-basketball-no-x-usc-womens-returns-to-galen-center-to-host-grambling-state",
+     "text": "No. 4 USC Women's Basketball Returns to Galen Center to Host Grambling State",
+     "image": {
+      "url": "https://admin.usctrojans.com/images/2026/12/6/Ryann_Bennet_Dribbling_ball.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://usctrojans.evenue.net/event/BW26/BW5"
+    },
+    "boxscore": {
+     "url": "https://usctrojans.com/boxscore.aspx?id=35627",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.usctrojans.com/news/2026/12/8/no-4-usc-womens-basketball-recap-story",
+     "text": "Saniyah Hall\u2019s Career Night Powers No. 4 USC Past Grambling State, 120-55",
+     "image": {
+      "url": "https://admin.usctrojans.com/images/2026/12/8/Saniyah_Hall_pointing.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://usctrojans.com/watch/?Archive=9863&type=Archive",
+      "text": "Highlights"
+     },
+     {
+      "url": "https://www.youtube.com/watch?v=28llZyieDes",
+      "text": "Press Conference"
+     }
+    ],
+    "livestats": {
+     "url": "https://usctrojans.com/sidearmstats/wbball/summary",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-08T00:00:00.000Z",
+    "startDateTime": "2026-12-09T03:00:00.000Z"
+   },
+   "location": {
+    "name": "Los Angeles, Calif.",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Galen Center"
+   },
+   "tv": {
+    "name": "B1G+",
+    "imageUrl": "https://admin.usctrojans.com/images/2024/8/15/big-ten-plus-1.png"
+   },
+   "opponent": {
+    "globalId": 248,
+    "name": "Grambling State",
+    "logo": "https://usctrojans.com/services/logo_handler.ashx?image_path=/images/logos/h6.png&thumb_prefix=rp_sched",
+    "location": "Grambling, LA",
+    "mascot": "Tigers"
+   },
+   "school": {
+    "globalId": 97,
+    "name": "University of Southern California",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/usc-primary-200x200.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "120",
+    "opponentScore": "55",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

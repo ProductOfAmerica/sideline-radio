@@ -1,0 +1,3 @@
+# Gitignored files Claude Code copies into each new worktree (https://code.claude.com/docs/en/worktrees).
+# The SDK path: without it Gradle, and so the pre-push hook, cannot run in the worktree.
+local.properties

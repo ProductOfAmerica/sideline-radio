@@ -1,0 +1,321 @@
+[
+ {
+  "rank": 24.4816806923958,
+  "updatedAt": "2026-12-06T02:51:53.662Z",
+  "createdAt": "2026-12-03T16:34:33.215Z",
+  "hash": null,
+  "contentUid": "ugeorgia:allaccess-Live-5176",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Bulldog Brunch 12/6",
+  "description": null,
+  "canonicalUrl": "https://georgiadogs.com/watch/?Live=5176",
+  "publishDate": "2026-12-06T15:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T17:00:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM5001-MP3"
+  },
+  "image": {
+   "url": "https://admin.georgiadogs.com/images/2026/9/2/26FB_BulldogsBrunch.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Georgia"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4816806923958,
+    "updatedAt": "2026-12-03T16:34:33.235Z",
+    "createdAt": "2026-12-03T16:34:33.235Z",
+    "hash": null,
+    "id": "d9a0b6f7-93a3-486b-9b20-f9765008104a",
+    "contentUid": "ugeorgia:allaccess-Live-5176",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-1321",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-06T15:00:00.000Z",
+    "expireDate": "2026-12-06T17:00:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:07:42.344Z",
+    "createdAt": "2021-05-26T17:16:13.510Z",
+    "hash": "d2fb70b114f33763e234f59c68d4058605ea81c2",
+    "sourceUid": "oas-1321",
+    "name": "University of Georgia",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "ugeorgia",
+    "globalSchoolId": 173,
+    "mogoLiverampDivisionId": 747,
+    "homePage": "https://georgiadogs.com",
+    "mmr": "img",
+    "adSiteCode": "GEO",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png"
+    },
+    "colors": {
+     "primaryBackground": "#CC0000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.4192346923958,
+  "updatedAt": "2026-12-06T02:48:58.161Z",
+  "createdAt": "2026-10-21T18:47:38.772Z",
+  "hash": null,
+  "contentUid": "unisouthcarolinastream:allaccess-Live-769",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "South Carolina vs. UT Martin",
+  "description": null,
+  "canonicalUrl": "https://unisouthcarolinastream.sidearmstreaming.com/watch/?Live=769",
+  "publishDate": "2026-12-06T16:30:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": "2026-12-06T21:30:00.000Z",
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": true,
+  "streamType": "audio",
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM1701-MP3"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of South Carolina"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.4192346923958,
+    "updatedAt": "2026-10-21T18:47:38.779Z",
+    "createdAt": "2026-10-21T18:47:38.779Z",
+    "hash": null,
+    "id": "109d1128-a0bf-4e15-920e-9725f7b0884f",
+    "contentUid": "unisouthcarolinastream:allaccess-Live-769",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-2245",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "av",
+    "publishDate": "2026-12-06T16:30:00.000Z",
+    "expireDate": "2026-12-06T21:30:00.000Z",
+    "streamType": "audio",
+    "isLive": true,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:08:48.380Z",
+    "createdAt": "2022-09-02T19:12:48.766Z",
+    "hash": null,
+    "sourceUid": "oas-2245",
+    "name": "University of South Carolina",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "unisouthcarolinastream",
+    "globalSchoolId": 178,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://unisouthcarolinastream.sidearmstreaming.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": null,
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png"
+    },
+    "colors": {
+     "primaryBackground": null,
+     "primaryText": null,
+     "safeTextWhite": null,
+     "safeTextBlack": null
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 15.46128376237,
+  "updatedAt": "2021-12-29T01:58:46.517Z",
+  "createdAt": "2021-08-21T02:33:36.133Z",
+  "hash": "f671d0a27712dbf5ed4dc84f51eb675c7ee8f07c",
+  "contentUid": "southcarolina:allaccess-Archive-12546",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "vs. Virginia (Belk Bowl)",
+  "description": null,
+  "canonicalUrl": "https://gamecocksonline.com/watch/?Archive=12546",
+  "publishDate": "2018-12-30T00:06:16.237Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "rtmp": "prism-3f41ead2-0c9f-4d16-a401-16e230e6bcac",
+   "HLSDVR": "https://hls-proxy.sidearmsports.com/prod/host/cbssidearmlive.akamaized.net/live-e/20181229/scar/m-footbl/3f41ead2-0c9f-4d16-a401-16e230e6bcac/master.m3u8?dvr=1",
+   "prismId": "3f41ead2-0c9f-4d16-a401-16e230e6bcac",
+   "MobileH264": "https://hls-proxy.sidearmsports.com/prod/host/cbssidearmlive.akamaized.net/live-e/20181229/scar/m-footbl/3f41ead2-0c9f-4d16-a401-16e230e6bcac/master.m3u8"
+  },
+  "image": {
+   "url": "https://gamecocksonline.com/images/2018/12/6/Unknown.jpeg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of South Carolina"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 15.46128376237,
+    "updatedAt": "2021-12-29T01:58:46.590Z",
+    "createdAt": "2021-08-21T02:33:36.288Z",
+    "hash": "707598312da54582db758b01b87d90081cbdafdf",
+    "id": "7e597958-f1de-4bc9-abdf-17eae0efb1b1",
+    "contentUid": "southcarolina:allaccess-Archive-12546",
+    "parentContentUid": null,
+    "gameUid": null,
+    "sourceUid": "oas-1513",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2018-12-30T00:06:16.237Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T21:00:00.238Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2022-02-21T00:13:07.386Z",
+    "createdAt": "2021-05-26T16:36:29.234Z",
+    "hash": "c646a846b8fa5d9b22154c12536749b7a2db9086",
+    "sourceUid": "oas-1513",
+    "name": "University of South Carolina",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "southcarolina",
+    "globalSchoolId": 178,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://gamecocksonline.com",
+    "mmr": "img",
+    "adSiteCode": "SCAR",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png"
+    },
+    "colors": {
+     "primaryBackground": "#73000A",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ }
+]

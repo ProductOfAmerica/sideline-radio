@@ -1,0 +1,142 @@
+{
+ "events": [
+  {
+   "uid": "s:40~l:41~e:401254034",
+   "date": "2020-12-05T21:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2305",
+        "location": "Kansas",
+        "shortDisplayName": "Kansas",
+        "abbreviation": "KU",
+        "displayName": "Kansas Jayhawks"
+       },
+       "score": "65"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2449",
+        "location": "North Dakota State",
+        "shortDisplayName": "N Dakota St",
+        "abbreviation": "NDSU",
+        "displayName": "North Dakota State Bison"
+       },
+       "score": "61"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401254044",
+   "date": "2020-12-05T18:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "5",
+     "name": "STATUS_CANCELED",
+     "state": "post",
+     "completed": false,
+     "description": "Canceled",
+     "detail": "Canceled",
+     "shortDetail": "Canceled"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "239",
+        "location": "Baylor",
+        "shortDisplayName": "Baylor",
+        "abbreviation": "BAY",
+        "displayName": "Baylor Bears"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2250",
+        "location": "Gonzaga",
+        "shortDisplayName": "Gonzaga",
+        "abbreviation": "GONZ",
+        "displayName": "Gonzaga Bulldogs"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "s:40~l:41~e:401257442",
+   "date": "2020-12-05T21:00Z",
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "6",
+     "name": "STATUS_POSTPONED",
+     "state": "post",
+     "completed": false,
+     "description": "Postponed",
+     "detail": "Postponed",
+     "shortDetail": "Postponed"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "38",
+        "location": "Colorado",
+        "shortDisplayName": "Colorado",
+        "abbreviation": "COLO",
+        "displayName": "Colorado Buffaloes"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "265",
+        "location": "Washington State",
+        "shortDisplayName": "Washington St",
+        "abbreviation": "WSU",
+        "displayName": "Washington State Cougars"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

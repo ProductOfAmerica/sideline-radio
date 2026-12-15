@@ -1,0 +1,207 @@
+package app.sideline.radio.ui.listen
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.LatestWins
+import app.sideline.radio.data.Chip
+import app.sideline.radio.data.Favorites
+import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.Settings
+import app.sideline.radio.data.api.ContentApi
+import app.sideline.radio.data.api.ContextFilter
+import app.sideline.radio.data.api.latestReplays
+import app.sideline.radio.data.api.nextPageBefore
+import app.sideline.radio.data.api.replaysBefore
+import app.sideline.radio.data.facts
+import app.sideline.radio.data.filter
+import app.sideline.radio.data.linkedAsRows
+import app.sideline.radio.data.present
+import app.sideline.radio.data.scores.Board
+import app.sideline.radio.lists.LatestEpisode
+import app.sideline.radio.lists.Older
+import app.sideline.radio.lists.OlderEvent
+import app.sideline.radio.lists.Paged
+import app.sideline.radio.lists.afterFirstPage
+import app.sideline.radio.lists.newestEpisodes
+import app.sideline.radio.lists.next
+import app.sideline.radio.lists.offeredChips
+import app.sideline.radio.lists.startingFirstPage
+import app.sideline.radio.lists.withFirstPage
+import app.sideline.radio.rules.Load
+import app.sideline.radio.rules.map
+import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.failureReason
+import app.sideline.radio.ui.components.load
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.datetime.TimeZone
+import java.io.IOException
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+/** Listen's two lists. */
+enum class ListenList { Replays, Podcasts }
+
+/** What Listen shows: the list chosen, and each list as far as it has loaded. */
+data class ListenState(val list: ListenList, val replays: Load<Replays>, val podcasts: Load<List<LatestEpisode>>)
+
+/** The replays as Listen shows them, once the unfiltered list has loaded. */
+data class Replays(
+    /** The sports and conferences of the unfiltered list's loaded pages, whatever [chip] keeps. */
+    val chips: List<Chip>,
+    /** The chip chosen, or null for All. */
+    val chip: Chip?,
+    /** What the server lists for [chip], as far as it has loaded. */
+    val shown: Load<ReplayRows>,
+    /** The listener's teams, which choose the crew a linked row stands for. */
+    val starred: Set<String>,
+)
+
+/** One row per linked game, newest first, the next older page, and whether the first page is being asked for again. */
+data class ReplayRows(val rows: List<Matchup>, val older: Older, val refreshing: Boolean)
+
+class ListenViewModel(private val api: ContentApi, favorites: Favorites, settings: Settings, defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) : ViewModel() {
+
+    private val list = MutableStateFlow(ListenList.Replays)
+    private val chip = MutableStateFlow<Chip?>(null)
+
+    // Each chip's list (All's under null) once asked for, kept so that a chip chosen again shows it
+    // without a request. A list loads the first time it is shown and keeps what it has while it loads again.
+    private val replays = MutableStateFlow<Map<Chip?, Load<Paged>>>(emptyMap())
+    private val episodes = MutableStateFlow<Load<List<LatestEpisode>>>(Load.Loading)
+
+    private val shownAs = combine(favorites.teams, settings.liveScores) { starred, scores -> starred to scores }
+
+    val state: StateFlow<ListenState> =
+        combine(list, chip, replays, episodes, shownAs) { list, chip, replays, episodes, (starred, scores) ->
+            ListenState(list, replaysShown(replays, chip, starred, scores, Clock.System.now()), episodes)
+        }
+            // Every page loaded is read again on each change: off the main thread.
+            .flowOn(defaultDispatcher)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ListenState(ListenList.Replays, Load.Loading, Load.Loading))
+
+    private val fetches = LatestWins<ListenFetch>(viewModelScope)
+    private var episodesAsked = false
+
+    init {
+        // Replays is the list shown first; Podcasts waits until it is chosen.
+        fetchReplays(null, api)
+    }
+
+    /** Shows [list], fetching it the first time. */
+    fun show(list: ListenList) {
+        this.list.value = list
+        when (list) {
+            ListenList.Replays -> Unit
+            ListenList.Podcasts -> if (!episodesAsked) fetchEpisodes(api)
+        }
+    }
+
+    /** Shows the replays [chip] keeps (all of them for null), asking the server for them the first time. */
+    fun choose(chip: Chip?) {
+        this.chip.value = chip
+        if (chip !in replays.value) fetchReplays(chip, api)
+    }
+
+    fun retry() {
+        when (list.value) {
+            ListenList.Replays -> fetchReplays(chip.value, api)
+            ListenList.Podcasts -> fetchEpisodes(api)
+        }
+    }
+
+    /**
+     * For a pull to refresh of the list shown: asks the server again for its first page, merged over the
+     * pages loaded ([withFirstPage]), and returns once the answer is shown.
+     */
+    suspend fun refresh() {
+        when (list.value) {
+            ListenList.Replays -> fetchReplays(chip.value, api.revalidating).join()
+            ListenList.Podcasts -> fetchEpisodes(api.revalidating).join()
+        }
+    }
+
+    /** Asks for the page of the replays shown that comes before the oldest of them. */
+    fun loadOlder() {
+        val chip = chip.value
+        when (val shown = replays.value[chip]) {
+            is Load.Loaded -> if (shown.value.canLoadOlder) fetchOlder(chip, shown.value)
+
+            // A tap that reached the button as another chip was chosen.
+            Load.Loading, is Load.Failed, null -> Unit
+        }
+    }
+
+    // A chip's first page and its older page are fetched under keys of their own: a refresh cancels any older
+    // page under way, while Load older cannot cancel an in-flight pull to refresh.
+
+    private fun fetchReplays(chip: Chip?, from: ContentApi): Job {
+        fetches.cancel(ListenFetch.OlderPage(chip))
+        replays.update { lists -> lists + (chip to (lists[chip]?.startingFirstPage() ?: Load.Loading)) }
+        return fetches.run(ListenFetch.FirstPage(chip), fetch = { load { from.latestReplays(Clock.System.now(), replayFilters(chip)) } }) { result ->
+            replays.update { lists -> lists + (chip to lists.getValue(chip).afterFirstPage(result)) }
+        }
+    }
+
+    private fun fetchOlder(chip: Chip?, shown: Paged) {
+        val before = checkNotNull(shown.items.nextPageBefore()) { "Load older is offered only under a list that has replays" }
+        replays.update { lists -> lists + (chip to lists.getValue(chip).map { paged -> paged.next(OlderEvent.Asked) }) }
+        val fetch = suspend {
+            try {
+                OlderEvent.Arrived(api.replaysBefore(before, replayFilters(chip)))
+            } catch (e: IOException) {
+                OlderEvent.LoadFailed(failureReason(e))
+            }
+        }
+        fetches.run(ListenFetch.OlderPage(chip), fetch) { event ->
+            replays.update { lists -> lists + (chip to lists.getValue(chip).map { paged -> paged.next(event) }) }
+        }
+    }
+
+    private fun fetchEpisodes(from: ContentApi): Job {
+        episodesAsked = true
+        return fetches.run(ListenFetch.Podcasts, fetch = { load { newestEpisodes(from, Clock.System.now(), TimeZone.currentSystemDefault()) } }) { result ->
+            episodes.update { held -> held.next(result) }
+        }
+    }
+}
+
+/** What a replay list asks the server for: nothing more for All, a chip's sport or conference otherwise. */
+internal fun replayFilters(chip: Chip?): List<ContextFilter> = listOfNotNull(chip?.filter)
+
+/**
+ * The replays shown for [chip], from each list in [lists] as far as it has loaded, for the listener's
+ * teams [starred] and with or without [scores]. A list missing from [lists] is about to be asked for.
+ */
+internal fun replaysShown(lists: Map<Chip?, Load<Paged>>, chip: Chip?, starred: Set<String>, scores: Boolean, now: Instant): Load<Replays> {
+    // Replays are not followed: no board.
+    val noBoard = Board()
+    fun rowsOf(paged: Paged): List<Matchup> = paged.items.facts().map { facts -> present(facts, now, TimeZone.currentSystemDefault(), noBoard, scores) }
+    return (lists[null] ?: Load.Loading).map { all ->
+        val allRows = rowsOf(all)
+        Replays(
+            // As Live offers them: from the whole list, before its rows are linked.
+            chips = offeredChips(allRows, chip),
+            chip = chip,
+            shown = (lists[chip] ?: Load.Loading).map { paged -> ReplayRows((if (chip == null) allRows else rowsOf(paged)).linkedAsRows(starred), paged.older, paged.refreshing) },
+            starred = starred,
+        )
+    }
+}
+
+/** What a fetch of Listen's is for, each its own key in [LatestWins]. */
+private sealed interface ListenFetch {
+    data class FirstPage(val chip: Chip?) : ListenFetch
+
+    data class OlderPage(val chip: Chip?) : ListenFetch
+
+    data object Podcasts : ListenFetch
+}

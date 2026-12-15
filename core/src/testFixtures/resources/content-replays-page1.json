@@ -1,0 +1,1516 @@
+[
+ {
+  "rank": 24.795994955693,
+  "updatedAt": "2026-12-06T02:46:37.390Z",
+  "createdAt": "2026-12-05T23:51:51.389Z",
+  "hash": null,
+  "contentUid": "miamiohio:allaccess-Archive-6891",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "vs. Western Michigan",
+  "description": null,
+  "canonicalUrl": "https://miamiredhawks.com/watch/?Archive=6891",
+  "publishDate": "2026-12-05T23:29:27.773Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "miamiohio:20869",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/i1d4uXkl.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/i1d4uXkl.m3u8"
+  },
+  "image": {
+   "url": "https://admin.miamiredhawks.com/images/2026/10/1/video_cover_ICE_hockey.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Miami University (OH)"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.8029386543156,
+    "updatedAt": "2026-12-05T23:51:51.399Z",
+    "createdAt": "2026-12-05T23:51:51.399Z",
+    "hash": null,
+    "id": "d52fe3e3-905c-4f22-b51d-678d4123e76f",
+    "contentUid": "miamiohio:allaccess-Archive-6891",
+    "parentContentUid": null,
+    "gameUid": "miamiohio:20869",
+    "sourceUid": "oas-1498",
+    "conferenceShortname": "mid-americ",
+    "sportConferenceShortname": "national_c",
+    "division": "DI",
+    "sportGlobalShortname": "mhockey",
+    "type": "av",
+    "publishDate": "2026-12-05T23:29:27.773Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.473Z",
+     "createdAt": "2021-05-26T16:09:05.755Z",
+     "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+     "shortname": "mhockey",
+     "name": "Men's Ice Hockey",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:03:20.641Z",
+    "createdAt": "2021-05-26T17:14:56.745Z",
+    "hash": "9c24516ffc4cd4748a22ddea16ee13951995cb73",
+    "sourceUid": "oas-1498",
+    "name": "Miami University (OH)",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "miamiohio",
+    "globalSchoolId": 206,
+    "mogoLiverampDivisionId": null,
+    "homePage": "https://miamiredhawks.com",
+    "mmr": "learfield",
+    "adSiteCode": "miamiohio",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Miami-OH.png"
+    },
+    "colors": {
+     "primaryBackground": "#B61E2E",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#B61E2E",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:03:28.650Z",
+   "createdAt": "2026-04-21T19:20:42.291Z",
+   "hash": null,
+   "gameUid": "miamiohio:20869",
+   "sourceUid": "oas-1498",
+   "sportGlobalShortname": "mhockey",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.miamiredhawks.com/showcase?Live=684",
+     "text": null
+    },
+    "video": {
+     "url": "https://nchchockey.com/tv/schedule/event/1614",
+     "text": "Watch Live"
+    },
+    "history": {
+     "url": "https://admin.miamiredhawks.com/opponenthistory.aspx?sport=9&opp=188"
+    },
+    "pregame": {
+     "url": "https://admin.miamiredhawks.com/news/2026/12/2/hockey-no-13-12-miami-travels-to-no-10-11-wmu-for-nchc-clash",
+     "text": "No. 13/12 Miami Travels to No. 10/11 WMU for NCHC Clash",
+     "image": {
+      "url": "https://admin.miamiredhawks.com/images/2026/12/2/43_Thompson_.jpg"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://miamiredhawks.com/boxscore.aspx?id=20869",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.miamiredhawks.com/news/2026/12/5/hockey-no-10-11-broncos-top-no-13-12-redhawks-in-series-finale",
+     "text": "No. 10/11 Broncos Top No. 13/12 RedHawks in Series Finale",
+     "image": {
+      "url": "https://admin.miamiredhawks.com/images/2026/12/5/20261205WMU_LK__1_.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=677048",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": true,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T23:00:00.000Z"
+   },
+   "location": {
+    "name": "Kalamazoo, Mich.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "NCHC.tv",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 213,
+    "name": "Western Michigan",
+    "logo": "https://miamiredhawks.com/services/logo_handler.ashx?image_path=/images/logos/spirit mark-full color (1).png&thumb_prefix=rp_sched",
+    "location": "Kalamazoo, MI",
+    "mascot": "Broncos"
+   },
+   "school": {
+    "globalId": 206,
+    "name": "Miami University (OH)",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Miami-OH.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "1",
+    "opponentScore": "3",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.795994955693,
+    "updatedAt": "2026-12-06T02:46:37.390Z",
+    "createdAt": "2026-12-05T23:51:51.389Z",
+    "hash": null,
+    "contentUid": "miamiohio:allaccess-Archive-6891",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "vs. Western Michigan",
+    "description": null,
+    "canonicalUrl": "https://miamiredhawks.com/watch/?Archive=6891",
+    "publishDate": "2026-12-05T23:29:27.773Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "miamiohio:20869",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/i1d4uXkl.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/i1d4uXkl.m3u8"
+    },
+    "image": {
+     "url": "https://admin.miamiredhawks.com/images/2026/10/1/video_cover_ICE_hockey.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Miami University (OH)"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.8029386543156,
+      "updatedAt": "2026-12-05T23:51:51.399Z",
+      "createdAt": "2026-12-05T23:51:51.399Z",
+      "hash": null,
+      "id": "d52fe3e3-905c-4f22-b51d-678d4123e76f",
+      "contentUid": "miamiohio:allaccess-Archive-6891",
+      "parentContentUid": null,
+      "gameUid": "miamiohio:20869",
+      "sourceUid": "oas-1498",
+      "conferenceShortname": "mid-americ",
+      "sportConferenceShortname": "national_c",
+      "division": "DI",
+      "sportGlobalShortname": "mhockey",
+      "type": "av",
+      "publishDate": "2026-12-05T23:29:27.773Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.473Z",
+       "createdAt": "2021-05-26T16:09:05.755Z",
+       "hash": "08b44f59f64d7555654b26418cbf660af4c39bf3",
+       "shortname": "mhockey",
+       "name": "Men's Ice Hockey",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:03:20.641Z",
+      "createdAt": "2021-05-26T17:14:56.745Z",
+      "hash": "9c24516ffc4cd4748a22ddea16ee13951995cb73",
+      "sourceUid": "oas-1498",
+      "name": "Miami University (OH)",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "miamiohio",
+      "globalSchoolId": 206,
+      "mogoLiverampDivisionId": null,
+      "homePage": "https://miamiredhawks.com",
+      "mmr": "learfield",
+      "adSiteCode": "miamiohio",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Miami-OH.png"
+      },
+      "colors": {
+       "primaryBackground": "#B61E2E",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#B61E2E",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.8994580437811,
+    "updatedAt": "2026-12-06T02:46:37.322Z",
+    "createdAt": "2026-12-06T02:46:37.322Z",
+    "hash": null,
+    "contentUid": "miamiohio:allaccess-Archive-6893",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "vs. Western Michigan",
+    "description": null,
+    "canonicalUrl": "https://miamiredhawks.com/watch/?Archive=6893",
+    "publishDate": "2026-12-06T01:58:19.267Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "miamiohio:20869",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/SPUmEnwo.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/SPUmEnwo.m3u8"
+    },
+    "image": {
+     "url": "https://admin.miamiredhawks.com/images/2026/10/1/video_cover_ICE_hockey.png"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Miami University (OH)"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.9064017424038,
+      "updatedAt": "2026-12-06T02:46:37.346Z",
+      "createdAt": "2026-12-06T02:46:37.346Z",
+      "hash": null,
+      "id": "7e907489-50e0-4a9d-bd7e-93b3c4532dc9",
+      "contentUid": "miamiohio:allaccess-Archive-6893",
+      "parentContentUid": null,
+      "gameUid": "miamiohio:20869",
+      "sourceUid": "oas-1498",
+      "conferenceShortname": "mid-americ",
+      "sportConferenceShortname": "national_c",
+      "division": "DI",
+      "sportGlobalShortname": "mhockey",
+      "type": "av",
+      "publishDate": "2026-12-06T01:58:19.267Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:03:20.641Z",
+      "createdAt": "2021-05-26T17:14:56.745Z",
+      "hash": "9c24516ffc4cd4748a22ddea16ee13951995cb73",
+      "sourceUid": "oas-1498",
+      "name": "Miami University (OH)",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "miamiohio",
+      "globalSchoolId": 206,
+      "mogoLiverampDivisionId": null,
+      "homePage": "https://miamiredhawks.com",
+      "mmr": "learfield",
+      "adSiteCode": "miamiohio",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Miami-OH.png"
+      },
+      "colors": {
+       "primaryBackground": "#B61E2E",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#B61E2E",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.7785085641967,
+  "updatedAt": "2026-12-06T03:05:07.098Z",
+  "createdAt": "2026-12-05T23:31:18.611Z",
+  "hash": null,
+  "contentUid": "wakeforest:allaccess-Archive-5394",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Wake Forest vs Miami - ACC Championship",
+  "description": null,
+  "canonicalUrl": "https://godeacs.com/watch/?Archive=5394",
+  "publishDate": "2026-12-05T23:04:18.253Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "wakeforest:15010",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/0Sv0NEW4.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/0Sv0NEW4.m3u8"
+  },
+  "image": {
+   "url": "https://admin.godeacs.com/images/2023/5/25/WakeForest_SportsNetwork_Logo.png"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Wake Forest University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7854522628194,
+    "updatedAt": "2026-12-05T23:31:18.648Z",
+    "createdAt": "2026-12-05T23:31:18.648Z",
+    "hash": null,
+    "id": "f5ab6af9-df28-4e54-8fed-793e636c86e8",
+    "contentUid": "wakeforest:allaccess-Archive-5394",
+    "parentContentUid": null,
+    "gameUid": "wakeforest:15010",
+    "sourceUid": "oas-1515",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "football",
+    "type": "av",
+    "publishDate": "2026-12-05T23:04:18.253Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.449Z",
+     "createdAt": "2021-05-26T16:09:04.510Z",
+     "hash": "b10c5d6d007e96c8a1d564acda7af39d41bb6880",
+     "shortname": "football",
+     "name": "Football",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:09:54.162Z",
+    "createdAt": "2021-05-26T17:16:13.363Z",
+    "hash": "1c986d04d8982efd2a8e5905802272fbceb5fcd9",
+    "sourceUid": "oas-1515",
+    "name": "Wake Forest University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "wakeforest",
+    "globalSchoolId": 37,
+    "mogoLiverampDivisionId": 775,
+    "homePage": "https://godeacs.com",
+    "mmr": "img",
+    "adSiteCode": "WAKE",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/WakeForest100419.png"
+    },
+    "colors": {
+     "primaryBackground": "#D1BA93",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:10:10.757Z",
+   "createdAt": "2026-11-22T04:20:25.923Z",
+   "hash": null,
+   "gameUid": "wakeforest:15010",
+   "sourceUid": "oas-1515",
+   "sportGlobalShortname": "football",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://admin.godeacs.com/showcase?Live=1623",
+     "text": null
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/4d5fa31e-edcb-4855-bb7f-c9d750bc44f9",
+     "text": "Watch"
+    },
+    "history": null,
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://godeacs.com/boxscore.aspx?id=15010",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.godeacs.com/news/2026/12/5/football-acc-champions-no-7-wake-forest-secures-third-acc-title-with-34-31-win-over-no-6-miami",
+     "text": "ACC CHAMPIONS! No. 7 Wake Forest Secures Third ACC Title with 34-31 Win Over No. 6 Miami",
+     "image": {
+      "url": "https://admin.godeacs.com/images/2026/12/5/ACC_CHAMPS-2.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.godeacs.com/documents/2026/12/5/48276.PDF",
+      "text": "PDF Box Score"
+     },
+     {
+      "url": "https://admin.godeacs.com/documents/2026/12/5/2026_Wake_Forest_Football_Postgame_Notes_-_No._6_Miami__ACC_Championship_.pdf",
+      "text": "Postgame Notes"
+     }
+    ],
+    "livestats": {
+     "url": "http://stats.statbroadcast.com/broadcast/?id=695077&vislive=wake",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T17:00:00.000Z"
+   },
+   "location": {
+    "name": "Charlotte, N.C.",
+    "han": "N",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ABC",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 32,
+    "name": "Miami",
+    "logo": "https://godeacs.com/services/logo_handler.ashx?image_path=/images/logos/Miami.png&thumb_prefix=rp_sched",
+    "location": "Coral Gables, FL",
+    "mascot": "Hurricanes"
+   },
+   "school": {
+    "globalId": 37,
+    "name": "Wake Forest University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/acc/WakeForest100419.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "34",
+    "opponentScore": "31",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 24.7779848945441,
+  "updatedAt": "2026-12-06T02:45:54.831Z",
+  "createdAt": "2026-12-05T23:14:25.622Z",
+  "hash": null,
+  "contentUid": "wku:allaccess-Archive-4103",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Western Kentucky @ Evansville",
+  "description": null,
+  "canonicalUrl": "https://wkusports.com/watch/?Archive=4103",
+  "publishDate": "2026-12-05T23:03:33.047Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "wku:13596",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/mGSuqlmj.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/mGSuqlmj.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "Western Kentucky University"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.7849285931668,
+    "updatedAt": "2026-12-05T23:14:25.658Z",
+    "createdAt": "2026-12-05T23:14:25.658Z",
+    "hash": null,
+    "id": "febdb94d-6cde-4858-bfc9-74e7e5aa6c2a",
+    "contentUid": "wku:allaccess-Archive-4103",
+    "parentContentUid": null,
+    "gameUid": "wku:13596",
+    "sourceUid": "oas-1335",
+    "conferenceShortname": "conference",
+    "sportConferenceShortname": "conference",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-12-05T23:03:33.047Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.443Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:05:13.436Z",
+    "createdAt": "2021-05-26T18:18:17.207Z",
+    "hash": "8955f42e36e0da24e95b2fa552f12956eb6f007e",
+    "sourceUid": "oas-1335",
+    "name": "Western Kentucky University",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "wku",
+    "globalSchoolId": 276,
+    "mogoLiverampDivisionId": 778,
+    "homePage": "https://wkusports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "WKU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png"
+    },
+    "colors": {
+     "primaryBackground": "#b01e24",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#666666",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:05:28.322Z",
+   "createdAt": "2026-08-24T18:21:37.754Z",
+   "hash": null,
+   "gameUid": "wku:13596",
+   "sourceUid": "oas-1335",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/feed/source/oas-1335",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/eventCalendarId/401927370?gameId=401927370&sourceLang=en&om-navmethod=espn:globalsearch:results",
+     "text": "ESPN+"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.wkusports.com/news/2026/12/4/mens-basketball-wku-travels-to-face-evansville-on-saturday",
+     "text": "WKU Travels to Face Evansville on Saturday",
+     "image": {
+      "url": "https://admin.wkusports.com/images/2026/12/3/hackman_preview.png"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://wkusports.com/boxscore.aspx?id=13596",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.wkusports.com/news/2026/12/5/mens-basketball-hilltoppers-fall-at-evansville",
+     "text": "Hilltoppers Fall at Evansville",
+     "image": {
+      "url": "https://admin.wkusports.com/images/2026/12/5/teagan_post.png"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.wkusports.com/documents/2026/12/5/WKU_MBB_26-27___Game_Book___Evansville.PDF",
+      "text": "Game Book (PDF)"
+     },
+     {
+      "url": "https://admin.wkusports.com/documents/2026/12/5/WKU_MBB_26-27___Postgame_Notes___Quotes___Evansville.pdf",
+      "text": "Postgame Notes & Quotes"
+     }
+    ],
+    "livestats": {
+     "url": "https://www.statbroadcast.com/events/statbroadcast.php?gid=wky",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-12-05T00:00:00.000Z",
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Evansville, Ind.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "",
+    "imageUrl": "https://admin.wkusports.com/images/2025/2/4/ESPN_Plus.svg.png"
+   },
+   "opponent": {
+    "globalId": 257,
+    "name": "Evansville",
+    "logo": "https://wkusports.com/services/logo_handler.ashx?image_path=/images/logos/Aces.png&thumb_prefix=rp_sched",
+    "location": "Evansville, IN",
+    "mascot": "Purples Aces"
+   },
+   "school": {
+    "globalId": 276,
+    "name": "Western Kentucky University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "65",
+    "opponentScore": "79",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.7779848945441,
+    "updatedAt": "2026-12-06T02:45:54.831Z",
+    "createdAt": "2026-12-05T23:14:25.622Z",
+    "hash": null,
+    "contentUid": "wku:allaccess-Archive-4103",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Western Kentucky @ Evansville",
+    "description": null,
+    "canonicalUrl": "https://wkusports.com/watch/?Archive=4103",
+    "publishDate": "2026-12-05T23:03:33.047Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "wku:13596",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/mGSuqlmj.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/mGSuqlmj.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "Western Kentucky University"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.7849285931668,
+      "updatedAt": "2026-12-05T23:14:25.658Z",
+      "createdAt": "2026-12-05T23:14:25.658Z",
+      "hash": null,
+      "id": "febdb94d-6cde-4858-bfc9-74e7e5aa6c2a",
+      "contentUid": "wku:allaccess-Archive-4103",
+      "parentContentUid": null,
+      "gameUid": "wku:13596",
+      "sourceUid": "oas-1335",
+      "conferenceShortname": "conference",
+      "sportConferenceShortname": "conference",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T23:03:33.047Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.443Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:05:13.436Z",
+      "createdAt": "2021-05-26T18:18:17.207Z",
+      "hash": "8955f42e36e0da24e95b2fa552f12956eb6f007e",
+      "sourceUid": "oas-1335",
+      "name": "Western Kentucky University",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "wku",
+      "globalSchoolId": 276,
+      "mogoLiverampDivisionId": 778,
+      "homePage": "https://wkusports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "WKU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/conference/WKU_Red_Towel.png"
+      },
+      "colors": {
+       "primaryBackground": "#b01e24",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#666666",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.799027897967,
+    "updatedAt": "2026-12-06T02:55:54.760Z",
+    "createdAt": "2026-12-05T23:46:36.823Z",
+    "hash": null,
+    "contentUid": "evansville:allaccess-Archive-1131",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Evansville vs. Western Kentucky",
+    "description": null,
+    "canonicalUrl": "https://gopurpleaces.com/watch/?Archive=1131",
+    "publishDate": "2026-12-05T23:33:49.593Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "evansville:12586",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/BG15BP4n.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/BG15BP4n.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Evansville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.8059715965897,
+      "updatedAt": "2026-12-05T23:46:36.891Z",
+      "createdAt": "2026-12-05T23:46:36.891Z",
+      "hash": null,
+      "id": "9e38ae62-7c09-4e66-bcd3-dd02db322280",
+      "contentUid": "evansville:allaccess-Archive-1131",
+      "parentContentUid": null,
+      "gameUid": "evansville:12586",
+      "sourceUid": "oas-127",
+      "conferenceShortname": "missouri_v",
+      "sportConferenceShortname": "missouri_v",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-12-05T23:33:49.593Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:19:30.389Z",
+      "createdAt": "2021-05-26T18:41:34.959Z",
+      "hash": "493748bac776fd699cf6a9d4f3bf2b25b0664db8",
+      "sourceUid": "oas-127",
+      "name": "University of Evansville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "evansville",
+      "globalSchoolId": 257,
+      "mogoLiverampDivisionId": 169,
+      "homePage": "https://gopurpleaces.com",
+      "mmr": "learfield",
+      "adSiteCode": "EVAN",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/missouri_v/Aces.png"
+      },
+      "colors": {
+       "primaryBackground": "#4b2682",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 24.7778502876033,
+  "updatedAt": "2026-12-06T03:04:32.782Z",
+  "createdAt": "2026-12-05T23:08:53.588Z",
+  "hash": null,
+  "contentUid": "oklahoma:allaccess-Archive-16321",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Oklahoma vs. Michigan",
+  "description": null,
+  "canonicalUrl": "https://soonersports.com/watch/?Archive=16321",
+  "publishDate": "2026-12-05T23:03:21.427Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "oklahoma:15921",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/dI4ZJ5JE.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/dI4ZJ5JE.m3u8"
+  },
+  "image": {
+   "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_WBB_Audio_Broadcast.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Oklahoma"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 24.784793986226,
+    "updatedAt": "2026-12-05T23:08:53.627Z",
+    "createdAt": "2026-12-05T23:08:53.627Z",
+    "hash": null,
+    "id": "ca3b84fb-f1a7-499c-8b5e-69ef1322a768",
+    "contentUid": "oklahoma:allaccess-Archive-16321",
+    "parentContentUid": null,
+    "gameUid": "oklahoma:15921",
+    "sourceUid": "oas-1680",
+    "conferenceShortname": "sec",
+    "sportConferenceShortname": "sec",
+    "division": "DI",
+    "sportGlobalShortname": "wbball",
+    "type": "av",
+    "publishDate": "2026-12-05T23:03:21.427Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T03:25:01.446Z",
+     "createdAt": "2021-05-26T16:09:04.388Z",
+     "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+     "shortname": "wbball",
+     "name": "Women's Basketball",
+     "gender": "f",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:30:59.559Z",
+    "createdAt": "2021-05-26T17:22:01.807Z",
+    "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+    "sourceUid": "oas-1680",
+    "name": "University of Oklahoma",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "oklahoma",
+    "globalSchoolId": 85,
+    "mogoLiverampDivisionId": 294,
+    "homePage": "https://soonersports.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "OKL",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#880000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T03:31:35.316Z",
+   "createdAt": "2026-08-18T14:42:02.357Z",
+   "hash": null,
+   "gameUid": "oklahoma:15921",
+   "sourceUid": "oas-1680",
+   "sportGlobalShortname": "wbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1680/content/oklahoma:allaccess-Live-2617",
+     "text": "Listen"
+    },
+    "video": null,
+    "history": null,
+    "pregame": {
+     "url": "https://admin.soonersports.com/news/2026/12/4/womens-basketball-oklahoma-matches-up-with-no-2-michigan-saturday-in-brooklyn",
+     "text": "Oklahoma Matches Up With No. 2 Michigan Saturday in Brooklyn",
+     "image": {
+      "url": "https://admin.soonersports.com/images/2026/11/30/20261123_WBB_Game_Virginia_MRG_MG106639.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": {
+     "url": "https://soonersports.evenue.net/events/BARCLAYS"
+    },
+    "boxscore": {
+     "url": "https://soonersports.com/boxscore.aspx?id=15921",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.soonersports.com/news/2026/12/5/womens-basketball-sooners-fall-to-no-2-michigan-in-brooklyn",
+     "text": "Sooners Fall to No. 2 Michigan in Brooklyn",
+     "image": {
+      "url": "https://admin.soonersports.com/images/2026/12/5/OUH01266.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "http://stats.statbroadcast.com/broadcast/?id=693460",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2026-12-05T19:00:00.000Z"
+   },
+   "location": {
+    "name": "Barclays Center • Brooklyn, N.Y.",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "FOX",
+    "imageUrl": "https://admin.soonersports.com/images/2025/12/8/Fox_Broadcasting_Company_logo__2019_.svg.png"
+   },
+   "opponent": {
+    "globalId": 70,
+    "name": "Michigan",
+    "logo": "https://soonersports.com/services/logo_handler.ashx?image_path=/images/logos/michigan_logo_200x200.png&thumb_prefix=rp_sched",
+    "location": "Ann Arbor, MI",
+    "mascot": "Wolverines"
+   },
+   "school": {
+    "globalId": 85,
+    "name": "University of Oklahoma",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "70",
+    "opponentScore": "105",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 24.7778502876033,
+    "updatedAt": "2026-12-06T03:04:32.782Z",
+    "createdAt": "2026-12-05T23:08:53.588Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Archive-16321",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Archive=16321",
+    "publishDate": "2026-12-05T23:03:21.427Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/dI4ZJ5JE.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/dI4ZJ5JE.m3u8"
+    },
+    "image": {
+     "url": "https://d4sjo25z9q3iq.cloudfront.net/images/2025/10/10/1920x1080_WBB_Audio_Broadcast.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.784793986226,
+      "updatedAt": "2026-12-05T23:08:53.627Z",
+      "createdAt": "2026-12-05T23:08:53.627Z",
+      "hash": null,
+      "id": "ca3b84fb-f1a7-499c-8b5e-69ef1322a768",
+      "contentUid": "oklahoma:allaccess-Archive-16321",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T23:03:21.427Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T03:25:01.446Z",
+       "createdAt": "2021-05-26T16:09:04.388Z",
+       "hash": "6ea69d09cff73c5f7354477ac0e21a62de22fcab",
+       "shortname": "wbball",
+       "name": "Women's Basketball",
+       "gender": "f",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:30:59.559Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.7773935623148,
+    "updatedAt": "2026-12-06T02:51:07.135Z",
+    "createdAt": "2026-12-05T23:38:11.535Z",
+    "hash": null,
+    "contentUid": "umichigan:allaccess-Archive-35348",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Replay: Michigan Women's Basketball Radio vs. Oklahoma",
+    "description": null,
+    "canonicalUrl": "https://mgoblue.com/watch/?Archive=35348",
+    "publishDate": "2026-12-05T23:02:42.000Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "umichigan:30906",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/FPl1IjDB.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/FPl1IjDB.m3u8"
+    },
+    "image": {
+     "url": "https://admin.mgoblue.com/images/2026/11/6/20261106-bkw-cirsler-center.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Michigan"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.7843372609375,
+      "updatedAt": "2026-12-05T23:38:11.571Z",
+      "createdAt": "2026-12-05T23:38:11.571Z",
+      "hash": null,
+      "id": "7e5a7c94-fd80-4bdf-b6be-43c6f8fe6c94",
+      "contentUid": "umichigan:allaccess-Archive-35348",
+      "parentContentUid": null,
+      "gameUid": "umichigan:30906",
+      "sourceUid": "oas-1344",
+      "conferenceShortname": "big_ten",
+      "sportConferenceShortname": "big_ten",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T23:02:42.000Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:13:19.050Z",
+      "createdAt": "2021-05-26T18:23:02.041Z",
+      "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+      "sourceUid": "oas-1344",
+      "name": "University of Michigan",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "umichigan",
+      "globalSchoolId": 70,
+      "mogoLiverampDivisionId": 752,
+      "homePage": "https://mgoblue.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "MICH",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+      },
+      "colors": {
+       "primaryBackground": "#01274c",
+       "primaryText": "#f5c300",
+       "safeTextWhite": "#01274c",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 24.7100721018774,
+    "updatedAt": "2026-12-06T03:04:32.899Z",
+    "createdAt": "2026-12-05T21:34:36.662Z",
+    "hash": null,
+    "contentUid": "oklahoma:allaccess-Archive-16319",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Oklahoma vs. Michigan - Spanish",
+    "description": null,
+    "canonicalUrl": "https://soonersports.com/watch/?Archive=16319",
+    "publishDate": "2026-12-05T21:25:50.447Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "oklahoma:15921",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/fJRT2k7I.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/fJRT2k7I.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Oklahoma"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 24.7170158005001,
+      "updatedAt": "2026-12-05T21:34:36.699Z",
+      "createdAt": "2026-12-05T21:34:36.699Z",
+      "hash": null,
+      "id": "d82668f3-ba9b-4a90-a065-ad6e51665507",
+      "contentUid": "oklahoma:allaccess-Archive-16319",
+      "parentContentUid": null,
+      "gameUid": "oklahoma:15921",
+      "sourceUid": "oas-1680",
+      "conferenceShortname": "sec",
+      "sportConferenceShortname": "sec",
+      "division": "DI",
+      "sportGlobalShortname": "wbball",
+      "type": "av",
+      "publishDate": "2026-12-05T21:25:50.447Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T03:30:59.559Z",
+      "createdAt": "2021-05-26T17:22:01.807Z",
+      "hash": "1358a1e8a6ca0bfed7cc5e922f928b4a12708757",
+      "sourceUid": "oas-1680",
+      "name": "University of Oklahoma",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "oklahoma",
+      "globalSchoolId": 85,
+      "mogoLiverampDivisionId": 294,
+      "homePage": "https://soonersports.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "OKL",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Oklahoma_site_logo.png"
+      },
+      "colors": {
+       "primaryBackground": "#880000",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#000000",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

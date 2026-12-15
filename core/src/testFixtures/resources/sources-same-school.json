@@ -1,0 +1,223 @@
+[
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:06:11.198Z",
+  "createdAt": "2021-05-26T16:37:30.125Z",
+  "hash": "2a40d593b2cb4c74f0408bbb7cae852f83396a74",
+  "sourceUid": "oas-1320",
+  "name": "University of Tennessee",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "utennessee",
+  "globalSchoolId": 179,
+  "mogoLiverampDivisionId": 770,
+  "homePage": "https://utsports.com",
+  "mmr": "img",
+  "adSiteCode": "TENN",
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/ut_logo.png"
+  },
+  "colors": {
+   "primaryBackground": "#ff8200",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#373a36",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "baseball",
+   "football",
+   "general",
+   "mbball",
+   "softball",
+   "wbball"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:06:11.688Z",
+  "createdAt": "2022-09-02T19:12:48.766Z",
+  "hash": null,
+  "sourceUid": "oas-2245",
+  "name": "University of South Carolina",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "unisouthcarolinastream",
+  "globalSchoolId": 178,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://unisouthcarolinastream.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png"
+  },
+  "colors": {
+   "primaryBackground": null,
+   "primaryText": null,
+   "safeTextWhite": null,
+   "safeTextBlack": null
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T06:51:50.636Z",
+  "createdAt": "2021-11-03T19:54:42.440Z",
+  "hash": "e423df9ad03d11bd0324fcfb151a4bc8e9517261",
+  "sourceUid": "oas-2058",
+  "name": "Varsity Network National Programing",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "nationalprogramming",
+  "globalSchoolId": 3541,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://nationalprogramming.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true,
+   "isNationalProgramming": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/varsity_ne/LF_logo.png"
+  },
+  "colors": {
+   "primaryBackground": "#D44500",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#D44500",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2022-02-21T00:13:07.386Z",
+  "createdAt": "2021-05-26T16:36:29.234Z",
+  "hash": "c646a846b8fa5d9b22154c12536749b7a2db9086",
+  "sourceUid": "oas-1513",
+  "name": "University of South Carolina",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "southcarolina",
+  "globalSchoolId": 178,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://gamecocksonline.com",
+  "mmr": "img",
+  "adSiteCode": "SCAR",
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png"
+  },
+  "colors": {
+   "primaryBackground": "#73000A",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#000000",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "football"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:07:08.646Z",
+  "createdAt": "2024-07-01T17:48:58.293Z",
+  "hash": null,
+  "sourceUid": "oas-2566",
+  "name": "University of Kansas",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "ukansas",
+  "globalSchoolId": 81,
+  "mogoLiverampDivisionId": 767,
+  "homePage": "https://kuathletics.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": "KANS",
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+  },
+  "colors": {
+   "primaryBackground": "#0051BA",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#0051BA",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "baseball",
+   "football",
+   "general",
+   "mbball",
+   "wbball",
+   "wvball"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2026-12-05T07:09:32.615Z",
+  "createdAt": "2021-12-03T18:10:40.878Z",
+  "hash": "e6f1c84180c6973ff6105b0e0cf08fe6abb63853",
+  "sourceUid": "oas-2052",
+  "name": "Southeastern Conference Streaming",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "sec",
+  "globalSchoolId": null,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://sec.sidearmstreaming.com",
+  "mmr": "LFIMGC",
+  "adSiteCode": null,
+  "tags": {
+   "isConference": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/conferences/SEC.png"
+  },
+  "colors": {
+   "primaryBackground": "#004b8d",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#000000",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ },
+ {
+  "rank": 0,
+  "updatedAt": "2024-09-17T16:25:21.118Z",
+  "createdAt": "2021-08-26T15:40:59.127Z",
+  "hash": "39fe8351fa6803ff2938ddc5ab3e0995b0544538",
+  "sourceUid": "oas-2053",
+  "name": "University of Kansas",
+  "sourceType": "OAS",
+  "sourceGlobalShortname": "ku",
+  "globalSchoolId": 81,
+  "mogoLiverampDivisionId": null,
+  "homePage": "https://ku.sidearmstreaming.com",
+  "mmr": "learfield",
+  "adSiteCode": null,
+  "tags": {
+   "isSchool": true
+  },
+  "logo": {
+   "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+  },
+  "colors": {
+   "primaryBackground": "#0051BA",
+   "primaryText": "#ffffff",
+   "safeTextWhite": "#000000",
+   "safeTextBlack": "#ffffff"
+  },
+  "sportGlobalShortnames": [
+   "general"
+  ]
+ }
+]

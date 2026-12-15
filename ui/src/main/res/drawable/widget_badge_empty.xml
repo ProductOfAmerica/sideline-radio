@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A team's round badge in the widget with no logo on this device to draw, as LogoGround in RowArt.kt draws one: Theme.kt's inner colour with the hairline ring. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#FF2C2C2C" />
+    <stroke
+        android:width="1dp"
+        android:color="#12FFFFFF" />
+</shape>

@@ -1,0 +1,804 @@
+[
+ {
+  "rank": 17.9264549555,
+  "updatedAt": "2026-12-06T20:52:15.615Z",
+  "createdAt": "2026-10-22T05:57:05.806Z",
+  "hash": null,
+  "contentUid": "louisville:allaccess-Archive-16511",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Louisville @ Kansas - Exhibition",
+  "description": null,
+  "canonicalUrl": "https://gocards.com/watch/?Archive=16511",
+  "publishDate": "2026-10-22T05:04:55.550Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "louisville:26494",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8"
+  },
+  "image": {
+   "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Louisville"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.9264549555,
+    "updatedAt": "2026-10-22T05:57:05.842Z",
+    "createdAt": "2026-10-22T05:57:05.842Z",
+    "hash": null,
+    "id": "cb008f6b-501e-4949-881f-f3762acdf881",
+    "contentUid": "louisville:allaccess-Archive-16511",
+    "parentContentUid": null,
+    "gameUid": "louisville:26494",
+    "sourceUid": "oas-1044",
+    "conferenceShortname": "acc",
+    "sportConferenceShortname": "acc",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-10-22T05:04:55.550Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T21:00:00.212Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T21:00:42.277Z",
+    "createdAt": "2021-05-26T20:45:46.950Z",
+    "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+    "sourceUid": "oas-1044",
+    "name": "University of Louisville",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "louisville",
+    "globalSchoolId": 56,
+    "mogoLiverampDivisionId": 635,
+    "homePage": "https://gocards.com",
+    "mmr": "learfield",
+    "adSiteCode": "LOU",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+    },
+    "colors": {
+     "primaryBackground": "#C9001F",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#C9001F",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T21:00:59.530Z",
+   "createdAt": "2026-08-31T16:58:51.860Z",
+   "hash": null,
+   "gameUid": "louisville:26494",
+   "sourceUid": "oas-1044",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "",
+   "links": {
+    "audio": {
+     "url": "https://thevarsitynetwork.com/audioapplink/source/oas-1044/content/louisville:allaccess-Live-12207",
+     "text": "Listen"
+    },
+    "video": {
+     "url": "https://www.espn.com/watch/player/_/id/01f7ced0-31b8-4b6e-900d-cdf566eb3169",
+     "text": "Watch"
+    },
+    "history": null,
+    "pregame": {
+     "url": "https://admin.gocards.com/news/2026/10/20/mens-basketball-cards-travel-to-kansas-for-first-exhibition-game",
+     "text": "Cards Travel to Kansas for First Exhibition Game",
+     "image": {
+      "url": "https://admin.gocards.com/images/2026/10/20/ZW_BKCM2026-27PRACTICE_67.JPG"
+     },
+     "redirectUrl": null
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://gocards.com/boxscore.aspx?id=26494",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.gocards.com/news/2026/10/21/mens-basketball-cards-claim-exhibition-win-at-kansas",
+     "text": "Cards Claim Exhibition Win at Kansas",
+     "image": {
+      "url": "https://admin.gocards.com/images/2026/10/21/MP_11766.JPG"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [
+     {
+      "url": "https://admin.gocards.com/documents/2026/10/22/EXH1_-_Louisville_89__Kansas_83.pdf",
+      "text": "Box Score (PDF)"
+     }
+    ],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=690357",
+     "text": "Live Stats"
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-10-21T00:00:00.000Z",
+    "startDateTime": "2026-10-21T23:00:00.000Z"
+   },
+   "location": {
+    "name": "Lawrence, Kan.",
+    "han": "A",
+    "neutralHomeTeam": null,
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPNU",
+    "imageUrl": "https://admin.gocards.com/images/2020/10/12/espnu_logo_schedule.png"
+   },
+   "opponent": {
+    "globalId": 81,
+    "name": "Kansas (EXH)",
+    "logo": "https://gocards.com/services/logo_handler.ashx?image_path=/images/logos/jhwk4C_RF_OL (3).png&thumb_prefix=rp_sched",
+    "location": "Lawrence, KS",
+    "mascot": "Jayhawks"
+   },
+   "school": {
+    "globalId": 56,
+    "name": "University of Louisville",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "W",
+    "teamScore": "89",
+    "opponentScore": "83",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 17.9264549555,
+    "updatedAt": "2026-12-06T20:52:15.615Z",
+    "createdAt": "2026-10-22T05:57:05.806Z",
+    "hash": null,
+    "contentUid": "louisville:allaccess-Archive-16511",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisville @ Kansas - Exhibition",
+    "description": null,
+    "canonicalUrl": "https://gocards.com/watch/?Archive=16511",
+    "publishDate": "2026-10-22T05:04:55.550Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "louisville:26494",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8"
+    },
+    "image": {
+     "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Louisville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.9264549555,
+      "updatedAt": "2026-10-22T05:57:05.842Z",
+      "createdAt": "2026-10-22T05:57:05.842Z",
+      "hash": null,
+      "id": "cb008f6b-501e-4949-881f-f3762acdf881",
+      "contentUid": "louisville:allaccess-Archive-16511",
+      "parentContentUid": null,
+      "gameUid": "louisville:26494",
+      "sourceUid": "oas-1044",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-10-22T05:04:55.550Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T21:00:00.212Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T21:00:42.277Z",
+      "createdAt": "2021-05-26T20:45:46.950Z",
+      "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+      "sourceUid": "oas-1044",
+      "name": "University of Louisville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "louisville",
+      "globalSchoolId": 56,
+      "mogoLiverampDivisionId": 635,
+      "homePage": "https://gocards.com",
+      "mmr": "learfield",
+      "adSiteCode": "LOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+      },
+      "colors": {
+       "primaryBackground": "#C9001F",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#C9001F",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 17.9263825457,
+    "updatedAt": "2026-12-06T20:54:54.138Z",
+    "createdAt": "2026-10-22T03:07:22.540Z",
+    "hash": null,
+    "contentUid": "ukansas:allaccess-Archive-3099",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Kansas vs. Louisville - Exhibition",
+    "description": null,
+    "canonicalUrl": "https://kuathletics.com/watch/?Archive=3099",
+    "publishDate": "2026-10-22T03:04:14.570Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "ukansas:20678",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Kansas"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.9263825457,
+      "updatedAt": "2026-10-22T03:07:22.557Z",
+      "createdAt": "2026-10-22T03:07:22.557Z",
+      "hash": null,
+      "id": "b3de7a33-5b28-4b03-a13d-028f5252ccbd",
+      "contentUid": "ukansas:allaccess-Archive-3099",
+      "parentContentUid": null,
+      "gameUid": "ukansas:20678",
+      "sourceUid": "oas-2566",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-10-22T03:04:14.570Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T20:54:40.748Z",
+      "createdAt": "2024-07-01T17:48:58.293Z",
+      "hash": null,
+      "sourceUid": "oas-2566",
+      "name": "University of Kansas",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "ukansas",
+      "globalSchoolId": 81,
+      "mogoLiverampDivisionId": 767,
+      "homePage": "https://kuathletics.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "KANS",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+      },
+      "colors": {
+       "primaryBackground": "#0051BA",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#0051BA",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ },
+ {
+  "rank": 17.9263825457,
+  "updatedAt": "2026-12-06T20:54:54.138Z",
+  "createdAt": "2026-10-22T03:07:22.540Z",
+  "hash": null,
+  "contentUid": "ukansas:allaccess-Archive-3099",
+  "parentContentUid": null,
+  "type": "av",
+  "title": "Kansas vs. Louisville - Exhibition",
+  "description": null,
+  "canonicalUrl": "https://kuathletics.com/watch/?Archive=3099",
+  "publishDate": "2026-10-22T03:04:14.570Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": "ukansas:20678",
+  "notificationSentAt": null,
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "HLSDVR": "https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8",
+   "MobileH264": "https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8"
+  },
+  "image": {
+   "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Kansas"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.9263825457,
+    "updatedAt": "2026-10-22T03:07:22.557Z",
+    "createdAt": "2026-10-22T03:07:22.557Z",
+    "hash": null,
+    "id": "b3de7a33-5b28-4b03-a13d-028f5252ccbd",
+    "contentUid": "ukansas:allaccess-Archive-3099",
+    "parentContentUid": null,
+    "gameUid": "ukansas:20678",
+    "sourceUid": "oas-2566",
+    "conferenceShortname": "big_12",
+    "sportConferenceShortname": "big_12",
+    "division": "DI",
+    "sportGlobalShortname": "mbball",
+    "type": "av",
+    "publishDate": "2026-10-22T03:04:14.570Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": {
+     "updatedAt": "2026-12-06T21:00:00.212Z",
+     "createdAt": "2021-05-26T16:09:04.262Z",
+     "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+     "shortname": "mbball",
+     "name": "Men's Basketball",
+     "gender": "m",
+     "isDropdownSport": true
+    }
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T20:54:40.748Z",
+    "createdAt": "2024-07-01T17:48:58.293Z",
+    "hash": null,
+    "sourceUid": "oas-2566",
+    "name": "University of Kansas",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "ukansas",
+    "globalSchoolId": 81,
+    "mogoLiverampDivisionId": 767,
+    "homePage": "https://kuathletics.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "KANS",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+    },
+    "colors": {
+     "primaryBackground": "#0051BA",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#0051BA",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": {
+   "updatedAt": "2026-12-06T20:20:17.961Z",
+   "createdAt": "2026-07-27T15:18:57.946Z",
+   "hash": null,
+   "gameUid": "ukansas:20678",
+   "sourceUid": "oas-2566",
+   "sportGlobalShortname": "mbball",
+   "status": "O",
+   "promotionName": "Explore Lawrence",
+   "links": {
+    "audio": {
+     "url": "https://kuathletics.leanplayer.com/",
+     "text": null
+    },
+    "video": null,
+    "history": {
+     "url": "https://admin.kuathletics.com/opponenthistory.aspx?sport=4&opp=2971"
+    },
+    "program": null,
+    "tickets": null,
+    "boxscore": {
+     "url": "https://kuathletics.com/boxscore.aspx?id=20678",
+     "text": "Box"
+    },
+    "postgame": {
+     "url": "https://admin.kuathletics.com/news/2026/10/21/mens-basketball-no-17-kansas-falls-to-no-11-louisville-83-89",
+     "text": "No. 17 Kansas falls to No. 11 Louisville 89-83 in Exhibition Contest",
+     "image": {
+      "url": "https://admin.kuathletics.com/images/2026/10/21/20261021_MBB_Louisville094.jpg"
+     },
+     "redirectUrl": null
+    },
+    "gamefiles": [],
+    "livestats": {
+     "url": "https://stats.statbroadcast.com/broadcast/?id=690357",
+     "text": null
+    }
+   },
+   "conferenceGame": false,
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": "2026-10-21T00:00:00.000Z",
+    "startDateTime": "2026-10-21T23:00:00.000Z"
+   },
+   "location": {
+    "name": "Lawrence, Kan. ",
+    "han": "H",
+    "neutralHomeTeam": null,
+    "facility": "Allen Fieldhouse"
+   },
+   "tv": {
+    "name": "ESPNU",
+    "imageUrl": null
+   },
+   "opponent": {
+    "globalId": 56,
+    "name": "Louisville (Exhibition)",
+    "logo": "https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/Louisville_2026.png&thumb_prefix=rp_sched",
+    "location": "Louisville, KY",
+    "mascot": "Cardinals"
+   },
+   "school": {
+    "globalId": 81,
+    "name": "University of Kansas",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": "L",
+    "teamScore": "83",
+    "opponentScore": "89",
+    "preScoreInfo": "",
+    "postScoreInfo": ""
+   },
+   "tournament": {
+    "name": ""
+   }
+  },
+  "parentContent": null,
+  "betterLinkedGameUid": null,
+  "alternates": [
+   {
+    "rank": 17.9263825457,
+    "updatedAt": "2026-12-06T20:54:54.138Z",
+    "createdAt": "2026-10-22T03:07:22.540Z",
+    "hash": null,
+    "contentUid": "ukansas:allaccess-Archive-3099",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Kansas vs. Louisville - Exhibition",
+    "description": null,
+    "canonicalUrl": "https://kuathletics.com/watch/?Archive=3099",
+    "publishDate": "2026-10-22T03:04:14.570Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "ukansas:20678",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/8qXvzKmD.m3u8"
+    },
+    "image": {
+     "url": "https://s3.amazonaws.com/assets.sidearmsports.com/common/images/aa_default.jpg"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Kansas"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.9263825457,
+      "updatedAt": "2026-10-22T03:07:22.557Z",
+      "createdAt": "2026-10-22T03:07:22.557Z",
+      "hash": null,
+      "id": "b3de7a33-5b28-4b03-a13d-028f5252ccbd",
+      "contentUid": "ukansas:allaccess-Archive-3099",
+      "parentContentUid": null,
+      "gameUid": "ukansas:20678",
+      "sourceUid": "oas-2566",
+      "conferenceShortname": "big_12",
+      "sportConferenceShortname": "big_12",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-10-22T03:04:14.570Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      },
+      "sport": {
+       "updatedAt": "2026-12-06T21:00:00.212Z",
+       "createdAt": "2021-05-26T16:09:04.262Z",
+       "hash": "2a59deff7cfe36b36500e1602baa8e62d445e00d",
+       "shortname": "mbball",
+       "name": "Men's Basketball",
+       "gender": "m",
+       "isDropdownSport": true
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T20:54:40.748Z",
+      "createdAt": "2024-07-01T17:48:58.293Z",
+      "hash": null,
+      "sourceUid": "oas-2566",
+      "name": "University of Kansas",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "ukansas",
+      "globalSchoolId": 81,
+      "mogoLiverampDivisionId": 767,
+      "homePage": "https://kuathletics.com",
+      "mmr": "LFIMGC",
+      "adSiteCode": "KANS",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_12/jhwk4C_RF_OL (3).png"
+      },
+      "colors": {
+       "primaryBackground": "#0051BA",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#0051BA",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "parentContent": null,
+    "betterLinkedGameUid": null
+   },
+   {
+    "rank": 17.9264549555,
+    "updatedAt": "2026-12-06T20:52:15.615Z",
+    "createdAt": "2026-10-22T05:57:05.806Z",
+    "hash": null,
+    "contentUid": "louisville:allaccess-Archive-16511",
+    "parentContentUid": null,
+    "type": "av",
+    "title": "Louisville @ Kansas - Exhibition",
+    "description": null,
+    "canonicalUrl": "https://gocards.com/watch/?Archive=16511",
+    "publishDate": "2026-10-22T05:04:55.550Z",
+    "lastUpdatedDate": null,
+    "expireDate": null,
+    "gameUid": "louisville:26494",
+    "notificationSentAt": null,
+    "isLive": false,
+    "streamType": "audio",
+    "playbackFormats": {
+     "HLSDVR": "https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8",
+     "MobileH264": "https://cdn.jwplayer.com/manifests/nh5xJXLJ.m3u8"
+    },
+    "image": {
+     "url": "https://d36uvayrreleya.cloudfront.net/images/2026/10/21/TS_BKCM2026-27_STOCK_2469.JPG"
+    },
+    "credit": {
+     "name": null,
+     "organization": "University of Louisville"
+    },
+    "accessControl": {
+     "requiresSubscription": null,
+     "firstPartyContent": null
+    },
+    "ranking": {
+     "curationBoost": 0,
+     "curationBoostDecay": 0,
+     "popularityBoost": 0,
+     "popularityBoostVersion": "",
+     "curationPinned": false,
+     "curationBoostEpoch": null
+    },
+    "contexts": [
+     {
+      "rank": 17.9264549555,
+      "updatedAt": "2026-10-22T05:57:05.842Z",
+      "createdAt": "2026-10-22T05:57:05.842Z",
+      "hash": null,
+      "id": "cb008f6b-501e-4949-881f-f3762acdf881",
+      "contentUid": "louisville:allaccess-Archive-16511",
+      "parentContentUid": null,
+      "gameUid": "louisville:26494",
+      "sourceUid": "oas-1044",
+      "conferenceShortname": "acc",
+      "sportConferenceShortname": "acc",
+      "division": "DI",
+      "sportGlobalShortname": "mbball",
+      "type": "av",
+      "publishDate": "2026-10-22T05:04:55.550Z",
+      "expireDate": null,
+      "streamType": "audio",
+      "isLive": false,
+      "ranking": {
+       "curationPinned": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "rank": 0,
+      "updatedAt": "2026-12-06T21:00:42.277Z",
+      "createdAt": "2021-05-26T20:45:46.950Z",
+      "hash": "6de738e999449a459cd241bb5fdf9880736bf2b1",
+      "sourceUid": "oas-1044",
+      "name": "University of Louisville",
+      "sourceType": "OAS",
+      "sourceGlobalShortname": "louisville",
+      "globalSchoolId": 56,
+      "mogoLiverampDivisionId": 635,
+      "homePage": "https://gocards.com",
+      "mmr": "learfield",
+      "adSiteCode": "LOU",
+      "tags": {
+       "isSchool": true
+      },
+      "logo": {
+       "url": "https://clients.sidearmsports.com/sidearm_files/logos/acc/Louisville_2026.png"
+      },
+      "colors": {
+       "primaryBackground": "#C9001F",
+       "primaryText": "#ffffff",
+       "safeTextWhite": "#C9001F",
+       "safeTextBlack": "#ffffff"
+      }
+     }
+    ],
+    "betterLinkedGameUid": null
+   }
+  ]
+ }
+]

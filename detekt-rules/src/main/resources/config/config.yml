@@ -1,0 +1,25 @@
+sideline:
+  active: true
+  SplitOverloads:
+    active: true
+  TopLevelOrder:
+    active: true
+  MemberOrder:
+    active: true
+  NullForError:
+    active: true
+  PlaceholderFallback:
+    active: true
+  NestedLambdaIt:
+    active: true
+  PairTripleReturn:
+    active: true
+  OperatorOverload:
+    active: true
+    allowedPackages: []
+  UnclosedCloseable:
+    active: true
+  LateinitCandidate:
+    active: true
+  DataClassBodyProperty:
+    active: true

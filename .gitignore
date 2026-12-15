@@ -1,0 +1,21 @@
+# Decompiled code, pulled APKs, traffic captures and analysis tools. Never committed.
+/research/
+
+# Machine-specific SDK path
+/local.properties
+
+# Release key and the APK handed to others (main checkout only)
+/signing/
+/dist/
+
+# Build output and tool state
+.gradle/
+build/
+/.kotlin/
+/.idea/
+*.iml
+__pycache__/
+/design/
+/.claude/worktrees/after-ab32.log
+/.claude/worktrees/baseline-ab32.log
+/.claude/worktrees/final-ab32.log

@@ -1,0 +1,200 @@
+[
+ {
+  "rank": 17.9106822,
+  "updatedAt": "2026-12-06T03:16:14.572Z",
+  "createdAt": "2026-10-03T21:32:43.234Z",
+  "hash": null,
+  "contentUid": "umichigan:podcast-episode-2960cdef93500a94aa2659e709ef8dea",
+  "parentContentUid": "umichigan:podcast-754ef3bbc640e991885d6d47e45666d5",
+  "type": "podcast-episode",
+  "title": "In the Trenches 612 - Minnesota Recap",
+  "description": null,
+  "canonicalUrl": "https://admin.mgoblue.com/podcasts/in-the-trenches-612-minnesota-recap/1621",
+  "publishDate": "2026-10-03T22:57:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-10-03T22:00:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/mgoblue.com/podcasts/2026/10/3/In_the_Trenches_-_Episode_612_-_10-03-26.mp3"
+  },
+  "image": {
+   "url": "https://admin.mgoblue.com/images/2023/7/25/20230725-podcast-trenches-meijer.jpg?ftype=jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Michigan"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.9106822,
+    "updatedAt": "2026-10-03T21:32:43.362Z",
+    "createdAt": "2026-10-03T21:32:43.362Z",
+    "hash": null,
+    "id": "125d4223-8d82-4c62-8347-12be4e3e40bb",
+    "contentUid": "umichigan:podcast-episode-2960cdef93500a94aa2659e709ef8dea",
+    "parentContentUid": "umichigan:podcast-754ef3bbc640e991885d6d47e45666d5",
+    "gameUid": null,
+    "sourceUid": "oas-1344",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-10-03T22:57:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:13:19.050Z",
+    "createdAt": "2021-05-26T18:23:02.041Z",
+    "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+    "sourceUid": "oas-1344",
+    "name": "University of Michigan",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umichigan",
+    "globalSchoolId": 70,
+    "mogoLiverampDivisionId": 752,
+    "homePage": "https://mgoblue.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MICH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#01274c",
+     "primaryText": "#f5c300",
+     "safeTextWhite": "#01274c",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "betterLinkedGameUid": null
+ },
+ {
+  "rank": 17.908956,
+  "updatedAt": "2026-12-06T03:16:14.593Z",
+  "createdAt": "2026-10-01T16:52:44.135Z",
+  "hash": null,
+  "contentUid": "umichigan:podcast-episode-ec56ee48f895cc24e52a7d4806b1d91f",
+  "parentContentUid": "umichigan:podcast-754ef3bbc640e991885d6d47e45666d5",
+  "type": "podcast-episode",
+  "title": "In the Trenches 611 - Minnesota Preview",
+  "description": null,
+  "canonicalUrl": "https://admin.mgoblue.com/podcasts/in-the-trenches-611-minnesota-preview/1620",
+  "publishDate": "2026-10-01T23:00:00.000Z",
+  "lastUpdatedDate": null,
+  "expireDate": null,
+  "gameUid": null,
+  "notificationSentAt": "2026-10-01T17:00:00.000Z",
+  "isLive": false,
+  "streamType": "audio",
+  "playbackFormats": {
+   "mp3": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/mgoblue.com/podcasts/2026/10/1/In_the_Trenches_-_Episode_611_-_10-01-26.mp3"
+  },
+  "image": {
+   "url": "https://admin.mgoblue.com/images/2023/7/25/20230725-podcast-trenches-meijer.jpg?ftype=jpg"
+  },
+  "credit": {
+   "name": null,
+   "organization": "University of Michigan"
+  },
+  "accessControl": {
+   "requiresSubscription": null,
+   "firstPartyContent": null
+  },
+  "ranking": {
+   "curationBoost": 0,
+   "curationBoostDecay": 0,
+   "popularityBoost": 0,
+   "popularityBoostVersion": "",
+   "curationPinned": false,
+   "curationBoostEpoch": null
+  },
+  "contexts": [
+   {
+    "rank": 17.908956,
+    "updatedAt": "2026-10-01T16:52:44.160Z",
+    "createdAt": "2026-10-01T16:52:44.160Z",
+    "hash": null,
+    "id": "0d3ad2d5-1ad3-4289-99c3-4715abcb58ff",
+    "contentUid": "umichigan:podcast-episode-ec56ee48f895cc24e52a7d4806b1d91f",
+    "parentContentUid": "umichigan:podcast-754ef3bbc640e991885d6d47e45666d5",
+    "gameUid": null,
+    "sourceUid": "oas-1344",
+    "conferenceShortname": "big_ten",
+    "sportConferenceShortname": "big_ten",
+    "division": "DI",
+    "sportGlobalShortname": null,
+    "type": "podcast-episode",
+    "publishDate": "2026-10-01T23:00:00.000Z",
+    "expireDate": null,
+    "streamType": "audio",
+    "isLive": false,
+    "ranking": {
+     "curationPinned": false
+    },
+    "sport": null
+   }
+  ],
+  "sources": [
+   {
+    "rank": 0,
+    "updatedAt": "2026-12-06T03:13:19.050Z",
+    "createdAt": "2021-05-26T18:23:02.041Z",
+    "hash": "0f9afd4ef635b4b0df178eaf38cba8d88c5baba1",
+    "sourceUid": "oas-1344",
+    "name": "University of Michigan",
+    "sourceType": "OAS",
+    "sourceGlobalShortname": "umichigan",
+    "globalSchoolId": 70,
+    "mogoLiverampDivisionId": 752,
+    "homePage": "https://mgoblue.com",
+    "mmr": "LFIMGC",
+    "adSiteCode": "MICH",
+    "tags": {
+     "isSchool": true
+    },
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"
+    },
+    "colors": {
+     "primaryBackground": "#01274c",
+     "primaryText": "#f5c300",
+     "safeTextWhite": "#01274c",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "synonyms": [],
+  "game": null,
+  "betterLinkedGameUid": null
+ }
+]
