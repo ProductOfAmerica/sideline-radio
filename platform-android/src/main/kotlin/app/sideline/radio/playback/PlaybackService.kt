@@ -4,6 +4,7 @@ package app.sideline.radio.playback
 
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -13,7 +14,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -141,7 +145,7 @@ class PlaybackService : MediaLibraryService() {
         val mediaSources = DefaultMediaSourceFactory(this)
             .setDataSourceFactory(OkHttpDataSource.Factory(graph.mediaClient))
             .setLoadErrorHandlingPolicy(ReconnectLoadPolicy(board))
-        val player = ExoPlayer.Builder(this)
+        val player = ExoPlayer.Builder(this, FillingRenderersFactory(this))
             .setMediaSourceFactory(mediaSources)
             // Keeps the CPU and Wi-Fi awake while playing or buffering with the screen off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -339,3 +343,13 @@ internal fun keepOnTaskRemoved(
     isPlaybackOngoing &&
     playWhenReady &&
     (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING || isReconnecting)
+
+/** The player's default renderers, whose audio sink also runs [SilentChannelFillProcessor]. */
+private class FillingRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
+    // As DefaultRenderersFactory builds its sink, with the processor added.
+    override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink = DefaultAudioSink.Builder(context)
+        .setEnableFloatOutput(enableFloatOutput)
+        .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+        .setAudioProcessors(arrayOf(SilentChannelFillProcessor()))
+        .build()
+}
