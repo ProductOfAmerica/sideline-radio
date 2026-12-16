@@ -1,0 +1,71 @@
+name: Release
+
+# A pushed vX.Y.Z tag (release.ps1 pushes one) builds the signed APK from that commit and publishes it as a GitHub release.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    # Holds the signing key. Only v* tags can use it (Settings > Environments > release).
+    environment: release
+    permissions:
+      contents: write # create the release
+      id-token: write # sign the provenance attestation
+      attestations: write # store the provenance attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The version comes from git describe, which needs the tags and the history between them.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          # The JDK gradle/gradle-daemon-jvm.properties asks for.
+          java-version: "25"
+
+      - name: Write the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          mkdir -p signing
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > signing/share.keystore
+          # A .properties file reads a backslash as an escape, so each one is doubled.
+          esc() { printf '%s' "$1" | sed 's/\\/\\\\/g'; }
+          {
+            printf 'storeFile=signing/share.keystore\n'
+            printf 'keyAlias=%s\n' "$(esc "$KEY_ALIAS")"
+            printf 'storePassword=%s\n' "$(esc "$STORE_PASSWORD")"
+            printf 'keyPassword=%s\n' "$(esc "$KEY_PASSWORD")"
+          } > signing/keystore.properties
+
+      - name: Test and build the signed APK
+        run: ./gradlew :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test :app:dist
+
+      - name: Show the signing certificate
+        run: |
+          build_tools="$(printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$build_tools/apksigner" verify --print-certs "dist/SidelineRadio-${GITHUB_REF_NAME#v}.apk" | grep 'SHA-256' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/SidelineRadio-*.apk
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/SidelineRadio-$version.apk" "dist/SidelineRadio-$version-mapping.txt" \
+            --verify-tag --title "Sideline Radio $version" --generate-notes

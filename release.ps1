@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    Tags a new Sideline Radio release in Git, runs unit tests, builds the signed dist APK,
-    and optionally installs the release APK onto a connected phone.
+    Tags a new Sideline Radio release in Git, runs unit tests, pushes the branch and tag so GitHub Actions
+    builds, signs and publishes the APK, and optionally installs the release build onto a connected phone.
 
 .EXAMPLE
     .\release.ps1               # Auto-bumps patch (e.g. v0.2.3 -> v0.2.4)
@@ -9,7 +9,7 @@
     .\release.ps1 major         # Bumps major (e.g. v0.2.3 -> v1.0.0)
     .\release.ps1 0.3.2         # Explicit version
     .\release.ps1 -NoInstall    # Skips installing release build onto connected phone
-    .\release.ps1 -DryRun       # Shows what version/tag would be built without tagging or building
+    .\release.ps1 -DryRun       # Shows what version/tag would be released without tagging, building or pushing
 #>
 [CmdletBinding()]
 param(
@@ -91,7 +91,6 @@ try {
     $versionName = "$nextMajor.$nextMinor.$nextPatch"
     $versionCode = ($nextMajor * 1000000) + ($nextMinor * 1000) + $nextPatch
     $newTag      = "v$versionName"
-    $distApk     = Join-Path $PSScriptRoot "dist\SidelineRadio-$versionName.apk"
 
     if ($versionCode -le $curCode) {
         $prevLabel = if ($null -ne $latest) { $latest.Tag } else { "(none)" }
@@ -103,9 +102,9 @@ try {
         throw "Git tag $newTag already exists."
     }
 
-    if (Test-Path $distApk) {
-        throw "Distribution APK already exists at $distApk."
-    }
+    # The branch goes up with the tag so the pre-push hook checks the release's commits. A detached HEAD pushes only the tag.
+    $branch   = git symbolic-ref --short -q HEAD
+    $pushRefs = @(@($branch, $newTag) | Where-Object { $_ })
 
     $prevDisplay = if ($null -ne $latest) { $latest.Tag } else { "(none)" }
     Write-Host "Release plan: $prevDisplay -> $newTag (versionCode $versionCode)" -ForegroundColor Cyan
@@ -113,34 +112,36 @@ try {
     if ($DryRun) {
         $headSha = git rev-parse --short HEAD
         Write-Host "[DryRun] Would create annotated tag $newTag on $headSha"
-        Write-Host "[DryRun] Would build $distApk"
+        Write-Host "[DryRun] Would push $($pushRefs -join ' and ') to origin, where GitHub Actions builds and publishes the signed APK"
         return
     }
 
-    # 5. Tag HEAD and run tests + release + signed dist transactionally.
+    # 5. Tag HEAD, run tests + release build, then push. Any failure deletes the tag again.
     git tag -a $newTag -m "Release $versionName"
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to create Git tag $newTag."
     }
 
     try {
-        Write-Host "Running unit tests and building signed distribution APK..." -ForegroundColor Cyan
-        & .\gradlew.bat :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test :app:assembleRelease :app:dist
+        Write-Host "Running unit tests and building the release build..." -ForegroundColor Cyan
+        & .\gradlew.bat :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test :app:assembleRelease
         if ($LASTEXITCODE -ne 0) {
             throw "Gradle build failed with exit code $LASTEXITCODE."
         }
+
+        # --atomic: the branch and the tag both go up, or neither does.
+        Write-Host "Pushing $($pushRefs -join ' and ') to origin..." -ForegroundColor Cyan
+        git push --atomic origin $pushRefs
+        if ($LASTEXITCODE -ne 0) {
+            throw "git push failed with exit code $LASTEXITCODE."
+        }
     } catch {
-        Write-Warning "Build failed -- rolling back tag $newTag."
+        Write-Warning "Release stopped; deleting tag $newTag."
         git tag -d $newTag | Out-Null
         throw
     }
 
-    if (-not (Test-Path $distApk)) {
-        git tag -d $newTag | Out-Null
-        throw "Expected APK was not produced at $distApk (rolled back tag $newTag)."
-    }
-
-    # 6. Resolve Android SDK tools for optional device install and signature verification.
+    # 6. Resolve the Android SDK for the optional device install.
     $sdkDir = $null
     $localProps = Join-Path $PSScriptRoot "local.properties"
     if (Test-Path $localProps) {
@@ -167,32 +168,13 @@ try {
                 if ($LASTEXITCODE -eq 0) {
                     $phoneInstalled = $true
                 } else {
-                    Write-Warning "installRelease exited with code $LASTEXITCODE (signed dist APK is still ready)."
+                    Write-Warning "installRelease exited with code $LASTEXITCODE (the tag is pushed, so GitHub Actions still publishes the release)."
                 }
             }
         }
     }
 
-    # 8. Print release summary + certificate SHA-256.
-    $apkItem = Get-Item $distApk
-    $sizeMb  = [math]::Round($apkItem.Length / 1MB, 2)
-
-    $certSha256 = $null
-    if (Test-Path $sdkDir) {
-        $apksigner = Get-ChildItem -Path (Join-Path $sdkDir "build-tools") -Filter "apksigner.bat" -Recurse -ErrorAction SilentlyContinue |
-            Sort-Object FullName -Descending |
-            Select-Object -First 1
-        if ($null -ne $apksigner) {
-            $certLines = @(& $apksigner.FullName verify --print-certs $distApk 2>$null)
-            foreach ($line in $certLines) {
-                if ($line -match 'SHA-256 digest:\s*([0-9a-fA-F]+)') {
-                    $certSha256 = $Matches[1]
-                    break
-                }
-            }
-        }
-    }
-
+    # 8. Print release summary.
     $phoneSummary = if ($phoneInstalled) {
         "Installed (:app:installRelease)"
     } elseif ($NoInstall) {
@@ -201,13 +183,13 @@ try {
         "No connected device"
     }
 
+    $repoUrl = "https://github.com/" + ((git remote get-url origin) -replace '^.*github\.com[:/]', '' -replace '\.git$', '')
+
     Write-Host ""
-    Write-Host "Release $newTag complete!" -ForegroundColor Green
+    Write-Host "Release $newTag pushed!" -ForegroundColor Green
     Write-Host "  Version:      $versionName (versionCode $versionCode)"
-    Write-Host "  Signed APK:   $($apkItem.FullName) ($sizeMb MB)"
-    if ($certSha256) {
-        Write-Host "  Cert SHA-256: $certSha256"
-    }
+    Write-Host "  Signed APK:   GitHub Actions builds and publishes it: $repoUrl/actions/workflows/release.yml"
+    Write-Host "  Release page: $repoUrl/releases/tag/$newTag"
     Write-Host "  Phone sync:   $phoneSummary"
 } finally {
     Pop-Location
