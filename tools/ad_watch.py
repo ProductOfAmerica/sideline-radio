@@ -71,6 +71,10 @@ class MeasureFailed(Exception):
     """ffmpeg could not measure the recording."""
 
 
+class CouldNotOpen(Exception):
+    """The stream's first request failed."""
+
+
 # Audio frames (MPEG audio and ADTS): offsets of ICY blocks, and walking packed HLS audio.
 
 MPEG_RATES = {3: (44100, 48000, 32000), 2: (22050, 24000, 16000), 0: (11025, 12000, 8000)}
@@ -398,9 +402,11 @@ def label(kind, text):
 
 
 class Recording:
-    def __init__(self, folder, url):
+    def __init__(self, folder, url, echo=True):
+        """echo: print each events.log line as it is written."""
         self.folder = folder
         self.url = url
+        self.echo = echo
         self.log = open(folder / "events.log", "w", encoding="utf-8")
         self.markers = []
         self.outside = {}  # tag -> times seen on playlist segments that were not recorded
@@ -415,7 +421,8 @@ class Recording:
         wall = datetime.datetime.now().isoformat(sep=" ", timespec="milliseconds")
         where = f"{offset:9.1f} s" if offset is not None else " " * 11
         out = f"{wall}  {where}  {text}"
-        print(out, flush=True)
+        if self.echo:
+            print(out, flush=True)
         self.log.write(out + "\n")
         self.log.flush()
         return wall
@@ -1191,6 +1198,25 @@ def write_summary(rec, lines):
     (rec.folder / "summary.txt").write_text(text, encoding="utf-8")
 
 
+def record(url, rec, deadline):
+    """Record url into rec as one listener would, until the deadline or the stream's end.
+
+    Raises CouldNotOpen when the first request fails; later failures are retried and logged in rec.
+    """
+    try:
+        response = open_url(url, ICY)
+        rec.headers(response)
+        head = response.read(7)
+        text = (head + response.read()).decode("utf-8", "replace") if head == b"#EXTM3U" else None
+    except NETWORK_ERRORS as error:
+        raise CouldNotOpen(f"could not read {url}: {error}") from error
+    if text is not None:
+        response.close()
+        record_hls(url, text, response.url, rec, deadline)
+    else:
+        record_progressive(url, response, head, rec, deadline)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("url")
@@ -1209,17 +1235,9 @@ def main():
     failure = None
     try:
         try:
-            response = open_url(args.url, ICY)
-            rec.headers(response)
-            head = response.read(7)
-            text = (head + response.read()).decode("utf-8", "replace") if head == b"#EXTM3U" else None
-        except NETWORK_ERRORS as error:
-            raise SystemExit(f"could not read {args.url}: {error}")
-        if text is not None:
-            response.close()
-            record_hls(args.url, text, response.url, rec, deadline)
-        else:
-            record_progressive(args.url, response, head, rec, deadline)
+            record(args.url, rec, deadline)
+        except CouldNotOpen as error:
+            raise SystemExit(str(error))
     except KeyboardInterrupt:
         rec.stop("Ctrl+C")
     except Unsupported as error:

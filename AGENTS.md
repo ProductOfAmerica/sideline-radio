@@ -76,5 +76,5 @@ detekt enforces what a rule can check (`config/detekt/detekt.yml`). The rest is 
 
 - Test on the phone attached over `adb`, not on an emulator. It is strictly for development: install, replace, clear data or uninstall on it freely.
 - Install a debug build with `./gradlew :app:installDebug`.
-- Debug builds add broadcast receivers that only adb can reach (`app/src/debug`); each one's KDoc gives its `adb shell am broadcast` command and logcat tag. The Python scripts in `tools/` serve test streams and capture live data (scores, Fastcast, ad breaks, the app's store files); each docstring gives its usage.
+- Debug builds add broadcast receivers that only adb can reach (`app/src/debug`); each one's KDoc gives its `adb shell am broadcast` command and logcat tag. The Python scripts in `tools/` serve test streams and capture live data (scores, Fastcast, ad breaks, stream channel levels, the app's store files); each docstring gives its usage.
 - The phone reaches a server on the development PC at `http://localhost:<port>` after `adb reverse tcp:<port> tcp:<port>`. Debug builds allow plain HTTP only to `localhost` and the emulator's `10.0.2.2`, which `DebugPlayReceiver`'s example uses.
