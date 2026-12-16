@@ -25,8 +25,12 @@ import kotlin.time.Instant
 class CatalogFetchesTest {
 
     private val reading = Instant.parse("2026-12-14T18:00:00Z")
-    private val clock = Clock { reading }
     private val chicago = TimeZone.of("America/Chicago")
+    private val clock = object : Clock {
+        override fun now(): Instant = reading
+
+        override fun zone(): TimeZone = chicago
+    }
 
     @Test
     fun `a need is asked of the content source, and returns once its answer is in the catalog`() = runTest {
@@ -104,7 +108,7 @@ class CatalogFetchesTest {
     /** A core whose fetch steps [CatalogFetches] carries out through [source], with a screen attached. */
     private fun TestScope.core(source: ContentSource, scope: CoroutineScope = backgroundScope): Core {
         lateinit var core: Core
-        val fetches = CatalogFetches(source, scope, clock, { chicago }, post = { event -> core.post(event) })
+        val fetches = CatalogFetches(source, LatestWins(scope), clock, post = { event -> core.post(event) })
         core = Core(clock, scope) { step ->
             when (step) {
                 is CoreStep.FetchList -> fetches.perform(step)

@@ -4,11 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
-import app.sideline.radio.core.Document
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -21,7 +17,7 @@ import java.io.IOException
 
 internal const val FORMAT = 1
 
-internal const val KEPT = 30
+internal const val MAX_ENTRIES = 30
 
 // One instance per process, as DataStore requires. Kept in the files directory (files/datastore/), not
 // the cache, which the system may clear.
@@ -49,10 +45,13 @@ internal object HistoryMarks : Marks<History> {
  * Where the listener is in each replay and podcast episode played on this device: written by the
  * playback service, read by Continue listening and by the session when an item is played again.
  * Nothing about a live broadcast is kept, nor any stream address, score or result.
+ *
+ * The writes run in [scope], which must outlive the playback service (the process's does), so that a write
+ * recorded as the service is destroyed still lands.
  */
-class ListeningHistory internal constructor(store: DataStore<History>, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
+class ListeningHistory internal constructor(store: DataStore<History>, scope: CoroutineScope) {
 
-    private val document: Document<History> = DataStoreDocument(store, HistoryMarks)
+    private val document = DataStoreDocument(store, HistoryMarks)
 
     /** The entries, the most recently played first. */
     val entries: Flow<List<Listened>> = document.data.map { it.entries }
@@ -65,20 +64,10 @@ class ListeningHistory internal constructor(store: DataStore<History>, ioDispatc
     private val writes = Channel<Listened>(Channel.UNLIMITED)
 
     init {
-        // Its own scope, so a write recorded as the service is destroyed still lands.
-        CoroutineScope(SupervisorJob() + ioDispatcher).launch {
-            for (entry in writes) {
-                try {
-                    document.update { it.with(entry) }
-                } catch (_: IOException) {
-                    // The phone's storage failed. Nobody is there to tell: the service writes this
-                    // item's newer position at its next pause, seek or 15 seconds of play.
-                }
-            }
-        }
+        scope.launch { writeAll() }
     }
 
-    constructor(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) : this(context.historyStore, ioDispatcher)
+    constructor(context: Context, scope: CoroutineScope) : this(context.historyStore, scope)
 
     /** Keeps [entry] in place of the item's older one. For the playback service: it returns at once. */
     fun record(entry: Listened) {
@@ -96,21 +85,33 @@ class ListeningHistory internal constructor(store: DataStore<History>, ioDispatc
     suspend fun acknowledgeReset() {
         document.acknowledgeReset()
     }
+
+    /** Writes each entry recorded, in turn. Returns only when cancelled. */
+    private suspend fun writeAll() {
+        for (entry in writes) {
+            try {
+                document.update { it.with(entry) }
+            } catch (_: IOException) {
+                // The phone's storage failed. Nobody is there to tell: the service writes this
+                // item's newer position at its next pause, seek or 15 seconds of play.
+            }
+        }
+    }
 }
 
 /** The stored file. [format] names its shape, so that a later build can tell this one from its own. */
 @Serializable
 internal data class History(
     val format: Int = FORMAT,
-    /** The most recently played first, at most [KEPT]. */
+    /** The most recently played first, at most [MAX_ENTRIES]. */
     val entries: List<Listened> = emptyList(),
     val reset: Reset = Reset.None,
 )
 
 // Rules.
 
-/** [this] with [entry] first, in place of its item's older entry, keeping the newest [KEPT]: the oldest goes. */
+/** [this] with [entry] first, in place of its item's older entry, keeping the newest [MAX_ENTRIES]: the oldest goes. */
 internal fun History.with(entry: Listened): History = History(
-    entries = listOf(entry) + entries.filter { it.id != entry.id }.take(KEPT - 1),
+    entries = listOf(entry) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1),
     reset = reset,
 )

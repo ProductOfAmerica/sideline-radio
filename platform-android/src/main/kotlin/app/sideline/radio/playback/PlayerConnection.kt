@@ -3,17 +3,19 @@ package app.sideline.radio.playback
 import android.content.ComponentName
 import android.content.Context
 import androidx.core.content.ContextCompat
-import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.rules.BEHIND_MS
+import app.sideline.radio.rules.BEHIND
 import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.Playable
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Session extra set by [Reconnector]: the timestamp of the player error that ended playback
@@ -22,7 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 internal const val EXTRA_NOT_ON_AIR_ERROR = "app.sideline.radio.NOT_ON_AIR_ERROR"
 
-private const val AT_EDGE_MS = 3_000L
+private val AT_EDGE = 3.seconds
 
 /**
  * What [MediaController] reports that decides [NowPlaying.Status], which the main button and
@@ -117,29 +119,29 @@ fun ControllerSnapshot.toggleStep(shown: NowPlaying.Status): ToggleStep = when {
 }
 
 /**
- * Where the playhead [positionMs] is against a live window's edge, taken as its [defaultPositionMs]:
- * where Media3 joins the window, its target offset back from the newest audio. [defaultPositionMs]
- * and the window's [durationMs] are as Media3 reports them, C.TIME_UNSET when unknown. [before] is
+ * Where the playhead [position] is against a live window's edge, taken as its [defaultPosition]:
+ * where Media3 joins the window, its target offset back from the newest audio. [defaultPosition]
+ * and the window's length, [windowLength], are null when Media3 does not know them. [before] is
  * the last value read.
  *
  * How far the playhead trails the default position jumps by up to a segment from one read to the
  * next (the window moves a segment at a time and the default position snaps to a segment start,
  * see HlsMediaSource.getLiveWindowDefaultStartPositionUs), and a jump to it loses a second or two
- * while audio loads. So past [BEHIND_MS], or half the window's end-to-default distance when that is
- * longer (long segments), counts as behind; under [AT_EDGE_MS] counts as at the edge; in between
+ * while audio loads. So past [BEHIND], or half the window's end-to-default distance when that is
+ * longer (long segments), counts as behind; under [AT_EDGE] counts as at the edge; in between
  * the last value stands, so a steady lag does not flip.
  *
  * Not Player.currentLiveOffset against the target offset: the first needs EXT-X-PROGRAM-DATE-TIME,
  * which JW's playlists are not known to carry, and the second is set from the first playlist
  * only, so it is short when that playlist was (a broadcast just begun).
  */
-internal fun liveEdge(before: LiveEdge, positionMs: Long, defaultPositionMs: Long, durationMs: Long): LiveEdge {
-    if (defaultPositionMs == C.TIME_UNSET || durationMs == C.TIME_UNSET) return LiveEdge.Unknown
-    val trailingMs = defaultPositionMs - positionMs
+internal fun liveEdge(before: LiveEdge, position: Duration, defaultPosition: Duration?, windowLength: Duration?): LiveEdge {
+    if (defaultPosition == null || windowLength == null) return LiveEdge.Unknown
+    val trailing = defaultPosition - position
     return when {
-        trailingMs > maxOf(BEHIND_MS, (durationMs - defaultPositionMs) / 2) -> LiveEdge.Behind
+        trailing > maxOf(BEHIND, (windowLength - defaultPosition) / 2) -> LiveEdge.Behind
 
-        trailingMs < AT_EDGE_MS -> LiveEdge.AtEdge
+        trailing < AT_EDGE -> LiveEdge.AtEdge
 
         else -> when (before) {
             LiveEdge.Behind -> LiveEdge.Behind
@@ -162,9 +164,11 @@ internal fun liveEdge(before: LiveEdge, positionMs: Long, defaultPositionMs: Lon
 class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, private val state: StateFlow<CoreState>, startedAudio: () -> Unit) {
 
     /** Not part of what the core holds because it changes constantly; poll it while a progress bar is on screen. Null while no controller is connected. */
-    val positionMs: Long?
-        get() = connection.positionMs
+    val position: Duration?
+        get() = connection.position
 
+    // The link is this class's own part and takes the Context the root gave it; no other code builds one.
+    @Suppress("ConstructionOutsideRoot")
     private val connection = Connection(context, startedAudio)
 
     fun connect() = connection.on(LinkEvent.Connect)
@@ -200,9 +204,9 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
         }
     }
 
-    fun seekTo(positionMs: Long) = connection.command { it.seekTo(positionMs) }
+    fun seekTo(position: Duration) = connection.command { it.seekTo(position.inWholeMilliseconds) }
 
-    /** Steps by the amounts [PlaybackService] sets: 15 seconds back, 30 forward. */
+    /** Steps by the amounts [PlaybackService] sets: [SEEK_BACK] back, [SEEK_FORWARD] forward. */
     fun seekBack() = connection.command { it.seekBack() }
 
     fun seekForward() = connection.command { it.seekForward() }
@@ -229,10 +233,10 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
 
     /** The link to [PlaybackService]'s session, which tells [startedAudio] of each command that starts audio. */
     private class Connection(private val context: Context, private val startedAudio: () -> Unit) {
-        val positionMs: Long?
+        val position: Duration?
             get() = when (val current = link) {
                 Link.Released, Link.Lost -> null
-                is Link.Open -> current.controller.takeIf { it.isDone && !it.isCancelled }?.get()?.currentPosition
+                is Link.Open -> current.controller.takeIf { it.isDone && !it.isCancelled }?.get()?.currentPosition?.milliseconds
             }
 
         private var link: Link = Link.Released
@@ -306,14 +310,14 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
  * What decides this player's status, [notOnAirErrorAt] being the timestamp [Reconnector] gave up on as not on air, if any,
  * and [state] the core's, whose listening state holds whether the item is live ([isLive]).
  */
-internal fun Player.snapshot(notOnAirErrorAt: Long?, state: CoreState): ControllerSnapshot {
+internal fun Player.snapshot(notOnAirErrorAt: Duration?, state: CoreState): ControllerSnapshot {
     val item = currentMediaItem ?: return ControllerSnapshot(hasItem = false)
     val isLive = state.isLive(item)
     val error = playerError
     return ControllerSnapshot(
         hasItem = true,
         hasError = error != null,
-        notOnAirError = error != null && notOnAirErrorAt == error.timestampMs,
+        notOnAirError = error != null && notOnAirErrorAt == error.timestampMs.milliseconds,
         playWhenReady = playWhenReady,
         playbackState = playbackState,
         isPlaying = isPlaying,
@@ -337,8 +341,8 @@ private fun ControllerSnapshot.endedStatus(): NowPlaying.Status = when {
 }
 
 /** [EXTRA_NOT_ON_AIR_ERROR], or null while the session has none. */
-private val MediaController.notOnAirErrorAt: Long?
-    get() = sessionExtras.takeIf { it.containsKey(EXTRA_NOT_ON_AIR_ERROR) }?.getLong(EXTRA_NOT_ON_AIR_ERROR)
+private val MediaController.notOnAirErrorAt: Duration?
+    get() = sessionExtras.takeIf { it.containsKey(EXTRA_NOT_ON_AIR_ERROR) }?.getLong(EXTRA_NOT_ON_AIR_ERROR)?.milliseconds
 
 private fun MediaController.restart(step: ToggleStep.Restart) {
     // prepare() only acts on an idle player.

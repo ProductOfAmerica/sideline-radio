@@ -4,6 +4,7 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.rowAt
 import app.sideline.radio.playback.loaded
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -61,7 +62,7 @@ class DriveListTest {
         assertEquals(shown, shown.without(NowPlaying()))
     }
 
-    private fun listed(now: Instant, starred: Set<String>) = onAir(linked.map { it.rowAt(now) }, starred)
+    private fun listed(now: Instant, starred: Set<String>) = onAir(linked.map { it.rowAt(now) }, starred, TimeZone.of("America/Chicago"))
 
     private fun OnAir.ids() = mine.map { it.row.id } to others.map { it.row.id }
 }

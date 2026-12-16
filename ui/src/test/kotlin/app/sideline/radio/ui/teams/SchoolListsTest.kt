@@ -87,7 +87,7 @@ class SchoolListsTest {
         val day = Load.Loaded(SchoolDay(website = null, sports = emptyList(), items = oklahomaItems), LastRefresh.Ok)
         val replays = ChipReplays(mensHockey, Load.Loaded(emptyList(), LastRefresh.Ok))
 
-        val page = schoolPage("oas-1680", day, replays, stateAt(beforeTipOff, starred = setOf("oas-1680")), chicago) as SchoolPage.Shown
+        val page = schoolPage("oas-1680", day, replays, stateAt(beforeTipOff, starred = setOf("oas-1680"), zone = chicago)) as SchoolPage.Shown
 
         val today = (page.today as Load.Loaded).value
         assertEquals(emptyList<String>(), today.lists.later.map { it.id })
@@ -100,7 +100,7 @@ class SchoolListsTest {
     fun `today's rows are made again at the time they are shown, so their status follows the clock`() {
         val day = Load.Loaded(SchoolDay(website = null, sports = emptyList(), items = oklahomaItems), LastRefresh.Ok)
         val replays = ChipReplays(chip = null, Load.Loaded(emptyList(), LastRefresh.Ok))
-        fun lists(at: Instant) = ((schoolPage("oas-1680", day, replays, stateAt(at), chicago) as SchoolPage.Shown).today as Load.Loaded).value.lists
+        fun lists(at: Instant) = ((schoolPage("oas-1680", day, replays, stateAt(at, zone = chicago)) as SchoolPage.Shown).today as Load.Loaded).value.lists
 
         assertEquals(listOf("oklahoma:allaccess-Live-2617"), lists(beforeTipOff).later.map { it.id })
         assertEquals(listOf("oklahoma:allaccess-Live-2617"), lists(Instant.parse("2026-12-05T19:30:00Z")).onAir.map { it.id })
@@ -110,7 +110,7 @@ class SchoolListsTest {
     @Test
     fun `the replays are dated from the state's day, which moves on as a day starts where the listener is`() {
         val replays = ChipReplays(chip = null, Load.Loaded(emptyList(), LastRefresh.Ok))
-        fun date(at: Instant) = (schoolPage("oas-1680", Load.Loading, replays, stateAt(at), chicago) as SchoolPage.Shown).date
+        fun date(at: Instant) = (schoolPage("oas-1680", Load.Loading, replays, stateAt(at, zone = chicago)) as SchoolPage.Shown).day.date
 
         // 23:59:59 on the 5th in Chicago, then just past midnight there.
         assertEquals(LocalDate(year = 2026, month = 12, day = 5), date(Instant.parse("2026-12-06T05:59:59Z")))
@@ -153,7 +153,7 @@ class SchoolListsTest {
         val day = Load.Loading.next(LoadEvent.Saved(standIn)).next(LoadEvent.LoadFailed("No internet connection"))
         val replays = ChipReplays(chip = null, Load.Failed("No internet connection"))
 
-        val page = schoolPage("oas-1041", day, replays, stateAt(Instant.parse("2026-12-12T21:30:00Z")), chicago) as SchoolPage.Shown
+        val page = schoolPage("oas-1041", day, replays, stateAt(Instant.parse("2026-12-12T21:30:00Z"), zone = chicago)) as SchoolPage.Shown
 
         val today = page.today as Load.Loaded
         assertEquals(2, today.value.day.let { it.onAir.size + it.later.size + it.finished.size })

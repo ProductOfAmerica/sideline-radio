@@ -4,27 +4,29 @@ import androidx.media3.common.C
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 class SessionPlayerSeekTest {
 
     @Test
-    fun `clampsLiveSeekForward clamps when a 30s step on a live window reaches or passes defaultPositionMs`() {
+    fun `clampsLiveSeekForward clamps when a 30s step on a live window reaches or passes the default position`() {
         // 18 seconds behind the live target offset: +30s would overshoot, so clamp to seekToDefaultPosition.
         assertTrue(
             clampsLiveSeekForward(
                 isLive = true,
-                positionMs = 3_582_000L,
-                incrementMs = 30_000L,
-                defaultPositionMs = 3_600_000L,
+                position = 3_582.seconds,
+                increment = 30.seconds,
+                defaultPosition = 3_600.seconds,
             ),
         )
-        // Exact boundary (position + 30s == defaultPositionMs): clamps cleanly to the live edge.
+        // Exact boundary (position + 30s == default position): clamps cleanly to the live edge.
         assertTrue(
             clampsLiveSeekForward(
                 isLive = true,
-                positionMs = 3_570_000L,
-                incrementMs = 30_000L,
-                defaultPositionMs = 3_600_000L,
+                position = 3_570.seconds,
+                increment = 30.seconds,
+                defaultPosition = 3_600.seconds,
             ),
         )
     }
@@ -35,27 +37,27 @@ class SessionPlayerSeekTest {
         assertFalse(
             clampsLiveSeekForward(
                 isLive = true,
-                positionMs = 3_480_000L,
-                incrementMs = 30_000L,
-                defaultPositionMs = 3_600_000L,
+                position = 3_480.seconds,
+                increment = 30.seconds,
+                defaultPosition = 3_600.seconds,
             ),
         )
-        // Unset defaultPositionMs: do not clamp.
+        // A default position Media3 does not know: do not clamp.
         assertFalse(
             clampsLiveSeekForward(
                 isLive = true,
-                positionMs = 10_000L,
-                incrementMs = 30_000L,
-                defaultPositionMs = C.TIME_UNSET,
+                position = 10.seconds,
+                increment = 30.seconds,
+                defaultPosition = knownTime(C.TIME_UNSET),
             ),
         )
-        // On-demand replay/episode: never clamps to defaultPositionMs (which is 0 on VOD).
+        // On-demand replay/episode: never clamps to the default position (which is 0 on VOD).
         assertFalse(
             clampsLiveSeekForward(
                 isLive = false,
-                positionMs = 60_000L,
-                incrementMs = 30_000L,
-                defaultPositionMs = 0L,
+                position = 60.seconds,
+                increment = 30.seconds,
+                defaultPosition = Duration.ZERO,
             ),
         )
     }

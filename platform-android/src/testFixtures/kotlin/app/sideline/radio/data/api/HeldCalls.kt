@@ -22,7 +22,9 @@ import java.util.concurrent.TimeUnit
  */
 class HeldCalls {
     /** Every call made, in the order made; a call a coroutine dropped is cancelled ([Call.isCanceled]). */
-    val calls = mutableListOf<Call>()
+    val calls: List<Call> get() = started
+
+    private val started = mutableListOf<Call>()
 
     // OkHttp names the call as it is enqueued (EventListener.callStart), then hands its runnable to the executor at once.
     private var starting: Call? = null
@@ -52,7 +54,7 @@ class HeldCalls {
             object : EventListener() {
                 override fun callStart(call: Call) {
                     check(starting == null) { "Two calls started without reaching the executor" }
-                    calls += call
+                    started += call
                     starting = call
                 }
             },

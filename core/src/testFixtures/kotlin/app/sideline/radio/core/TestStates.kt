@@ -9,15 +9,17 @@ import app.sideline.radio.data.scores.TopicFeed
 import app.sideline.radio.data.scores.TopicPhase
 import app.sideline.radio.data.scores.TopicState
 import app.sideline.radio.time.EPOCH
+import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 /**
- * The core's state at [now], its stores read as [starred] and [scores], with [board], the playing game's [hold] (as the
- * core freezes it) and [catalog]: what a test asks a selector with.
+ * The core's state at [now] in [zone], its stores read as [starred] and [scores], with [board], the playing game's [hold]
+ * (as the core freezes it) and [catalog]: what a test asks a selector with.
  */
-fun stateAt(now: Instant, starred: Set<String> = emptySet(), scores: Boolean = true, board: Board = Board(), catalog: Catalog = Catalog(), hold: HeldGame? = null): CoreState = CoreState(
+fun stateAt(now: Instant, starred: Set<String> = emptySet(), scores: Boolean = true, board: Board = Board(), catalog: Catalog = Catalog(), hold: HeldGame? = null, zone: TimeZone = TimeZone.UTC): CoreState = CoreState(
     now = now,
-    prefs = Prefs(stars = starred, switches = Switches(scores = scores, tipOffReminders = false)),
+    zone = zone,
+    choices = ListenerChoices(stars = starred, switches = Switches(scores = scores, tipOffReminders = false)),
     board = board,
     hold = hold,
     catalog = catalog,

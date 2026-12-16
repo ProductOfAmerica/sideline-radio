@@ -22,14 +22,14 @@ private const val TAG = "SidelineLoad"
 /** Runs [fetch]. The API layer reports every failure to fetch or read a response as [IOException]. */
 suspend fun <T> load(fetch: suspend () -> T): LoadEvent<T> = try {
     LoadEvent.Arrived(fetch())
-} catch (e: IOException) {
-    LoadEvent.LoadFailed(failureReason(e))
+} catch (exception: IOException) {
+    LoadEvent.LoadFailed(failureReason(exception))
 }
 
-/** [reasonFor] [e], whose technical message goes to the log instead of the screen. */
-fun failureReason(e: IOException): String {
-    Log.w(TAG, "A request failed", e)
-    return reasonFor(requestFailure(e))
+/** [reasonFor] [exception], whose technical message goes to the log instead of the screen. */
+fun failureReason(exception: IOException): String {
+    Log.w(TAG, "A request failed", exception)
+    return reasonFor(requestFailure(exception))
 }
 
 /** Above a list kept on screen after its refresh failed. A pull to refresh asks again, so no button. */

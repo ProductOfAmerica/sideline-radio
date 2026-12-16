@@ -16,7 +16,7 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.data.Reset
 import app.sideline.radio.lists.toPlayable
-import app.sideline.radio.ui.components.LocalNotices
+import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.isLoadedIn
 import app.sideline.radio.ui.components.tuneIn
@@ -29,16 +29,15 @@ import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.settings.SettingsRoute
 import app.sideline.radio.ui.teams.TeamRoute
 
-fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator) {
+fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<SearchRoute> {
-        val model: SearchViewModel = viewModel(factory = viewModelFactory { initializer { SearchViewModel(app.contentApi, app.core, app.favorites) } })
+        val model: SearchViewModel = viewModel(factory = viewModelFactory { initializer { SearchViewModel(app.contentApi, app.core, app.favorites, app.clock) } })
         val state by model.state.collectAsStateWithLifecycle()
         // The rows follow the clock and the live scores only while they can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val favoritesReset by app.favorites.reset.collectAsStateWithLifecycle(initialValue = Reset.None)
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
-        val notices = LocalNotices.current
         SearchScreen(
             state = state,
             search = model.search,
@@ -51,7 +50,7 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
                     onStar = model::toggleStar,
                     // As on Live: a first tap tunes in, or says when the broadcast starts; a tap on the game already tuned opens the player.
                     onOpen = { row ->
-                        if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices)
+                        if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
                     },
                     onInfo = { row -> navigator.navigate(GameRoute(row.id)) },
                 ),

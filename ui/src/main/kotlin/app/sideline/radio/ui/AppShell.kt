@@ -72,10 +72,10 @@ import app.sideline.radio.ui.components.ControlIndication
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
-import app.sideline.radio.ui.components.LocalNotices
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.drive.DriveSwitchOver
 import app.sideline.radio.ui.drive.driveEntries
@@ -99,6 +99,7 @@ import app.sideline.radio.ui.search.searchEntries
 import app.sideline.radio.ui.settings.settingsEntries
 import app.sideline.radio.ui.teams.teamsEntries
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.flow.combine
 
 private val TABS = listOf(
     Tab(LiveRoute, Icons.Radio, "Live"),
@@ -106,7 +107,8 @@ private val TABS = listOf(
     Tab(ListenRoute, Icons.Headphones, "Listen"),
 )
 
-private val QUICK_FADE = fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+private const val QUICK_FADE_MILLIS = 120
+private val QUICK_FADE = fadeIn(tween(QUICK_FADE_MILLIS)) togetherWith fadeOut(tween(QUICK_FADE_MILLIS))
 private val QUICK_TRANSITION: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = { QUICK_FADE }
 
 /** The field, the screens on it, the bottom bar and [notices]. Each feature adds its own screens. [gate] holds the launch screen for the first. */
@@ -114,22 +116,21 @@ private val QUICK_TRANSITION: AnimatedContentTransitionScope<Scene<NavKey>>.() -
 fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val navigation = rememberNavigationState(LiveRoute, TABS.mapTo(LinkedHashSet()) { it.route })
     val navigator = remember(navigation) { Navigator(navigation) }
-    val sheets = remember(navigation, navigator) { SheetSceneStrategy(navigation, navigator) }
+    val sheets = remember(navigation, navigator, notices) { SheetSceneStrategy(navigation, navigator, notices) }
     val sceneStrategies = remember(sheets) { listOf(sheets) }
-    val entries = rememberEntries(app, navigator, gate)
+    val entries = rememberEntries(app, navigator, notices, gate)
     val decoratedByTab = navigation.toDecoratedEntriesByTab(entries)
-    val visitedTabs = remember { mutableStateListOf<NavKey>() }
-    if (navigation.topLevelRoute !in visitedTabs) {
-        visitedTabs.add(navigation.topLevelRoute)
-    }
+    val visitedTabs = rememberVisitedTabs(navigation)
     val focusManager = LocalFocusManager.current
     LaunchedEffect(navigation.topLevelRoute) {
         focusManager.clearFocus()
     }
     // A restored session can open on another screen, and the launch screen is held for Live only.
     if (navigation.current != LiveRoute) SideEffect { gate.post(FirstFrameEvent.ScreenShown) }
-    DriveSwitchOver(app, navigator, driveShowing = navigation.current == DriveRoute)
-    TipOffReminders(app, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
+    DriveSwitchOver(app.car.name, app.bluetoothOutputs, navigator, driveShowing = navigation.current == DriveRoute)
+    // Something to remind of: reminders switched on and a team starred.
+    val remindersWanted = remember(app) { combine(app.settings.tipOffReminders, app.favorites.teams) { on, teams -> on && teams.isNotEmpty() } }
+    TipOffReminders(remindersWanted, app.reminderStore, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
 
     // A sheet, the player's too, goes over the bar and the mini player, which stay under it.
     val showBar = navigation.current != DriveRoute
@@ -149,45 +150,79 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
             .background(Sideline.colors.field)
             .then(underStatusBar),
     ) {
-        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalNotices provides notices, LocalStatusStrip provides strip) {
-            // Keep each visited tab mounted so switching tabs flips layout visibility instead of
-            // tearing down and cold-composing the entire LazyColumn tree on every tap.
-            Box(Modifier.fillMaxSize()) {
-                for (tab in TABS) {
-                    if (tab.route !in visitedTabs) continue
-                    key(tab.route) {
-                        TabScreens(tab.route, navigation, navigator, decoratedByTab.getValue(tab.route), sceneStrategies)
-                    }
-                }
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip) {
+            VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
+        }
+        NoticesAndBar(app, navigation, navigator, notices, bottomChrome, showBar, onChromeHeight = { chromeHeight = it })
+    }
+}
+
+/** The tabs opened so far, in the order they were first shown; the one on top is added as soon as it is. */
+@Composable
+private fun rememberVisitedTabs(navigation: NavigationState): List<NavKey> {
+    val visited = remember { mutableStateListOf<NavKey>() }
+    if (navigation.topLevelRoute !in visited) {
+        visited.add(navigation.topLevelRoute)
+    }
+    return visited
+}
+
+/** Each tab in [visitedTabs] stays mounted, so switching tabs flips layout visibility instead of cold-composing its whole LazyColumn tree on every tap. */
+@Composable
+private fun VisitedTabScreens(
+    visitedTabs: List<NavKey>,
+    navigation: NavigationState,
+    navigator: Navigator,
+    decoratedByTab: Map<NavKey, List<NavEntry<NavKey>>>,
+    sceneStrategies: List<SceneStrategy<NavKey>>,
+) {
+    Box(Modifier.fillMaxSize()) {
+        for (tab in TABS) {
+            if (tab.route !in visitedTabs) continue
+            key(tab.route) {
+                TabScreens(tab.route, navigation, navigator, decoratedByTab.getValue(tab.route), sceneStrategies)
             }
         }
-        // Just above the mini player and the bar, as wide as the mini player, as the spec stacks the
-        // three; or above the system bar when they are hidden. A sheet's window would hide it, so the
-        // sheet on top shows it instead.
-        if (navigation.current !is Sheet) {
-            NoticeLine(notices, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottomChrome + 8.dp).fillMaxWidth())
-        }
-        if (showBar) {
-            MiniPlayerAndBar(app, navigation, navigator, onHeight = { chromeHeight = it })
-        } else {
-            // Drive's list, with no bar over it, is kept from showing through the navigation bar as the bar's is. Taps
-            // and drags on it do not reach the rows it covers.
-            NavigationBarGround(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) {})
-        }
+    }
+}
+
+/** The notice line over the bottom chrome, and the mini player and bar, or the bare navigation-bar ground where [showBar] is off. */
+@Composable
+private fun BoxScope.NoticesAndBar(
+    app: AppGraph,
+    navigation: NavigationState,
+    navigator: Navigator,
+    notices: Notices,
+    bottomChrome: Dp,
+    showBar: Boolean,
+    onChromeHeight: (Dp) -> Unit,
+) {
+    // Just above the mini player and the bar, as wide as the mini player, as the spec stacks the
+    // three; or above the system bar when they are hidden. A sheet's window would hide it, so the
+    // sheet on top shows it instead.
+    if (navigation.current !is Sheet) {
+        NoticeLine(notices, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottomChrome + 8.dp).fillMaxWidth())
+    }
+    if (showBar) {
+        MiniPlayerAndBar(app, navigation, navigator, onHeight = onChromeHeight)
+    } else {
+        // Drive's list, with no bar over it, is kept from showing through the navigation bar as the bar's is. Taps
+        // and drags on it do not reach the rows it covers.
+        NavigationBarGround(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) {})
     }
 }
 
 private data class Tab(val route: NavKey, val icon: ImageVector, val label: String)
 
 @Composable
-private fun rememberEntries(app: AppGraph, navigator: Navigator, gate: FirstFrameGate): (NavKey) -> NavEntry<NavKey> = remember(app, navigator, gate) {
+private fun rememberEntries(app: AppGraph, navigator: Navigator, notices: Notices, gate: FirstFrameGate): (NavKey) -> NavEntry<NavKey> = remember(app, navigator, notices, gate) {
     entryProvider {
-        liveEntries(app, navigator, gate)
-        listenEntries(app, navigator)
-        searchEntries(app, navigator)
+        liveEntries(app, navigator, notices, gate)
+        listenEntries(app, navigator, notices)
+        searchEntries(app, navigator, notices)
         gameEntries(app, navigator)
         // The school page, opened from Search; All shows and the show page, opened from Listen (a show also from the player).
-        teamsEntries(app, navigator)
+        teamsEntries(app, navigator, notices)
         podcastsEntries(app, navigator)
         playerEntries(app, navigator)
         driveEntries(app, navigator)
@@ -207,8 +242,9 @@ private fun TabScreens(
 ) {
     val active = route == navigation.topLevelRoute
     val stack = navigation.backStacks.getValue(route)
+    val sheetOnInactiveTab = !active && stack.lastOrNull() is Sheet && decorated.size > 1
     // An inactive tab must not keep a Dialog sheet window mounted over the active tab.
-    val tabEntries = if (!active && stack.lastOrNull() is Sheet && decorated.size > 1) {
+    val tabEntries = if (sheetOnInactiveTab) {
         decorated.dropLast(1)
     } else {
         decorated
@@ -262,6 +298,7 @@ private fun BoxScope.MiniPlayerAndBar(app: AppGraph, navigation: NavigationState
     ) {
         MiniPlayer(
             app.core,
+            app.clock,
             app.player,
             onOpen = { navigator.navigate(PlayerRoute) },
             modifier = Modifier.padding(horizontal = 12.dp),
@@ -309,7 +346,7 @@ private fun TabButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
     val tint = if (selected) colors.ink else colors.secondary
     Column(
         Modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = TOUCH_TARGET)
             .selectable(selected = selected, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(tab.route) })
             .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),

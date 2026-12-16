@@ -9,11 +9,11 @@ import app.sideline.radio.core.ReminderEvent
 import app.sideline.radio.core.ReminderRefresh
 import app.sideline.radio.core.remindedTeams
 import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.api.ContentType
 import app.sideline.radio.data.api.Source
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.time.truncatedTo
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -36,11 +36,11 @@ class DebugReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as SidelineApp
         val state = app.core.state.value
-        val source = intent.getStringExtra("source") ?: requireNotNull(state.prefs.remindedTeams.firstOrNull()) { "Star a team with reminders on, or pass --es source" }
-        val opens = (Clock.System.now() + intent.getIntExtra("minutes", 12).minutes).truncatedTo(1.seconds)
+        val source = intent.getStringExtra("source") ?: requireNotNull(state.choices.remindedTeams.firstOrNull()) { "Star a team with reminders on, or pass --es source" }
+        val opens = (app.clock.now() + intent.getIntExtra("minutes", 12).minutes).truncatedTo(1.seconds)
         val item = ContentItem(
             contentUid = "debug-reminder-${opens.epochSeconds}",
-            type = "av",
+            type = ContentType.Broadcast.wire,
             title = "Debug broadcast",
             publishDate = opens,
             expireDate = opens.plus(2.hours),

@@ -165,11 +165,11 @@ fun rememberSheetState(): SheetState {
 /**
  * [content] on a sheet of [height] in a window of its own. [onClose] is asked for when the listener
  * taps the scrim, goes back or drags the sheet down; whoever removes the sheet then calls
- * [SheetState.hide]. [onTop] says this sheet is the one on top, which shows the app's notices: the
+ * [SheetState.hide]. [onTop] says this sheet is the one on top, which shows the app's [notices]: the
  * shell's notice line is behind the sheet's window. Inside, [LocalBottomChrome] is the system bar.
  */
 @Composable
-fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, notices: Notices, onClose: () -> Unit, content: @Composable () -> Unit) {
     val close by rememberUpdatedState(onClose)
     val noticeLift = remember { mutableStateOf(0.dp) }
     Dialog(onDismissRequest = { close() }, properties = WINDOW) {
@@ -182,7 +182,7 @@ fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, onClose: () ->
             }
             if (onTop) {
                 val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                NoticeLine(LocalNotices.current, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottom + 8.dp + noticeLift.value))
+                NoticeLine(notices, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottom + 8.dp + noticeLift.value))
             }
         }
     }
@@ -200,9 +200,9 @@ private fun SheetClosing(state: SheetState, close: () -> Unit) {
         try {
             progress.collect { event -> state.back.snapTo(event.progress) }
             close()
-        } catch (e: CancellationException) {
+        } catch (cancellation: CancellationException) {
             scope.launch { state.back.animateTo(0f, SLIDE) }
-            throw e
+            throw cancellation
         }
     }
 }
@@ -217,45 +217,34 @@ private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: B
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the sheet.
     // The colour comes from the reader the content hands up through LocalSheetWash.
     val washed = remember(topWash, field) { Modifier.wash(top = { topWash.value?.invoke() ?: field }, field = field) }
+    val look = when (height) {
+        SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), field, washed, topWash, boundsContent = true)
+        SheetHeight.Partial -> SheetLook(Modifier.fillMaxWidth(), Sideline.colors.sheet, Modifier, null, boundsContent = false)
+    }
     Column(
         Modifier
             .align(Alignment.BottomCenter)
-            .then(
-                when (height) {
-                    SheetHeight.Full -> Modifier.fillMaxSize()
-                    SheetHeight.Partial -> Modifier.fillMaxWidth()
-                },
-            )
+            .then(look.size)
             .sheetPlace(state)
             // A sheet on its way out takes no drags.
             .then(if (onTop) Modifier.nestedScroll(connection) else Modifier)
             .anchoredDraggable(state.place, Orientation.Vertical, enabled = onTop, flingBehavior = fling)
             .clip(SHAPE)
-            .background(
-                when (height) {
-                    SheetHeight.Full -> field
-                    SheetHeight.Partial -> Sideline.colors.sheet
-                },
-                SHAPE,
-            )
-            .then(if (height == SheetHeight.Full) washed else Modifier)
+            .background(look.fill, SHAPE)
+            .then(look.wash)
             .border(1.dp, Sideline.colors.hairline, SHAPE),
     ) {
         Handle()
         val bottomChrome = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(
-            LocalBottomChrome provides bottomChrome,
-            LocalSheetWash provides if (height == SheetHeight.Full) topWash else null,
-        ) {
-            when (height) {
-                // Bounded, so the content can fill it and pin a part to its bottom.
-                SheetHeight.Full -> Box(Modifier.weight(1f)) { content() }
-
-                SheetHeight.Partial -> content()
-            }
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalSheetWash provides look.washState) {
+            // Bounded, so the content can fill it and pin a part to its bottom.
+            if (look.boundsContent) Box(Modifier.weight(1f)) { content() } else content()
         }
     }
 }
+
+/** What a [SheetHeight] sets about the panel: its [size], its [fill], the [wash] over it and the state the content hands its wash up through ([washState]). */
+private data class SheetLook(val size: Modifier, val fill: Color, val wash: Modifier, val washState: MutableState<(() -> Color)?>?, val boundsContent: Boolean)
 
 /** The dialog window's own settings that [DialogProperties] does not reach. */
 @Composable

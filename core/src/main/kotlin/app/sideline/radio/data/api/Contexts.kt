@@ -35,8 +35,8 @@ fun encodeContexts(filters: List<ContextFilter>): String = filters.joinToString(
 
 /** JavaScript's `encodeURIComponent`, which is what the API's own client uses. */
 private fun encodeComponent(value: String): String = buildString {
-    for (byte in value.toByteArray(Charsets.UTF_8)) {
-        val char = byte.toInt().toChar()
-        if (byte >= 0 && char in UNRESERVED) append(char) else append("%%%02X".format(byte.toUByte().toInt()))
+    for (octet in value.toByteArray(Charsets.UTF_8)) {
+        val ascii = octet.toInt().toChar()
+        if (octet >= 0 && ascii in UNRESERVED) append(ascii) else append("%%%02X".format(octet.toUByte().toInt()))
     }
 }

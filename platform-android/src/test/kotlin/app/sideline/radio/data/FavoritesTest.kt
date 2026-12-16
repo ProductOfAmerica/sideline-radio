@@ -35,7 +35,7 @@ private val JSON = Json { ignoreUnknownKeys = true }
 
 /**
  * The stored teams of the build before schools listed twice became one, read and written as they are now,
- * and the copy of which entries are one school that the builds before this one kept in a file of its own.
+ * and the copy of which entries are one school kept beside them.
  */
 class FavoritesTest {
 
@@ -51,7 +51,7 @@ class FavoritesTest {
         val written = file.readBytes()
         val schoolList = MutableStateFlow<List<Source>?>(null)
 
-        val favorites = Favorites(testPreferencesStore(file, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), noOldCopy(), schoolList)
+        val favorites = Favorites(testPreferencesStore(file, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), schoolList)
 
         // No school list on this device yet: as the build before read it.
         assertEquals(setOf(SC_OLD, TENNESSEE), favorites.teams.first())
@@ -65,7 +65,7 @@ class FavoritesTest {
     fun `a star writes both entries of the school to the stored set, and an unstar from the other row removes both`() = runTest {
         val file = oldFile(setOf(TENNESSEE))
         val store = testPreferencesStore(file, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable())
-        val favorites = Favorites(store, noOldCopy(), MutableStateFlow(sources))
+        val favorites = Favorites(store, MutableStateFlow(sources))
         suspend fun stored() = store.data.first()[stringSetPreferencesKey("teams")]
 
         favorites.toggle(SC)
@@ -82,7 +82,7 @@ class FavoritesTest {
         val open = Job()
         val openScope = CoroutineScope(Dispatchers.IO + open)
         val starsBefore = testPreferencesStore(stars, scope = openScope, corruptionHandler = emptiedWhenUnreadable())
-        val before = Favorites(starsBefore, noOldCopy(), MutableStateFlow(sources))
+        val before = Favorites(starsBefore, MutableStateFlow(sources))
         val keeping = launch { before.keepSameSchool() }
         starsBefore.data.first { SAME_SCHOOL in it }
         before.toggle(SC)
@@ -91,7 +91,7 @@ class FavoritesTest {
 
         // A new process with no school list: the cache folder emptied, and offline.
         val starsAfter = testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable())
-        val after = Favorites(starsAfter, noOldCopy(), MutableStateFlow(null))
+        val after = Favorites(starsAfter, MutableStateFlow(null))
 
         assertEquals(setOf(SC_OLD, SC), after.sameSchool.first().of(SC))
         assertEquals(setOf(TENNESSEE, SC_OLD, SC), after.teams.first())
@@ -101,21 +101,14 @@ class FavoritesTest {
     }
 
     @Test
-    fun `with the kept copy absent or unreadable, and no school list, the stars read as stored and nothing throws`() = runTest {
+    fun `with no copy kept and no school list, each entry is a school of its own and the stars read as stored`() = runTest {
         val stars = oldFile(setOf(SC_OLD, TENNESSEE))
         val written = stars.readBytes()
-        val damaged = File(folder.root, "damaged.preferences_pb").apply { writeText("garbage") }
 
-        // None beside the stars, and the file of its own the builds before kept absent or damaged.
-        for (oldCopy in listOf(File(folder.root, "absent.preferences_pb"), damaged)) {
-            val opened = Job()
-            val scope = CoroutineScope(Dispatchers.IO + opened)
-            val favorites = Favorites(testPreferencesStore(stars, scope = scope, corruptionHandler = emptiedWhenUnreadable()), oldCopy, MutableStateFlow(null))
+        val favorites = Favorites(testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), MutableStateFlow(null))
 
-            assertEquals(SameSchool.Unknown, favorites.sameSchool.first())
-            assertEquals(setOf(SC_OLD, TENNESSEE), favorites.teams.first())
-            opened.cancelAndJoin()
-        }
+        assertEquals(SameSchool.Unknown, favorites.sameSchool.first())
+        assertEquals(setOf(SC_OLD, TENNESSEE), favorites.teams.first())
         assertArrayEquals(written, stars.readBytes())
     }
 
@@ -127,7 +120,6 @@ class FavoritesTest {
         var read = false
         val favorites = Favorites(
             testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()),
-            noOldCopy(),
             flow {
                 read = true
                 emitAll(lists)
@@ -154,7 +146,6 @@ class FavoritesTest {
         var read = false
         val favorites = Favorites(
             testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()),
-            noOldCopy(),
             flow {
                 read = true
                 emit(sources)
@@ -164,74 +155,6 @@ class FavoritesTest {
         assertEquals(setOf(SC_OLD), favorites.teams.first())
         assertFalse(read)
     }
-
-    @Test
-    fun `the copy the build before kept in its own file counts at launch, then moves beside the stars and its file goes`() = runTest {
-        val stars = oldFile(setOf(SC_OLD))
-        val written = stars.readBytes()
-        val oldCopy = oldCopyFile(sameSchool(sources))
-        // The cache folder emptied, and offline: no school list in this process.
-        var read = false
-        val noList = flow<List<Source>?> {
-            read = true
-            emit(null)
-        }
-        val opened = Job()
-        val store = testPreferencesStore(stars, scope = CoroutineScope(Dispatchers.IO + opened), corruptionHandler = emptiedWhenUnreadable())
-        val favorites = Favorites(store, oldCopy, noList)
-
-        // At launch: one school by the old copy, with no list read and nothing written.
-        assertEquals(setOf(SC_OLD, SC), favorites.teams.first())
-        assertFalse(read)
-        assertArrayEquals(written, stars.readBytes())
-
-        // After the launch (returns here as this list ends): the copy is beside the stars, which read as stored.
-        favorites.keepSameSchool()
-        assertEquals(sameSchool(sources).kept(), store.data.first()[SAME_SCHOOL])
-        assertEquals(setOf(SC_OLD), store.data.first()[stringSetPreferencesKey("teams")])
-        assertFalse(oldCopy.exists())
-        opened.cancelAndJoin()
-
-        // The next launch, still with no list: one school, and an unstar from the other row removes both entries.
-        val after = Favorites(testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), oldCopy, MutableStateFlow(null))
-        assertEquals(setOf(SC_OLD, SC), after.teams.first())
-        after.toggle(SC)
-        assertEquals(emptySet<String>(), after.teams.first())
-    }
-
-    @Test
-    fun `an old copy that cannot be read is none, so the stars read as stored, a list groups them, and its file goes`() = runTest {
-        val stars = oldFile(setOf(SC_OLD))
-        val damaged = File(folder.root, "same_school.preferences_pb").apply { writeText("garbage") }
-        val lists = MutableStateFlow<List<Source>?>(null)
-        val store = testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable())
-        val favorites = Favorites(store, damaged, lists)
-
-        assertEquals(setOf(SC_OLD), favorites.teams.first())
-        lists.value = sources
-        assertEquals(setOf(SC_OLD, SC), favorites.teams.first())
-
-        // The file goes before any list is read, and the list's groups are kept beside the stars.
-        val keeping = launch { favorites.keepSameSchool() }
-        assertEquals(sameSchool(sources).kept(), store.data.first { SAME_SCHOOL in it }[SAME_SCHOOL])
-        assertFalse(damaged.exists())
-        keeping.cancelAndJoin()
-    }
-
-    @Test
-    fun `with a copy beside the stars, the file the build before keeps is neither counted nor removed`() = runTest {
-        // That build, installed again after this one, kept South Carolina's two entries as one school; this one kept none.
-        val stars = starsWithCopy(setOf(SC_OLD), SameSchool.Unknown)
-        val oldCopy = oldCopyFile(sameSchool(sources))
-        val favorites = Favorites(testPreferencesStore(stars, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), oldCopy, flow { emit(null) })
-
-        assertEquals(setOf(SC_OLD), favorites.teams.first())
-        favorites.keepSameSchool()
-        assertTrue(oldCopy.exists())
-    }
-
-    /** Where the builds before this one kept the copy; absent unless a test writes it ([oldCopyFile]). */
-    private fun noOldCopy() = File(folder.root, "same_school.preferences_pb")
 
     /** The favorites file as the build before this one left it: its one key, "teams", written by its own toggle. */
     private suspend fun oldFile(teams: Set<String>): File {
@@ -248,9 +171,6 @@ class FavoritesTest {
         it[stringSetPreferencesKey("teams")] = teams
         it[SAME_SCHOOL] = same.kept()
     }
-
-    /** The copy the builds before this one kept in a file of its own, holding [same]. */
-    private suspend fun oldCopyFile(same: SameSchool): File = written("same_school.preferences_pb") { it[SAME_SCHOOL] = same.kept() }
 
     private suspend fun written(name: String, write: suspend (MutablePreferences) -> Unit): File {
         val file = File(folder.root, name)

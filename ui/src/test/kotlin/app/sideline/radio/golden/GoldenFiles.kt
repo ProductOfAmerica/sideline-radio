@@ -1,10 +1,8 @@
 package app.sideline.radio.golden
 
-import kotlinx.datetime.toJavaZoneId
 import org.junit.Assert.fail
 import java.io.File
 import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Fails unless [actual] is the expected file [name] under ui/src/test/resources/golden/, line endings aside. On a
@@ -31,19 +29,13 @@ internal fun assertGolden(name: String, actual: String) {
     )
 }
 
-/**
- * Runs [block] with the JVM's default zone set to [ZONE] and its default locale to US English, as some functions the
- * surfaces call read the defaults (todayRows, the notice of a broadcast not open yet), then puts both back.
- */
-internal fun <T> inGoldenZone(block: () -> T): T {
-    val zone = TimeZone.getDefault()
+/** Runs [block] with the JVM's default locale set to US English, then puts it back. */
+internal fun <T> inUsEnglish(block: () -> T): T {
     val locale = Locale.getDefault()
-    TimeZone.setDefault(TimeZone.getTimeZone(ZONE.toJavaZoneId()))
     Locale.setDefault(Locale.US)
     try {
         return block()
     } finally {
-        TimeZone.setDefault(zone)
         Locale.setDefault(locale)
     }
 }

@@ -40,6 +40,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.IOException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/** How far the player steps back and forward, for [PlayerConnection]'s buttons and a controller's. */
+internal val SEEK_BACK: Duration = 15.seconds
+internal val SEEK_FORWARD: Duration = 30.seconds
 
 // setAudioAttributes' handleAudioFocus argument, named here since a Java method takes no named arguments.
 private const val HANDLE_AUDIO_FOCUS = true
@@ -58,76 +65,35 @@ private val ON_DEMAND_AUDIO: AudioAttributes = AudioAttributes.Builder()
     .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
     .build()
 
+// Built per run of this service, with its own Context and player, which the application cannot supply.
+@Suppress("ConstructionOutsideRoot")
 class PlaybackService : MediaLibraryService() {
 
     private var running: Running? = null
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val library by lazy { (application as AppGraph).let { Library(it.contentApi, it.core, it.artworkAddresses) } }
-    private val listeningHistory get() = (application as AppGraph).listeningHistory
+    private val graph: AppGraph get() = application as AppGraph
+    private val library by lazy { Library(graph.contentApi, graph.core, graph.artworkAddresses, graph.clock) }
+    private val listeningHistory get() = graph.listeningHistory
 
     override fun onCreate() {
         super.onCreate()
-        (application as AppGraph).core.post(CoreEvent.Attached(Host.Playback))
+        graph.core.post(CoreEvent.Attached(Host.Playback))
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_stat_sideline) },
         )
-        val board = ReconnectBoard(this, (application as AppGraph).core.state)
-        val mediaSources = DefaultMediaSourceFactory(this)
-            .setDataSourceFactory(OkHttpDataSource.Factory((application as AppGraph).mediaClient))
-            .setLoadErrorHandlingPolicy(ReconnectLoadPolicy(board))
-        val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(mediaSources)
-            // Keeps the CPU and Wi-Fi awake while playing or buffering with the screen off.
-            .setWakeMode(C.WAKE_MODE_NETWORK)
-            .setAudioAttributes(LIVE_AUDIO, HANDLE_AUDIO_FOCUS)
-            .setHandleAudioBecomingNoisy(true)
-            .setSeekBackIncrementMs(15_000)
-            .setSeekForwardIncrementMs(30_000)
-            .build()
-        // Some live streams carry a video rendition next to the audio. Never download it.
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
-            .build()
-        // Switched on each change of item, never while one plays: new attributes rebuild a playing
-        // audio track, which is a gap. The player releases the old item's track before these
-        // attributes reach it, and builds the new one only once the new stream answers. That
-        // holds for one item at a time, as the service plays: an automatic move to a queued next
-        // item would arrive here with that item's audio already in the track.
-        player.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                val item = mediaItem ?: return
-                val wanted = if ((application as AppGraph).core.state.value.isLive(item)) LIVE_AUDIO else ON_DEMAND_AUDIO
-                // Even unchanged attributes make the player check its audio focus again.
-                if (player.audioAttributes != wanted) player.setAudioAttributes(wanted, HANDLE_AUDIO_FOCUS)
-            }
-        })
-        val report = (application as AppGraph).let { app -> NowPlayingReporter(player, app.artworkAddresses, app.core.state, post = app.core::post) }
-        player.addListener(report)
+        val board = ReconnectBoard(this, graph.core.state, graph.clock)
+        val player = buildPlayer(board)
         // Built below: the session's player needs the reconnector, which reports through the session.
         lateinit var session: MediaLibrarySession
-        val reconnector = Reconnector(this, player, board) { error ->
-            session.sessionExtras =
-                Bundle(session.sessionExtras).apply { putLong(EXTRA_NOT_ON_AIR_ERROR, error.timestampMs) }
-            report.notOnAir(error.timestampMs)
-        }
-        player.addListener(reconnector)
-        val history = HistoryWriter(player, listeningHistory, (application as AppGraph).core.state)
-        player.addListener(history)
-
-        // The same intent a launcher sends, so the open app comes forward as it is. Anything
-        // else, a package name included, stacks a second copy on top before Android 14.
-        val launch = Intent.makeMainActivity(ComponentName(this, MAIN_ACTIVITY))
-        val openApp = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE)
-        val sessionPlayer = SessionPlayer(player, reconnector, (application as AppGraph).core.state)
-        session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
-            .setSessionActivity(openApp)
-            .build()
-        val game = PlayingGame((application as AppGraph).core)
+        val listening = attachListeners(player, board) { session }
+        val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state)
+        session = buildSession(sessionPlayer)
+        val game = PlayingGame(graph.core, graph.clock)
         player.addListener(game)
-        scope.launch { (application as AppGraph).core.state.showScores(sessionPlayer) }
+        scope.launch { graph.core.state.showScores(sessionPlayer, graph.clock) }
         player.addAnalyticsListener(game.loads)
-        running = Running(session, reconnector, history, game, report)
+        running = Running(session, listening.reconnector, listening.history, game, listening.report)
 
         setListener(object : Listener {
             // Audio without a foreground service can be cut off at any moment. Pausing keeps the
@@ -167,9 +133,70 @@ class PlaybackService : MediaLibraryService() {
         }
         running = null
         scope.cancel()
-        (application as AppGraph).core.post(CoreEvent.Detached(Host.Playback))
+        graph.core.post(CoreEvent.Detached(Host.Playback))
         super.onDestroy()
     }
+
+    private fun buildPlayer(board: ReconnectBoard): ExoPlayer {
+        val mediaSources = DefaultMediaSourceFactory(this)
+            .setDataSourceFactory(OkHttpDataSource.Factory(graph.mediaClient))
+            .setLoadErrorHandlingPolicy(ReconnectLoadPolicy(board))
+        val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(mediaSources)
+            // Keeps the CPU and Wi-Fi awake while playing or buffering with the screen off.
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setAudioAttributes(LIVE_AUDIO, HANDLE_AUDIO_FOCUS)
+            .setHandleAudioBecomingNoisy(true)
+            .setSeekBackIncrementMs(SEEK_BACK.inWholeMilliseconds)
+            .setSeekForwardIncrementMs(SEEK_FORWARD.inWholeMilliseconds)
+            .build()
+        // Some live streams carry a video rendition next to the audio. Never download it.
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+            .build()
+        return player
+    }
+
+    /** Adds to [player] the listeners that report on it, in the order they must hear it. [session] is read when the reconnector reports. */
+    private fun attachListeners(player: ExoPlayer, board: ReconnectBoard, session: () -> MediaLibrarySession): Listening {
+        // Switched on each change of item, never while one plays: new attributes rebuild a playing
+        // audio track, which is a gap. The player releases the old item's track before these
+        // attributes reach it, and builds the new one only once the new stream answers. That
+        // holds for one item at a time, as the service plays: an automatic move to a queued next
+        // item would arrive here with that item's audio already in the track.
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val item = mediaItem ?: return
+                val wanted = if (graph.core.state.value.isLive(item)) LIVE_AUDIO else ON_DEMAND_AUDIO
+                // Even unchanged attributes make the player check its audio focus again.
+                if (player.audioAttributes != wanted) player.setAudioAttributes(wanted, HANDLE_AUDIO_FOCUS)
+            }
+        })
+        val report = NowPlayingReporter(player, graph.artworkAddresses, graph.core.state, post = graph.core::post)
+        player.addListener(report)
+        val reconnector = Reconnector(this, player, board) { error ->
+            val current = session()
+            current.sessionExtras = Bundle(current.sessionExtras).apply { putLong(EXTRA_NOT_ON_AIR_ERROR, error.timestampMs) }
+            report.notOnAir(error.timestampMs.milliseconds)
+        }
+        player.addListener(reconnector)
+        val history = HistoryWriter(player, listeningHistory, graph.core.state, graph.clock)
+        player.addListener(history)
+        return Listening(report, reconnector, history)
+    }
+
+    private fun buildSession(sessionPlayer: SessionPlayer): MediaLibrarySession {
+        // The same intent a launcher sends, so the open app comes forward as it is. Anything
+        // else, a package name included, stacks a second copy on top before Android 14.
+        val launch = Intent.makeMainActivity(ComponentName(this, MAIN_ACTIVITY))
+        val openApp = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE)
+        return MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
+            .setSessionActivity(openApp)
+            .build()
+    }
+
+    /** The listeners [attachListeners] added to the player. */
+    private data class Listening(val report: NowPlayingReporter, val reconnector: Reconnector, val history: HistoryWriter)
 
     /** What exists between onCreate and onDestroy. */
     private data class Running(
@@ -226,7 +253,7 @@ class PlaybackService : MediaLibraryService() {
             if (resumed == null) {
                 MediaSession.MediaItemsWithStartPosition(items, startIndex, startPositionMs)
             } else {
-                MediaSession.MediaItemsWithStartPosition(items, 0, resumed)
+                MediaSession.MediaItemsWithStartPosition(items, 0, resumed.inWholeMilliseconds)
             }
         }
 
@@ -239,7 +266,7 @@ class PlaybackService : MediaLibraryService() {
         // The app's own screens send the stream URL with the item, whose play intent the core has handed on. A car
         // sends only the id.
         private suspend fun playable(mediaItems: List<MediaItem>): List<MediaItem> = mediaItems.map { item ->
-            if (item.localConfiguration != null) item else picked(item.mediaId).item.toMediaItem((application as AppGraph).artworkAddresses)
+            if (item.localConfiguration != null) item else picked(item.mediaId).item.toMediaItem(graph.artworkAddresses)
         }
 
         /**
@@ -248,21 +275,22 @@ class PlaybackService : MediaLibraryService() {
          * there is nothing to play, or a newer intent, or audio the app started, won while it was looked up.
          */
         private suspend fun picked(id: String): Picked {
-            val core = (application as AppGraph).core
+            val core = graph.core
             val sequence = core.play(PlayFrom.Session)
             val found = try {
                 library.playable(id)
-            } catch (e: IOException) {
+            } catch (failure: IOException) {
                 core.post(PlayEvent.Resolved(sequence, picked = null))
-                throw e
+                throw failure
             }
             val handedOn = core.after(PlayEvent.Resolved(sequence, found)).intents.handedOn == sequence
-            if (found == null || !handedOn) throw IOException(if (found == null) "Nothing to play for $id" else "A newer play intent won over $id")
-            return found
+            val item = found ?: throw IOException("Nothing to play for $id")
+            if (!handedOn) throw IOException("A newer play intent won over $id")
+            return item
         }
 
         /** Where [item] starts by the listening history's rule, or null for its own start. */
-        private suspend fun startOf(item: MediaItem): Long? {
+        private suspend fun startOf(item: MediaItem): Duration? {
             // Null when the history cannot be read: the item plays from its start rather than not at all.
             @Suppress("NullForError")
             val entry = try {
@@ -271,7 +299,7 @@ class PlaybackService : MediaLibraryService() {
                 // The history could not be read: the item plays from its start rather than not at all.
                 null
             }
-            return resumeAt((application as AppGraph).core.state.value.isLive(item), entry)
+            return resumeAt(graph.core.state.value.isLive(item), entry)
         }
 
         /** Runs [block] on the main thread and hands its result, or its failure, to Media3. */
@@ -280,8 +308,8 @@ class PlaybackService : MediaLibraryService() {
             scope.launch {
                 try {
                     future.set(block())
-                } catch (e: IOException) {
-                    future.setException(e)
+                } catch (failure: IOException) {
+                    future.setException(failure)
                 }
             }
             return future

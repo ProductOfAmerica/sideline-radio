@@ -21,7 +21,7 @@ class ScoreboardTopicTest {
     @Test
     fun `the recorded changes, adds, removes and a copy among them, on the recorded checkpoint make the checkpoint kept at the marker`() {
         val ops = after.filterIsInstance<Frame.Patch>().flatMap { patch -> (patch.patches as Patches.Ops).ops }
-        assertEquals(setOf("replace", "add", "remove", "copy"), ops.map(PatchOp::op).toSet())
+        assertEquals(setOf(PatchKind.Replace, PatchKind.Add, PatchKind.Remove, PatchKind.Copy), ops.map(PatchOp::op).toSet())
 
         val ended = after.fold(startAt(checkpoint, scoreboardCheckpoint())) { step, frame -> step.then(frame) } as FeedStep.Moved
 
@@ -81,15 +81,8 @@ class ScoreboardTopicTest {
                 feed = next
                 continue
             }
-            val nextGames = (next.feed.read(before = feed.feed, readBefore = games) as EventsRead.Read).events
-
-            assertEquals(next.feed.read(), EventsRead.Read(nextGames))
-            val unchanged = next.feed.events.map { (uid, event) -> feed.feed.events[uid] === event }
-            val kept = games.associateBy(FeedEvent::uid)
-            assertEquals(unchanged, nextGames.map { game -> kept[game.uid] === game })
-            unchangedSeen += unchanged
+            games = assertReadAgain(feed, next, games, unchangedSeen)
             feed = next
-            games = nextGames
         }
         // Games both changed and left alone.
         assertEquals(setOf(true, false), unchangedSeen)
@@ -100,18 +93,18 @@ class ScoreboardTopicTest {
         val feed = (feedOf(scoreboardCheckpoint()) as FeedRead.Read).feed
         val status = "$MILWAUKEE/status"
 
-        val copied = (feed.applied(listOf(PatchOp(op = "copy", path = "$MILWAUKEE/copied", from = status))) as FeedChange.Changed).feed
+        val copied = (feed.applied(listOf(PatchOp(op = PatchKind.Copy, path = "$MILWAUKEE/copied", from = status))) as FeedChange.Changed).feed
 
         assertEquals(checkNotNull(feed.events[MILWAUKEE]).getValue("status"), checkNotNull(copied.events[MILWAUKEE]).getValue("copied"))
-        assertEquals(FeedChange.Unappliable("copy $MILWAUKEE/copied"), feed.applied(listOf(PatchOp(op = "copy", path = "$MILWAUKEE/copied", from = "$MILWAUKEE/nothing"))))
-        assertEquals(FeedChange.Unappliable("copy $MILWAUKEE/copied"), feed.applied(listOf(PatchOp(op = "copy", path = "$MILWAUKEE/copied"))))
+        assertEquals(FeedChange.Unappliable("copy $MILWAUKEE/copied"), feed.applied(listOf(PatchOp(op = PatchKind.Copy, path = "$MILWAUKEE/copied", from = "$MILWAUKEE/nothing"))))
+        assertEquals(FeedChange.Unappliable("copy $MILWAUKEE/copied"), feed.applied(listOf(PatchOp(op = PatchKind.Copy, path = "$MILWAUKEE/copied"))))
     }
 
     @Test
     fun `the recorded move at a game's final, and the changes after it, on the feed before it make the checkpoint kept at the next marker`() {
         val frames = moveArrivals().map { arrival -> parseFrame(arrival.text, JavaZlibInflater) as Frame.Numbered }
         val first = frames.first() as Frame.Patch
-        assertEquals(listOf("move"), (first.patches as Patches.Ops).ops.map(PatchOp::op).filter { it == "move" })
+        assertEquals(listOf(PatchKind.Move), (first.patches as Patches.Ops).ops.map(PatchOp::op).filter { it == PatchKind.Move })
         val start = startAt(Frame.Checkpoint(SCOREBOARD_TOPIC, mid = first.mid - 1, url = "recorded"), moveCheckpoint())
 
         val ended = frames.fold(start) { step, frame -> step.then(frame) }
@@ -126,14 +119,14 @@ class ScoreboardTopicTest {
         val feed = (feedOf(scoreboardCheckpoint()) as FeedRead.Read).feed
         val status = "$MILWAUKEE/status"
 
-        val moved = (feed.applied(listOf(PatchOp(op = "move", path = "$MILWAUKEE/moved", from = status))) as FeedChange.Changed).feed
+        val moved = (feed.applied(listOf(PatchOp(op = PatchKind.Move, path = "$MILWAUKEE/moved", from = status))) as FeedChange.Changed).feed
 
         val before = checkNotNull(feed.events[MILWAUKEE])
         val after = checkNotNull(moved.events[MILWAUKEE])
         assertEquals(before.getValue("status"), after.getValue("moved"))
         assertTrue("status" !in after)
-        assertEquals(FeedChange.Unappliable("move $MILWAUKEE/moved"), feed.applied(listOf(PatchOp(op = "move", path = "$MILWAUKEE/moved", from = "$MILWAUKEE/nothing"))))
-        assertEquals(FeedChange.Unappliable("move $MILWAUKEE/moved"), feed.applied(listOf(PatchOp(op = "move", path = "$MILWAUKEE/moved"))))
+        assertEquals(FeedChange.Unappliable("move $MILWAUKEE/moved"), feed.applied(listOf(PatchOp(op = PatchKind.Move, path = "$MILWAUKEE/moved", from = "$MILWAUKEE/nothing"))))
+        assertEquals(FeedChange.Unappliable("move $MILWAUKEE/moved"), feed.applied(listOf(PatchOp(op = PatchKind.Move, path = "$MILWAUKEE/moved"))))
     }
 
     @Test
@@ -145,5 +138,16 @@ class ScoreboardTopicTest {
 
         assertTrue(Feed(feed.events + (MILWAUKEE to withoutTeams)).read() is EventsRead.Unreadable)
         assertEquals(EventsRead.Unreadable("event: 2 competitions in $MILWAUKEE"), Feed(feed.events + (MILWAUKEE to twoGames)).read())
+    }
+
+    /** Checks the games [next] reads after [feed]'s, given the [games] read of [feed], are the changed ones read again; returns them. */
+    private fun assertReadAgain(feed: TopicFeed, next: TopicFeed, games: List<FeedEvent>, unchangedSeen: MutableSet<Boolean>): List<FeedEvent> {
+        val nextGames = (next.feed.read(before = feed.feed, readBefore = games) as EventsRead.Read).events
+        assertEquals(next.feed.read(), EventsRead.Read(nextGames))
+        val unchanged = next.feed.events.map { (uid, event) -> feed.feed.events[uid] === event }
+        val kept = games.associateBy(FeedEvent::uid)
+        assertEquals(unchanged, nextGames.map { game -> kept[game.uid] === game })
+        unchangedSeen += unchanged
+        return nextGames
     }
 }

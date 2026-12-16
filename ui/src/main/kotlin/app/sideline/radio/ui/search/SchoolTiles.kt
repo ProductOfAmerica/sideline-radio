@@ -51,13 +51,13 @@ internal fun LazyListScope.schoolTiles(schools: List<School>, keyPrefix: String,
  * The ink on a tile of [fill]: white or black, whichever the fill holds more contrast against. Black, not the
  * theme's near-black (#111111), which leaves 4.38:1 on the worst of the 174 school colors of 2026-12-12; black keeps 4.5:1 on all (TileInkTest).
  */
-internal fun tileInk(fill: Color): Color = if (contrastRatio(a = Color.White, b = fill) >= contrastRatio(a = Color.Black, b = fill)) Color.White else Color.Black
+internal fun tileInk(fill: Color): Color = if (contrastRatio(first = Color.White, second = fill) >= contrastRatio(first = Color.Black, second = fill)) Color.White else Color.Black
 
 /** A school's logo on a [LogoDisc], its name and its star, on its color; the panel's when the API gives none. */
 @Composable
 private fun SchoolTile(school: School, starred: Boolean, actions: SearchActions, modifier: Modifier) {
     val colors = Sideline.colors
-    val fill = school.color?.let { Color(it).copy(alpha = 1f) } ?: colors.panel
+    val fill = school.color?.let { Color(it.argb).copy(alpha = 1f) } ?: colors.panel
     val ink = if (school.color == null) colors.ink else tileInk(fill)
     Box(
         modifier

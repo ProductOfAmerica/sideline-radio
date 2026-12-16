@@ -45,10 +45,10 @@ fun liveList(): List<ContentItem> = JSON.decodeFromString(fixture("fastcast-live
 
 /**
  * Oklahoma State's broadcast of its game with Oklahoma (19:30Z; the broadcast opens at 18:30Z, Oklahoma's, its one
- * crew, at 19:00Z) as made at [now], with Varsity Network's [result], or as a replay when not [live]: shown with
- * [board] and the playing game's [hold] (none unless given) and [scoresOn].
+ * crew, at 19:00Z) as made at [now] in UTC, with Varsity Network's [result], or as a replay when not [live]: shown
+ * with [board] and the playing game's [hold] (none unless given) and [scoresOn].
  */
-fun okState(now: Instant, result: GameResult? = null, live: Boolean = true, board: Board = Board(), scoresOn: Boolean = true, hold: HeldGame? = null): Matchup = present(okStateFacts(result, live), now, TimeZone.currentSystemDefault(), board, scoresOn, hold)
+fun okState(now: Instant, result: GameResult? = null, live: Boolean = true, board: Board = Board(), scoresOn: Boolean = true, hold: HeldGame? = null): Matchup = present(okStateFacts(result, live), now, TimeZone.UTC, board, scoresOn, hold)
 
 /** The facts [okState] presents, its school's logo found in the whole list. */
 fun okStateFacts(result: GameResult? = null, live: Boolean = true): BroadcastFacts = liveList().map { item -> if (item.contentUid == OK_STATE) item.copy(isLive = live, game = item.game?.copy(result = result)) else item }.facts().single { it.id == OK_STATE }

@@ -144,9 +144,9 @@ private fun Paged.refreshed(event: OlderEvent.Refreshed): Paged = when (older) {
  * [page]: the server lists nothing.
  */
 private fun Paged.refreshedBy(page: List<ContentItem>, reachedOlder: Older): Paged {
-    val oldestFresh = page.nextPageBefore()
-    val newestHeld = items.maxOfOrNull { it.publishDate }
-    if (oldestFresh == null || newestHeld == null || oldestFresh > newestHeld) return firstPage(page)
+    val oldestFresh = page.nextPageBefore() ?: return firstPage(page)
+    val newestHeld = items.maxOfOrNull { it.publishDate } ?: return firstPage(page)
+    if (oldestFresh > newestHeld) return firstPage(page)
     val fresh = page.mapTo(HashSet()) { it.contentUid }
     return Paged(page + items.filter { it.publishDate <= oldestFresh && it.contentUid !in fresh }, reachedOlder)
 }

@@ -21,9 +21,7 @@ import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.ShownAs
 import app.sideline.radio.rules.map
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 /** What Search shows. */
 data class SearchState(
@@ -44,7 +42,7 @@ sealed interface SearchPage {
      * For a query (frame 7): the schools matched on the phone, then what the service found by title or school name,
      * the days and dates written from [today], the day it is at the state's time.
      */
-    data class Results(val schools: Load<List<School>>, val titles: Titles, val today: LocalDate) : SearchPage
+    data class Results(val schools: Load<List<School>>, val titles: Titles, val today: ListenerDay) : SearchPage
 }
 
 /**
@@ -106,14 +104,14 @@ fun titleRows(rows: List<Matchup>, starred: Set<String>, zone: TimeZone): List<M
 /**
  * Search's selector: what it shows for the field's [text], with what the service last answered ([searched]), the
  * school list as [state]'s catalog holds it, and its rows presented at the state's time with its stars, switch and
- * board, the days being [zone]'s. Null until the stars and the switches are read. Today's list as the catalog holds
+ * board, the days being its zone's. Null until the stars and the switches are read. Today's list as the catalog holds
  * it lends its logos: the school list holds no game to find the logo of a school without one in, so its rows find it
  * there, and in the broadcasts found for the query.
  */
-fun searchState(text: String, searched: Searched, state: CoreState, zone: TimeZone): SearchState? = state.shownAs?.let { shownAs -> searchState(text, searched, state, shownAs, zone) }
+fun searchState(text: String, searched: Searched, state: CoreState): SearchState? = state.shownAs?.let { shownAs -> searchState(text, searched, state, shownAs) }
 
 /** [searchState] once the stars and the switches are read, as [shownAs]. */
-private fun searchState(text: String, searched: Searched, state: CoreState, shownAs: ShownAs, zone: TimeZone): SearchState {
+private fun searchState(text: String, searched: Searched, state: CoreState, shownAs: ShownAs): SearchState {
     val sources = state.catalog.schools.load
     val saved = state.catalog.todayListed(state.now).orEmpty()
     val starred = shownAs.starred
@@ -124,12 +122,12 @@ private fun searchState(text: String, searched: Searched, state: CoreState, show
     val term = searchTerm(text)
     val answer = answerTo(term, searched)
     val held = answer?.broadcasts.found() + saved
-    val titles = titles(term, answer) { found -> titleRows(found.map { item -> shownAs.present(item.facts(held), state, zone) }, starred, zone) }
+    val titles = titles(term, answer) { found -> titleRows(found.map { item -> shownAs.present(item.facts(held), state) }, starred, state.zone) }
     val shown = when (titles) {
         Titles.TooShort -> listOf(sources)
         is Titles.Asked -> listOf(sources, titles.broadcasts, titles.episodes)
     }
-    val today = state.now.toLocalDateTime(zone).date
+    val today = ListenerDay(state.now, state.zone)
     return SearchState(query, starred, SearchPage.Results(sources.map { schoolResults(it, query, starred, held) }, titles, today), refreshOf(shown))
 }
 

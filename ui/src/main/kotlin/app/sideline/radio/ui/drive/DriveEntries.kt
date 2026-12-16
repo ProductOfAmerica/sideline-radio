@@ -2,7 +2,6 @@ package app.sideline.radio.ui.drive
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,11 +26,12 @@ fun EntryProviderScope<NavKey>.driveEntries(app: AppGraph, navigator: Navigator)
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying()
-        val outputs by remember { bluetoothOutputs(app) }.collectAsStateWithLifecycle(initialValue = emptySet())
+        val outputs by app.bluetoothOutputs.collectAsStateWithLifecycle(initialValue = emptySet())
         val car by app.car.name.collectAsStateWithLifecycle(initialValue = null)
         DriveScreen(
             onAir = onAir,
             player = player,
+            clock = app.clock,
             outputs = outputs,
             car = car,
             onMain = { app.player.perform(player) },

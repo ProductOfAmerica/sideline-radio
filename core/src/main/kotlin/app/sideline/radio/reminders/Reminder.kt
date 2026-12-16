@@ -33,20 +33,21 @@ data class Reminder(
  * The reminders to set for [items]: one for each live broadcast of a [starred] team whose
  * reminder is still to come at [now], the soonest first. Of two copies of a broadcast, the first wins.
  * Broadcasts linked as one game are one reminder, for the one its row stands for ([linkedAsRows]).
+ * [zone] is the listener's, as [present] takes it.
  *
  * [undelivered] are the broadcasts whose alarm was set and has not gone off, for instance because
  * the phone was off at the time. Theirs are kept, already due, until the broadcast starts, though
  * it may have opened for its pregame.
  */
-fun reminders(items: List<ContentItem>, starred: Set<String>, now: Instant, undelivered: Set<String>): List<Reminder> {
-    val live = items.filter { item -> item.isLive && item.sources.any { source -> source.sourceUid in starred } }.distinctBy { it.contentUid }
+fun reminders(items: List<ContentItem>, starred: Set<String>, now: Instant, zone: TimeZone, undelivered: Set<String>): List<Reminder> {
+    val live = items.filter { item -> item.isLive && item.isOf(starred) }.distinctBy { it.contentUid }
     // Two starred schools' crews of one game, a school's two calls of it, or a show linked to it.
-    val standing = live.map { it.rowAt(now) }.linkedAsRows(starred).mapTo(HashSet()) { it.id }
+    val standing = live.map { it.rowAt(now, zone) }.linkedAsRows(starred).mapTo(HashSet()) { it.id }
     return live.asSequence()
         .filter { it.contentUid in standing }
-        .mapNotNull { it.toReminder(now) }
+        .mapNotNull { it.toReminder(now, zone) }
         // Any other whose time has passed was posted, or came to light too late to be of use.
-        .filter { it.at > now || (it.contentUid in undelivered && it.startsAt > now) }
+        .filter { it.isStillToCome(now, undelivered) }
         .sortedBy { it.at }
         .toList()
 }
@@ -56,7 +57,7 @@ fun reminders(items: List<ContentItem>, starred: Set<String>, now: Instant, unde
  * or only about later days (the daily job): each broadcast of a [starred] team whose start is after
  * [now], once. Not only those still to open: a game can start five hours after.
  */
-fun keptForLater(items: List<ContentItem>, starred: Set<String>, now: Instant): List<ContentItem> = items.filter { item -> item.sources.any { source -> source.sourceUid in starred } && item.toReminder(now)?.startsAt?.let { starts -> starts > now } == true }
+fun keptForLater(items: List<ContentItem>, starred: Set<String>, now: Instant, zone: TimeZone): List<ContentItem> = items.filter { item -> item.isOf(starred) && item.toReminder(now, zone).startsAfter(now) }
     .distinctBy { it.contentUid }
 
 /**
@@ -64,14 +65,14 @@ fun keptForLater(items: List<ContentItem>, starred: Set<String>, now: Instant): 
  * [reminders] made them, so each reads as its alarm carries it. None for a game started by [now]:
  * its reminder is past.
  */
-fun scheduledReminders(known: List<ContentItem>, scheduled: Set<String>, now: Instant): List<Reminder> = known.filter { it.contentUid in scheduled }.mapNotNull { it.toReminder(now) }
+fun scheduledReminders(known: List<ContentItem>, scheduled: Set<String>, now: Instant, zone: TimeZone): List<Reminder> = known.filter { it.contentUid in scheduled }.mapNotNull { it.toReminder(now, zone) }
 
 /**
  * Null for a broadcast whose game has started, which leaves nothing to remind of, and for one with
  * no clock time (to be decided, or all day): a later answer that gives it a time brings its reminder.
  */
-private fun ContentItem.toReminder(now: Instant): Reminder? {
-    val row = rowAt(now)
+private fun ContentItem.toReminder(now: Instant, zone: TimeZone): Reminder? {
+    val row = rowAt(now, zone)
     val start = when (val status = row.status) {
         is BroadcastStatus.NotStarted -> shownStart(status)
 
@@ -90,5 +91,14 @@ private fun ContentItem.toReminder(now: Instant): Reminder? {
     )
 }
 
-/** This broadcast's row at [now] as [present] makes it with no board: its status and links Varsity Network's, all a reminder reads. */
-private fun ContentItem.rowAt(now: Instant): Matchup = present(facts(), now, TimeZone.currentSystemDefault(), Board(), scoresOn = true)
+/** This broadcast's row at [now] in [zone] as [present] makes it with no board: its status and links Varsity Network's, all a reminder reads. */
+private fun ContentItem.rowAt(now: Instant, zone: TimeZone): Matchup = present(facts(), now, zone, Board(), scoresOn = true)
+
+/** Whether one of this broadcast's sources is of a [starred] team. */
+private fun ContentItem.isOf(starred: Set<String>): Boolean = sources.any { source -> source.sourceUid in starred }
+
+/** Whether this reminder is for a game that starts after [now]. None is not. */
+private fun Reminder?.startsAfter(now: Instant): Boolean = this != null && startsAt > now
+
+/** Whether this reminder has yet to go off at [now], or is one of the [undelivered] still due before its game starts. */
+private fun Reminder.isStillToCome(now: Instant, undelivered: Set<String>): Boolean = at > now || (contentUid in undelivered && startsAt > now)

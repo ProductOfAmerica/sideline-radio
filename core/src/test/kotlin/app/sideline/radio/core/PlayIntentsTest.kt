@@ -7,6 +7,7 @@ import app.sideline.radio.core.NowPlaying.Status
 import app.sideline.radio.core.PlayEvent.Asked
 import app.sideline.radio.core.PlayEvent.Resolved
 import app.sideline.radio.core.PlayEvent.Started
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.DateInfo
 import app.sideline.radio.data.api.Game
@@ -124,7 +125,7 @@ class PlayIntentsTest {
 
     @Test
     fun `the player reports an item with no facts, which it has from the intent that put it there, even once a newer intent wins`() {
-        val live = loaded("8541-live").copy(endsAt = Instant.parse("2026-12-12T22:00:00Z"), color = 0xFF880000.toInt(), feedKey = FeedKey(sport = "mbball", start = Instant.parse("2026-12-12T19:30:00Z"), home = "Home", away = "Away"))
+        val live = loaded("8541-live").copy(endsAt = Instant.parse("2026-12-12T22:00:00Z"), color = ArgbColor(0xFF880000.toInt()), feedKey = FeedKey(sport = "mbball", start = Instant.parse("2026-12-12T19:30:00Z"), home = "Home", away = "Away"))
         val handed = start.turns(Attached(Host.Screen), Asked(1, PlayFrom.App, live.picked())).last().state
         assertEquals("before the player reports it", live, handed.loadedFacts(live.id))
         val reported = handed.turns(PlayerChanged(NowPlaying(live.carried(), Status.Playing))).last().state

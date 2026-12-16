@@ -9,7 +9,7 @@ import org.junit.Test
 class LiveRowChangesTest {
 
     @Test
-    fun `Live's rows that read otherwise at each change of the board`() = inGoldenZone {
+    fun `Live's rows that read otherwise at each change of the board`() = inUsEnglish {
         assertGolden(name = "live-row-changes.txt", actual = writtenRowChanges(replayed(evening(EVENING_RECORDINGS), EVENING), STARRED))
     }
 }

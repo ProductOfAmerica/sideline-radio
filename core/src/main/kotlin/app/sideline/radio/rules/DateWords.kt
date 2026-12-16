@@ -15,8 +15,6 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 // Spelled out, in English, as the app has always written them: the device's locale does not enter.
@@ -51,11 +49,11 @@ private val REPLAY_DATE_AND_YEAR: DateTimeFormat<LocalDate> = LocalDate.Format {
 // What a broadcast row says and what a first tap on one does, shared by the lists, the sheets, drive
 // mode, the widget and the reminders.
 
-/** "8:30 pm", as the rows, the widget and a reminder write a start time. */
-fun startTime(time: Instant): String = START_TIME.format(time.toLocalDateTime(TimeZone.currentSystemDefault()).time)
+/** "8:30 pm", as the rows, the widget and a reminder write a start time, in [zone]. */
+fun startTime(time: Instant, zone: TimeZone): String = START_TIME.format(time.toLocalDateTime(zone).time)
 
-/** "Sat 8:30 pm", or "Sat Dec 12, 8:30 pm" outside the week from [today]: see [onDay]. */
-fun dayAndTime(time: Instant, today: LocalDate): String = onDay(time.toLocalDateTime(TimeZone.currentSystemDefault()).date, today, startTime(time))
+/** "Sat 8:30 pm" in [zone], or "Sat Dec 12, 8:30 pm" outside the week from [today]: see [onDay]. */
+fun dayAndTime(time: Instant, today: LocalDate, zone: TimeZone): String = onDay(time.toLocalDateTime(zone).date, today, startTime(time, zone))
 
 /**
  * [what] after the weekday of [day], as a list spanning days dates a start: "Sat 8:30 pm". A day
@@ -64,8 +62,8 @@ fun dayAndTime(time: Instant, today: LocalDate): String = onDay(time.toLocalDate
  */
 internal fun onDay(day: LocalDate, today: LocalDate, what: String): String = if (day >= today && day < today.plus(1, DateTimeUnit.WEEK)) "${WEEKDAY.format(day)} $what" else "${DAY_AND_DATE.format(day)}, $what"
 
-/** "Dec 4" in the year of [today], "Dec 4, 2025" in another, as a replay or an episode is dated: see [publishedOn]. */
-fun replayDate(date: Instant, today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())): String = publishedOn(day = date.toLocalDateTime(TimeZone.currentSystemDefault()).date, today = today)
+/** "Dec 4" in the year of [today], "Dec 4, 2025" in another, as a replay or an episode is dated in [zone]: see [publishedOn]. */
+fun replayDate(date: Instant, today: LocalDate, zone: TimeZone): String = publishedOn(day = date.toLocalDateTime(zone).date, today = today)
 
 /** [day] with its year outside the year of [today]: replays and episodes run back years, and without it a team's "Mar 21" (2025) under "Mar 20" (2026) reads as out of order. */
 internal fun publishedOn(day: LocalDate, today: LocalDate): String = (if (day.year == today.year) REPLAY_DATE else REPLAY_DATE_AND_YEAR).format(day)
@@ -80,29 +78,28 @@ fun untimedLabel(kind: BroadcastStatus.Untimed.Kind): String = when (kind) {
 fun dayAndUntimed(status: BroadcastStatus.Untimed, today: LocalDate): String = onDay(status.day, today, untimedLabel(status.kind))
 
 /**
- * What a tap on [row] at [now] says when its broadcast has not opened, so [playableAt] has
+ * What a tap on [row] at [now] in [zone] says when its broadcast has not opened, so [playableAt] has
  * nothing to play: "Starts at 8:30 pm", or "Starts Sat 8:30 pm" on another day ([dayAndTime]), at the start the
  * row shows; "Time TBD" or "Sat Time TBD" ("All day", "Sat All day") for a game with no clock
  * time. Null otherwise, a pregame included: one that cannot be played lists no stream.
  */
-fun notStartedNotice(row: Matchup, now: Instant): String? {
-    val zone = TimeZone.currentSystemDefault()
+fun notStartedNotice(row: Matchup, now: Instant, zone: TimeZone): String? {
     val today = now.toLocalDateTime(zone).date
     return when (val status = row.status) {
-        is BroadcastStatus.StartsAt -> if (status.opens > now) {
-            val start = shownStart(status)
-            if (start.toLocalDateTime(zone).date == today) "Starts at ${startTime(start)}" else "Starts ${dayAndTime(start, today)}"
-        } else {
-            null
-        }
-
-        // Without "Starts", which does not read before it.
-        is BroadcastStatus.UntimedNotOpen -> if (status.opens > now) {
-            if (status.day == today) untimedLabel(status.kind) else dayAndUntimed(status, today)
-        } else {
-            null
-        }
-
+        is BroadcastStatus.StartsAt -> startsAtNotice(status, now, today, zone)
+        is BroadcastStatus.UntimedNotOpen -> untimedNotice(status, now, today)
         is BroadcastStatus.Pregame, is BroadcastStatus.UntimedOpen, is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.Replay -> null
     }
+}
+
+private fun startsAtNotice(status: BroadcastStatus.StartsAt, now: Instant, today: LocalDate, zone: TimeZone): String? {
+    if (status.opens <= now) return null
+    val start = shownStart(status)
+    return if (start.toLocalDateTime(zone).date == today) "Starts at ${startTime(start, zone)}" else "Starts ${dayAndTime(start, today, zone)}"
+}
+
+// Without "Starts", which does not read before it.
+private fun untimedNotice(status: BroadcastStatus.UntimedNotOpen, now: Instant, today: LocalDate): String? {
+    if (status.opens <= now) return null
+    return if (status.day == today) untimedLabel(status.kind) else dayAndUntimed(status, today)
 }

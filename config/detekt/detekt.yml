@@ -13,6 +13,23 @@ complexity:
     ignoreAnnotatedFunctions: ['Preview']
     # detekt's default test excludes omit testFixtures.
     excludes: &testFolders ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/testFixtures/**']
+  ComplexInterface:
+    # Shared contracts are small interfaces listing only the essential operations.
+    active: true
+  CognitiveComplexMethod:
+    # The top function reads as an outline of steps, each extracted function with one responsibility.
+    active: true
+  ComplexCondition:
+    # A condition with more than two parts is split into named vals or a named function.
+    active: true
+    allowedConditions: 2
+  StringLiteralDuplication:
+    # A repeated string literal is named as a const val or an enum.
+    active: true
+  NestedBlockDepth:
+    # At most three levels, the function body counting as one, so a block nests two deep.
+    active: true
+    allowedDepth: 2
 
 naming:
   FunctionNaming:
@@ -29,8 +46,24 @@ naming:
   FunctionNameMinLength:
     active: true
     minimumFunctionNameLength: 2
+  FunctionParameterNaming:
+    # No single-letter names, parameters included.
+    active: true
+    parameterPattern: '[a-z][A-Za-z0-9]+'
+  LambdaParameterNaming:
+    # No single-letter names, lambda parameters included; `_` stays for an unused one.
+    active: true
+    parameterPattern: '[a-z][A-Za-z0-9]+|_'
+  ForbiddenClassName:
+    # No Utils or Helper files or objects, for class names: VagueFileName covers file names, and
+    # InterfaceIPrefix and BaseClassPrefix cover the I, Base and Abstract prefixes. Globs match the whole name.
+    active: true
+    forbiddenName: ['*Utils', '*Util', '*Helper', '*Helpers', '*Manager', '*Support']
 
 potential-bugs:
+  ElseCaseInsteadOfExhaustiveWhen:
+    # States are an enum or sealed type, so a when names each one and the compiler checks it.
+    active: true
   UnnamedParameterUse:
     # Kotlin conventions, "Named arguments": name arguments of the same type
     # "unless the meaning of all parameters is absolutely clear from context", as it is for these.
@@ -56,11 +89,42 @@ coroutines:
     excludes: ['**/test/**', '**/testFixtures/**']
 
 standard-library:
+  NestedScopeFunctions:
+    # A scope function inside another is a level of nesting.
+    active: true
   CouldBeSequence:
     # Unity, "Chaining collection functions".
     active: true
 
+comments:
+  OutdatedDocumentation:
+    # Comments near changed code are updated in the same change; a KDoc that no longer matches its signature is stale.
+    active: true
+
 style:
+  ReturnCount:
+    # Guard clauses leave early, so they do not count against the limit.
+    excludeGuardClauses: true
+  ThrowsCount:
+    # require() and check() style guards at the top are not counted.
+    excludeGuardClauses: true
+  ForbiddenAnnotation:
+    # Wanting to test a private or internal part is a signal to extract and inject it, not to widen its visibility.
+    active: true
+    annotations:
+      - value: 'androidx.annotation.VisibleForTesting'
+        reason: 'Extract the part and inject it instead of widening visibility for a test.'
+  ForbiddenMethodCall:
+    # The clock and zone come in through core.Clock, read only in the composition root.
+    active: true
+    excludes: ['**/SidelineApp.kt', '**/core/src/main/kotlin/app/sideline/radio/core/Clock.kt', '**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/testFixtures/**']
+    methods:
+      - value: 'kotlin.time.Clock.System.now'
+        reason: 'Take a core.Clock so that a test can set the time.'
+      - value: 'kotlinx.datetime.TimeZone.Companion.currentSystemDefault'
+        reason: 'Take the zone from core.Clock.zone() so that a test can set it.'
+      - value: 'java.lang.System.currentTimeMillis'
+        reason: 'Take a core.Clock so that a test can set the time.'
   MagicNumber:
     excludes: *testFolders
   # ktlint owns these four. No line-length limit: none of the three guides sets one.
@@ -132,3 +196,94 @@ sideline:
     active: true
     # Only :core's sources: the Android modules and the tests of the others use the JVM freely.
     includes: ['**/core/src/main/**']
+  SingleLetterName:
+    # No single-letter variable names, for the names VariableMinLength skips.
+    active: true
+  TypeInName:
+    # No types in names: the declared type already says it.
+    active: true
+  InterfaceIPrefix:
+    # No I prefix on interfaces.
+    active: true
+  BaseClassPrefix:
+    # No Base or Abstract in class names.
+    active: true
+  VagueFileName:
+    # No Utils or Helper files: a file is named for its subject.
+    active: true
+  ElseAfterJump:
+    # No else after a branch that returns or throws.
+    active: true
+  ExposedMutableType:
+    # Signatures and properties use read-only collection types; mutable ones stay local and private.
+    active: true
+  CurriedFunction:
+    # Lambdas capture the context they need; no hand-written currying.
+    active: true
+  MissingTailrec:
+    # Remaining recursion is marked tailrec where it qualifies.
+    active: true
+  OpenDeclaration:
+    # Classes stay final; open appears only on a class designed for extension.
+    active: true
+  ProtectedMember:
+    # A parent offers subclasses an explicit protected API; everything else is private or final.
+    active: true
+  ProtectedVar:
+    # No protected var: subclasses get functions, not the parent's state.
+    active: true
+  ExtendsProjectClass:
+    # Reuse behavior by passing the object in, not by extending it.
+    active: true
+  UnsupportedOperationThrow:
+    # An override that only throws UnsupportedOperationException shows the parent bundles too much.
+    active: true
+  ForbiddenPackage:
+    # Third-party libraries sit behind an interface the project owns.
+    active: true
+    # Each entry is {paths: [globs that start with '**'], forbidden: [full names of packages or classes]}.
+    # The entries write down the layering the modules follow: :core is plain Kotlin, :platform-android holds no UI,
+    # and :ui does not touch the media stack.
+    denylist:
+      - paths: ['**/core/src/main/**']
+        forbidden: ['android', 'androidx', 'okhttp3', 'coil3', 'com.google', 'app.sideline.radio.ui']
+      - paths: ['**/platform-android/src/main/**']
+        forbidden: ['androidx.compose', 'androidx.glance', 'androidx.navigation3', 'androidx.activity', 'coil3', 'app.sideline.radio.ui']
+      - paths: ['**/ui/src/main/**']
+        forbidden: ['android.media', 'androidx.media3', 'androidx.datastore', 'com.google.common']
+  CompositionRootParameter:
+    # The caller never sees the chain, so only the files that wire the app take AppGraph.
+    active: true
+  AbbreviatedName:
+    # No abbreviations: write the whole word.
+    active: true
+  TimeAsNumber:
+    # Units live in the type: a time is a Duration, not a number with its unit in the name.
+    active: true
+  UnitlessConstant:
+    # Where a raw number is unavoidable, the unit goes in the name.
+    active: true
+  DeepNesting:
+    # At most three levels, the body counting as one; unlike NestedBlockDepth, lambdas that branch count.
+    active: true
+  MissingGuardClause:
+    # Guard clauses come first: an if around a whole body is inverted to leave early.
+    active: true
+  LongLoopOrBranch:
+    # The body of a loop, or a large branch of a when, is extracted into a named function.
+    active: true
+  LongStateBranch:
+    # Each when branch over states hands off to one function per state.
+    active: true
+  LoopBuildsCollection:
+    # A loop that builds a collection becomes a pipeline.
+    active: true
+  SharedMutableState:
+    # Concurrent and coroutine code avoids shared mutable state.
+    active: true
+  ManualDelegation:
+    # Forwarding boilerplate is removed with class delegation.
+    active: true
+  ConstructionOutsideRoot:
+    # All wiring is in one composition root: what takes a scope, clock, context or file is built there.
+    active: true

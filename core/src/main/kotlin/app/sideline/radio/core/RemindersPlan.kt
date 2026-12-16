@@ -70,32 +70,35 @@ sealed interface ReminderEvent : CoreEvent {
     /** Whether alarms may be exact, as the platform said at process start, and again when it allowed them. */
     data class ExactAlarms(val allowed: Boolean) : ReminderEvent
 
-    /** Work the reminders out again for [why]. [ticket] comes back in the [CoreStep.Remind] that settles it. */
-    data class Asked(val why: ReminderRefresh, val ticket: Long = 0) : ReminderEvent
+    /** Work the reminders out again for [why]. [ticket], if any, comes back in the [CoreStep.Remind] that settles it. */
+    data class Asked(val why: ReminderRefresh, val ticket: Long? = null) : ReminderEvent
 
     /** [reminder]'s alarm went off, carrying it as it was set. [ticket] as for [Asked]. */
-    data class Fired(val reminder: Reminder, val ticket: Long = 0) : ReminderEvent
+    data class Fired(val reminder: Reminder, val ticket: Long? = null) : ReminderEvent
 }
 
 /**
- * What a [CoreStep.Remind] carries out, in order. A write ([Keep]) comes before any change to the alarms, and when one
- * fails the rest is not carried out, but for a reminder due ([Show]): one shown twice is better than one not shown.
+ * What a [CoreStep.Remind] carries out, in order. A write ([Keep]) comes before any [DeviceStep], and when one fails
+ * the rest is not carried out, but for a reminder due ([Show]): one shown twice is better than one not shown.
  */
 sealed interface ReminderStep {
     /** Write [scheduled] as the `scheduled` key, or remove the key when null. */
     data class Keep(val scheduled: Set<String>?) : ReminderStep
 
+    /** A change to the alarms, the channel or the daily job, carried out only while every write before it kept. */
+    sealed interface DeviceStep : ReminderStep
+
     /** Cancel the alarm of the broadcast [contentUid], if one is set. */
-    data class CancelAlarm(val contentUid: String) : ReminderStep
+    data class CancelAlarm(val contentUid: String) : DeviceStep
 
     /** Set [reminder]'s alarm, in place of any its broadcast has: on time when [exact], else whenever the device allows. */
-    data class SetAlarm(val reminder: Reminder, val exact: Boolean) : ReminderStep
+    data class SetAlarm(val reminder: Reminder, val exact: Boolean) : DeviceStep
 
     /** Make the reminders' notification channel, so that its settings can be changed before the first reminder. */
-    data object MakeChannel : ReminderStep
+    data object MakeChannel : DeviceStep
 
     /** Keep the daily job scheduled, its first run a day from now when it is not, or stop it. */
-    data class Daily(val on: Boolean) : ReminderStep
+    data class Daily(val on: Boolean) : DeviceStep
 
     /** Show [reminder] as a notification. */
     data class Show(val reminder: Reminder) : ReminderStep

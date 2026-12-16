@@ -26,7 +26,7 @@ import kotlin.time.Instant
 class RedesignApiTest {
 
     private val server = MockWebServer()
-    private lateinit var cacheDir: File
+    private lateinit var cacheDirectory: File
     private lateinit var api: ContentApi
 
     /** The freshness the interceptor gave each response, in the order they came. */
@@ -40,9 +40,9 @@ class RedesignApiTest {
     @Before
     fun setUp() {
         server.start()
-        cacheDir = Files.createTempDirectory("http-cache").toFile()
+        cacheDirectory = Files.createTempDirectory("http-cache").toFile()
         val client = OkHttpClient.Builder()
-            .cache(Cache(cacheDir, 1024L * 1024L))
+            .cache(Cache(cacheDirectory, 1024L * 1024L))
             .addInterceptor { chain -> chain.proceed(chain.request()).also { response -> freshness += response.header("Cache-Control") } }
             .addNetworkInterceptor(ApiFreshnessInterceptor(server.hostName))
             .build()
@@ -52,7 +52,7 @@ class RedesignApiTest {
     @After
     fun tearDown() {
         server.close()
-        cacheDir.deleteRecursively()
+        cacheDirectory.deleteRecursively()
     }
 
     @Test

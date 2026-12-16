@@ -1,6 +1,7 @@
 package app.sideline.radio.sync
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 
@@ -26,14 +27,7 @@ internal class AtomicMap<K : Any, V : Any> {
     operator fun set(key: K, value: V) = entries.update { it + (key to value) }
 
     /** The value [key] had, which is no longer there. */
-    fun remove(key: K): V? {
-        var removed: V? = null
-        entries.update { current ->
-            removed = current[key]
-            current - key
-        }
-        return removed
-    }
+    fun remove(key: K): V? = entries.getAndUpdate { current -> current - key }[key]
 
     /** The value of [key], made by [make] and kept if there was none. [make] may run more than once, when two threads ask at once; the value kept is one of them. */
     fun getOrPut(key: K, make: () -> V): V {

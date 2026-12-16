@@ -30,7 +30,11 @@ sealed interface ScoreState {
  * holds nothing for is as it was, so with no board the lists read as before live scores. The playing game's [hold]
  * beats both sources while its listener is behind live, a result Varsity Network posted since included.
  */
-internal fun Matchup.withBoard(board: Board, hold: HeldGame?): Matchup = feedKey?.let { key -> board.seen(key, hold)?.let { seen -> withSeen(key, seen) } } ?: this
+internal fun Matchup.withBoard(board: Board, hold: HeldGame?): Matchup {
+    val key = feedKey ?: return this
+    val seen = board.seen(key, hold) ?: return this
+    return withSeen(key, seen)
+}
 
 /**
  * [key]'s game as a row of it on air shows it, for the session: the feed's score in play or its final, the [hold]
@@ -55,20 +59,9 @@ internal fun statusFor(status: BroadcastStatus, phase: Phase, current: Boolean, 
     // Not open, a result posted, no clock time, a replay: Varsity Network's.
     is BroadcastStatus.StartsAt, is BroadcastStatus.Final, is BroadcastStatus.Untimed, is BroadcastStatus.Replay -> status
 
-    is BroadcastStatus.Pregame -> when (phase) {
-        Phase.Pre -> status
-        Phase.In -> BroadcastStatus.OnAir(status.endsAt)
-        Phase.Post -> BroadcastStatus.Final(status.endsAt)
-    }
+    is BroadcastStatus.Pregame -> pregameIn(status, phase)
 
-    is BroadcastStatus.OnAir -> when (phase) {
-        // A topic not current says nothing of whether the game has started since: Varsity Network's clock decides.
-        Phase.Pre -> if (current) BroadcastStatus.Pregame(time = start, endsAt = status.endsAt) else status
-
-        Phase.In -> status
-
-        Phase.Post -> BroadcastStatus.Final(status.endsAt)
-    }
+    is BroadcastStatus.OnAir -> onAirIn(status, phase, current, start)
 }
 
 /** The games of a sport's topics for [Board.live], each once. */
@@ -131,3 +124,18 @@ private fun Board.live(key: FeedKey): Seen? {
 }
 
 private fun FeedMatch.score(state: ScoreState) = GameScore(home = home.score, away = away.score, state = state)
+
+private fun pregameIn(status: BroadcastStatus.Pregame, phase: Phase): BroadcastStatus = when (phase) {
+    Phase.Pre -> status
+    Phase.In -> BroadcastStatus.OnAir(status.endsAt)
+    Phase.Post -> BroadcastStatus.Final(status.endsAt)
+}
+
+private fun onAirIn(status: BroadcastStatus.OnAir, phase: Phase, current: Boolean, start: Instant): BroadcastStatus = when (phase) {
+    // A topic not current says nothing of whether the game has started since: Varsity Network's clock decides.
+    Phase.Pre -> if (current) BroadcastStatus.Pregame(time = start, endsAt = status.endsAt) else status
+
+    Phase.In -> status
+
+    Phase.Post -> BroadcastStatus.Final(status.endsAt)
+}

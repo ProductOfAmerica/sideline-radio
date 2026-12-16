@@ -9,12 +9,5 @@ Each file was copied with `adb exec-out run-as app.sideline.radio cat <path>`:
   settings.preferences_pb   files/datastore/settings.preferences_pb
   reminders.preferences_pb  files/datastore/reminders.preferences_pb
   listening_history.json    files/datastore/listening_history.json
-  reminders.json            files/reminders.json
-
-schedule.json was not copied from the phone. It is the file release 0.3.0's own code writes, made on
-2026-12-14 in a worktree at tag v0.3.0 by a scratch unit test (not committed): ContentApi.liveAndUpcoming at
-2026-12-12T18:00:00Z, America/Chicago, against a MockWebServer answering with content-live-saved-1212.json (Live's
-list as the API answered it on 2026-12-12), with savedDir set to a temporary folder. On a phone 0.3.0 keeps it in
-cache/saved/schedule.json and dates it by the file's time, which the copy here does not keep.
 
 The car store is left out: 0.3.0 marks a car only from Drive mode's list of connected Bluetooth audio outputs, which the phone had none of.

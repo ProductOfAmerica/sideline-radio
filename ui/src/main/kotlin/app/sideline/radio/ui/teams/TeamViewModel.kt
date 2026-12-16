@@ -2,6 +2,7 @@ package app.sideline.radio.ui.teams
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.LatestWins
 import app.sideline.radio.core.Listed
@@ -32,19 +33,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlin.time.Clock
 
 /**
  * A school's page (frame 14), a national show's too. On opening it asks for today's broadcasts and the latest
  * replays of every entry of the school ([Favorites.sameSchool]), one request for each list, and reads the school
- * list for its website (this entry's) and sports (all its entries').
+ * list for its website (this entry's) and sports (all its entries'), at the time and in the zone [clock] gives.
  */
 class TeamViewModel(
     private val api: ContentApi,
     private val core: Core,
     private val favorites: Favorites,
     private val sourceUid: String,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val today = MutableStateFlow<Load<SchoolDay>>(Load.Loading)
@@ -56,7 +56,7 @@ class TeamViewModel(
     // Rows are made at the core's time as it moves, so their status follows the clock.
     val state: StateFlow<SchoolPage> =
         combine(core.state, today, replays, saved) { state, today, replays, saved ->
-            schoolPage(sourceUid, today, replays, state, TimeZone.currentSystemDefault(), saved)
+            schoolPage(sourceUid, today, replays, state, saved)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, SchoolPage.Reading)
 
     private val fetches = LatestWins<TeamFetch>(viewModelScope)
@@ -109,60 +109,64 @@ class TeamViewModel(
 
     private fun fetchToday(from: ContentApi): Job {
         val fetch = suspend {
-            val result = load {
-                val now = Clock.System.now()
-                val entries = entries()
-                coroutineScope {
-                    val live = async { from.liveAndUpcoming(now, TimeZone.currentSystemDefault(), schoolFilters(entries, chip = null)) }
-                    // Its website and sports, from the school list, which the HTTP cache keeps for a day (see ContentApi.sources).
-                    schoolDay(sourceUid, sources = from.sources(), entries = entries, items = live.await())
-                }
-            }
+            val result = load { schoolDayFrom(from, clock, favorites, sourceUid) }
             readSaved()
             result
         }
         return fetches.run(TeamFetch.Today, fetch) { result ->
-            // Lists next's broadcasts in the core, then shows it, so that the state its rows are made with dates from after it.
-            suspend fun show(next: Load<SchoolDay>) {
-                val items = when (next) {
-                    Load.Loading, is Load.Failed -> emptyList()
-                    is Load.Loaded -> next.value.items
-                }
-                core.after(SurfaceEvent.Lists(surface, Listed.Own(items)))
-                today.value = next
-            }
-
             // Offline, the request fails a minute after the page was last shown, as the HTTP cache keeps it no longer.
             // Today's list in the catalog then stands in, as it does on Live, and the failure keeps it as maybe out of date.
-            if (result is LoadEvent.LoadFailed && today.value is Load.Loading) savedDay()?.let { day -> show(today.value.next(LoadEvent.Saved(day))) }
-            show(today.value.next(result))
+            val stands = if (result is LoadEvent.LoadFailed && today.value is Load.Loading) savedDay() else null
+            if (stands != null) showToday(today.value.next(LoadEvent.Saved(stands)))
+            showToday(today.value.next(result))
         }
+    }
+
+    /** Lists [next]'s broadcasts in the core, then shows it, so that the state its rows are made with dates from after it. */
+    private suspend fun showToday(next: Load<SchoolDay>) {
+        val items = when (next) {
+            Load.Loading, is Load.Failed -> emptyList()
+            is Load.Loaded -> next.value.items
+        }
+        core.after(SurfaceEvent.Lists(surface, Listed.Own(items)))
+        today.value = next
     }
 
     /** [savedSchoolDay] from today's list in the catalog and the school list this process has, or null when the catalog has no list. */
     private suspend fun savedDay(): SchoolDay? {
-        val items = core.restored().todayListed(Clock.System.now()) ?: return null
-        return savedSchoolDay(sourceUid, sources = api.schoolList.first().orEmpty(), entries = entries(), saved = items)
+        val items = core.restored().todayListed(clock.now()) ?: return null
+        return savedSchoolDay(sourceUid, sources = api.schoolList.first().orEmpty(), entries = favorites.entriesOf(sourceUid), saved = items)
     }
 
     /** Before either list goes up, whichever is first, so its rows come up with the logos found in it. */
     private suspend fun readSaved() {
-        saved.value = core.restored().todayListed(Clock.System.now()).orEmpty()
+        saved.value = core.restored().todayListed(clock.now()).orEmpty()
     }
 
     private fun fetchReplays(from: ContentApi): Job {
         val chip = replays.value.chip
         val fetch = suspend {
-            val result = load { from.replays(Clock.System.now(), schoolFilters(entries(), chip)) }
+            val result = load { from.replays(clock.now(), schoolFilters(favorites.entriesOf(sourceUid), chip)) }
             readSaved()
             result
         }
         return fetches.run(TeamFetch.Replays, fetch) { result -> replays.update { held -> held.next(ReplaysEvent.Loaded(chip, result)) } }
     }
-
-    /** This school's entries: read from memory once Search has listed the school, from the HTTP cache after the app was closed. */
-    private suspend fun entries(): Set<String> = favorites.sameSchool.first().of(sourceUid)
 }
 
 /** A school page's two lists, each fetched under its own key in [LatestWins]. */
 private enum class TeamFetch { Today, Replays }
+
+/** [uid]'s school's entries: read from memory once Search has listed the school, from the HTTP cache after the app was closed. */
+private suspend fun Favorites.entriesOf(uid: String): Set<String> = sameSchool.first().of(uid)
+
+private suspend fun schoolDayFrom(from: ContentApi, clock: Clock, favorites: Favorites, sourceUid: String): SchoolDay {
+    val now = clock.now()
+    val zone = clock.zone()
+    val entries = favorites.entriesOf(sourceUid)
+    return coroutineScope {
+        val live = async { from.liveAndUpcoming(now, zone, schoolFilters(entries, chip = null)) }
+        // Its website and sports, from the school list, which the HTTP cache keeps for a day (see ContentApi.sources).
+        schoolDay(sourceUid, sources = from.sources(), entries = entries, items = live.await())
+    }
+}

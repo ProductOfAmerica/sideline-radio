@@ -21,7 +21,7 @@ import kotlin.time.Instant
 class TeamsApiTest {
 
     private val server = MockWebServer()
-    private lateinit var cacheDir: File
+    private lateinit var cacheDirectory: File
     private lateinit var client: OkHttpClient
     private lateinit var api: ContentApi
 
@@ -30,9 +30,9 @@ class TeamsApiTest {
     @Before
     fun setUp() {
         server.start()
-        cacheDir = Files.createTempDirectory("http-cache").toFile()
+        cacheDirectory = Files.createTempDirectory("http-cache").toFile()
         client = OkHttpClient.Builder()
-            .cache(Cache(cacheDir, 1024L * 1024L))
+            .cache(Cache(cacheDirectory, 1024L * 1024L))
             .addNetworkInterceptor(ApiFreshnessInterceptor(server.hostName))
             .build()
         api = ContentApi(client, server.url("/"))
@@ -41,7 +41,7 @@ class TeamsApiTest {
     @After
     fun tearDown() {
         server.close()
-        cacheDir.deleteRecursively()
+        cacheDirectory.deleteRecursively()
     }
 
     @Test
@@ -140,7 +140,7 @@ class TeamsApiTest {
         // As Search's warm-up fetched it while the app was last open.
         api.sources()
         client.cache?.close()
-        val cache = Cache(cacheDir, 1024L * 1024L)
+        val cache = Cache(cacheDirectory, 1024L * 1024L)
 
         val next = ContentApi(OkHttpClient.Builder().cache(cache).build(), server.url("/"))
 

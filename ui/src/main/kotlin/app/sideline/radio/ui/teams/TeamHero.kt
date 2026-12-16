@@ -12,15 +12,30 @@ import app.sideline.radio.ui.components.HeroBadge
 internal val LOGO_DISC = 96.dp
 private val MIN_LOGO_DISC = 56.dp
 
-/** The list's top padding (16), the top bar (48), the gap above the logo (12), the actions row (16 and a 60 dp disc), the chips (10 and 48). */
-private val HERO_CHROME = 210.dp
+private val LIST_TOP_PADDING = 16.dp
+private val TOP_BAR = 48.dp
+private val GAP_ABOVE_LOGO = 12.dp
+private val ACTIONS_GAP = 16.dp
+private val ACTIONS_DISC = 60.dp
+private val CHIPS_GAP = 10.dp
+private val CHIPS_ROW = 48.dp
+
+/** What the hero's first viewport holds apart from the logo disc, the matchup card and the lists: the list's top padding, the top bar, the gap above the logo, the actions row (its gap and a disc) and the chips (a gap and a row). */
+private val HERO_CHROME = LIST_TOP_PADDING + TOP_BAR + GAP_ABOVE_LOGO + ACTIONS_GAP + ACTIONS_DISC + CHIPS_GAP + CHIPS_ROW
+
+private val CARD_GAP_ABOVE = 16.dp
+private val CARD_PADDING = 32.dp
+private val CARD_BADGE = 6.dp
+private val CARD_TEAM_DISCS = 64.dp
+private val CARD_GAP_UNDER_DISCS = 10.dp
+private val CARD_SPACING = 26.dp
 
 /**
- * The matchup card's parts of a fixed size: the gap above it (16), its padding (32), its badge's (6), its team
- * discs (64), the gap under them (10) and its spacing (26). With [CARD_TEXT], 185 dp; the card and its gap measured
+ * The matchup card's parts of a fixed size: the gap above it, its padding, its badge's, its team discs, the gap
+ * under them and its spacing. With [CARD_TEXT], 185 dp; the card and its gap measured
  * 183 dp on the Galaxy A16 at font scale 1 (a screenshot of 2026-12-12).
  */
-private val CARD_CHROME = 154.dp
+private val CARD_CHROME = CARD_GAP_ABOVE + CARD_PADDING + CARD_BADGE + CARD_TEAM_DISCS + CARD_GAP_UNDER_DISCS + CARD_SPACING
 
 /** The matchup card's context line and team names, which grow with the font. */
 private val CARD_TEXT = 31.dp

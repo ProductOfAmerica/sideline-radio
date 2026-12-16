@@ -13,6 +13,11 @@ import app.sideline.radio.rules.detail
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+// The seeks a listener makes, as against the ones the player makes of itself.
+private val LISTENER_SEEKS = setOf(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD, Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
 
 /**
  * The player as controllers see it: the app's screens, the notification, a headset, a car.
@@ -24,23 +29,24 @@ import kotlinx.coroutines.flow.StateFlow
  * - a source the far end once closed remembers a length, and the player stops again when
  *   playback passes it.
  *
- * Whether the item is live is a fact the core's listening state, [state], holds of it ([isLive]).
+ * Whether the item is live is a fact the core's listening state, [state], holds of it ([isLive]); so is the zone a
+ * score's time is written in.
  */
 @OptIn(UnstableApi::class)
 internal class SessionPlayer(player: Player, private val reconnector: Reconnector, private val state: StateFlow<CoreState>) : ForwardingSimpleBasePlayer(player) {
 
     /** The playing game's score and the item it is for, as [show] last gave it. */
-    private var score: Pair<String, PlayingScore>? = null
+    private var shown: ShownScore? = null
 
     override fun getState(): State {
-        val state = super.getState()
+        val forwarded = super.getState()
         // Only for the item it is for: a new item's first state comes before the service hears of it.
-        val shown = score?.takeIf { (mediaId, _) -> mediaId == player.currentMediaItem?.mediaId }?.second ?: return state
-        val metadata = state.currentMetadata.buildUpon()
-            .setTitle(shown.title)
-            .setArtist(shown.detail)
+        val score = shown?.takeIf { it.mediaId == player.currentMediaItem?.mediaId }?.score ?: return forwarded
+        val metadata = forwarded.currentMetadata.buildUpon()
+            .setTitle(score.title)
+            .setArtist(score.detail(state.value.zone))
             .build()
-        return state.buildUpon().setPlaylist(state.timeline, state.currentTracks, metadata).build()
+        return forwarded.buildUpon().setPlaylist(forwarded.timeline, forwarded.currentTracks, metadata).build()
     }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
@@ -52,7 +58,7 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
     override fun handlePrepare(): ListenableFuture<*> {
         reconnector.listenerActed()
         val item = player.currentMediaItem
-        if (item != null && isRadio(item) && player.playbackState == STATE_IDLE) player.setMediaItem(item)
+        if (item != null && isIdleRadio(item)) player.setMediaItem(item)
         return super.handlePrepare()
     }
 
@@ -62,9 +68,7 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
     }
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
-        if (seekCommand == COMMAND_SEEK_BACK || seekCommand == COMMAND_SEEK_FORWARD || seekCommand == COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM) {
-            reconnector.listenerActed()
-        }
+        if (seekCommand in LISTENER_SEEKS) reconnector.listenerActed()
         val item = player.currentMediaItem
         return when {
             item != null && isRadio(item) && isCurrentItem(mediaItemIndex) -> {
@@ -84,13 +88,15 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
     }
 
     /**
-     * Puts [score] of the item [mediaId] in the player's current metadata (not the item's), where the notification, the
+     * Puts [score] in the player's current metadata (not the item's) while its item plays, where the notification, the
      * lock screen and a car read it; null takes it out. Main thread only.
      */
-    fun show(mediaId: String?, score: PlayingScore?) {
-        this.score = mediaId?.let { id -> score?.let { shown -> id to shown } }
+    fun show(score: ShownScore?) {
+        shown = score
         invalidateState()
     }
+
+    private fun isIdleRadio(item: MediaItem): Boolean = isRadio(item) && player.playbackState == STATE_IDLE
 
     private fun isRadio(item: MediaItem): Boolean = item.isRadioStream(state.value.isLive(item))
 
@@ -100,12 +106,17 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
     /** Whether a seek forward from here would pass the live edge of a live item. */
     private fun passesLiveEdge(isLive: Boolean): Boolean {
         val timeline = player.currentTimeline
-        val defaultPositionMs = if (timeline.isEmpty) {
-            C.TIME_UNSET
+        val defaultPosition = if (timeline.isEmpty) {
+            null
         } else {
-            timeline.getWindow(player.currentMediaItemIndex, Timeline.Window()).defaultPositionMs
+            knownTime(timeline.getWindow(player.currentMediaItemIndex, Timeline.Window()).defaultPositionMs)
         }
-        return clampsLiveSeekForward(isLive = isLive, positionMs = player.currentPosition, incrementMs = player.seekForwardIncrement, defaultPositionMs = defaultPositionMs)
+        return clampsLiveSeekForward(
+            isLive = isLive,
+            position = player.currentPosition.milliseconds,
+            increment = player.seekForwardIncrement.milliseconds,
+            defaultPosition = defaultPosition,
+        )
     }
 
     /** A paused or ended radio stream holds only old audio. */
@@ -119,14 +130,17 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
     }
 }
 
+/** The [score] of the game the item [mediaId] plays live, as [SessionPlayer.show] takes it. */
+internal data class ShownScore(val mediaId: String, val score: PlayingScore)
+
 /**
- * Whether stepping forward by [incrementMs] from [positionMs] on a live window reaches or passes its
- * [defaultPositionMs] (Media3's target live offset), so that a forward step lands cleanly on the live
- * edge rather than seeking into unbuffered segments ahead of it.
+ * Whether stepping forward by [increment] from [position] on a live window reaches or passes its
+ * [defaultPosition] (Media3's target live offset; null when Media3 does not know it), so that a forward
+ * step lands cleanly on the live edge rather than seeking into unbuffered segments ahead of it.
  */
 internal fun clampsLiveSeekForward(
     isLive: Boolean,
-    positionMs: Long,
-    incrementMs: Long,
-    defaultPositionMs: Long,
-): Boolean = isLive && defaultPositionMs != C.TIME_UNSET && positionMs + incrementMs >= defaultPositionMs
+    position: Duration,
+    increment: Duration,
+    defaultPosition: Duration?,
+): Boolean = isLive && defaultPosition != null && position + increment >= defaultPosition

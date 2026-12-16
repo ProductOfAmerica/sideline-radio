@@ -77,33 +77,37 @@ private class TestFileStorageConnection<T>(private val file: File, private val s
     override suspend fun writeScope(block: suspend WriteScope<T>.() -> Unit) {
         check(!closed.get()) { "StorageConnection has already been closed." }
         file.parentFile?.mkdirs()
-        transactionMutex.withLock {
-            val scratch = File("${file.absolutePath}.tmp")
-            val scope = object : WriteScope<T> {
-                override suspend fun readData(): T = readFile(scratch)
-
-                override suspend fun writeData(value: T) {
-                    FileOutputStream(scratch).use { stream ->
-                        serializer.writeTo(value, stream)
-                        stream.fd.sync()
-                    }
-                }
-
-                override fun close() = Unit
-            }
-            try {
-                scope.block()
-                if (scratch.exists()) {
-                    Files.move(scratch.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                }
-            } finally {
-                if (scratch.exists()) scratch.delete()
-            }
-        }
+        transactionMutex.withLock { writeThroughScratch(block) }
     }
 
     override fun close() {
         closed.set(true)
+    }
+
+    /** Runs [block] against a scratch file, which replaces the file when [block] returns. */
+    private suspend fun writeThroughScratch(block: suspend WriteScope<T>.() -> Unit) {
+        val scratch = File("${file.absolutePath}.tmp")
+        try {
+            scratchScope(scratch).block()
+            if (scratch.exists()) {
+                Files.move(scratch.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        } finally {
+            if (scratch.exists()) scratch.delete()
+        }
+    }
+
+    private fun scratchScope(scratch: File): WriteScope<T> = object : WriteScope<T> {
+        override suspend fun readData(): T = readFile(scratch)
+
+        override suspend fun writeData(value: T) {
+            FileOutputStream(scratch).use { stream ->
+                serializer.writeTo(value, stream)
+                stream.fd.sync()
+            }
+        }
+
+        override fun close() = Unit
     }
 
     private suspend fun readFile(target: File): T = if (target.exists()) {

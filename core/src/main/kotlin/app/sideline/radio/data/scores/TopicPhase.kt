@@ -89,7 +89,7 @@ internal fun ScoreSocket.resyncDue(topic: String): SocketTurn {
     // One set before the connection ended or the topic was let go.
     val phase = topics[topic] as? TopicPhase.Resyncing ?: return SocketTurn(this)
     val sid = checkNotNull((link as? Link.Open)?.sid) { "$topic resyncing with no session" }
-    return SocketTurn(withTopic(topic, TopicPhase.Subscribing(phase.last, resyncs = phase.resyncs, unread = phase.unread)), listOf(SocketStep.Send(message(op = "S", sid = sid, topic = topic))))
+    return SocketTurn(withTopic(topic, TopicPhase.Subscribing(phase.last, resyncs = phase.resyncs, unread = phase.unread)), listOf(SocketStep.Send(message(TopicOp.Subscribe, sid = sid, topic = topic))))
 }
 
 internal fun TopicPhase.resyncs(): Int = when (this) {

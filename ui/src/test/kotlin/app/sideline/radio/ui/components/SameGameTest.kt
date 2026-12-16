@@ -47,8 +47,8 @@ class SameGameTest {
         val items = liveList()
         val live = todayAt(at, items, chicago, board = shownAs.board).onAir
         val searched = Searched.For("oklahoma", Load.Loaded(items, LastRefresh.Ok), Load.Loaded(emptyList(), LastRefresh.Ok))
-        val search = ((checkNotNull(searchState("Oklahoma", searched, stateAt(at, board = shownAs.board), chicago)).page as SearchPage.Results).titles as Titles.Asked).broadcasts.let { it as Load.Loaded }.value
-        val team = schoolPage(OK_STATE.substringBefore(':'), Load.Loaded(SchoolDay(website = null, sports = emptyList(), items = items), LastRefresh.Ok), ChipReplays(chip = null, Load.Loading), stateAt(at, board = shownAs.board), chicago) as SchoolPage.Shown
+        val search = ((checkNotNull(searchState("Oklahoma", searched, stateAt(at, board = shownAs.board, zone = chicago))).page as SearchPage.Results).titles as Titles.Asked).broadcasts.let { it as Load.Loaded }.value
+        val team = schoolPage(OK_STATE.substringBefore(':'), Load.Loaded(SchoolDay(website = null, sports = emptyList(), items = items), LastRefresh.Ok), ChipReplays(chip = null, Load.Loading), stateAt(at, board = shownAs.board, zone = chicago)) as SchoolPage.Shown
         val teamRows = (team.today as Load.Loaded).value.day.onAir
         val widget = (widgetContent(items.facts(), SavedOn.Today, shownAs, at, chicago) as WidgetContent.Rows).rows
 

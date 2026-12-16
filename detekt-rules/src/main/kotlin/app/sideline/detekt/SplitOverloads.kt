@@ -36,19 +36,19 @@ class SplitOverloads(config: Config) :
                 IndexedValue(index, function)
             }
         }
-        for (overloads in functions.groupBy { (_, function) -> overloadKey(function) }.values) {
-            for ((previous, next) in overloads.zipWithNext()) {
-                if (next.index != previous.index + 1) {
-                    report(
-                        Finding(
-                            entity = Entity.atName(next.value),
-                            message = "'${next.value.name}' is separated from its overload above by other " +
-                                "declarations. Keep overloads next to each other.",
-                            references = listOf(Entity.atName(previous.value)),
-                        ),
-                    )
-                }
+        functions.groupBy { (_, function) -> overloadKey(function) }
+            .values
+            .flatMap { overloads -> overloads.zipWithNext() }
+            .filter { (previous, next) -> next.index != previous.index + 1 }
+            .forEach { (previous, next) ->
+                report(
+                    Finding(
+                        entity = Entity.atName(next.value),
+                        message = "'${next.value.name}' is separated from its overload above by other " +
+                            "declarations. Keep overloads next to each other.",
+                        references = listOf(Entity.atName(previous.value)),
+                    ),
+                )
             }
-        }
     }
 }

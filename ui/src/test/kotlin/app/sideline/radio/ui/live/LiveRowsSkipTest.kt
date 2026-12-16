@@ -14,19 +14,17 @@ import app.sideline.radio.data.scores.eventsOf
 import app.sideline.radio.data.scores.scoreboardCheckpoint
 import app.sideline.radio.data.scores.scoreboardLiveList
 import app.sideline.radio.data.scores.topicsOf
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.ui.AtOnce
 import app.sideline.radio.ui.NoNodes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** Live's rows as Compose compares them. Its selector makes every row again at each change of the board. */
@@ -37,7 +35,7 @@ class LiveRowsSkipTest {
     private val board = Board(mapOf(topicsOf("mbball").single() to TopicState.Current(eventsOf(scoreboardCheckpoint()))))
 
     @Test
-    fun `a row made again equal to the one shown is not composed again, nor for the day compactRows reads again`() {
+    fun `a row made again equal to the one shown is not composed again, nor for its day made again with the list`() {
         val shown = rows()
         val again = rows()
         assertTrue(shown.any { row -> row.gameScore != null })
@@ -47,9 +45,9 @@ class LiveRowsSkipTest {
         assertEquals(emptyList<String>(), composedAgain(shown, again))
     }
 
-    private fun rows(): List<Matchup> = todayAt(at, scoreboardLiveList(), TimeZone.currentSystemDefault(), board = board).let { it.mine + it.onAir + it.later + it.finished }
+    private fun rows(): List<Matchup> = todayAt(at, scoreboardLiveList(), TimeZone.UTC, board = board).let { it.mine + it.onAir + it.later + it.finished }
 
-    /** The ids of the rows composed again when the list shown goes from [shown] to [again], each given the day as compactRows gives it. */
+    /** The ids of the rows composed again when the list shown goes from [shown] to [again], each given its day made again, as each state of a list makes its own. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun composedAgain(shown: List<Matchup>, again: List<Matchup>): List<String> {
         val composed = Composed()
@@ -60,7 +58,7 @@ class LiveRowsSkipTest {
             val recomposer = Recomposer(coroutineContext)
             launch(AtOnce) { recomposer.runRecomposeAndApplyChanges() }
             val composition = Composition(NoNodes, recomposer)
-            composition.setContent { list.value.forEach { row -> key(row.id) { Row(row, Clock.System.todayIn(TimeZone.currentSystemDefault()), Instant.parse("2026-12-12T21:00:00Z"), composed) } } }
+            composition.setContent { list.value.forEach { row -> key(row.id) { Row(row, ListenerDay(at, TimeZone.UTC), Instant.parse("2026-12-12T21:00:00Z"), composed) } } }
             composed.ids.clear()
 
             list.value = again
@@ -75,7 +73,7 @@ class LiveRowsSkipTest {
 
 /** Takes what CompactRow takes of a row, and notes each composition. Each parameter is read, as Compose compares only those. */
 @Composable
-private fun Row(row: Matchup, today: LocalDate, start: Instant, composed: Composed) {
+private fun Row(row: Matchup, today: ListenerDay, start: Instant, composed: Composed) {
     composed.ids += "${row.id} on $today at $start"
 }
 

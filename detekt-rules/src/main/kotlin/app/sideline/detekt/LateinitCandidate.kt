@@ -48,7 +48,8 @@ class LateinitCandidate(config: Config) :
         val nullableVar = property.isVar && !property.hasModifier(KtTokens.LATEINIT_KEYWORD) && startsNull
         // lateinit takes no getter or setter with a body.
         val plainAccessors = property.accessors.none { accessor -> accessor.hasBody() }
-        if (!nullableVar || !readOnlyHere || !plainAccessors) return
+        val fitsLateinit = readOnlyHere && plainAccessors
+        if (!nullableVar || !fitsLateinit) return
         val uses = property.referencesIn(if (property.isLocal) property.parent else property.containingKtFile)
         val readsAssertNonNull = uses.any { use -> use.assertsNonNull() } && uses.none { use -> !use.assertsNonNull() && !use.assignsNonNull() }
         if (readsAssertNonNull && property.allowsLateinit()) {

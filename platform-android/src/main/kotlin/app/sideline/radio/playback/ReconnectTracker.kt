@@ -1,5 +1,10 @@
 package app.sideline.radio.playback
 
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
 /**
  * Decides what to do each time a load fails or the stream drops.
  *
@@ -12,16 +17,16 @@ package app.sideline.radio.playback
  * picked it, and whose server answers that nothing is there, has not started. That is said
  * after ten seconds instead of ten minutes.
  *
- * Times are milliseconds on a clock that never jumps (elapsed real time), so a correction of
- * the wall clock cannot stretch or cut the window. Holds no Android types, so the rules can be
- * tested on the JVM. Called from the playback thread and the main thread, hence the locking.
+ * Times are marks on a clock that never jumps (elapsed real time, [ElapsedRealtime]), so a
+ * correction of the wall clock cannot stretch or cut the window. Holds no Android types, so the
+ * rules can be tested on the JVM. Called from the playback thread and the main thread, hence the locking.
  */
 class ReconnectTracker {
 
     private var state = State(Outage.None, Listener.Paused, Item.NotLive(pick = null))
 
     sealed interface Decision {
-        data class Retry(val delayMs: Long) : Decision
+        data class Retry(val delay: Duration) : Decision
         data object GiveUp : Decision
 
         /** Give up, and say the broadcast is not on air yet rather than that it failed. */
@@ -59,8 +64,8 @@ class ReconnectTracker {
     }
 
     @Synchronized
-    fun onListeningChanged(listening: Listening, nowMs: Long) {
-        state = next(state, Event.ListeningChanged(listening, nowMs))
+    fun onListeningChanged(listening: Listening, now: ComparableTimeMark) {
+        state = next(state, Event.ListeningChanged(listening, now))
     }
 
     /**
@@ -76,22 +81,24 @@ class ReconnectTracker {
     /**
      * A load failed, or the stream ended early.
      *
-     * @param endsInMs time left until the broadcast's scheduled end, when the API gave one
+     * @param now the moment of the failure, on the elapsed-real-time clock
+     * @param endsIn time left until the broadcast's scheduled end, when the API gave one
+     * @param failure what went wrong
      */
     @Synchronized
-    fun onDropped(nowMs: Long, endsInMs: Long?, failure: Failure): Decision {
-        val (after, decision) = Answers.drop(state, nowMs, endsInMs, failure)
+    fun onDropped(now: ComparableTimeMark, endsIn: Duration?, failure: Failure): Decision {
+        val (after, decision) = Answers.drop(state, now, endsIn, failure)
         state = after
         return decision
     }
 
     /**
-     * A retry already granted by [onDropped] starts its [delayMs] wait only now, later than it
+     * A retry already granted by [onDropped] starts its [delay] wait only now, later than it
      * was judged at. Judges it again without counting another attempt.
      */
     @Synchronized
-    fun onWaitStarted(nowMs: Long, endsInMs: Long?, delayMs: Long): Decision {
-        val (after, decision) = Answers.waitStarted(state, nowMs, endsInMs, delayMs)
+    fun onWaitStarted(now: ComparableTimeMark, endsIn: Duration?, delay: Duration): Decision {
+        val (after, decision) = Answers.waitStarted(state, now, endsIn, delay)
         state = after
         return decision
     }
@@ -108,29 +115,29 @@ class ReconnectTracker {
         data object None : Outage
 
         /**
-         * Failing. [sinceMs] is where the silence, and so the limit, counts from, [attempts]
-         * the retries already granted, [lastFailureMs] when the latest failure came in.
+         * Failing. [since] is where the silence, and so the limit, counts from, [attempts]
+         * the retries already granted, [lastFailure] when the latest failure came in.
          */
         sealed interface Failing : Outage {
-            val sinceMs: Long
+            val since: ComparableTimeMark
             val attempts: Int
-            val lastFailureMs: Long
+            val lastFailure: ComparableTimeMark
         }
 
-        data class Open(override val sinceMs: Long, override val attempts: Int, override val lastFailureMs: Long) : Failing
+        data class Open(override val since: ComparableTimeMark, override val attempts: Int, override val lastFailure: ComparableTimeMark) : Failing
 
         /**
          * Failing, and the server of a live broadcast with no audio yet has answered that nothing
-         * is there, first at [refusedSinceMs]. That answer starts the short try before [NotOnAir]:
+         * is there, first at [refusedSince]. That answer starts the short try before [NotOnAir]:
          * [attempts] count from it, so the try is a few attempts whatever failed before. Audio
-         * shorter than [STABLE_MS] does not end it, but once the item has played, its failures
+         * shorter than [STABLE] does not end it, but once the item has played, its failures
          * are drops.
          */
         data class Refused(
-            override val sinceMs: Long,
+            override val since: ComparableTimeMark,
             override val attempts: Int,
-            override val lastFailureMs: Long,
-            val refusedSinceMs: Long,
+            override val lastFailure: ComparableTimeMark,
+            val refusedSince: ComparableTimeMark,
         ) : Failing
 
         /** Out of time. Every further failure gets the same answer until the listener acts. */
@@ -141,8 +148,8 @@ class ReconnectTracker {
     }
 
     private sealed interface Listener {
-        /** Audio has been coming out without a break since [sinceMs]. */
-        data class Playing(val sinceMs: Long) : Listener
+        /** Audio has been coming out without a break from [since]. */
+        data class Playing(val since: ComparableTimeMark) : Listener
         data object Waiting : Listener
         data object Paused : Listener
     }
@@ -162,32 +169,32 @@ class ReconnectTracker {
     }
 
     private sealed interface Event {
-        data class ListeningChanged(val to: Listening, val nowMs: Long) : Event
+        data class ListeningChanged(val to: Listening, val now: ComparableTimeMark) : Event
         data class ItemSet(val pick: Pick?) : Event
         data object Reset : Event
     }
 
     companion object {
-        const val WINDOW_MS = 10 * 60_000L
+        val WINDOW: Duration = 10.minutes
 
         /** The limit for a retry that would go out at or after the broadcast's scheduled end. */
-        const val PAST_END_WINDOW_MS = 2 * 60_000L
+        val PAST_END_WINDOW: Duration = 2.minutes
 
         /** This much unbroken audio ends an outage. Less, and the next failure continues it. */
-        const val STABLE_MS = 30_000L
+        val STABLE: Duration = 30.seconds
 
         /**
          * This long without a failure also ends one, audio or not: while a stream is really
          * down, failures come at most a backoff step plus a network timeout apart.
          */
-        const val LAPSE_MS = 60_000L
+        val LAPSE: Duration = 60.seconds
 
         /** A paused player gets the stock player's few tries, then leaves the network alone. */
         const val PAUSED_TRIES = 3
 
         /** With nothing answering, or with audio still playing, a retry costs little: keep it short. */
-        const val PROBE_DELAY_MS = 2_000L
-        val BACKOFF_MS = listOf(2_000L, 4_000L, 8_000L, 15_000L)
+        val PROBE_DELAY: Duration = 2.seconds
+        val BACKOFF: List<Duration> = listOf(2.seconds, 4.seconds, 8.seconds, 15.seconds)
 
         /**
          * Answers that mean nothing is there, from a live broadcast with no audio yet. Measured
@@ -197,32 +204,31 @@ class ReconnectTracker {
         val NOT_ON_AIR_STATUSES = setOf(404, 502)
 
         /** How long those answers are retried, from the first, before the verdict. With the backoff they come at about 0, 0, 2 and 6 seconds. */
-        const val NOT_ON_AIR_WINDOW_MS = 10_000L
+        val NOT_ON_AIR_WINDOW: Duration = 10.seconds
 
         // Every transition is in next() and in Answers, all pure. No event is invalid in any
         // state, so nothing is rejected.
 
         private fun next(state: State, event: Event): State = when (event) {
-            is Event.ListeningChanged -> {
-                val listener = when (event.to) {
-                    // Repeated reports must not restart the stretch of audio.
-                    Listening.Playing -> state.listener as? Listener.Playing ?: Listener.Playing(event.nowMs)
-
-                    Listening.Waiting -> Listener.Waiting
-
-                    Listening.Paused -> Listener.Paused
-                }
-                val item = when (event.to) {
-                    Listening.Playing -> state.item.heard()
-                    Listening.Waiting, Listening.Paused -> state.item
-                }
-                State(state.outage.healedBy(state.listener, event.nowMs), listener, item)
-            }
+            is Event.ListeningChanged -> state.listeningChanged(event)
 
             is Event.ItemSet ->
                 if (event.pick == state.item.pick) state else State(Outage.None, state.listener, itemFor(event.pick))
 
             Event.Reset -> state.copy(outage = Outage.None)
+        }
+
+        /** This state once what the listener gets changes as [event] says: the outage may heal, and audio makes a live item heard. */
+        private fun State.listeningChanged(event: Event.ListeningChanged): State {
+            val healed = outage.healedBy(listener, event.now)
+            return when (event.to) {
+                // Repeated reports must not restart the stretch of audio.
+                Listening.Playing -> State(healed, listener as? Listener.Playing ?: Listener.Playing(event.now), item.heard())
+
+                Listening.Waiting -> State(healed, Listener.Waiting, item)
+
+                Listening.Paused -> State(healed, Listener.Paused, item)
+            }
         }
 
         private fun itemFor(pick: Pick?): Item = if (pick != null && pick.live) Item.LiveSilent(pick) else Item.NotLive(pick)
@@ -234,81 +240,84 @@ class ReconnectTracker {
 
         // A stream that plays a few seconds and fails again is still the same outage. Otherwise
         // one that keeps dropping right after connecting would be retried forever.
-        private fun Outage.healedBy(listener: Listener, nowMs: Long): Outage = when (this) {
+        private fun Outage.healedBy(listener: Listener, now: ComparableTimeMark): Outage = when (this) {
             Outage.None, Outage.GaveUp, Outage.NotOnAir -> this
 
             // The player reports an error before it reports that the audio stopped, so a drop
             // after a long steady stretch arrives here already recorded. That one stays open.
-            is Outage.Failing -> if (listener.isSteady(nowMs) && nowMs - lastFailureMs >= STABLE_MS) Outage.None else this
+            is Outage.Failing -> if (listener.isSteady(now) && now - lastFailure >= STABLE) Outage.None else this
         }
 
-        private fun Listener.isSteady(nowMs: Long): Boolean = when (this) {
-            is Listener.Playing -> nowMs - sinceMs >= STABLE_MS
+        private fun Listener.isSteady(now: ComparableTimeMark): Boolean = when (this) {
+            is Listener.Playing -> now - since >= STABLE
             Listener.Waiting, Listener.Paused -> false
         }
 
         /** A drop and a late wait are the events with an answer, so each returns it next to the new state. */
         private object Answers {
-            fun drop(state: State, nowMs: Long, endsInMs: Long?, failure: Failure): Pair<State, Decision> = when (val current = state.outage) {
+            fun drop(state: State, now: ComparableTimeMark, endsIn: Duration?, failure: Failure): Pair<State, Decision> = when (val current = state.outage) {
                 Outage.GaveUp -> state to Decision.GiveUp
 
                 Outage.NotOnAir -> state to Decision.NotOnAir
 
-                Outage.None -> judged(state, Outage.Open(nowMs, attempts = 0, lastFailureMs = nowMs), nowMs, endsInMs, failure)
+                Outage.None -> judged(state, Outage.Open(now, attempts = 0, lastFailure = now), now, endsIn, failure)
 
                 is Outage.Failing -> {
-                    val failing = if (nowMs - current.lastFailureMs >= LAPSE_MS) Outage.Open(nowMs, attempts = 0, lastFailureMs = nowMs) else current
-                    judged(state, failing, nowMs, endsInMs, failure)
+                    val failing = if (now - current.lastFailure >= LAPSE) Outage.Open(now, attempts = 0, lastFailure = now) else current
+                    judged(state, failing, now, endsIn, failure)
                 }
             }
 
-            fun waitStarted(state: State, nowMs: Long, endsInMs: Long?, delayMs: Long): Pair<State, Decision> = when (val outage = state.outage) {
+            fun waitStarted(state: State, now: ComparableTimeMark, endsIn: Duration?, delay: Duration): Pair<State, Decision> = when (val outage = state.outage) {
                 Outage.GaveUp -> state to Decision.GiveUp
 
                 Outage.NotOnAir -> state to Decision.NotOnAir
 
                 // The listener acted, or the audio held, since the wait was granted: no silence to limit.
-                Outage.None -> state to Decision.Retry(delayMs)
+                Outage.None -> state to Decision.Retry(delay)
 
-                is Outage.Failing -> when (state.listener) {
-                    // Its tries were counted when the wait was granted.
-                    Listener.Paused -> state to Decision.Retry(delayMs)
-
-                    Listener.Waiting, is Listener.Playing ->
-                        if (outOfTime(outage.sinceMs, nowMs, endsInMs, delayMs)) {
-                            state.copy(outage = Outage.GaveUp) to Decision.GiveUp
-                        } else {
-                            state to Decision.Retry(delayMs)
-                        }
-                }
+                is Outage.Failing -> outage.waited(state, now, endsIn, delay)
             }
 
             /** A drop in [failing], the outage it opened or continues. */
-            private fun judged(state: State, failing: Outage.Failing, nowMs: Long, endsInMs: Long?, failure: Failure): Pair<State, Decision> {
+            private fun judged(state: State, failing: Outage.Failing, now: ComparableTimeMark, endsIn: Duration?, failure: Failure): Pair<State, Decision> {
                 val refused = when (state.listener) {
                     // A paused player keeps its three tries and is never told "not on air".
                     Listener.Paused -> false
 
                     Listener.Waiting, is Listener.Playing -> state.item.notStartedBy(failure)
                 }
-                val outage = failing.withRefusal(refused, nowMs)
+                val outage = failing.withRefusal(refused, now)
                 // While the listener hears steady audio the limit does not run. If this failure
                 // turns into silence, it counts from here.
-                val steady = state.listener.isSteady(nowMs)
-                val sinceMs = if (steady) nowMs else outage.sinceMs
-                val delayMs = outage.retryDelayMs(failure, steady)
+                val steady = state.listener.isSteady(now)
+                val since = if (steady) now else outage.since
+                val delay = outage.retryDelay(failure, steady)
                 // Judged like the limits, at the moment the retry would go out.
-                val notOnAir = outage.notOnAirAt(refused, retryAtMs = nowMs + delayMs)
+                val notOnAir = outage.notOnAirAt(refused, retryAt = now + delay)
                 val decision = when (state.listener) {
-                    Listener.Paused -> if (outage.attempts >= PAUSED_TRIES) Decision.GiveUp else Decision.Retry(delayMs)
+                    Listener.Paused -> if (outage.attempts >= PAUSED_TRIES) Decision.GiveUp else Decision.Retry(delay)
 
                     Listener.Waiting, is Listener.Playing -> when {
                         notOnAir -> Decision.NotOnAir
-                        outOfTime(sinceMs, nowMs, endsInMs, delayMs) -> Decision.GiveUp
-                        else -> Decision.Retry(delayMs)
+                        outOfTime(since, now, endsIn, delay) -> Decision.GiveUp
+                        else -> Decision.Retry(delay)
                     }
                 }
-                return state.copy(outage = outage.after(decision, newSinceMs = sinceMs, nowMs = nowMs)) to decision
+                return state.copy(outage = outage.after(decision, newSince = since, now = now)) to decision
+            }
+
+            /** A [delay] wait in this outage, granted earlier, that starts only at [now]. */
+            private fun Outage.Failing.waited(state: State, now: ComparableTimeMark, endsIn: Duration?, delay: Duration): Pair<State, Decision> = when (state.listener) {
+                // Its tries were counted when the wait was granted.
+                Listener.Paused -> state to Decision.Retry(delay)
+
+                Listener.Waiting, is Listener.Playing ->
+                    if (outOfTime(since, now, endsIn, delay)) {
+                        state.copy(outage = Outage.GaveUp) to Decision.GiveUp
+                    } else {
+                        state to Decision.Retry(delay)
+                    }
             }
 
             /** Whether [failure] is this item's server saying nothing is there before any audio came: not started. */
@@ -317,30 +326,30 @@ class ReconnectTracker {
                 is Item.NotLive, is Item.LiveHeard -> false
             }
 
-            /** Refused from [nowMs] when this failure is the server's first refusal, [refused]. One refused already stays so. */
-            private fun Outage.Failing.withRefusal(refused: Boolean, nowMs: Long): Outage.Failing = when (this) {
-                is Outage.Open -> if (refused) Outage.Refused(sinceMs, attempts = 0, lastFailureMs, refusedSinceMs = nowMs) else this
+            /** Refused from [now] when this failure is the server's first refusal, [refused]. One refused already stays so. */
+            private fun Outage.Failing.withRefusal(refused: Boolean, now: ComparableTimeMark): Outage.Failing = when (this) {
+                is Outage.Open -> if (refused) Outage.Refused(since, attempts = 0, lastFailure, refusedSince = now) else this
                 is Outage.Refused -> this
             }
 
             /** The wait before this outage's next retry: none before its first. */
-            private fun Outage.Failing.retryDelayMs(failure: Failure, steady: Boolean): Long = when {
-                attempts == 0 -> 0
-                failure == Failure.Unreachable || steady -> PROBE_DELAY_MS
-                else -> BACKOFF_MS[(attempts - 1).coerceAtMost(BACKOFF_MS.lastIndex)]
+            private fun Outage.Failing.retryDelay(failure: Failure, steady: Boolean): Duration = when {
+                attempts == 0 -> Duration.ZERO
+                failure == Failure.Unreachable || steady -> PROBE_DELAY
+                else -> BACKOFF[(attempts - 1).coerceAtMost(BACKOFF.lastIndex)]
             }
 
-            /** Whether this failure, a refusal when [refused], would be retried at [retryAtMs], past the window refusals get. */
-            private fun Outage.Failing.notOnAirAt(refused: Boolean, retryAtMs: Long): Boolean = when (this) {
-                is Outage.Refused -> refused && retryAtMs - refusedSinceMs >= NOT_ON_AIR_WINDOW_MS
+            /** Whether this failure, a refusal when [refused], would be retried at [retryAt], past the window refusals get. */
+            private fun Outage.Failing.notOnAirAt(refused: Boolean, retryAt: ComparableTimeMark): Boolean = when (this) {
+                is Outage.Refused -> refused && retryAt - refusedSince >= NOT_ON_AIR_WINDOW
                 is Outage.Open -> false
             }
 
-            /** This outage after [decision]: one more attempt, its silence counted from [newSinceMs], or the verdict. */
-            private fun Outage.Failing.after(decision: Decision, newSinceMs: Long, nowMs: Long): Outage = when (decision) {
+            /** This outage after [decision]: one more attempt, its silence counted from [newSince], or the verdict. */
+            private fun Outage.Failing.after(decision: Decision, newSince: ComparableTimeMark, now: ComparableTimeMark): Outage = when (decision) {
                 is Decision.Retry -> when (this) {
-                    is Outage.Open -> copy(sinceMs = newSinceMs, attempts = attempts + 1, lastFailureMs = nowMs)
-                    is Outage.Refused -> copy(sinceMs = newSinceMs, attempts = attempts + 1, lastFailureMs = nowMs)
+                    is Outage.Open -> copy(since = newSince, attempts = attempts + 1, lastFailure = now)
+                    is Outage.Refused -> copy(since = newSince, attempts = attempts + 1, lastFailure = now)
                 }
 
                 Decision.GiveUp -> Outage.GaveUp
@@ -351,11 +360,11 @@ class ReconnectTracker {
             /**
              * Judged at the moment the retry would go out, so none lands past the limit. That moment
              * also decides which limit applies, so an outage running across the scheduled end is held
-             * to the shorter one from its first retry past it, still counted from [sinceMs].
+             * to the shorter one from its first retry past it, still counted from [since].
              */
-            private fun outOfTime(sinceMs: Long, nowMs: Long, endsInMs: Long?, delayMs: Long): Boolean {
-                val windowMs = if (endsInMs != null && delayMs >= endsInMs) PAST_END_WINDOW_MS else WINDOW_MS
-                return nowMs + delayMs - sinceMs >= windowMs
+            private fun outOfTime(since: ComparableTimeMark, now: ComparableTimeMark, endsIn: Duration?, delay: Duration): Boolean {
+                val window = if (endsIn != null && delay >= endsIn) PAST_END_WINDOW else WINDOW
+                return now + delay - since >= window
             }
         }
     }

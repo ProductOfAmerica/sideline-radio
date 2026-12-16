@@ -33,22 +33,22 @@ class PairTripleReturn(config: Config) :
     RequiresAnalysisApi {
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
-        if (!function.isLocal) check(function)
+        if (!function.isLocal) reportIfPairOrTriple(function)
     }
 
     override fun visitProperty(property: KtProperty) {
         super.visitProperty(property)
-        if (!property.isLocal) check(property)
+        if (!property.isLocal) reportIfPairOrTriple(property)
     }
 
-    private fun check(declaration: KtCallableDeclaration) {
+    private fun reportIfPairOrTriple(declaration: KtCallableDeclaration) {
         if (declaration.hasModifier(KtTokens.OVERRIDE_KEYWORD) || declaration.isHidden()) return
-        val type = analyze(declaration) { declaration.returnType.symbol?.classId }
-        if (type in PAIR_OR_TRIPLE) {
+        val returnedClassId = analyze(declaration) { declaration.returnType.symbol?.classId }
+        if (returnedClassId in PAIR_OR_TRIPLE) {
             report(
                 Finding(
                     entity = Entity.atName(declaration),
-                    message = "'${declaration.name}' returns ${type?.shortClassName}. Return a data class that names its parts.",
+                    message = "'${declaration.name}' returns ${returnedClassId?.shortClassName}. Return a data class that names its parts.",
                 ),
             )
         }

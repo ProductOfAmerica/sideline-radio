@@ -1,5 +1,6 @@
 package app.sideline.radio.data
 
+import app.sideline.radio.core.Clock
 import app.sideline.radio.sync.Counter
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -27,17 +28,20 @@ import java.io.IOException
 import java.io.OutputStream
 import java.nio.file.Files
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class CachedFilesTest {
 
-    private lateinit var dir: File
+    private lateinit var directory: File
     private lateinit var files: CachedFiles
 
     /** Whatever escaped from making a file again. In the app it would crash it, so here it fails the test. */
     private val escaped = mutableListOf<Throwable>()
 
     /** Where files are made again; [refreshes] waits for them. */
-    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> synchronized(escaped) { escaped += e } })
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, exception -> synchronized(escaped) { escaped += exception } })
 
     /** What every file in these tests holds when whole. */
     private val whole = ByteArray(64 * 1024) { it.toByte() }
@@ -46,6 +50,9 @@ class CachedFilesTest {
     private val old = byteArrayOf(1, 2, 3)
 
     private val day = 1.days.inWholeMilliseconds
+
+    /** The device's time, which the files' modified times are in. */
+    private val clock = Clock { kotlin.time.Clock.System.now() }
 
     /** For a file that is there, or not old: asking to make it is a failure of the test. */
     private val never: suspend () -> (OutputStream) -> Unit = { throw AssertionError("made when it should not be") }
@@ -66,14 +73,14 @@ class CachedFilesTest {
 
     @Before
     fun setUp() {
-        dir = Files.createTempDirectory("cached").toFile()
-        files = CachedFiles(dir, background, refreshAfter = null)
+        directory = Files.createTempDirectory("cached").toFile()
+        files = CachedFiles(directory, background, refreshAfter = null, clock = clock)
     }
 
     @After
     fun tearDown() {
         background.cancel()
-        dir.deleteRecursively()
+        directory.deleteRecursively()
         assertEquals(emptyList<Throwable>(), synchronized(escaped) { escaped.toList() })
     }
 
@@ -162,7 +169,7 @@ class CachedFilesTest {
     @Test
     fun `an old file is still served at once, and made again in the background after the launch`() = runBlocking {
         val launch = Job()
-        val afterLaunch = CachedFiles(dir, background, refreshAfter = launch)
+        val afterLaunch = CachedFiles(directory, background, refreshAfter = launch, clock = clock)
         made("logo", daysAgo = 31)
 
         val served = afterLaunch.get("logo", make = never, remake = {
@@ -209,29 +216,29 @@ class CachedFilesTest {
         refreshes()
 
         // Thirty days on: every made time moves back by as much, as if the clock had moved.
-        dir.listFiles().orEmpty().forEach { it.setLastModified(it.lastModified() - 30 * day) }
-        CachedFiles(dir, background, refreshAfter = null).sweep()
+        directory.listFiles().orEmpty().forEach { it.setLastModified(it.lastModified() - 30 * day) }
+        CachedFiles(directory, background, refreshAfter = null, clock = clock).sweep()
 
         assertEquals(listOf("used"), left())
-        assertArrayEquals(whole, File(dir, "used").readBytes())
+        assertArrayEquals(whole, File(directory, "used").readBytes())
     }
 
     @Test
     fun `a file is made again after thirty days, and deleted after sixty without that`() {
-        val madeAt = 1_765_000_000_000L
+        val madeAt = Instant.fromEpochMilliseconds(1_765_000_000_000L)
 
         assertEquals(Age.Fresh, ageOf(madeAt, now = madeAt))
-        assertEquals(Age.Fresh, ageOf(madeAt, now = madeAt + 30 * day))
-        assertEquals(Age.Stale, ageOf(madeAt, now = madeAt + 30 * day + 1))
-        assertEquals(Age.Stale, ageOf(madeAt, now = madeAt + 60 * day))
-        assertEquals(Age.Abandoned, ageOf(madeAt, now = madeAt + 60 * day + 1))
+        assertEquals(Age.Fresh, ageOf(madeAt, now = madeAt + 30.days))
+        assertEquals(Age.Stale, ageOf(madeAt, now = madeAt + 30.days + 1.milliseconds))
+        assertEquals(Age.Stale, ageOf(madeAt, now = madeAt + 60.days))
+        assertEquals(Age.Abandoned, ageOf(madeAt, now = madeAt + 60.days + 1.milliseconds))
         // The clock was set back after it was made: its age is unknown, so it is made again, not deleted.
-        assertEquals(Age.Stale, ageOf(madeAt, now = madeAt - 60_000))
+        assertEquals(Age.Stale, ageOf(madeAt, now = madeAt - 1.minutes))
     }
 
     private suspend fun refreshes() = background.coroutineContext.job.children.toList().joinAll()
 
-    private fun made(name: String, daysAgo: Int) = File(dir, name).apply {
+    private fun made(name: String, daysAgo: Int) = File(directory, name).apply {
         writeBytes(old)
         setLastModified(System.currentTimeMillis() - daysAgo * day)
     }
@@ -239,5 +246,5 @@ class CachedFilesTest {
     /** [CachedFiles.get] for a file that is not there yet. */
     private suspend fun CachedFiles.getNew(name: String, make: suspend () -> (OutputStream) -> Unit) = get(name, make, remake = never)
 
-    private fun left(): List<String> = dir.list().orEmpty().sorted()
+    private fun left(): List<String> = directory.list().orEmpty().sorted()
 }

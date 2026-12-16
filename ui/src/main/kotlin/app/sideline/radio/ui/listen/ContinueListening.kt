@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.PlayEvent
 import app.sideline.radio.core.PlayFrom
@@ -23,7 +24,9 @@ import app.sideline.radio.data.Listened
 import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.data.ListeningHistory
 import app.sideline.radio.data.Reset
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentApi
+import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.item
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.inProgress
@@ -47,9 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import java.io.IOException
-import kotlin.time.Clock
 
 /**
  * Continue listening, as the spec's frame 4 draws it, restyled: the three replays and episodes left unfinished
@@ -65,32 +66,12 @@ import kotlin.time.Clock
 fun ContinueListening(card: ContinueCard, loadedId: String?, onOpen: (Listened) -> Unit, onDismissReset: () -> Unit) {
     when (card) {
         ContinueCard.Reading -> Unit
-
-        is ContinueCard.Read -> Column {
-            when (card.reset) {
-                Reset.None -> Unit
-                Reset.Unacknowledged -> ResetNotice("Your listening history could not be read and was cleared.", onDismissReset)
-            }
-            val first = card.rows.firstOrNull() ?: return@Column
-            SectionLabel("Continue listening")
-            ResumeCard(first, card.opening, loadedId, onOpen = { onOpen(first.entry) })
-            if (card.rows.size > 1) {
-                // One panel, as panelRows draws one, inside this single item of Listen's list.
-                Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).clip(CardShape).background(Sideline.colors.panel)) {
-                    card.rows.drop(1).forEachIndexed { index, row ->
-                        key(row.entry.id) {
-                            if (index > 0) Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
-                            ContinueRow(row, card.opening, onOpen = { onOpen(row.entry) })
-                        }
-                    }
-                }
-            }
-        }
+        is ContinueCard.Read -> ReadCard(card, loadedId, onOpen, onDismissReset)
     }
 }
 
 /** The color Listen is washed in: the newest unfinished item's, none when there is none or it was kept before colors were. */
-internal fun ContinueCard.resumeColor(): Int? = when (this) {
+internal fun ContinueCard.resumeColor(): ArgbColor? = when (this) {
     ContinueCard.Reading -> null
     is ContinueCard.Read -> rows.firstOrNull()?.entry?.item?.color
 }
@@ -111,10 +92,11 @@ sealed interface Opening {
     data class Fetching(val id: String) : Opening
 
     /** Said on the row [id], whose entry stays. A tap tries again. */
-    data class Failed(val id: String, val why: Why) : Opening
+    data class Failed(val id: String, val failure: OpenFailure) : Opening
 }
 
-enum class Why {
+/** Why opening an item failed. */
+enum class OpenFailure {
     /** The API could not be reached, or did not answer for the item. */
     Unloadable,
 
@@ -127,7 +109,7 @@ sealed interface OpeningEvent {
 
     data class Played(val id: String) : OpeningEvent
 
-    data class FetchFailed(val id: String, val why: Why) : OpeningEvent
+    data class FetchFailed(val id: String, val failure: OpenFailure) : OpeningEvent
 
     /**
      * A newer play intent than the last tap's, or audio the app started after it: another item, a
@@ -137,22 +119,13 @@ sealed interface OpeningEvent {
 }
 
 /** Every change to [Opening]. A newer tap cancels the older one's fetch before it can answer, so an answer is always the tapped row's. */
-internal fun Opening.after(event: OpeningEvent): Opening = when (event) {
-    is OpeningEvent.Tapped -> Opening.Fetching(event.id)
+internal fun Opening.after(event: OpeningEvent): Opening = when (this) {
+    is Opening.Fetching -> after(event)
 
-    is OpeningEvent.Played -> when (this) {
-        is Opening.Fetching -> if (id == event.id) Opening.Idle else invalid(event)
-        Opening.Idle, is Opening.Failed -> invalid(event)
-    }
-
-    is OpeningEvent.FetchFailed -> when (this) {
-        is Opening.Fetching -> if (id == event.id) Opening.Failed(id, event.why) else invalid(event)
-        Opening.Idle, is Opening.Failed -> invalid(event)
-    }
-
-    OpeningEvent.Cancelled -> when (this) {
-        is Opening.Fetching -> Opening.Idle
-        Opening.Idle, is Opening.Failed -> this
+    Opening.Idle, is Opening.Failed -> when (event) {
+        is OpeningEvent.Tapped -> Opening.Fetching(event.id)
+        is OpeningEvent.Played, is OpeningEvent.FetchFailed -> invalid(event)
+        OpeningEvent.Cancelled -> this
     }
 }
 
@@ -160,6 +133,8 @@ class ContinueListeningViewModel(
     private val history: ListeningHistory,
     private val api: ContentApi,
     private val core: Core,
+    /** What a replay resumed is played as of. */
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val opening = MutableStateFlow<Opening>(Opening.Idle)
@@ -201,11 +176,11 @@ class ContinueListeningViewModel(
                 // A fetch cancelled while its answer was read or decoded still lands here when that step fails.
                 ensureActive()
                 core.post(PlayEvent.Resolved(sequence, picked = null))
-                send(OpeningEvent.FetchFailed(entry.id, Why.Unloadable))
+                send(OpeningEvent.FetchFailed(entry.id, OpenFailure.Unloadable))
                 return@launch
             }
             core.post(PlayEvent.Resolved(sequence, playable?.picked()))
-            send(if (playable == null) OpeningEvent.FetchFailed(entry.id, Why.NothingToPlay) else OpeningEvent.Played(entry.id))
+            send(if (playable == null) OpeningEvent.FetchFailed(entry.id, OpenFailure.NothingToPlay) else OpeningEvent.Played(entry.id))
         }
     }
 
@@ -216,33 +191,77 @@ class ContinueListeningViewModel(
     /** As a list would play it, from its record fetched now: a replay as its row, an episode under the show kept with it. */
     private suspend fun playable(entry: Listened): Playable? {
         val record = api.item(entry.id)
-        val now = Clock.System.now()
         return when (val item = entry.item) {
-            is ListenedItem.Replay -> {
-                val row = present(record.facts(), now, TimeZone.currentSystemDefault(), Board(), scoresOn = true)
-                // The logo kept with the entry may have been found in the list it was first played from
-                // (schoolLogo), which this record alone does not hold: kept, or the card would lose it once resumed.
-                row.copy(home = row.home.copy(logoUrl = row.home.logoUrl ?: item.home.logoUrl)).playableAt(now)
-            }
-
-            is ListenedItem.Episode -> record.toPodcastEpisode().let { episode ->
-                episode.streamUrl?.let { url ->
-                    Playable(
-                        id = episode.id,
-                        streamUrl = url,
-                        title = episode.title,
-                        subtitle = item.show,
-                        artworkUrl = episode.artworkUrl,
-                        isLive = false,
-                        description = ListenedItem.Episode(title = episode.title, show = item.show, artworkUrl = episode.artworkUrl, color = episode.color),
-                        color = episode.color,
-                    )
-                }
-            }
+            is ListenedItem.Replay -> replayPlayable(record, item)
+            is ListenedItem.Episode -> episodePlayable(record, item)
         }
+    }
+
+    private fun replayPlayable(record: ContentItem, item: ListenedItem.Replay): Playable? {
+        val now = clock.now()
+        val row = present(record.facts(), now, clock.zone(), Board(), scoresOn = true)
+        // The logo kept with the entry may have been found in the list it was first played from
+        // (schoolLogo), which this record alone does not hold: kept, or the card would lose it once resumed.
+        return row.copy(home = row.home.copy(logoUrl = row.home.logoUrl ?: item.home.logoUrl)).playableAt(now)
+    }
+
+    private fun episodePlayable(record: ContentItem, item: ListenedItem.Episode): Playable? {
+        val episode = record.toPodcastEpisode()
+        val url = episode.streamUrl ?: return null
+        return Playable(
+            id = episode.id,
+            streamUrl = url,
+            title = episode.title,
+            subtitle = item.show,
+            artworkUrl = episode.artworkUrl,
+            isLive = false,
+            description = ListenedItem.Episode(title = episode.title, show = item.show, artworkUrl = episode.artworkUrl, color = episode.color),
+            color = episode.color,
+        )
     }
 
     private fun send(event: OpeningEvent) = opening.update { it.after(event) }
 }
 
 private fun Opening.invalid(event: OpeningEvent): Nothing = error("Continue listening: $event is not valid in $this")
+
+@Composable
+private fun ReadCard(card: ContinueCard.Read, loadedId: String?, onOpen: (Listened) -> Unit, onDismissReset: () -> Unit) {
+    Column {
+        ResetBanner(card.reset, onDismissReset)
+        val first = card.rows.firstOrNull() ?: return@Column
+        SectionLabel("Continue listening")
+        ResumeCard(first, card.opening, loadedId, onOpen = { onOpen(first.entry) })
+        ContinueRowsPanel(card.rows.drop(1), card.opening, onOpen)
+    }
+}
+
+@Composable
+private fun ResetBanner(reset: Reset, onDismiss: () -> Unit) {
+    when (reset) {
+        Reset.None -> Unit
+        Reset.Unacknowledged -> ResetNotice("Your listening history could not be read and was cleared.", onDismiss)
+    }
+}
+
+/** The rows under the resume card, in one panel, inside the single item of Listen's list. */
+@Composable
+private fun ContinueRowsPanel(rows: List<InProgress>, opening: Opening, onOpen: (Listened) -> Unit) {
+    if (rows.isEmpty()) return
+    // One panel, as panelRows draws one.
+    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).clip(CardShape).background(Sideline.colors.panel)) {
+        rows.forEachIndexed { index, row ->
+            key(row.entry.id) {
+                if (index > 0) Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
+                ContinueRow(row, opening, onOpen = { onOpen(row.entry) })
+            }
+        }
+    }
+}
+
+private fun Opening.Fetching.after(event: OpeningEvent): Opening = when (event) {
+    is OpeningEvent.Tapped -> Opening.Fetching(event.id)
+    is OpeningEvent.Played -> if (id == event.id) Opening.Idle else invalid(event)
+    is OpeningEvent.FetchFailed -> if (id == event.id) Opening.Failed(id, event.failure) else invalid(event)
+    OpeningEvent.Cancelled -> Opening.Idle
+}

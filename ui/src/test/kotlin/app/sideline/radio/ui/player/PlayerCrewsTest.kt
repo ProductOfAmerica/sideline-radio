@@ -4,18 +4,17 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.headline
 import app.sideline.radio.data.rowAt
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.playback.loaded
 import app.sideline.radio.ui.components.CrewOption
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
-import java.util.TimeZone
 import kotlin.time.Instant
 
 private val JSON = Json { ignoreUnknownKeys = true }
@@ -24,7 +23,7 @@ private val JSON = Json { ignoreUnknownKeys = true }
 class PlayerCrewsTest {
 
     // Start times are written in the listener's zone: here New York, where the game is at 2:00 pm.
-    private val zone = TimeZone.getDefault()
+    private val newYork = TimeZone.of("America/New_York")
 
     // Oklahoma's window opened at 18:30Z; Michigan's and Oklahoma's Spanish call open at 18:45Z; the game is at 19:00Z.
     // Each lists itself first in its alternates: Oklahoma's are Oklahoma, the Spanish call, Michigan.
@@ -34,33 +33,23 @@ class PlayerCrewsTest {
     private val spanishId = linked[5].contentUid
     private val beforeTipOff = Instant.parse("2026-12-05T18:40:00Z")
     private val othersOpen = Instant.parse("2026-12-05T18:45:00Z")
-    private val oklahoma = linked[3].rowAt(beforeTipOff)
-    private val michigan = linked[4].rowAt(beforeTipOff)
-
-    @Before
-    fun inNewYork() {
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
-    }
-
-    @After
-    fun back() {
-        TimeZone.setDefault(zone)
-    }
+    private val oklahoma = linked[3].rowAt(beforeTipOff, newYork)
+    private val michigan = linked[4].rowAt(beforeTipOff, newYork)
 
     @Test
     fun `the options are the loaded broadcast first, then its crews in the API's order, and none without crews`() {
         assertEquals(listOf(oklahomaId, spanishId, michiganId), crewOrder(oklahoma))
         assertEquals(listOf(michiganId, oklahomaId, spanishId), crewOrder(michigan))
         // Bradley's game links no other broadcast.
-        assertEquals(emptyList<String>(), crewOrder(linked[6].rowAt(beforeTipOff)))
+        assertEquals(emptyList<String>(), crewOrder(linked[6].rowAt(beforeTipOff, newYork)))
     }
 
     @Test
     fun `a crew nothing names keeps no label, and does not take the loaded broadcast's`() {
         // Michigan's call as an alternate with no title and no school.
         val unnamed = linked[3].copy(alternates = linked[3].alternates.map { if (it.contentUid == michiganId) it.copy(title = null, sources = emptyList()) else it })
-        val row = unnamed.rowAt(othersOpen)
-        val options = crewOptions(row, crewOrder(row), othersOpen)
+        val row = unnamed.rowAt(othersOpen, newYork)
+        val options = crewOptions(row, crewOrder(row), othersOpen, newYork)
 
         assertNull(row.crews.single { it.id == michiganId }.label)
         assertNull(options.single { it.id == michiganId }.label)
@@ -76,7 +65,7 @@ class PlayerCrewsTest {
                 CrewOption.Unavailable(id = spanishId, label = "Oklahoma vs. Michigan - Spanish", note = "Starts at 2:00 pm"),
                 CrewOption.Unavailable(id = michiganId, label = "Michigan crew", note = "Starts at 2:00 pm"),
             ),
-            crewOptions(oklahoma, order, beforeTipOff),
+            crewOptions(oklahoma, order, beforeTipOff, newYork),
         )
         assertEquals(
             listOf(
@@ -84,12 +73,12 @@ class PlayerCrewsTest {
                 CrewOption.Choosable(id = spanishId, label = "Oklahoma vs. Michigan - Spanish"),
                 CrewOption.Choosable(id = michiganId, label = "Michigan crew"),
             ),
-            crewOptions(oklahoma, order, othersOpen),
+            crewOptions(oklahoma, order, othersOpen, newYork),
         )
         // The same names from the other crew's record.
         assertEquals(
             listOf("Michigan crew", "Oklahoma vs. Michigan", "Oklahoma vs. Michigan - Spanish"),
-            crewOptions(michigan, crewOrder(michigan), othersOpen).map(CrewOption::label),
+            crewOptions(michigan, crewOrder(michigan), othersOpen, newYork).map(CrewOption::label),
         )
     }
 
@@ -141,7 +130,7 @@ class PlayerCrewsTest {
         assertEquals("Oklahoma", activeSchool(details, oklahomaId)?.name)
         assertEquals("Oklahoma", activeSchool(details, spanishId)?.name)
         assertEquals("Michigan", activeSchool(details, michiganId)?.name)
-        assertNull(activeSchool(PlayerDetails.Episode(publishedAt = beforeTipOff, show = null), "ep-1"))
+        assertNull(activeSchool(PlayerDetails.Episode(publishedAt = beforeTipOff, show = null, today = ListenerDay(beforeTipOff, newYork)), "ep-1"))
         assertNull(activeSchool(null, oklahomaId))
     }
 
@@ -183,7 +172,7 @@ class PlayerCrewsTest {
                 ),
             ),
         )
-        assertFalse(embedCrewsInHero(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen)))
+        assertFalse(embedCrewsInHero(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen, newYork)))
         assertFalse(embedCrewsInHero(emptyList()))
     }
 

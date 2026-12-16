@@ -1,27 +1,22 @@
 package app.sideline.radio
 
+import android.app.Application
 import android.net.ConnectivityManager
 import android.net.Network
 import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
-import app.sideline.radio.core.CatalogFetches
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.CoreState
-import app.sideline.radio.core.CoreStep
+import app.sideline.radio.core.CoreWiring
 import app.sideline.radio.core.PlayEvent
 import app.sideline.radio.core.ReminderEvent
 import app.sideline.radio.core.ReminderPorts
 import app.sideline.radio.core.Reminding
 import app.sideline.radio.core.ScoreEvent
-import app.sideline.radio.core.ScoreLink
-import app.sideline.radio.core.ScoreStep
-import app.sideline.radio.core.Snapshots
 import app.sideline.radio.core.Switches
-import app.sideline.radio.core.Waker
 import app.sideline.radio.core.WidgetEvent
-import app.sideline.radio.core.WidgetStep
 import app.sideline.radio.core.remakesOldFiles
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
@@ -31,6 +26,8 @@ import app.sideline.radio.data.Settings
 import app.sideline.radio.data.SnapshotFile
 import app.sideline.radio.data.api.ApiFreshnessInterceptor
 import app.sideline.radio.data.api.ContentApi
+import app.sideline.radio.data.api.SavedCopies
+import app.sideline.radio.data.bluetoothOutputs
 import app.sideline.radio.data.scores.FastcastTransport
 import app.sideline.radio.data.scores.JavaZlibInflater
 import app.sideline.radio.data.scores.logScoreStep
@@ -67,7 +64,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import okhttp3.Cache
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -77,13 +73,14 @@ import kotlin.concurrent.thread
 private val API_BASE_URL = "https://orange-content-api-staging.sidearmsports.com/".toHttpUrl()
 private const val API_CACHE_BYTES = 16L * 1024 * 1024
 
-class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) :
-    AppGraph(),
+class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) :
+    Application(),
+    AppGraph,
     SingletonImageLoader.Factory {
 
-    // Hand-wired singletons shared by the activity and, later, the service and widget.
+    // Hand-wired singletons shared by the activity, the service and the widget.
 
-    override val contentApi: ContentApi by lazy { ContentApi(apiClient, API_BASE_URL, savedDir = File(cacheDir, "saved")) }
+    override val contentApi: ContentApi by lazy { ContentApi(apiClient, API_BASE_URL, SavedCopies(File(cacheDir, "saved"), ioDispatcher)) }
 
     override val player: PlayerConnection by lazy { PlayerConnection(this, artworkAddresses, core.state) { core.post(PlayEvent.Started(core.intent())) } }
 
@@ -93,21 +90,16 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) 
 
     override val car: Car by lazy { Car(this) }
 
+    override val bluetoothOutputs: Flow<Set<String>> by lazy { bluetoothOutputs(this) }
+
     override val settings: Settings by lazy { Settings(this) }
 
     override val reminderStore: ReminderStore by lazy { ReminderStore(this) }
 
-    override val reminderNotices: NoticesOnDevice by lazy { NoticesOnDevice(this) }
-
     /** Carries out the reminders' plans the [core] hands on, and settles a receiver's or a job's refresh. */
-    override val reminding: Reminding by lazy {
-        val ports = ReminderPorts(reminderStore, AlarmsOnDevice(this), reminderNotices, DailyWork(this))
-        Reminding(snapshots, ports, scope, post = { event -> core.post(event) })
-    }
+    override val reminding: Reminding get() = wiring.reminding
 
-    override val listeningHistory: ListeningHistory by lazy { ListeningHistory(this) }
-
-    private val widgetUpdates: WidgetUpdates by lazy { WidgetUpdates(this, scope, draw = { context -> TonightWidget().updateAll(context) }, receiver = TonightWidgetReceiver::class.java) }
+    override val listeningHistory: ListeningHistory by lazy { ListeningHistory(this, scope) }
 
     private val apiClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -134,29 +126,9 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) 
     private val scope = CoroutineScope(SupervisorJob() + defaultDispatcher)
 
     /** Holds the catalog and what the surfaces list, and mirrors what [mirrorInCore] lists and which hosts are attached. */
-    override val core: Core by lazy {
-        Core(clock, scope) { step ->
-            when (step) {
-                is CoreStep.FetchList -> catalogFetches.perform(step)
+    override val core: Core get() = wiring.core
 
-                is CoreStep.WakeAt -> waker.perform(step)
-
-                is CoreStep.Persist -> snapshots.perform(step)
-
-                is CoreStep.Remind -> reminding.perform(step)
-
-                is ScoreStep -> {
-                    logScoreStep(step)
-                    scoreLink.perform(step)
-                }
-
-                // The link is the main thread's. A screen's stop that releases it first drops the command, as one sent then does.
-                is CoreStep.Play -> ContextCompat.getMainExecutor(this).execute { player.play(step.item) }
-
-                is WidgetStep -> widgetUpdates.perform(step)
-            }
-        }
-    }
+    override val clock: Clock = Clock { kotlin.time.Clock.System.now() }
 
     /**
      * The live scores as the rows show them, for a surface the core does not select for: its board and the playing game's
@@ -167,35 +139,36 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) 
         core.state.map(::shown).stateIn(scope, SharingStarted.Eagerly, shown(core.state.value))
     }
 
+    // A car's images, not the launch screen's: nothing to wait for before making old ones again.
+    override val artworkFiles: CachedFiles by lazy { CachedFiles(File(cacheDir, "artwork"), scope, refreshAfter = null, clock = clock) }
+
+    // Thumbnails made again wait for the first frame, so they never hold up the launch screen or
+    // the images it waits for; they run after it, off the main thread.
+    private val thumbnails: CachedFiles by lazy { CachedFiles(File(cacheDir, "thumbnails"), scope, refreshAfter = firstFrameUp, clock = clock) }
+
     /**
      * Done once an activity's first frame is up ([firstFrameShown]): what would compete with it waits for this. There
      * from the start, as the thumbnail store, which can be built before onCreate ends, waits on it.
      */
     private val firstFrameUp = Job()
 
-    private val clock = Clock { kotlin.time.Clock.System.now() }
+    private val widgetUpdates: WidgetUpdates by lazy { WidgetUpdates(this, scope, draw = { context -> TonightWidget().updateAll(context) }, receiver = TonightWidgetReceiver::class.java) }
 
-    private val waker: Waker by lazy { Waker(scope, clock, post = { event -> core.post(event) }) }
-
-    private val snapshots: Snapshots by lazy {
-        // 0.3 kept the reminders' broadcasts in reminders.json and today's list in schedule.json, read in when no
-        // snapshot is kept yet. Nothing reads its widget-games.json, the games its widget last drew.
-        val file = SnapshotFile(
-            File(filesDir, "snapshot.json"),
-            legacyStarred = File(filesDir, "reminders.json"),
-            legacyToday = File(cacheDir, "saved/schedule.json"),
-            legacyUnread = listOf(File(noBackupFilesDir, "widget-games.json")),
-        )
-        Snapshots(file, scope, post = { event -> core.post(event) })
-    }
-
-    private val scoreLink: ScoreLink by lazy { ScoreLink(FastcastTransport(mediaClient), JavaZlibInflater, scope, clock, post = { event -> core.post(event) }) }
-
-    private val catalogFetches: CatalogFetches by lazy { CatalogFetches(contentApi, scope, clock, TimeZone::currentSystemDefault, post = { event -> core.post(event) }, failure = ::failureReason) }
-
-    // Thumbnails made again wait for the first frame, so they never hold up the launch screen or
-    // the images it waits for; they run after it, off the main thread.
-    private val thumbnails: CachedFiles by lazy { CachedFiles(File(cacheDir, "thumbnails"), scope, refreshAfter = firstFrameUp) }
+    // After the scope and the clock, which it keeps as it is built.
+    private val wiring = CoreWiring(
+        clock,
+        scope,
+        content = { contentApi },
+        store = { SnapshotFile(File(filesDir, "snapshot.json")) },
+        ports = { ReminderPorts(reminderStore, AlarmsOnDevice(this), NoticesOnDevice(this, clock), DailyWork(this)) },
+        transport = { FastcastTransport(mediaClient) },
+        zlib = JavaZlibInflater,
+        // The link is the main thread's. A screen's stop that releases it first drops the command, as one sent then does.
+        play = { item -> ContextCompat.getMainExecutor(this).execute { player.play(item) } },
+        widget = { step -> widgetUpdates.perform(step) },
+        logScoreStep = ::logScoreStep,
+        failure = ::failureReason,
+    )
 
     override fun onCreate() {
         super.onCreate()
@@ -216,7 +189,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) 
     override fun firstFrameShown() {
         if (!firstFrameUp.complete()) return
         scope.launch {
-            warmOtherTabs()
+            warmOtherTabs(favorites.teams, core, clock, this@SidelineApp)
             // Not before the first rows, which count schools by the kept copy (Favorites.sameSchool). After Search's
             // warm-up, which fetches the school list, so that this does not read it a second time (ContentApi.schoolList).
             favorites.keepSameSchool()
@@ -228,7 +201,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) 
         .components {
             add(OkHttpNetworkFetcherFactory(callFactory = { mediaClient }, cacheStrategy = { SuccessesOnly }))
             add(ThumbnailKeyer())
-            add(ThumbnailFetcher.Factory(thumbnails, refreshes = { core.state.value.hosts.remakesOldFiles }))
+            add(ThumbnailFetcher.Factory(thumbnails, clock, refreshes = { core.state.value.hosts.remakesOldFiles }))
         }
         .build()
 
@@ -237,7 +210,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) 
      * disk): its snapshot, the reminders' `scheduled` key, whether alarms may be exact, and whether a widget is placed.
      */
     private fun restoreInCore() {
-        scope.launch { snapshots.restore() }
+        scope.launch { wiring.snapshots.restore() }
         scope.launch { reminding.restore() }
         scope.launch { core.post(ReminderEvent.ExactAlarms(exactAlarmsAllowed())) }
         scope.launch { core.post(WidgetEvent.Placed(widgetUpdates.placed(), mostRows(this@SidelineApp))) }

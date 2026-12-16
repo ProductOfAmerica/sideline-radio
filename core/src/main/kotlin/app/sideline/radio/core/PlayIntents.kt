@@ -80,7 +80,8 @@ internal fun CoreState.after(event: PlayEvent): CoreTurn = when (event) {
 internal fun CoreState.handingOn(): CoreTurn {
     val intent = intents.pending
     val picked = intent?.picked
-    if (picked == null || (intent.from == PlayFrom.App && Host.Screen !in hosts)) return CoreTurn(this)
+    val waitsForScreen = intent?.from == PlayFrom.App && Host.Screen !in hosts
+    if (picked == null || waitsForScreen) return CoreTurn(this)
     val handed = copy(picked = picked, intents = intents.copy(pending = null, handedOn = intent.sequence))
     return CoreTurn(handed, if (intent.from == PlayFrom.App) listOf(CoreStep.Play(picked.item)) else emptyList())
 }

@@ -11,7 +11,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.lists.toPlayable
-import app.sideline.radio.ui.components.LocalNotices
+import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.isLoadedIn
 import app.sideline.radio.ui.components.tuneIn
 import app.sideline.radio.ui.game.GameRoute
@@ -23,17 +23,16 @@ import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.podcasts.AllShowsRoute
 import app.sideline.radio.ui.settings.SettingsRoute
 
-fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator) {
+fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<ListenRoute> {
-        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites, app.settings) } })
+        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock) } })
         val state by model.state.collectAsStateWithLifecycle()
         val continueModel: ContinueListeningViewModel = viewModel(
-            factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core) } },
+            factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core, app.clock) } },
         )
         val continueCard by continueModel.state.collectAsStateWithLifecycle()
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val notices = LocalNotices.current
         ListenScreen(
             state = state,
             continueCard = continueCard,
@@ -43,7 +42,7 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
             onChip = model::choose,
             // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
             onOpen = { row ->
-                if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices)
+                if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
             },
             onInfo = { row -> navigator.navigate(GameRoute(row.id)) },
             onOlder = model::loadOlder,

@@ -1,27 +1,19 @@
 package app.sideline.radio.core
 
-import kotlin.time.Instant
-
-/** Where the core's [Snapshot] is kept on this device, as [Snapshots] reads and writes it. Each throws an IOException when it fails. */
+/**
+ * Where the core's [Snapshot] is kept on this device. Only [Snapshots] calls it, in coroutines of the scope it is given,
+ * whose dispatcher need not allow blocking calls: an implementation moves its own blocking I/O off it. No two calls
+ * overlap: [read] is called once, at process start, and returns before the first [write], as the core hands on no
+ * snapshot to write until the one read is in ([CoreState.snapshot]); each [write] returns before the next starts.
+ *
+ * Each throws an IOException when the storage fails, and [Snapshots] catches nothing else: a read that fails counts as
+ * no snapshot, and a write that fails leaves the last text kept. When the scope is cancelled, a call under way is
+ * cancelled with it and no other follows; a write cancelled so may have kept its text or not, but never part of it.
+ */
 interface SnapshotStore {
     /** The text last written whole, or null when none has been. */
     suspend fun read(): String?
 
     /** Keeps [text] in place of the text kept before, whole or not at all: a write cut short leaves the last one. */
     suspend fun write(text: String)
-
-    /**
-     * The list of the starred teams' broadcasts 0.3 kept beside the reminders, which the snapshot keeps from then on
-     * ([Snapshot.starred]), as 0.3 wrote it: null when there is none. Read only when no snapshot is kept.
-     */
-    suspend fun readLegacyStarred(): String? = null
-
-    /**
-     * Today's list 0.3 saved for its cold starts and widget, which the snapshot keeps from then on ([Snapshot.today]),
-     * as 0.3 wrote it and when: null when there is none. Read only when no snapshot is kept.
-     */
-    suspend fun readLegacyToday(): LegacyFile? = null
 }
-
-/** A file 0.3 kept, its [text] as 0.3 wrote it, last written at [writtenAt]. */
-data class LegacyFile(val text: String, val writtenAt: Instant)

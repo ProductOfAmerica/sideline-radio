@@ -19,6 +19,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.sideline.radio.AppGraph
 import app.sideline.radio.MAIN_ACTIVITY
+import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.Host
 import app.sideline.radio.core.Listed
@@ -70,9 +71,12 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
         }
     }
 
+    private val graph: AppGraph get() = application as AppGraph
+
     override fun onCreate() {
         super.onCreate()
-        (application as AppGraph).core.post(CoreEvent.Attached(Host.GameTime))
+        makeChannel(this)
+        graph.core.post(CoreEvent.Attached(Host.GameTime))
         interactive.value = getSystemService(PowerManager::class.java).isInteractive
         // Sent only to a receiver registered at run time.
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
@@ -97,34 +101,38 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
         Log.i(TAG, "game-time service stopped")
         unregisterReceiver(display)
         scope.cancel()
-        (application as AppGraph).core.post(CoreEvent.Detached(Host.GameTime))
+        graph.core.post(CoreEvent.Detached(Host.GameTime))
         super.onDestroy()
     }
 
     /** Follows the widget's games, then follows them again or stops, as [GameTimeFollow.ended] says. */
     private fun startFollowing() {
         scope.launch {
-            follow(application as AppGraph)
-            // On the main thread, so that no start comes between reading the follow and acting on it.
-            withContext(Dispatchers.Main) {
-                val ended = checkNotNull(following) { "A follow ended with none running" }
-                following = ended.ended()
-                if (following == null) {
-                    stopSelfResult(ended.newest)
-                } else {
-                    Log.i(TAG, "a start came during the follow: following the widget's games again")
-                    startFollowing()
-                }
-            }
+            do {
+                follow(graph.core)
+                // On the main thread, so that no start comes between reading the follow and acting on it.
+                val again = withContext(Dispatchers.Main) { followsAgain() }
+            } while (again)
         }
+    }
+
+    /** Ends the follow that ran: true when a start came during it, so the widget's games are followed again; else the service stops. */
+    private fun followsAgain(): Boolean {
+        val ended = checkNotNull(following) { "A follow ended with none running" }
+        following = ended.ended()
+        if (following == null) {
+            stopSelfResult(ended.newestStartId)
+            return false
+        }
+        Log.i(TAG, "a start came during the follow: following the widget's games again")
+        return true
     }
 
     /**
      * Follows the widget's games until [gameTimeRuns] says no more: the core wakes at each moment one of their rows reads
      * otherwise, whatever the display, and follows their live scores while it is on.
      */
-    private suspend fun follow(app: AppGraph) {
-        val core = app.core
+    private suspend fun follow(core: Core) {
         val surface = core.surface()
         try {
             coroutineScope {
@@ -175,11 +183,15 @@ fun setGameTimeAlarm(context: Context, at: Instant?) {
     alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilliseconds(), operation)
 }
 
-private fun notification(context: Context): Notification {
+private fun makeChannel(context: Context) {
     val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
         .setName("Live scores")
         .build()
     NotificationManagerCompat.from(context).createNotificationChannel(channel)
+}
+
+/** The service's notification, in the channel [makeChannel] made. */
+private fun notification(context: Context): Notification {
     val open = PendingIntent.getActivity(context, 0, Intent().setClassName(context, MAIN_ACTIVITY), PendingIntent.FLAG_IMMUTABLE)
     return NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_stat_sideline)

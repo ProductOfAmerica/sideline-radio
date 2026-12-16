@@ -8,11 +8,9 @@ import android.os.ParcelFileDescriptor
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.remakesOldFiles
 import app.sideline.radio.data.CachedFiles
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.OutputStream
@@ -29,9 +27,6 @@ import java.security.MessageDigest
  * signed ([ArtworkAddresses]) and refuses any other with [FileNotFoundException].
  */
 class ArtworkProvider : ContentProvider() {
-    // One per process, as this provider is. Nothing to wait for before making old ones again.
-    private val files by lazy { CachedFiles(File(checkNotNull(context).cacheDir, "artwork"), CoroutineScope(SupervisorJob()), refreshAfter = null) }
-
     override fun onCreate(): Boolean = true
 
     // Read-only, and nothing to list.
@@ -45,32 +40,30 @@ class ArtworkProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException("No context")
         val app = context.applicationContext as AppGraph
-        val url = issuedAddress(uri, app)
+        val url = issuedAddress(uri, app.artworkAddresses)
         val name = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
         val file = try {
             // The notification and the car can ask for the same image at once.
-            val download = downloadOf(app, url)
+            val download: suspend () -> (OutputStream) -> Unit = { { out -> download(app.mediaClient, url, out) } }
             // An image not on the device is fetched for the car that asked for it; an old one is
             // fetched again only while a screen is attached, never for the car alone.
-            runBlocking { files.get(name, make = download, remake = download.takeIf { app.core.state.value.hosts.remakesOldFiles }) }
-        } catch (e: IOException) {
+            runBlocking { app.artworkFiles.get(name, make = download, remake = download.takeIf { app.core.state.value.hosts.remakesOldFiles }) }
+        } catch (failure: IOException) {
             // FileNotFoundException, what a ContentProvider throws, takes no cause in its constructor.
-            throw FileNotFoundException("$url: ${e.message}").apply { initCause(e) }
+            throw FileNotFoundException("$url: ${failure.message}").apply { initCause(failure) }
         }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     /** The address [uri] names; [FileNotFoundException] for one this app did not give out. */
-    private fun issuedAddress(uri: Uri, app: AppGraph): String = addressOf(uri, app.artworkAddresses)
+    private fun issuedAddress(uri: Uri, artwork: ArtworkAddresses): String = addressOf(uri, artwork)
         ?: throw FileNotFoundException("Not an artwork address this app gave out: $uri")
 
-    /** Downloaded straight into the file. */
-    private fun downloadOf(app: AppGraph, url: String): suspend () -> (OutputStream) -> Unit = {
-        { out ->
-            app.mediaClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
-                if (!response.isSuccessful) throw FileNotFoundException("$url answered ${response.code}")
-                response.body.byteStream().copyTo(out)
-            }
+    /** Downloads [url] with [client] straight into [out]. */
+    private fun download(client: OkHttpClient, url: String, out: OutputStream) {
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) throw FileNotFoundException("$url answered ${response.code}")
+            response.body.byteStream().copyTo(out)
         }
     }
 

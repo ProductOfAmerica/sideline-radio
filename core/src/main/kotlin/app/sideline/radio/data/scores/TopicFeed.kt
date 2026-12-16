@@ -24,14 +24,16 @@ fun TopicFeed.after(frame: Frame.Numbered): FeedStep {
     if (frame.mid != last + 1) return FeedStep.Lost("message ${frame.mid} after $last")
     return when (frame) {
         is Frame.Marker -> FeedStep.Moved(copy(last = frame.mid))
+        is Frame.Patch -> after(frame)
+    }
+}
 
-        is Frame.Patch -> when (val patches = frame.patches) {
-            is Patches.Unreadable -> FeedStep.Lost(patches.reason)
+/** After the topic's next message, one of changes: its mid is already checked. */
+private fun TopicFeed.after(frame: Frame.Patch): FeedStep = when (val patches = frame.patches) {
+    is Patches.Unreadable -> FeedStep.Lost(patches.reason)
 
-            is Patches.Ops -> when (val change = feed.applied(patches.ops)) {
-                is FeedChange.Changed -> FeedStep.Moved(TopicFeed(change.feed, last = frame.mid))
-                is FeedChange.Unappliable -> FeedStep.Lost(change.reason)
-            }
-        }
+    is Patches.Ops -> when (val change = feed.applied(patches.ops)) {
+        is FeedChange.Changed -> FeedStep.Moved(TopicFeed(change.feed, last = frame.mid))
+        is FeedChange.Unappliable -> FeedStep.Lost(change.reason)
     }
 }

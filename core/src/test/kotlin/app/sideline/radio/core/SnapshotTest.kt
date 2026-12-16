@@ -22,7 +22,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -58,7 +57,7 @@ class SnapshotTest {
 
     @Test
     fun `today's list kept more than twelve hours is not put in the catalog`() {
-        val twelveHours = TODAY_KEPT_FOR_HOURS.toLong().hours
+        val twelveHours = TODAY_KEPT_FOR
         val read = { savedAt: Instant -> start.after(SnapshotRead(Snapshot(KeptToday(listOf(onAir), savedAt))), later = Duration.ZERO).state.catalog }
         assertEquals(Load.Loaded(listOf(onAir), LastRefresh.Ok), read(start.now.minus(twelveHours)).today.load)
         val tooOld = read(start.now.minus(twelveHours).minus(1.milliseconds))

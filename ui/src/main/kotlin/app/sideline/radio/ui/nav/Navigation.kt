@@ -77,13 +77,34 @@ internal fun navigationSaver(start: NavKey, tabs: Set<NavKey>) = Saver<Navigatio
 class NavigationState internal constructor(val startRoute: NavKey, topLevelRoute: NavKey, stacks: Map<NavKey, List<NavKey>>) {
     var topLevelRoute: NavKey by mutableStateOf(topLevelRoute)
 
-    val backStacks: Map<NavKey, NavBackStack<NavKey>> = stacks.mapValues { (_, stack) -> NavBackStack(stack.toMutableStateList()) }
+    /** Each tab's back stack, the tab first; live, so it follows [Navigator]'s changes. */
+    val backStacks: Map<NavKey, List<NavKey>> get() = mutableStacks
 
     /** The route on screen. */
     val current: NavKey get() = backStacks.getValue(topLevelRoute).last()
 
+    private val mutableStacks: Map<NavKey, NavBackStack<NavKey>> = stacks.mapValues { (_, stack) -> NavBackStack(stack.toMutableStateList()) }
+
+    /** Puts [route] on top of the current tab. What opens over a [Sheet] takes its place. */
+    internal fun open(route: NavKey) {
+        val stack = mutableStacks.getValue(topLevelRoute)
+        if (stack.last() is Sheet && stack.last() != route) stack.removeAt(stack.lastIndex)
+        // A second tap during the transition must not stack the same screen twice.
+        if (stack.last() != route) stack.add(route)
+    }
+
+    /** Takes the route on top off the current tab, or leaves the tab for the start tab when it is at its root. */
+    internal fun back() {
+        val stack = mutableStacks.getValue(topLevelRoute)
+        if (stack.last() == topLevelRoute) {
+            topLevelRoute = startRoute
+        } else {
+            stack.removeLastOrNull()
+        }
+    }
+
     @Composable
-    fun toDecoratedEntriesByTab(entryProvider: (NavKey) -> NavEntry<NavKey>): Map<NavKey, List<NavEntry<NavKey>>> = backStacks.mapValues { (_, stack) ->
+    fun toDecoratedEntriesByTab(entryProvider: (NavKey) -> NavEntry<NavKey>): Map<NavKey, List<NavEntry<NavKey>>> = mutableStacks.mapValues { (_, stack) ->
         rememberDecoratedNavEntries(
             backStack = stack,
             entryDecorators = listOf(
@@ -121,21 +142,11 @@ class Navigator(private val state: NavigationState) {
             if (route == SearchRoute && state.current == SearchRoute) searchAsks.tryEmit(Unit)
             state.topLevelRoute = route
         } else {
-            val stack = state.backStacks.getValue(state.topLevelRoute)
-            if (stack.last() is Sheet && stack.last() != route) stack.removeAt(stack.lastIndex)
-            // A second tap during the transition must not stack the same screen twice.
-            if (stack.last() != route) stack.add(route)
+            state.open(route)
         }
     }
 
-    fun goBack() {
-        val stack = state.backStacks.getValue(state.topLevelRoute)
-        if (stack.last() == state.topLevelRoute) {
-            state.topLevelRoute = state.startRoute
-        } else {
-            stack.removeLastOrNull()
-        }
-    }
+    fun goBack() = state.back()
 
     /**
      * Goes back only while [route] is the screen on top. A screen keeps taking taps while it

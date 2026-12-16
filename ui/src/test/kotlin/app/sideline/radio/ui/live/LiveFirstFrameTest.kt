@@ -9,8 +9,8 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.FirstFrame
 import app.sideline.radio.ui.FirstFrameEvent
 import app.sideline.radio.ui.FirstFrameGate
-import app.sideline.radio.ui.MAX_HOLD_MS
-import app.sideline.radio.ui.ROWS_AFTER_LOGOS_MS
+import app.sideline.radio.ui.MAX_HOLD
+import app.sideline.radio.ui.ROWS_AFTER_LOGOS
 import app.sideline.radio.ui.components.HERO_LOGO
 import app.sideline.radio.ui.components.ROW_LOGO
 import kotlinx.coroutines.CompletableDeferred
@@ -30,11 +30,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-private const val SELECTED = 200L
-private const val LOADING = 300L
-private const val ROWS_DEADLINE = MAX_HOLD_MS - ROWS_AFTER_LOGOS_MS
+private val SELECTED = 200.milliseconds
+private val LOADING = 300.milliseconds
+private val ROWS_DEADLINE = MAX_HOLD - ROWS_AFTER_LOGOS
 
 /** Live's part of the first-frame gate: the images its selector lists for the first frame, and the wait for them. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -94,14 +96,14 @@ class LiveFirstFrameTest {
         }
         advanceTimeBy(SELECTED)
         live.value = withRows
-        advanceTimeBy(LOADING - 1)
+        advanceTimeBy(LOADING - 1.milliseconds)
         assertEquals(FirstFrame.Waiting, gate.frame.value)
 
-        advanceTimeBy(1)
+        advanceTimeBy(1.milliseconds)
         runCurrent()
 
         assertEquals(FirstFrame.RowsUp, gate.frame.value)
-        assertEquals(SELECTED + LOADING, currentTime)
+        assertEquals((SELECTED + LOADING).inWholeMilliseconds, currentTime)
         assertEquals(listOf(today.firstImages()), loaded)
         assertTrue(holding.isCompleted)
     }
@@ -112,9 +114,9 @@ class LiveFirstFrameTest {
         val done = CompletableDeferred<Unit>()
         launch { gate.holdForRows(keptToday = { true }, MutableStateFlow(withRows)) { done.await() } }
 
-        advanceTimeBy(ROWS_DEADLINE - 1)
+        advanceTimeBy(ROWS_DEADLINE - 1.milliseconds)
         assertEquals(FirstFrame.Waiting, gate.frame.value)
-        advanceTimeBy(1)
+        advanceTimeBy(1.milliseconds)
         runCurrent()
 
         assertEquals(FirstFrame.RowsUp, gate.frame.value)
@@ -140,7 +142,7 @@ class LiveFirstFrameTest {
     fun `a copy of today's list read in late counts against the same wait`() = runTest {
         val gate = gate()
         val readLate: suspend () -> Boolean = {
-            delay(MAX_HOLD_MS)
+            delay(MAX_HOLD)
             true
         }
         launch { gate.holdForRows(readLate, MutableStateFlow(withRows), load = {}) }
@@ -188,7 +190,7 @@ class LiveFirstFrameTest {
     }
 
     /** A gate whose activity was created at the test's time 0, on the test's clock. */
-    private fun TestScope.gate() = FirstFrameGate(started = 0, uptime = { currentTime })
+    private fun TestScope.gate() = FirstFrameGate(started = Duration.ZERO, uptime = { currentTime.milliseconds })
 
     private fun logosOf(row: Matchup): List<String> = listOfNotNull(row.home.logoUrl, row.away?.logoUrl)
 }

@@ -1,6 +1,7 @@
 package app.sideline.radio.rules
 
 import app.sideline.radio.data.ListenedItem
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.scores.FeedKey
 import kotlin.time.Instant
 
@@ -34,8 +35,8 @@ data class Playable(
     val startsAt: Instant? = null,
     /** A live broadcast picked once its game was over, as its row showed it. Not carried to the player, as [startsAt]. */
     val gameOver: Boolean = false,
-    /** The tuned school or network's primary background color as an ARGB int, when known. */
-    val color: Int? = null,
+    /** The tuned school or network's primary background color, when known. */
+    val color: ArgbColor? = null,
     /** A live broadcast's game in ESPN's feed, its row's key, for the playback service's scores. */
     val feedKey: FeedKey? = null,
 )

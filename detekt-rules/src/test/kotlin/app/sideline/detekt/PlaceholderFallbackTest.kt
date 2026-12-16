@@ -1,6 +1,7 @@
 package app.sideline.detekt
 
 import dev.detekt.api.Config
+import dev.detekt.test.TestConfig
 import dev.detekt.test.junit.KotlinCoreEnvironmentTest
 import dev.detekt.test.lintWithContext
 import dev.detekt.test.utils.KotlinEnvironmentContainer
@@ -9,8 +10,6 @@ import org.junit.jupiter.api.Test
 
 @KotlinCoreEnvironmentTest
 class PlaceholderFallbackTest(private val env: KotlinEnvironmentContainer) {
-    private val subject = PlaceholderFallback(Config.empty)
-
     // As Compose declares it.
     private val composable = """
         package androidx.compose.runtime
@@ -362,6 +361,96 @@ class PlaceholderFallbackTest(private val env: KotlinEnvironmentContainer) {
         assertThat(reportedLines(code)).isEmpty()
     }
 
-    private fun reportedLines(code: String): List<Int> = subject.lintWithContext(env, code, composable, *android.toTypedArray())
+    @Test
+    fun `reports orEmpty as the fallback of an elvis whose result is data, and accepts it in display text and locals`() {
+        val code = """
+            class Side(val name: String)
+
+            fun shortName(name: String) = name.take(3)
+
+            fun side(school: String?, source: String?) = Side(name = shortName(school ?: source.orEmpty()))
+
+            fun title(first: String?, second: String?): String = first ?: second.orEmpty()
+
+            fun show(first: String?, second: String?) = println(first ?: second.orEmpty())
+
+            fun label(first: String?, second: String?): String {
+                val shown = first ?: second.orEmpty()
+                return "Title: ${'$'}shown"
+            }
+        """.trimIndent()
+
+        assertThat(reportedLines(code)).containsExactly(5, 7)
+    }
+
+    @Test
+    fun `reports an Int or Long that defaults to 0 when its file compares it as none`() {
+        val code = """
+            class Episode(val number: Int = 0, private val lengthMs: Long = 0L) {
+                var season = 0
+
+                fun hasLength() = lengthMs > 0
+            }
+
+            fun label(episode: Episode) = if (episode.number <= 0) "Special" else "Episode ${'$'}{episode.number}"
+
+            fun seasonOf(episode: Episode) = if (0 < episode.season) episode.season else null
+
+            fun page(from: Int = 0) = if (from == -1) null else from
+        """.trimIndent()
+
+        assertThat(reportedLines(code)).containsExactly(1, 1, 2, 11)
+    }
+
+    @Test
+    fun `says which comparison treats 0 as none`() {
+        val code = """
+            class Track(val plays: Int = 0) {
+                fun played() = 0 < plays
+            }
+        """.trimIndent()
+        val messages = PlaceholderFallback(Config.empty).lintWithContext(env, code).map { finding -> finding.message }
+
+        assertThat(messages).containsExactly("'plays' defaults to 0, and this file compares it as plays > 0 as if 0 meant none. Make it nullable, so that none is null.")
+    }
+
+    @Test
+    fun `accepts a 0 that its file does not compare as none, a counter, a nullable, a constant and a lambda's parameter`() {
+        val code = """
+            class Counter(val start: Int = 0) {
+                private var count = 0
+                var total: Long = 0L
+
+                fun add() {
+                    count++
+                    total += 2
+                }
+
+                fun any() = count > 0 || total > 0L || start == 0
+            }
+
+            const val NONE = 0
+
+            fun more(limit: Int = 0, offset: Int? = 0) = NONE > 0 && limit >= 0 && (offset ?: 1) > 0
+
+            val positive = { value: Int -> value > 0 }
+        """.trimIndent()
+
+        assertThat(reportedLines(code)).isEmpty()
+    }
+
+    @Test
+    fun `follows the none checks in the configuration`() {
+        val code = """
+            class Track(val plays: Int = 0) {
+                fun unplayed() = plays == 0
+            }
+        """.trimIndent()
+
+        assertThat(reportedLines(code)).isEmpty()
+        assertThat(reportedLines(code, TestConfig("noneChecks" to listOf("== 0")))).containsExactly(1)
+    }
+
+    private fun reportedLines(code: String, config: Config = Config.empty): List<Int> = PlaceholderFallback(config).lintWithContext(env, code, composable, *android.toTypedArray())
         .map { finding -> finding.entity.location.source.line }
 }

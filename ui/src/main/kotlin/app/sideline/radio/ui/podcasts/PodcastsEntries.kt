@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.toPlayable
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -21,13 +22,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object AllShowsRoute : NavKey
 
-/** One podcast show and its episodes, on a wash of [color] (an ARGB int) until the show says its own; a route saved before it had one comes back with none. */
+/**
+ * One podcast show and its episodes, on a wash of [color] until the show says its own; a route saved before it had one
+ * comes back with none. Saved as an int, as it was before it was an [ArgbColor].
+ */
 @Serializable
-data class PodcastShowRoute(val showUid: String, val color: Int? = null) : NavKey
+data class PodcastShowRoute(val showUid: String, val color: ArgbColor? = null) : NavKey
 
 fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigator) {
     entry<AllShowsRoute> {
-        val model: AllShowsViewModel = viewModel(factory = viewModelFactory { initializer { AllShowsViewModel(app.contentApi) } })
+        val model: AllShowsViewModel = viewModel(factory = viewModelFactory { initializer { AllShowsViewModel(app.contentApi, app.clock) } })
         val state by model.state.collectAsStateWithLifecycle()
         AllShowsScreen(
             state = state,
@@ -40,7 +44,7 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
     }
     entry<PodcastShowRoute> { route ->
         val model: PodcastShowViewModel = viewModel(
-            factory = viewModelFactory { initializer { PodcastShowViewModel(app.contentApi, route.showUid) } },
+            factory = viewModelFactory { initializer { PodcastShowViewModel(app.contentApi, route.showUid, app.clock) } },
         )
         val state by model.state.collectAsStateWithLifecycle()
         val loadedId by app.core.collectPlaying(NowPlaying::id)

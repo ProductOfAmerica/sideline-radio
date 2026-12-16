@@ -31,23 +31,23 @@ class Reminding(private val snapshots: Snapshots, private val ports: ReminderPor
     }
 
     /**
-     * Posts to [core] the event [asked] makes with a new ticket, and returns once the plan that settles it is carried
-     * out: whether whole, every list its refresh asked for answered and every write kept. For a receiver or a job,
-     * which Android keeps alive only until it returns.
+     * [post]s the event [asked] makes with a new ticket, and returns once the plan that settles it is carried out: whether
+     * whole, every list its refresh asked for answered and every write kept. For a receiver or a job, which Android keeps
+     * alive only until it returns.
      */
-    suspend fun settle(core: Core, asked: (ticket: Long) -> ReminderEvent): Boolean {
+    suspend fun settle(asked: (ticket: Long) -> ReminderEvent): Boolean {
         val ticket = tickets.next()
-        core.post(asked(ticket))
+        post(asked(ticket))
         val whole = done.first { carried -> ticket in carried }.getValue(ticket)
         done.update { carried -> carried - ticket }
         return whole
     }
 
     /** As [settle], for a broadcast receiver: in the background, then [then], which Android keeps it alive until. */
-    fun settle(core: Core, then: () -> Unit, asked: (ticket: Long) -> ReminderEvent) {
+    fun settle(then: () -> Unit, asked: (ticket: Long) -> ReminderEvent) {
         scope.launch {
             try {
-                settle(core, asked)
+                settle(asked)
             } finally {
                 then()
             }
@@ -56,23 +56,31 @@ class Reminding(private val snapshots: Snapshots, private val ports: ReminderPor
 
     private suspend fun carryOut(step: CoreStep.Remind, written: Boolean) {
         var kept = written
-        for (next in step.steps) {
-            when (next) {
-                is ReminderStep.Keep -> if (kept) kept = keep(next.scheduled)
-                is ReminderStep.Show -> ports.notices.show(next.reminder)
-                else -> if (kept) carryOut(next)
-            }
-        }
+        for (next in step.steps) kept = carryOutStep(next, kept)
         done.update { carried -> carried + step.tickets.associateWith { step.answered && kept } }
     }
 
-    private fun carryOut(step: ReminderStep) {
+    /** Carries out [step] and says whether every write so far has held, [kept] saying so for the steps before it. */
+    private suspend fun carryOutStep(step: ReminderStep, kept: Boolean): Boolean = when (step) {
+        is ReminderStep.Keep -> kept && keep(step.scheduled)
+
+        is ReminderStep.Show -> {
+            ports.notices.show(step.reminder)
+            kept
+        }
+
+        is ReminderStep.DeviceStep -> {
+            if (kept) change(step)
+            kept
+        }
+    }
+
+    private fun change(step: ReminderStep.DeviceStep) {
         when (step) {
             is ReminderStep.CancelAlarm -> ports.alarms.cancel(step.contentUid)
             is ReminderStep.SetAlarm -> ports.alarms.set(step.reminder, step.exact)
             ReminderStep.MakeChannel -> ports.notices.makeChannel()
             is ReminderStep.Daily -> ports.daily.keep(step.on)
-            is ReminderStep.Keep, is ReminderStep.Show -> error("$step is carried out with the writes")
         }
     }
 

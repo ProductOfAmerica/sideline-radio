@@ -2,6 +2,7 @@ package app.sideline.radio.ui.game
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.Listed
@@ -18,6 +19,7 @@ import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.item
 import app.sideline.radio.data.facts
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.map
@@ -31,20 +33,20 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 /** A game's sheet: its [row], the listener's teams, which its stars show, and [today], which a start on another day is named from. */
-data class GameDetail(val row: Matchup, val starred: Set<String>, val today: LocalDate)
+data class GameDetail(val row: Matchup, val starred: Set<String>, val today: ListenerDay)
 
-/** Finds the broadcast [contentUid] in today's list as the [core]'s catalog holds it, or else asks the API for it. */
+/**
+ * Finds the broadcast [contentUid] in today's list as the [core]'s catalog holds it at the time [clock] gives, or else
+ * asks the API for it.
+ */
 class GameViewModel(
     private val api: ContentApi,
     private val core: Core,
     private val favorites: Favorites,
     private val contentUid: String,
+    private val clock: Clock,
 ) : ViewModel() {
 
     // What the server sent, which the core lists for the sheet too: the row is made from it when shown, so its status follows the clock.
@@ -52,7 +54,7 @@ class GameViewModel(
 
     /** With the live score, or with the scores and the links that give a result away taken out while the listener has them switched off. */
     val state: StateFlow<Load<GameDetail>> =
-        combine(core.state, found) { state, found -> gameSheet(state, found, TimeZone.currentSystemDefault()) }
+        combine(core.state, found) { state, found -> gameSheet(state, found) }
             .filterNotNull()
             .stateIn(viewModelScope, SharingStarted.Eagerly, Load.Loading)
 
@@ -85,7 +87,7 @@ class GameViewModel(
         fetching?.cancel()
         fetching = viewModelScope.launch {
             // Found in today's list as the catalog holds it, the row needs no request of its own.
-            val listed = core.restored().todayListed(Clock.System.now())?.firstOrNull { it.contentUid == contentUid }
+            val listed = core.restored().todayListed(clock.now())?.firstOrNull { it.contentUid == contentUid }
             val event = if (listed != null) LoadEvent.Arrived(listed) else load { api.item(contentUid) }
             val next = found.value.next(event)
             // Listed first, so that the state the sheet is made with dates from after it.
@@ -96,7 +98,7 @@ class GameViewModel(
 }
 
 /** The sheet of the broadcast [found], as [state] has the listener shown it. Null until the stars and the switches are read. */
-internal fun gameSheet(state: CoreState, found: Load<ContentItem>, zone: TimeZone): Load<GameDetail>? {
+internal fun gameSheet(state: CoreState, found: Load<ContentItem>): Load<GameDetail>? {
     val shownAs = state.shownAs ?: return null
-    return found.map { item -> GameDetail(shownAs.present(item.facts(), state, zone), shownAs.starred, state.now.toLocalDateTime(zone).date) }
+    return found.map { item -> GameDetail(shownAs.present(item.facts(), state), shownAs.starred, ListenerDay(state.now, state.zone)) }
 }

@@ -42,7 +42,7 @@ fun RetryCard(reason: String, onRetry: () -> Unit, modifier: Modifier = Modifier
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = TOUCH_TARGET)
             .clip(CardShape)
             .background(colors.panel)
             .clickable(interactionSource = null, indication = CardIndication, role = Role.Button, onClick = onRetry)

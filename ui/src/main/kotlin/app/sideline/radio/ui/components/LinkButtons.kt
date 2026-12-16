@@ -18,11 +18,11 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
 
 /**
- * Each of [links] (a label and its address) as a button with the outward arrow, two to a row, a lone
- * one keeping its half, as the spec draws a game's and a show's links. [onLink] gets the address.
+ * Each of [links] as a button with the outward arrow, two to a row, a lone one keeping its half, as the spec draws a
+ * game's and a show's links. [onLink] gets the address.
  */
 @Composable
-fun LinkButtons(links: List<Pair<String, String>>, onLink: (String) -> Unit, modifier: Modifier = Modifier) {
+fun LinkButtons(links: List<LabeledLink>, onLink: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         links.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -33,12 +33,15 @@ fun LinkButtons(links: List<Pair<String, String>>, onLink: (String) -> Unit, mod
     }
 }
 
+/** One of [LinkButtons]' links: what its button says, and the address it opens. */
+data class LabeledLink(val label: String, val url: String)
+
 @Composable
 private fun LinkButton(label: String, onClick: () -> Unit, modifier: Modifier) {
     val colors = Sideline.colors
     Row(
         modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = TOUCH_TARGET)
             .background(colors.inner, ControlShape)
             .clickable(interactionSource = null, indication = ControlIndication, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,

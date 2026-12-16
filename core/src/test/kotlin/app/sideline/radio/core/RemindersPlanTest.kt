@@ -33,7 +33,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /**
- * The rules of the reminders (ARCHITECTURE.md 5.8, and how a refresh comes about, 2.6), each against the reducer's
+ * The rules of the reminders (RemindersReduce.kt, and how a refresh comes about), each against the reducer's
  * events and the steps it hands on. The days are in UTC, the state's zone.
  */
 class RemindersPlanTest {

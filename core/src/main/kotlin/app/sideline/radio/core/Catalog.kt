@@ -4,6 +4,7 @@ import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.Scheduled
 import app.sideline.radio.data.api.Source
 import app.sideline.radio.data.api.UPCOMING_DAYS
+import app.sideline.radio.data.api.hasEnded
 import app.sideline.radio.data.api.upcomingRequest
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
@@ -25,7 +26,7 @@ import kotlin.time.Instant
 val FRESH_FOR: Duration = 60.seconds
 
 /** How old the last copy of today's list may be and still stand in for a surface that does not ask for it. */
-const val TODAY_KEPT_FOR_HOURS = 12
+val TODAY_KEPT_FOR: Duration = 12.hours
 
 /** The content API's lists that several surfaces read: the [Catalog] fetches each once for all of them. */
 enum class CatalogList {
@@ -72,12 +73,17 @@ data class Listing<out T>(
 data class Asking(
     /** The latest request for the list, or 0 before the first. */
     val asked: Long = 0,
-    /** The latest request whose answer or failure has been taken. */
-    val settled: Long = 0,
+    /** The latest request whose answer or failure has been taken, or null before the first. */
+    val settled: Long? = null,
     /** Needed while no host that may fetch was attached: asked for once one attaches. */
     val waiting: Boolean = false,
+    /** Whether the latest request asked the server again past the HTTP cache, as a pull to refresh does ([CatalogEvent.Refresh]). */
+    val revalidating: Boolean = false,
 ) {
-    val underWay: Boolean get() = settled < asked
+    val underWay: Boolean get() = !hasSettled(asked)
+
+    /** Whether the answer or failure of [request], or of a later one, has been taken: always for 0, as requests are numbered from 1. */
+    fun hasSettled(request: Long): Boolean = (settled ?: 0L) >= request
 }
 
 /**
@@ -87,7 +93,7 @@ data class Asking(
 fun Listing<*>.isFresh(now: Instant): Boolean {
     val answered = asOf ?: return false
     val current = load is Load.Loaded && load.lastRefresh == LastRefresh.Ok
-    return current && asking.settled > 0 && !asking.underWay && now < answered.plus(FRESH_FOR)
+    return current && asking.settled != null && !asking.underWay && now < answered.plus(FRESH_FOR)
 }
 
 operator fun Catalog.get(list: CatalogList): Listing<*> = when (list) {
@@ -113,12 +119,12 @@ fun starredWeek(now: Instant, zone: TimeZone, teams: List<String>, week: Schedul
 
 /**
  * Today's list as a surface that reads it without asking for it has it at [now]: the last answer, or the copy kept on
- * this device, when no more than [TODAY_KEPT_FOR_HOURS] old, without the broadcasts that have ended. Null when there is none.
+ * this device, when no more than [TODAY_KEPT_FOR] old, without the broadcasts that have ended. Null when there is none.
  */
 fun Catalog.todayListed(now: Instant): List<ContentItem>? {
     val listed = today.load as? Load.Loaded
     val kept = today.keptUntil()?.let { until -> now <= until } == true
-    return if (listed != null && kept) listed.value.filter { item -> item.expireDate?.let { expires -> expires > now } != false } else null
+    return if (listed != null && kept) listed.value.filterNot { item -> item.hasEnded(now) } else null
 }
 
 /**
@@ -131,4 +137,4 @@ fun Catalog.todayListedChange(now: Instant): Instant? {
     return if (listed == null || until == null) null else (listed.mapNotNull { it.expireDate } + until).filter { it > now }.minOrNull()
 }
 
-private fun Listing<*>.keptUntil(): Instant? = asOf?.plus(TODAY_KEPT_FOR_HOURS.toLong().hours)
+private fun Listing<*>.keptUntil(): Instant? = asOf?.plus(TODAY_KEPT_FOR)

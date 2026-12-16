@@ -1,10 +1,10 @@
 package app.sideline.radio.core
 
+import app.sideline.radio.data.api.hasEnded
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.next
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /** What the [Catalog] does with an event: the catalog after it, and the steps to carry out. */
@@ -32,11 +32,11 @@ internal fun Hosts.mayFetch(list: CatalogList): Boolean = Host.Screen in this ||
 
 /**
  * Today with [kept], the copy read in at process start, which stands in only until an answer arrives, and stays if that
- * fails: at [now], only when it is no more than [TODAY_KEPT_FOR_HOURS] old, and without the broadcasts that have ended.
+ * fails: at [now], only when it is no more than [TODAY_KEPT_FOR] old, and without the broadcasts that have ended.
  */
 internal fun Catalog.restoredWith(kept: KeptToday?, now: Instant): Catalog {
-    val items = kept?.takeUnless { now > it.savedAt.plus(TODAY_KEPT_FOR_HOURS.toLong().hours) }
-        ?.items?.filter { item -> item.expireDate?.let { expires -> expires > now } != false }
+    val items = kept?.takeUnless { now > it.savedAt.plus(TODAY_KEPT_FOR) }
+        ?.items?.filterNot { item -> item.hasEnded(now) }
     val load = today.load
     val withCopy = when {
         kept == null || items == null -> today
@@ -56,8 +56,10 @@ private fun CatalogTurn.then(next: CatalogTurn): CatalogTurn = CatalogTurn(next.
 private fun Catalog.need(list: CatalogList, now: Instant, hosts: Hosts, teams: List<String>): CatalogTurn {
     val listing = this[list]
     val current = list != CatalogList.Starred || starredAsked == teams
+    val nothingToAsk = !asks(list, teams)
+    val covered = current && (listing.asking.underWay || listing.isFresh(now))
     return when {
-        !asks(list, teams) || (current && (listing.asking.underWay || listing.isFresh(now))) -> CatalogTurn(with(list, listing.asking.copy(waiting = false)))
+        nothingToAsk || covered -> CatalogTurn(with(list, listing.asking.copy(waiting = false)))
         hosts.mayFetch(list) -> ask(list, revalidate = false, teams)
         else -> CatalogTurn(with(list, listing.asking.copy(waiting = true)))
     }
@@ -69,7 +71,7 @@ private fun asks(list: CatalogList, teams: List<String>): Boolean = list != Cata
 /** A request for [list], numbered above every earlier one, so that it replaces any under way: of [teams], for the starred teams' week. */
 private fun Catalog.ask(list: CatalogList, revalidate: Boolean, teams: List<String>): CatalogTurn {
     val request = requests + 1
-    val asking = this[list].asking.copy(asked = request, waiting = false)
+    val asking = this[list].asking.copy(asked = request, waiting = false, revalidating = revalidate)
     val starred = list == CatalogList.Starred
     val asked = with(list, asking).copy(requests = request, starredAsked = if (starred) teams else starredAsked)
     return CatalogTurn(asked, listOf(CoreStep.FetchList(list, request, revalidate, teams = if (starred) teams else emptyList())))

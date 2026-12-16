@@ -42,16 +42,18 @@ class DriveSwitchOverTest {
                 if (state.carConnected) addAll(listOf(Gone, Unmarked)) else add(Arrived)
                 add(if (state.driveOpen) LeftDriveMode else EnteredDriveMode)
             }
-            for (event in CarEvent.entries) {
-                val next = runCatching { state.after(event) }
-                assertEquals("$state takes $event", event in sendable, next.isSuccess)
-                if (next.isFailure) assertEquals(IllegalStateException::class, next.exceptionOrNull()!!::class)
-                next.onSuccess {
-                    val aboutTheCar = event == Arrived || event == Gone || event == Unmarked
-                    assertEquals("$state then $event: car", if (aboutTheCar) !state.carConnected else state.carConnected, it.carConnected)
-                    assertEquals("$state then $event: drive mode", if (aboutTheCar) state.driveOpen else !state.driveOpen, it.driveOpen)
-                }
-            }
+            for (event in CarEvent.entries) assertTakesOnlyWhatItSays(state, event, takes = event in sendable)
+        }
+    }
+
+    private fun assertTakesOnlyWhatItSays(state: CarDrive, event: CarEvent, takes: Boolean) {
+        val next = runCatching { state.after(event) }
+        assertEquals("$state takes $event", takes, next.isSuccess)
+        if (next.isFailure) assertEquals(IllegalStateException::class, next.exceptionOrNull()!!::class)
+        next.onSuccess {
+            val aboutTheCar = event == Arrived || event == Gone || event == Unmarked
+            assertEquals("$state then $event: car", if (aboutTheCar) !state.carConnected else state.carConnected, it.carConnected)
+            assertEquals("$state then $event: drive mode", if (aboutTheCar) state.driveOpen else !state.driveOpen, it.driveOpen)
         }
     }
 

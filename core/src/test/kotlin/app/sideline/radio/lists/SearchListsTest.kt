@@ -113,7 +113,7 @@ class SearchListsTest {
     fun `with scores off no game or replay shows a score`() {
         val loaded = Load.Loaded(sources, LastRefresh.Ok)
         val asked = Searched.For("gonzaga", Load.Loaded(replays + live, LastRefresh.Ok), Load.Loaded(emptyList(), LastRefresh.Ok))
-        fun titles(scores: Boolean) = (searchState("Gonzaga", asked, stateAt(saved, scores = scores, catalog = Catalog(schools = Listing(loaded))), chicago)?.page as SearchPage.Results)
+        fun titles(scores: Boolean) = (searchState("Gonzaga", asked, stateAt(saved, scores = scores, catalog = Catalog(schools = Listing(loaded)), zone = chicago))?.page as SearchPage.Results)
             .titles.let { it as Titles.Asked }.broadcasts.let { it as Load.Loaded }.value
 
         assertTrue(titles(scores = true).any { it.home.score != null })
@@ -161,7 +161,7 @@ class SearchListsTest {
     @Test
     fun `results write their days from the state's day, which moves on as a day starts where the listener is`() {
         val loaded = Load.Loaded(sources, LastRefresh.Ok)
-        fun today(at: Instant) = (searchState("Dartmouth", loaded, Searched.None, at)?.page as SearchPage.Results).today
+        fun today(at: Instant) = (searchState("Dartmouth", loaded, Searched.None, at)?.page as SearchPage.Results).today.date
 
         // 23:59:59 on the 5th in Chicago, then just past midnight there.
         assertEquals(LocalDate(year = 2026, month = 12, day = 5), today(Instant.parse("2026-12-06T05:59:59Z")))
@@ -171,7 +171,7 @@ class SearchListsTest {
     private fun results(text: String, sources: Load<List<Source>>, searched: Searched): SearchPage.Results = searchState(text, sources, searched, saved)?.page as SearchPage.Results
 
     /** Search's selector at [at] with the school list [sources] and no team starred. */
-    private fun searchState(text: String, sources: Load<List<Source>>, searched: Searched, at: Instant): SearchState? = searchState(text, searched, stateAt(at, catalog = Catalog(schools = Listing(sources))), chicago)
+    private fun searchState(text: String, sources: Load<List<Source>>, searched: Searched, at: Instant): SearchState? = searchState(text, searched, stateAt(at, catalog = Catalog(schools = Listing(sources)), zone = chicago))
 
     private fun sources(name: String): List<Source> = JSON.decodeFromString(fixture(name))
 

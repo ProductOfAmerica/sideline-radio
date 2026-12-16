@@ -23,7 +23,7 @@ import kotlin.time.Instant
 class ContentApiTest {
 
     private val server = MockWebServer()
-    private lateinit var cacheDir: File
+    private lateinit var cacheDirectory: File
     private lateinit var api: ContentApi
 
     private val fixture = checkNotNull(javaClass.getResource("/content-live-two.json")).readText()
@@ -33,9 +33,9 @@ class ContentApiTest {
     @Before
     fun setUp() {
         server.start()
-        cacheDir = Files.createTempDirectory("http-cache").toFile()
+        cacheDirectory = Files.createTempDirectory("http-cache").toFile()
         val client = OkHttpClient.Builder()
-            .cache(Cache(cacheDir, 1024L * 1024L))
+            .cache(Cache(cacheDirectory, 1024L * 1024L))
             .addNetworkInterceptor(ApiFreshnessInterceptor(server.hostName))
             .build()
         api = ContentApi(client, server.url("/"))
@@ -44,7 +44,7 @@ class ContentApiTest {
     @After
     fun tearDown() {
         server.close()
-        cacheDir.deleteRecursively()
+        cacheDirectory.deleteRecursively()
     }
 
     @Test

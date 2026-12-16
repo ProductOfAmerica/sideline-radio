@@ -26,7 +26,7 @@ import kotlin.time.Instant
 class TonightDaysApiTest {
 
     private val server = MockWebServer()
-    private lateinit var cacheDir: File
+    private lateinit var cacheDirectory: File
     private lateinit var api: ContentApi
 
     private val live = checkNotNull(javaClass.getResource("/content-live-two.json")).readText()
@@ -38,9 +38,9 @@ class TonightDaysApiTest {
     @Before
     fun setUp() {
         server.start()
-        cacheDir = Files.createTempDirectory("http-cache").toFile()
+        cacheDirectory = Files.createTempDirectory("http-cache").toFile()
         val client = OkHttpClient.Builder()
-            .cache(Cache(cacheDir, 1024L * 1024L))
+            .cache(Cache(cacheDirectory, 1024L * 1024L))
             .addNetworkInterceptor(ApiFreshnessInterceptor(server.hostName))
             .build()
         api = ContentApi(client, server.url("/"))
@@ -49,7 +49,7 @@ class TonightDaysApiTest {
     @After
     fun tearDown() {
         server.close()
-        cacheDir.deleteRecursively()
+        cacheDirectory.deleteRecursively()
     }
 
     @Test
@@ -114,11 +114,11 @@ class TonightDaysApiTest {
         val item = Json.parseToJsonElement(live).jsonArray[0].jsonObject
         val start = Instant.parse("2026-12-05T18:00:00Z")
         val page = JsonArray(
-            (0 until 200).map { i ->
+            (0 until 200).map { index ->
                 JsonObject(
                     item + mapOf(
-                        "contentUid" to JsonPrimitive("copy-$i"),
-                        "publishDate" to JsonPrimitive((start + minOf(i, 198).minutes).toString()),
+                        "contentUid" to JsonPrimitive("copy-$index"),
+                        "publishDate" to JsonPrimitive((start + minOf(index, 198).minutes).toString()),
                     ),
                 )
             },

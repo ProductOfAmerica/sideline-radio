@@ -2,11 +2,11 @@ package app.sideline.radio.playback
 
 import app.sideline.radio.core.Catalog
 import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.ListenerChoices
 import app.sideline.radio.core.Listing
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
 import app.sideline.radio.core.Picked
-import app.sideline.radio.core.Prefs
 import app.sideline.radio.core.Switches
 import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.core.picked
@@ -148,17 +148,7 @@ class PlayingStatusTest {
             start to today.withResult(over),
             start to emptyList(),
         )
-        for (reported in Status.entries) {
-            for ((now, listed) in phases) {
-                val playing = NowPlaying(okStateItem, reported)
-                val shown = shown(okStateItem, reported, now, listed)
-                assertEquals("$reported at $now", playing.mainAction(), shown.mainAction())
-                when (reported) {
-                    Status.Playing, Status.Pregame, Status.Postgame, Status.NotOnAir, Status.NoLongerOnAir -> Unit
-                    Status.Idle, Status.Loading, Status.Paused, Status.Ended, Status.Failed -> assertEquals("$reported at $now", reported, shown.status)
-                }
-            }
-        }
+        for (reported in Status.entries) assertMainButtonIgnoresPhase(reported, phases)
     }
 
     @Test
@@ -182,7 +172,7 @@ class PlayingStatusTest {
     private fun shown(item: Playable, reported: Status = Status.Playing, now: Instant, today: List<ContentItem> = this.today, edge: LiveEdge = LiveEdge.Unknown, board: Board = Board(), scores: Boolean = true, picked: Picked? = null): NowPlaying = nowPlaying(
         CoreState(
             now = now,
-            prefs = Prefs(stars = emptySet(), switches = Switches(scores = scores, tipOffReminders = false)),
+            choices = ListenerChoices(stars = emptySet(), switches = Switches(scores = scores, tipOffReminders = false)),
             board = board,
             playing = NowPlaying(item, reported, liveEdge = edge),
             picked = picked,
@@ -199,6 +189,18 @@ class PlayingStatusTest {
 
     /** With Varsity Network's [result] posted for the game of Oklahoma State and its crew. */
     private fun List<ContentItem>.withResult(result: GameResult) = map { item -> if (item.contentUid == OK_STATE || item.contentUid == oklahoma) item.copy(game = item.game?.copy(result = result)) else item }
+
+    private fun assertMainButtonIgnoresPhase(reported: Status, phases: List<Pair<Instant, List<ContentItem>>>) {
+        for ((now, listed) in phases) {
+            val playing = NowPlaying(okStateItem, reported)
+            val shown = shown(okStateItem, reported, now, listed)
+            assertEquals("$reported at $now", playing.mainAction(), shown.mainAction())
+            when (reported) {
+                Status.Playing, Status.Pregame, Status.Postgame, Status.NotOnAir, Status.NoLongerOnAir -> Unit
+                Status.Idle, Status.Loading, Status.Paused, Status.Ended, Status.Failed -> assertEquals("$reported at $now", reported, shown.status)
+            }
+        }
+    }
 
     /** The status line, whether it takes the on-air green, the main button, and the line of explanation. */
     private data class Shown(val line: String?, val green: Boolean, val action: MainAction, val explanation: String?)

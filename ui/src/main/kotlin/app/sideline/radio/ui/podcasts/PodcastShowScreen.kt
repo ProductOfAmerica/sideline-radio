@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.PodcastEpisode
 import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.toPodcastEpisode
 import app.sideline.radio.rules.LastRefresh
@@ -45,6 +46,7 @@ import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.CardShape
 import app.sideline.radio.ui.components.EpisodeRow
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.LabeledLink
 import app.sideline.radio.ui.components.LinkButtons
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.PrimaryDisc
@@ -61,19 +63,22 @@ import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.listen.loadOlder
 import app.sideline.radio.ui.theme.Sideline
 
+/** How many lines of the description show while it is folded. */
+private const val FOLDED_LINES = 4
+
 /** The artwork card's size, the hero. */
 private val HERO_ART = 168.dp
 
 /**
  * One show, spec frame 15, on a wash of the show's color: its artwork card with the title, the school and the
  * disc that plays the newest episode, its links and description, and its episodes, newest first, 50 at a time.
- * [color] (an ARGB int; none, no wash) is the one the page was opened with, until the show itself says. [loadedId] is
+ * [color] (none, no wash) is the one the page was opened with, until the show itself says. [loadedId] is
  * the item the player has loaded, which a tap on an episode, or on the disc for the newest, opens the player for.
  */
 @Composable
 fun PodcastShowScreen(
     state: Load<ShowPage>,
-    color: Int?,
+    color: ArgbColor?,
     loadedId: String?,
     onBack: () -> Unit,
     onPlay: (PodcastShow, PodcastEpisode) -> Unit,
@@ -116,15 +121,12 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, wash: C
     // What a tap on the newest episode's row does, so the disc is offered when that row plays.
     val newest = episodes.firstOrNull()?.takeIf { it.streamUrl != null }
     item(key = "hero", contentType = "hero") { ShowHero(page.show, newest, wash, loadedId, onPlay = { episode -> actions.onPlay(page.show, episode) }) }
-    val links = listOfNotNull(page.show.appleLink?.let { "Apple Podcasts" to it }, page.show.spotifyLink?.let { "Spotify" to it })
+    val links = listOfNotNull(page.show.appleLink?.let { url -> LabeledLink(label = "Apple Podcasts", url = url) }, page.show.spotifyLink?.let { url -> LabeledLink(label = "Spotify", url = url) })
     if (links.isNotEmpty() || page.description != null) item(key = "about", contentType = "show-panel") { About(links, page.description, actions.onLink) }
     refreshNotice(lastRefresh)
-    if (episodes.isEmpty()) {
-        item(key = "label", contentType = "label") { SectionLabel("No episodes right now") }
-        return
-    }
-    item(key = "label", contentType = "label") { SectionLabel("Latest episodes") }
-    panelRows(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode -> EpisodeRow(episode, page.show, onPlay = { actions.onPlay(page.show, episode) }) }
+    item(key = "label", contentType = "label") { SectionLabel(if (episodes.isEmpty()) "No episodes right now" else "Latest episodes") }
+    if (episodes.isEmpty()) return
+    panelRows(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode -> EpisodeRow(episode, page.show, onPlay = { actions.onPlay(page.show, episode) }, today = page.today) }
     loadOlder(page.episodes.older, page.episodes.refreshing, "Could not load older episodes", actions.onOlder)
 }
 
@@ -157,7 +159,7 @@ private fun ShowHero(show: PodcastShow, newest: PodcastEpisode?, wash: Color, lo
 
 /** The show's Apple Podcasts and Spotify pages where it has them, and its description, on a card. */
 @Composable
-private fun About(links: List<Pair<String, String>>, description: String?, onLink: (String) -> Unit) {
+private fun About(links: List<LabeledLink>, description: String?, onLink: (String) -> Unit) {
     Column(
         Modifier
             .padding(start = 12.dp, end = 12.dp, top = 16.dp)
@@ -175,7 +177,7 @@ private fun About(links: List<Pair<String, String>>, description: String?, onLin
 /** "211 episodes", as the API counts them. */
 private fun episodes(count: Int): String = if (count == 1) "1 episode" else "$count episodes"
 
-/** Four lines; a tap on a longer text shows all of it, a second tap folds it again. */
+/** [FOLDED_LINES] lines; a tap on a longer text shows all of it, a second tap folds it again. */
 @Composable
 private fun Description(text: String) {
     var fold by rememberSaveable { mutableStateOf(Fold.Fits) }
@@ -183,7 +185,7 @@ private fun Description(text: String) {
         text,
         style = Sideline.type.small.copy(color = Sideline.colors.secondary),
         maxLines = when (fold) {
-            Fold.Fits, Fold.Folded -> 4
+            Fold.Fits, Fold.Folded -> FOLDED_LINES
             Fold.Unfolded -> Int.MAX_VALUE
         },
         overflow = TextOverflow.Ellipsis,
@@ -212,19 +214,22 @@ private sealed interface FoldEvent {
 }
 
 private fun Fold.next(event: FoldEvent): Fold = when (event) {
-    is FoldEvent.LaidOut -> when (this) {
-        Fold.Fits, Fold.Folded -> if (event.cut) Fold.Folded else Fold.Fits
+    is FoldEvent.LaidOut -> laidOut(event.cut)
+    FoldEvent.Tapped -> tapped()
+}
 
-        // No line limit, so it cannot be cut.
-        Fold.Unfolded -> if (event.cut) invalidTransition(this, event) else Fold.Unfolded
-    }
+private fun Fold.laidOut(cut: Boolean): Fold = when (this) {
+    Fold.Fits, Fold.Folded -> if (cut) Fold.Folded else Fold.Fits
 
-    FoldEvent.Tapped -> when (this) {
-        // Late: a relayout (after a rotation) made it fit before the click was turned off.
-        Fold.Fits -> Fold.Fits
+    // No line limit, so it cannot be cut.
+    Fold.Unfolded -> if (cut) invalidTransition(this, FoldEvent.LaidOut(cut)) else Fold.Unfolded
+}
 
-        Fold.Folded -> Fold.Unfolded
+private fun Fold.tapped(): Fold = when (this) {
+    // Late: a relayout (after a rotation) made it fit before the click was turned off.
+    Fold.Fits -> Fold.Fits
 
-        Fold.Unfolded -> Fold.Folded
-    }
+    Fold.Folded -> Fold.Unfolded
+
+    Fold.Unfolded -> Fold.Folded
 }

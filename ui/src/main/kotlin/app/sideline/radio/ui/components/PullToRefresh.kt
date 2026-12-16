@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.padding
@@ -69,7 +70,8 @@ fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, 
 
             // What a drag leaves over at the top of the list becomes the pull. A fling never starts one.
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || available.y <= 0f || pull == Pull.Refreshing) return Offset.Zero
+                val draggedDown = source == NestedScrollSource.UserInput && available.y > 0f
+                if (!draggedDown || pull == Pull.Refreshing) return Offset.Zero
                 pull = pull.next(PullEvent.Dragged(available.y * RESISTANCE))
                 return Offset(0f, available.y)
             }
@@ -79,10 +81,7 @@ fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, 
                 val before = pull
                 pull = before.next(PullEvent.Released(threshold))
                 if (before is Pull.Pulling && pull == Pull.Refreshing) {
-                    scope.launch {
-                        refresh()
-                        pull = pull.next(PullEvent.Finished)
-                    }
+                    scope.launch { refreshUntilDone(refresh) { pull = pull.next(PullEvent.Finished) } }
                 }
                 // A release that ends a pull does not also fling the list.
                 return if (before is Pull.Pulling) available else Velocity.Zero
@@ -91,26 +90,46 @@ fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, 
     }
     Box(modifier.nestedScroll(connection)) {
         content()
-        val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp
-        when (val now = pull) {
-            Pull.Idle -> Unit
-
-            is Pull.Pulling -> {
-                val progress = (now.distance / threshold).coerceAtMost(1f)
-                Spinner(sweep = progress * FULL_SWEEP, turn = 0f, alpha = progress, Modifier.align(Alignment.TopCenter).padding(top = top))
-            }
-
-            Pull.Refreshing -> {
-                val turn by rememberInfiniteTransition(label = "refresh").animateFloat(
-                    initialValue = 0f,
-                    targetValue = 360f,
-                    animationSpec = infiniteRepeatable(tween(durationMillis = 900, easing = LinearEasing)),
-                    label = "turn",
-                )
-                Spinner(sweep = FULL_SWEEP, turn = turn, alpha = 1f, Modifier.align(Alignment.TopCenter).padding(top = top))
-            }
-        }
+        PullIndicator(pull, threshold)
     }
+}
+
+/** The pull ends however [refresh] does, so the spinner never outlives it: [onDone] runs when it returns or fails. */
+private suspend fun refreshUntilDone(refresh: suspend () -> Unit, onDone: () -> Unit) {
+    try {
+        refresh()
+    } finally {
+        onDone()
+    }
+}
+
+/** The spinner at the top of the box for [pull]: following the finger while pulling, turning while refreshing. */
+@Composable
+private fun BoxScope.PullIndicator(pull: Pull, threshold: Float) {
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp
+    val modifier = Modifier.align(Alignment.TopCenter).padding(top = top)
+    when (pull) {
+        Pull.Idle -> Unit
+        is Pull.Pulling -> PullingSpinner(pull, threshold, modifier)
+        Pull.Refreshing -> RefreshingSpinner(modifier)
+    }
+}
+
+@Composable
+private fun PullingSpinner(pull: Pull.Pulling, threshold: Float, modifier: Modifier) {
+    val progress = (pull.distance / threshold).coerceAtMost(1f)
+    Spinner(sweep = progress * FULL_SWEEP, turn = 0f, alpha = progress, modifier)
+}
+
+@Composable
+private fun RefreshingSpinner(modifier: Modifier) {
+    val turn by rememberInfiniteTransition(label = "refresh").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 900, easing = LinearEasing)),
+        label = "turn",
+    )
+    Spinner(sweep = FULL_SWEEP, turn = turn, alpha = 1f, modifier)
 }
 
 /** An open ring on a small panel-coloured disc, like the app's other round controls. */
@@ -157,30 +176,34 @@ private sealed interface PullEvent {
 }
 
 private fun Pull.next(event: PullEvent): Pull = when (this) {
-    Pull.Idle -> when (event) {
-        // Only a drag down starts a pull; one that rounds to nothing leaves it idle.
-        is PullEvent.Dragged -> if (event.by > 0f) Pull.Pulling(event.by) else Pull.Idle
-
-        // Every lift of the finger, also when the list simply scrolled.
-        is PullEvent.Released -> Pull.Idle
-
-        PullEvent.Finished -> invalidTransition(this, event)
-    }
-
+    is Pull.Idle -> nextWhileIdle(event)
     is Pull.Pulling -> continued(event)
-
-    Pull.Refreshing -> when (event) {
-        is PullEvent.Dragged -> invalidTransition(this, event)
-
-        // A scroll or fling of the list while it refreshes.
-        is PullEvent.Released -> Pull.Refreshing
-
-        PullEvent.Finished -> Pull.Idle
-    }
+    is Pull.Refreshing -> nextWhileRefreshing(event)
 }
 
+private fun Pull.Idle.nextWhileIdle(event: PullEvent): Pull = when (event) {
+    // Only a drag down starts a pull; one that rounds to nothing leaves it idle.
+    is PullEvent.Dragged -> if (event.by > 0f) Pull.Pulling(event.by) else Pull.Idle
+
+    // Every lift of the finger, also when the list simply scrolled.
+    is PullEvent.Released -> Pull.Idle
+
+    PullEvent.Finished -> invalidTransition(this, event)
+}
+
+private fun Pull.Refreshing.nextWhileRefreshing(event: PullEvent): Pull = when (event) {
+    is PullEvent.Dragged -> invalidTransition(this, event)
+
+    // A scroll or fling of the list while it refreshes.
+    is PullEvent.Released -> Pull.Refreshing
+
+    PullEvent.Finished -> Pull.Idle
+}
+
+private fun pulledTo(distance: Float): Pull = if (distance > 0f) Pull.Pulling(distance) else Pull.Idle
+
 private fun Pull.Pulling.continued(event: PullEvent): Pull = when (event) {
-    is PullEvent.Dragged -> (distance + event.by).let { if (it > 0f) Pull.Pulling(it) else Pull.Idle }
+    is PullEvent.Dragged -> pulledTo(distance + event.by)
     is PullEvent.Released -> if (distance >= event.threshold) Pull.Refreshing else Pull.Idle
     PullEvent.Finished -> invalidTransition(this, event)
 }

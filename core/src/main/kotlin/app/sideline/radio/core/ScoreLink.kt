@@ -42,8 +42,8 @@ class ScoreLink(private val transport: ScoreTransport, private val zlib: ZlibInf
         trying.launch {
             try {
                 transport.connect(Heard(attempt))
-            } catch (e: IOException) {
-                post(attempt, SocketEvent.Ended(e.reason(), clock.now()))
+            } catch (exception: IOException) {
+                post(attempt, SocketEvent.Ended(exception.reason(), clock.now()))
             }
         }
     }
@@ -53,8 +53,8 @@ class ScoreLink(private val transport: ScoreTransport, private val zlib: ZlibInf
         trying.launch {
             val event = try {
                 SocketEvent.CheckpointRead(checkpoint, transport.checkpoint(checkpoint.url), clock.now())
-            } catch (e: IOException) {
-                SocketEvent.CheckpointFailed(checkpoint, e.reason(), clock.now())
+            } catch (exception: IOException) {
+                SocketEvent.CheckpointFailed(checkpoint, exception.reason(), clock.now())
             }
             post(attempt, event)
         }

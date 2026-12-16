@@ -61,12 +61,12 @@ data class SidelineColors(
     val mutedOnWash: Color,
     val hairline: Color,
     val onAir: Color,
-    /** A screen's primary action: the white disc (PrimaryDisc) on the player, Team, Live, Listen and a podcast show, Drive's large disc, and the game sheet's Listen button. */
+    /** A screen's primary action: the white disc, and the large buttons that stand for one. */
     val button: Color,
     val onButton: Color,
-    /** The unplayed part of a progress bar (the player's and Continue listening's), the sheet's handle and an off switch's track. */
+    /** The unplayed part of a progress bar, the sheet's handle and an off switch's track. */
     val track: Color,
-    /** The played part of Continue listening's progress bar, on [track]: the spec's #BDBDBD. Also the player's seek line while on air. */
+    /** The played part of a progress bar, on [track]: the spec's #BDBDBD. Also the player's seek line while on air. */
     val listened: Color,
     /** The track of a segmented control, such as Live's Today and Upcoming. Its chosen segment is [inner]. */
     val segment: Color,
@@ -87,9 +87,9 @@ data class SidelineType(
     val label: TextStyle = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.Medium, fontSize = 12.5.sp),
     val caption: TextStyle = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.Normal, fontSize = 10.5.sp),
     val body: TextStyle = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.Medium, fontSize = 14.5.sp),
-    /** A title: a header's, a hero card's, a show's or an episode's, and Drive's tiles. */
+    /** A title: of a screen, a card, a show or an episode. */
     val heading: TextStyle = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.Bold, fontSize = 19.sp),
-    /** A line under a title, and notices: the player's team names, sport and times, a card's context line, the game sheet and Settings. */
+    /** A line under a title, and notices. */
     val small: TextStyle = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.Normal, fontSize = 12.sp),
 )
 

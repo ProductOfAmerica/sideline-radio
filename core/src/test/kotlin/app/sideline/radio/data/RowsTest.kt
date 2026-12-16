@@ -1,9 +1,11 @@
 package app.sideline.radio.data
 
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.Source
 import app.sideline.radio.data.api.encodeContexts
 import app.sideline.radio.data.api.plusPage
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,7 +50,7 @@ class RowsTest {
                 name = "Georgia Southern",
                 fullName = "Georgia Southern University",
                 logoUrl = "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/Georgia-Southern.png",
-                color = 0xFF041E42.toInt(),
+                color = ArgbColor(0xFF041E42.toInt()),
             ),
             row.school,
         )
@@ -252,14 +254,15 @@ class RowsTest {
         // Gonzaga's game is final, North Dakota State's on air, Arkansas's still to come.
         val rows = items("content-live-final.json").map { it.rowAt(saved) }
         val gonzaga = setOf("oas-1503")
+        val zone = TimeZone.of("America/Chicago")
 
-        assertEquals(listOf("gonzaga:allaccess-Live-499", "gobison:allaccess-Live-4939", "uark:allaccess-Live-912"), rows.todayRows(gonzaga).inOrder.map { it.id })
-        assertEquals(listOf("gobison:allaccess-Live-4939", "uark:allaccess-Live-912", "gonzaga:allaccess-Live-499"), rows.todayRows(emptySet()).inOrder.map { it.id })
+        assertEquals(listOf("gonzaga:allaccess-Live-499", "gobison:allaccess-Live-4939", "uark:allaccess-Live-912"), rows.todayRows(gonzaga, zone).inOrder.map { it.id })
+        assertEquals(listOf("gobison:allaccess-Live-4939", "uark:allaccess-Live-912", "gonzaga:allaccess-Live-499"), rows.todayRows(emptySet(), zone).inOrder.map { it.id })
         // The launch's own order before it called todayRows.
         for (starred in listOf(gonzaga, emptySet())) {
             val (mine, others) = rows.partition { row -> row.sourceUids.any(starred::contains) }
-            val before = mine.byStatus().let { it.onAir + it.later + it.finished } + others.byStatus().let { it.onAir + it.later + it.finished }
-            assertEquals(before, rows.todayRows(starred).inOrder)
+            val before = mine.byStatus(zone).let { it.onAir + it.later + it.finished } + others.byStatus(zone).let { it.onAir + it.later + it.finished }
+            assertEquals(before, rows.todayRows(starred, zone).inOrder)
         }
     }
 

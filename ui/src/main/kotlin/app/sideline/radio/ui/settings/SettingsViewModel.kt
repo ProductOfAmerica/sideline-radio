@@ -2,7 +2,9 @@ package app.sideline.radio.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.RemindersPlan
 import app.sideline.radio.core.alarmsSet
 import app.sideline.radio.data.Car
 import app.sideline.radio.data.ListeningHistory
@@ -10,6 +12,7 @@ import app.sideline.radio.data.Reset
 import app.sideline.radio.data.Settings
 import app.sideline.radio.reminders.Reminder
 import app.sideline.radio.reminders.ReminderStore
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,9 +27,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import java.io.IOException
-import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface SettingsPage {
     /** The saved switches take a moment to read. Until then none is drawn, so none flips by itself. */
@@ -87,13 +89,14 @@ class SettingsViewModel(
     private val history: ListeningHistory,
     private val reminders: ReminderStore,
     private val car: Car,
+    clock: Clock,
 ) : ViewModel() {
 
     private val _historyRow = MutableStateFlow(HistoryRow.Offered)
     val historyRow: StateFlow<HistoryRow> = _historyRow.asStateFlow()
 
     val state: StateFlow<SettingsPage> =
-        combine(settings.liveScores, settings.tipOffReminders, today(core)) { liveScores, tipOffReminders, today ->
+        combine(settings.liveScores, settings.tipOffReminders, today(core, clock)) { liveScores, tipOffReminders, today ->
             // Switched off, nothing is posted, even while the alarms are still being cancelled.
             SettingsPage.Read(liveScores, tipOffReminders, if (tipOffReminders) today else Today.Listed(emptyList()))
         }
@@ -158,20 +161,24 @@ private fun ResetStore.takeIfReset(reset: Reset): ResetStore? = when (reset) {
 private fun HistoryRow.invalid(event: HistoryRowEvent): Nothing = error("Clear listening history: $event is not valid while $this")
 
 /**
- * [scheduledToday] each time the core's plan of the reminders changes, and again each time the clock alone changes it:
+ * [scheduledToday] each time the core's plan of the reminders changes, and again each time the [clock] alone changes it:
  * nothing until what the plan is made from is read in.
  */
-private fun today(core: StateFlow<CoreState>): Flow<Today> = channelFlow {
-    core.map { state -> state.reminders }.distinctUntilChanged().collectLatest { plan ->
-        // The reminders' store could not be read. The switches above still work.
-        if (plan.unreadable) return@collectLatest send(Today.Unreadable)
-        while (true) {
-            val now = Clock.System.now()
-            val scheduled = plan.alarmsSet(now) ?: return@collectLatest
-            val today = scheduledToday(scheduled, now, TimeZone.currentSystemDefault())
-            send(Today.Listed(today.reminders))
-            // By the wall clock, which delay does not follow, and past the millisecond toMillis cuts off.
-            while (Clock.System.now() < today.changesAt) delay((today.changesAt - Clock.System.now()).inWholeMilliseconds + 1)
-        }
+private fun today(core: StateFlow<CoreState>, clock: Clock): Flow<Today> = channelFlow {
+    core.map { state -> state.reminders }.distinctUntilChanged().collectLatest { plan -> publishUntilChanged(plan, clock) }
+}
+
+/** Sends [plan]'s list for today, and a new one at each moment it next changes; returns when [plan] is not yet worked out. */
+private suspend fun ProducerScope<Today>.publishUntilChanged(plan: RemindersPlan, clock: Clock) {
+    // The reminders' store could not be read. The switches above still work.
+    if (plan.unreadable) return send(Today.Unreadable)
+    while (true) {
+        val now = clock.now()
+        val zone = clock.zone()
+        val scheduled = plan.alarmsSet(now, zone) ?: return
+        val today = scheduledToday(scheduled, now, zone)
+        send(Today.Listed(today.reminders))
+        // By the wall clock, which delay does not follow, and a millisecond past it so the wait does not end just short.
+        while (clock.now() < today.changesAt) delay((today.changesAt - clock.now()) + 1.milliseconds)
     }
 }

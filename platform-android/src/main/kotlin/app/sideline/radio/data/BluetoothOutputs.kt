@@ -1,4 +1,4 @@
-package app.sideline.radio.ui.drive
+package app.sideline.radio.data
 
 import android.content.Context
 import android.media.AudioDeviceCallback
@@ -20,7 +20,7 @@ private val BLUETOOTH_MEDIA = setOf(
 )
 
 /** The product names of the Bluetooth audio outputs connected now, kept up to date. Needs no permission. */
-internal fun bluetoothOutputs(context: Context): Flow<Set<String>> = callbackFlow {
+fun bluetoothOutputs(context: Context): Flow<Set<String>> = callbackFlow {
     val audio = context.getSystemService(AudioManager::class.java)
     fun connected(): Set<String> = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         .filter { it.type in BLUETOOTH_MEDIA }

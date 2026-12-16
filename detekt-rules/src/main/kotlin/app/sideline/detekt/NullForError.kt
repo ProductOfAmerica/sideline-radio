@@ -1,6 +1,5 @@
 package app.sideline.detekt
 
-import com.intellij.psi.PsiElement
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -97,8 +96,7 @@ class NullForError(config: Config) :
 
     // An elvis after the try that falls back to a value or a throw replaces the null; `?: null` and `?: return null` don't.
     private fun KtCatchClause.isReplacedByElvis(): Boolean {
-        var value: PsiElement = parent
-        while (value.parent is KtParenthesizedExpression) value = value.parent
+        val value = parent.climbWhile { enclosing -> enclosing is KtParenthesizedExpression }
         val elvis = (value.parent as? KtBinaryExpression)?.takeIf { binary -> binary.operationToken == KtTokens.ELVIS && binary.left == value }
         val fallback = elvis?.right?.let(KtPsiUtil::deparenthesize) ?: return false
         return !fallback.isNullLiteral() && (fallback as? KtReturnExpression)?.returnedExpression?.isNullLiteral() != true

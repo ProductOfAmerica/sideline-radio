@@ -6,6 +6,8 @@ import app.sideline.radio.playback.loaded
 import app.sideline.radio.rules.LiveEdge
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Pins what the player page, the mini player and drive mode say and offer in every playback state, as
@@ -36,17 +38,7 @@ class PlayerStatusTest {
 
     @Test
     fun `every status, live or not, at every live edge shows what the table says`() {
-        for (status in Status.entries) {
-            for (live in listOf(false, true)) {
-                for (edge in LiveEdge.entries) {
-                    val cases = table.filter { it.status == status && (it.live ?: live) == live && (it.edge ?: edge) == edge }
-                    assertEquals("one row of the table for $status, live $live, $edge", 1, cases.size)
-                    val player = NowPlaying(loaded("item", isLive = live), status = status, liveEdge = edge)
-                    val shown = Shown(player.statusLine(), player.isOnAir(), player.mainAction(), player.explanation())
-                    assertEquals("$status, live $live, $edge", cases.single().shown, shown)
-                }
-            }
-        }
+        for ((status, live, edge) in everyStatusLiveAndEdge()) assertShowsWhatTheTableSays(status, live, edge)
     }
 
     @Test
@@ -62,19 +54,13 @@ class PlayerStatusTest {
         val table = mapOf(
             // A radio stream, or a live window not measured yet.
             (true to null) to Transport.Unseekable,
-            (true to 4_800_000L) to Transport.LiveWindow,
+            (true to 4_800_000.milliseconds) to Transport.LiveWindow(4_800_000.milliseconds),
             // A replay or an episode before and after its length is known.
             (false to null) to Transport.Unseekable,
-            (false to 7_270_000L) to Transport.OnDemand,
+            (false to 7_270_000.milliseconds) to Transport.OnDemand(7_270_000.milliseconds),
         )
         for (status in Status.entries) {
-            for (edge in LiveEdge.entries) {
-                for ((key, transport) in table) {
-                    val (live, duration) = key
-                    val player = NowPlaying(loaded("item", isLive = live), status = status, durationMs = duration, liveEdge = edge)
-                    assertEquals("$status, live $live, length $duration, $edge", transport, player.transport())
-                }
-            }
+            for (edge in LiveEdge.entries) assertTransports(table, status, edge)
         }
     }
 
@@ -86,15 +72,15 @@ class PlayerStatusTest {
     @Test
     fun `canSeekBack and canSeekForward match the 5-slot transport rules across on-demand, live edge, behind live, unseekable, and retry`() {
         // On-demand with known duration: both back and forward active when not in Retry.
-        val episode = NowPlaying(loaded("ep"), status = Status.Playing, durationMs = 1_800_000L)
+        val episode = NowPlaying(loaded("ep"), status = Status.Playing, duration = 1_800_000.milliseconds)
         assertEquals(true to true, episode.canSeekBack() to episode.canSeekForward())
 
         // On-demand before duration is parsed (Unseekable): both disabled.
-        val bufferingEpisode = episode.copy(durationMs = null, status = Status.Loading)
+        val bufferingEpisode = episode.copy(duration = null, status = Status.Loading)
         assertEquals(false to false, bufferingEpisode.canSeekBack() to bufferingEpisode.canSeekForward())
 
         // Live HLS window at live edge: back active, forward disabled.
-        val liveAtEdge = NowPlaying(loaded("live", isLive = true), status = Status.Playing, durationMs = 3_600_000L, liveEdge = LiveEdge.AtEdge)
+        val liveAtEdge = NowPlaying(loaded("live", isLive = true), status = Status.Playing, duration = 3_600_000.milliseconds, liveEdge = LiveEdge.AtEdge)
         assertEquals(true to false, liveAtEdge.canSeekBack() to liveAtEdge.canSeekForward())
 
         // Live HLS window behind live (4A): both back and forward active.
@@ -105,12 +91,30 @@ class PlayerStatusTest {
         val radio = NowPlaying(loaded("radio", isLive = true), status = Status.Playing)
         assertEquals(false to false, radio.canSeekBack() to radio.canSeekForward())
 
-        // Retry states (Failed, NotOnAir, NoLongerOnAir, live Ended): both disabled even if durationMs is still set.
+        // Retry states (Failed, NotOnAir, NoLongerOnAir, live Ended): both disabled even if the duration is still set.
         for (retryStatus in listOf(Status.Failed, Status.NotOnAir, Status.NoLongerOnAir, Status.Ended)) {
             val failedLive = liveBehind.copy(status = retryStatus)
             assertEquals(false to false, failedLive.canSeekBack() to failedLive.canSeekForward())
         }
     }
+
+    private fun assertShowsWhatTheTableSays(status: Status, live: Boolean, edge: LiveEdge) {
+        val cases = table.filter { it.status == status && (it.live ?: live) == live && (it.edge ?: edge) == edge }
+        assertEquals("one row of the table for $status, live $live, $edge", 1, cases.size)
+        val player = NowPlaying(loaded("item", isLive = live), status = status, liveEdge = edge)
+        val shown = Shown(player.statusLine(), player.isOnAir(), player.mainAction(), player.explanation())
+        assertEquals("$status, live $live, $edge", cases.single().shown, shown)
+    }
+
+    private fun assertTransports(table: Map<Pair<Boolean, Duration?>, Transport>, status: Status, edge: LiveEdge) {
+        for ((key, transport) in table) {
+            val (live, duration) = key
+            val player = NowPlaying(loaded("item", isLive = live), status = status, duration = duration, liveEdge = edge)
+            assertEquals("$status, live $live, length $duration, $edge", transport, player.transport())
+        }
+    }
+
+    private fun everyStatusLiveAndEdge(): List<Triple<Status, Boolean, LiveEdge>> = Status.entries.flatMap { status -> listOf(false, true).flatMap { live -> LiveEdge.entries.map { edge -> Triple(status, live, edge) } } }
 
     /** The status line, whether it takes the on-air green, the main button, and the line of explanation. */
     private data class Shown(val line: String?, val green: Boolean, val action: MainAction, val explanation: String?)

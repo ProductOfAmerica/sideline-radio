@@ -15,7 +15,7 @@ import kotlin.time.Instant
  */
 fun present(facts: BroadcastFacts, now: Instant, zone: TimeZone, board: Board, scoresOn: Boolean, hold: HeldGame? = null): Matchup {
     val status = facts.statusFacts.at(now, zone)
-    val result = scoresOn && when (status) {
+    val showsResult = scoresOn && when (status) {
         is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.Replay -> true
 
         // A game not started has no score: the API gave none for any of the 118 not yet open on
@@ -25,8 +25,8 @@ fun present(facts: BroadcastFacts, now: Instant, zone: TimeZone, board: Board, s
     val row = Matchup(
         id = facts.id,
         title = facts.title,
-        home = if (result) facts.home else facts.home.withoutScore(),
-        away = if (result) facts.away else facts.away?.withoutScore(),
+        home = if (showsResult) facts.home else facts.home.withoutScore(),
+        away = if (showsResult) facts.away else facts.away?.withoutScore(),
         sport = facts.sport,
         status = status,
         streamUrl = facts.streamUrl,

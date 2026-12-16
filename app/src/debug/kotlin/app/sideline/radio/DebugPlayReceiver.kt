@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.rules.Playable
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -22,8 +21,9 @@ import kotlin.time.Duration.Companion.seconds
 class DebugPlayReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val url = requireNotNull(intent.getStringExtra("url")) { "Pass the stream with --es url" }
-        val endsAt = intent.getLongExtra("endsInSeconds", -1).takeIf { it >= 0 }?.let { seconds -> Clock.System.now() + seconds.seconds }
-        (context.applicationContext as SidelineApp).core.playTapped(
+        val app = context.applicationContext as SidelineApp
+        val endsAt = intent.getLongExtra("endsInSeconds", -1).takeIf { it >= 0 }?.let { seconds -> app.clock.now() + seconds.seconds }
+        app.core.playTapped(
             Playable(
                 id = "debug",
                 streamUrl = url,

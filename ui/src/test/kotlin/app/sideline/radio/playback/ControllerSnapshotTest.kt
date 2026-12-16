@@ -77,23 +77,7 @@ class ControllerSnapshotTest {
 
     @Test
     fun `a tap pauses if and only if its button offered Pause, across every combination of controller inputs`() {
-        for (snapshot in everySnapshot()) {
-            val status = snapshot.status()
-            val action = NowPlaying(
-                item = loaded("id", isLive = snapshot.isLiveBroadcast).takeIf { snapshot.hasItem },
-                status = status,
-            ).mainAction()
-            val step = snapshot.tapAsShown()
-            assertEquals("Mismatch for $snapshot ($status -> $action vs $step)", action == MainAction.Pause, step == ToggleStep.Pause)
-            // A button drawn from an older status: togglePlayPause counts an audio
-            // start where that status does not offer Pause, and must not pause then.
-            // Its Play over an error, given up on or not, is Try again's fresh start.
-            for (shown in Status.entries) {
-                val tapped = snapshot.toggleStep(shown)
-                assertEquals("Tap on $shown for $snapshot", shown.offersPause(), tapped == ToggleStep.Pause)
-                assertEquals("Tap on $shown for $snapshot", snapshot.hasError && !shown.offersPause(), tapped == snapshot.restartStep())
-            }
-        }
+        for (snapshot in everySnapshot()) assertTapMatchesButton(snapshot)
     }
 
     @Test
@@ -193,5 +177,23 @@ class ControllerSnapshotTest {
                     isLiveBroadcast = it.isRadioStream || it.isLiveBroadcast,
                 )
             }
+    }
+
+    private fun assertTapMatchesButton(snapshot: ControllerSnapshot) {
+        val status = snapshot.status()
+        val action = NowPlaying(
+            item = loaded("id", isLive = snapshot.isLiveBroadcast).takeIf { snapshot.hasItem },
+            status = status,
+        ).mainAction()
+        val step = snapshot.tapAsShown()
+        assertEquals("Mismatch for $snapshot ($status -> $action vs $step)", action == MainAction.Pause, step == ToggleStep.Pause)
+        // A button drawn from an older status: togglePlayPause counts an audio
+        // start where that status does not offer Pause, and must not pause then.
+        // Its Play over an error, given up on or not, is Try again's fresh start.
+        for (shown in Status.entries) {
+            val tapped = snapshot.toggleStep(shown)
+            assertEquals("Tap on $shown for $snapshot", shown.offersPause(), tapped == ToggleStep.Pause)
+            assertEquals("Tap on $shown for $snapshot", snapshot.hasError && !shown.offersPause(), tapped == snapshot.restartStep())
+        }
     }
 }

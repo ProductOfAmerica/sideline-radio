@@ -20,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +32,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -44,14 +41,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.Side
-import app.sideline.radio.data.leads
+import app.sideline.radio.data.isShownAtFullStrength
 import app.sideline.radio.rules.scoreClock
 import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImage
+import kotlinx.datetime.TimeZone
 import kotlin.math.ceil
 
+/** A logo's padding in the hero, as a share of the hero's size. */
+internal const val LOGO_INSET = 0.16f
+
 private val HERO_CORNER = 20.dp
-private val HERO_SHAPE = RoundedCornerShape(HERO_CORNER)
+internal val HERO_SHAPE = RoundedCornerShape(HERO_CORNER)
 
 /** How much of the wash tints a matchup or title card's top. */
 private const val CARD_TINT = 0.38f
@@ -59,16 +60,14 @@ private const val CARD_TINT = 0.38f
 /** A team's logo, as a share of its disc: 48 dp in a full card's 64. */
 private const val LOGO_SHARE = 0.75f
 
-/** A logo's padding in the hero, as a share of the hero's size. */
-private const val LOGO_INSET = 0.16f
-
 /** What a matchup card's badge says: [label], in the on-air green with a dot when [onAir]. */
 internal data class HeroBadge(val label: String, val onAir: Boolean)
 
 /**
  * [row]'s game against [away] as the hero: [context] and [badge] at its top, and the crews to choose from with
- * [selectedCrew] chosen. [status], a row's status line, takes the sport's place under the score. The sides' scores
- * are drawn as given: a caller showing the feed's passes the row through [withFeedScore].
+ * [selectedCrew] chosen. [status], a row's status line, takes the sport's place under the score; without it the feed's
+ * clock does, a score as of a past moment giving its time in [zone]. The sides' scores are drawn as given: a caller
+ * showing the feed's passes the row through [withFeedScore].
  */
 @Composable
 internal fun MatchupHeroCard(
@@ -80,12 +79,12 @@ internal fun MatchupHeroCard(
     embeddedCrews: List<CrewOption>,
     selectedCrew: String?,
     onChooseCrew: (String) -> Unit,
-    context: String = heroContext(row),
+    zone: TimeZone,
+    context: String? = heroContext(row),
     status: AnnotatedString? = null,
 ) {
     val colors = Sideline.colors
-    // The feed's clock under the score in place of the sport.
-    val live = row.gameScore
+    val clockOrSport = row.gameScore?.state?.let { state -> scoreClock(state, zone) } ?: row.genderedSport?.label
     val home = row.home
     val scored = home.score != null || away.score != null
 
@@ -99,7 +98,7 @@ internal fun MatchupHeroCard(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                context,
+                context.orEmpty(),
                 style = Sideline.type.caption.copy(color = colors.secondary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -112,9 +111,9 @@ internal fun MatchupHeroCard(
             Modifier.fillMaxWidth().padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HeroTeam(home, leading = leads(side = home, other = away), Modifier.weight(1f))
-            HeroCenter(home = home, away = away, scored = scored, line = status ?: (live?.state?.let(::scoreClock) ?: row.genderedSport?.label)?.let(::AnnotatedString))
-            HeroTeam(away, leading = leads(side = away, other = home), Modifier.weight(1f))
+            HeroTeam(home, leading = isShownAtFullStrength(side = home, other = away), Modifier.weight(1f))
+            HeroCenter(home = home, away = away, scored = scored, line = status ?: clockOrSport?.let(::AnnotatedString))
+            HeroTeam(away, leading = isShownAtFullStrength(side = away, other = home), Modifier.weight(1f))
         }
 
         if (embeddedCrews.isNotEmpty()) {
@@ -146,9 +145,9 @@ internal fun CompactMatchupCard(row: Matchup, away: Side, wash: Color, context: 
             overflow = TextOverflow.Ellipsis,
         )
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            HeroTeam(home, leading = leads(side = home, other = away), Modifier.weight(1f), compactDisc = teamDisc)
+            HeroTeam(home, leading = isShownAtFullStrength(side = home, other = away), Modifier.weight(1f), compactDisc = teamDisc)
             HeroCenter(home = home, away = away, scored = home.score != null || away.score != null, line = status)
-            HeroTeam(away, leading = leads(side = away, other = home), Modifier.weight(1f), compactDisc = teamDisc)
+            HeroTeam(away, leading = isShownAtFullStrength(side = away, other = home), Modifier.weight(1f), compactDisc = teamDisc)
             Box(Modifier.padding(start = 8.dp)) { action() }
         }
     }
@@ -165,63 +164,10 @@ internal fun TitleHeroCard(title: String, context: String?, status: AnnotatedStr
     }
 }
 
-/**
- * Responsive square Spotify artwork hero for podcast episodes, non-game radio shows (`away == null`),
- * test streams, and the brief loading moment before `PlayerDetails` arrives.
- *
- * Podcast cover art ([fullBleed] = true) fills the square edge-to-edge; transparent school crests on
- * coaches/radio shows ([fullBleed] = false) fit cleanly inside with padding so shields are never cropped,
- * and the fallback badge hides as soon as the image loads so it never bleeds behind transparent PNGs.
- */
-@Composable
-internal fun ArtworkHeroCard(
-    artworkUrl: String?,
-    isLive: Boolean,
-    fullBleed: Boolean,
-    heroSize: Dp,
-    wash: Color,
-) {
-    val colors = Sideline.colors
-    val cardTop = lerp(colors.panel, wash, 0.48f)
-    var imageLoaded by remember(artworkUrl) { mutableStateOf(false) }
-    Box(
-        Modifier
-            .size(heroSize)
-            .clip(HERO_SHAPE)
-            .background(Brush.verticalGradient(listOf(cardTop, colors.panel)))
-            .border(1.dp, colors.hairline, HERO_SHAPE),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (artworkUrl == null || !imageLoaded) {
-            Box(Modifier.size(76.dp).ringed(colors.inner), contentAlignment = Alignment.Center) {
-                Icon(
-                    if (isLive) Icons.Radio else Icons.Headphones,
-                    colors.secondary,
-                    Modifier.size(32.dp),
-                )
-            }
-        }
-        if (artworkUrl != null) {
-            AsyncImage(
-                model = artworkUrl,
-                contentDescription = null,
-                contentScale = if (fullBleed) ContentScale.Crop else ContentScale.Fit,
-                onSuccess = { imageLoaded = true },
-                onError = { imageLoaded = false },
-                modifier = if (fullBleed) {
-                    Modifier.fillMaxSize()
-                } else {
-                    Modifier.fillMaxSize().padding(heroSize * LOGO_INSET)
-                },
-            )
-        }
-    }
-}
-
 /** What heads a matchup card unless its caller says: the tournament, else where it is played, else the sport. */
-private fun heroContext(row: Matchup): String = row.game?.tournament
+private fun heroContext(row: Matchup): String? = row.game?.tournament
     ?: listOfNotNull(row.game?.venue, row.game?.city).takeIf { it.isNotEmpty() }?.joinToString(" · ")
-    ?: row.genderedSport?.label.orEmpty()
+    ?: row.genderedSport?.label
 
 /** A matchup or title card's ground: the panel tinted at its top by [wash], with the hairline edge. */
 private fun Modifier.heroGround(wash: Color): Modifier {
@@ -249,12 +195,12 @@ private fun Modifier.filledHeroGround(wash: Color): Modifier = drawWithCache {
 private fun Badge(badge: HeroBadge) {
     val colors = Sideline.colors
     val onAir = badge.onAir
-    val pillBg = if (onAir) colors.onAir.copy(alpha = 0.16f) else colors.inner
+    val pillBackground = if (onAir) colors.onAir.copy(alpha = 0.16f) else colors.inner
     val pillInk = if (onAir) colors.onAir else colors.secondary
     Row(
         Modifier
             .clip(CircleShape)
-            .background(pillBg)
+            .background(pillBackground)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -287,7 +233,7 @@ private fun HeroTeam(side: Side, leading: Boolean, modifier: Modifier = Modifier
             }
         }
         BasicText(
-            side.name,
+            side.name.orEmpty(),
             style = Sideline.type.status.copy(color = ink, textAlign = TextAlign.Center),
             maxLines = if (compactDisc == null) 2 else 1,
             overflow = TextOverflow.Ellipsis,
@@ -311,12 +257,12 @@ private fun HeroCenter(home: Side, away: Side, scored: Boolean, line: AnnotatedS
             ) {
                 BasicText(
                     home.score.orEmpty(),
-                    style = scoreStyle.copy(color = if (leads(side = home, other = away)) colors.ink else colors.secondary),
+                    style = scoreStyle.copy(color = if (isShownAtFullStrength(side = home, other = away)) colors.ink else colors.secondary),
                 )
                 BasicText("–", style = Sideline.type.body.copy(color = colors.secondary))
                 BasicText(
                     away.score.orEmpty(),
-                    style = scoreStyle.copy(color = if (leads(side = away, other = home)) colors.ink else colors.secondary),
+                    style = scoreStyle.copy(color = if (isShownAtFullStrength(side = away, other = home)) colors.ink else colors.secondary),
                 )
             }
         } else {

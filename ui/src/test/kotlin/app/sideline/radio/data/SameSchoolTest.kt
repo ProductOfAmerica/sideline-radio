@@ -135,16 +135,16 @@ class SameSchoolTest {
 
         // The widget lists it first, and drive mode under My teams.
         assertEquals(listOf(SC_GAME, GEORGIA_SHOW), (widgetContent(day.facts(), SavedOn.Today, ShownAs(starred, scores = true, Board()), bothOnAir, chicago) as WidgetContent.Rows).rows.map { it.id })
-        assertEquals(listOf(SC_GAME), onAir(rows, starred).mine.map { it.row.id })
+        assertEquals(listOf(SC_GAME), onAir(rows, starred, chicago).mine.map { it.row.id })
 
         // Its reminder, ten minutes before it opens, the stored entry carrying nothing.
         val morning = Instant.parse("2026-12-06T12:00:00Z")
-        assertEquals(listOf(SC_GAME to Instant.parse("2026-12-06T16:20:00Z")), reminders(day, starred, morning, undelivered = emptySet()).map { it.contentUid to it.at })
+        assertEquals(listOf(SC_GAME to Instant.parse("2026-12-06T16:20:00Z")), reminders(day, starred, morning, chicago, undelivered = emptySet()).map { it.contentUid to it.at })
 
         // Search's row and the school page's star.
         assertEquals(listOf(SC_OLD), directory(sources, starred).mine.map { it.id })
         assertFalse(directory(sources, starred).others.any { it.id in sameSchool.of(SC) })
-        assertTrue((schoolPage(SC_OLD, Load.Loading, ChipReplays(chip = null, Load.Loading), stateAt(bothOnAir, starred), chicago) as SchoolPage.Shown).favorite)
+        assertTrue((schoolPage(SC_OLD, Load.Loading, ChipReplays(chip = null, Load.Loading), stateAt(bothOnAir, starred, zone = chicago)) as SchoolPage.Shown).favorite)
     }
 
     @Test

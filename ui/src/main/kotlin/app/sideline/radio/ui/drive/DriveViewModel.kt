@@ -60,7 +60,7 @@ class DriveViewModel(
     // Today's list as the core's catalog holds it, made into tiles at the state's time, so what can be played follows
     // the clock. Who is a favorite is read there too, so a new star counts at once, and the live scores can change a status.
     val state: StateFlow<Load<OnAir>> =
-        core.state.map { state -> drive(state, TimeZone.currentSystemDefault(), facts) }
+        core.state.map { state -> drive(state, facts) }
             .filterNotNull()
             .distinctUntilChanged()
             // Every broadcast listed is made into a tile again at each change of the state: off the main thread.
@@ -95,24 +95,24 @@ class DriveViewModel(
 }
 
 /**
- * Drive mode's tiles as [state] has them: today's list as the catalog holds it, presented at the state's time with its
- * stars, switch and board, its facts made by [facts]. Null until the stars and the switches are read.
+ * Drive mode's tiles as [state] has them: today's list as the catalog holds it, presented at the state's time and in its
+ * zone with its stars, switch and board, its facts made by [facts]. Null until the stars and the switches are read.
  */
-internal fun drive(state: CoreState, zone: TimeZone, facts: FactsMemo = FactsMemo()): Load<OnAir>? {
+internal fun drive(state: CoreState, facts: FactsMemo = FactsMemo()): Load<OnAir>? {
     val shownAs = state.shownAs ?: return null
-    return state.catalog.today.load.map { items -> onAir(facts.of(items).map { broadcast -> shownAs.present(broadcast, state, zone) }, shownAs.starred) }
+    return state.catalog.today.load.map { items -> onAir(facts.of(items).map { broadcast -> shownAs.present(broadcast, state) }, shownAs.starred, state.zone) }
 }
 
 /**
  * Today's live list as drive mode lists it: what can be played now, one row per game as Live links
  * them ([linkedAsRows]), the listener's teams first; each on air, then pregame in the order the
- * games start, then games over, still open as listed.
+ * games start, then games over, still open as listed. The days are [zone]'s.
  */
-internal fun onAir(rows: List<Matchup>, starred: Set<String>): OnAir {
+internal fun onAir(rows: List<Matchup>, starred: Set<String>, zone: TimeZone): OnAir {
     val playable = rows.mapNotNull { row -> row.toDriveRow()?.let { driveRow -> row.id to driveRow } }.toMap()
     // Linked after what cannot be played is left out, so a game whose chosen crew has not opened
     // is listed under one that has, rather than not at all.
-    val (mine, others) = rows.filter { it.id in playable }.linkedAsRows(starred).todayRows(starred)
+    val (mine, others) = rows.filter { it.id in playable }.linkedAsRows(starred).todayRows(starred, zone)
     fun ByStatus.listed() = (onAir + later + finished).map { playable.getValue(it.id) }
     return OnAir(mine = mine.listed(), others = others.listed())
 }

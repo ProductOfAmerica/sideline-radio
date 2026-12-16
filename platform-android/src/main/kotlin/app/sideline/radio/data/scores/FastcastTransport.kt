@@ -28,11 +28,11 @@ class FastcastTransport(private val client: OkHttpClient, private val ioDispatch
     override suspend fun connect(listener: TransportListener) {
         val request = try {
             socketRequest(FASTCAST_JSON.decodeFromString<Host>(get(HOST_URL)))
-        } catch (e: IOException) {
-            throw IOException("host: ${e.javaClass.simpleName}: ${e.message}", e)
-        } catch (e: IllegalArgumentException) {
+        } catch (failure: IOException) {
+            throw IOException("host: ${failure.javaClass.simpleName}: ${failure.message}", failure)
+        } catch (failure: IllegalArgumentException) {
             // Not of this shape (SerializationException is one), or a host or port no URL can hold.
-            throw IOException("host reply: ${e.message}", e)
+            throw IOException("host reply: ${failure.message}", failure)
         }
         client.newWebSocket(request, Listener(listener))
     }
@@ -41,8 +41,8 @@ class FastcastTransport(private val client: OkHttpClient, private val ioDispatch
         val address = url.toHttpUrlOrNull() ?: throw IOException("not a URL: $url")
         return try {
             get(address)
-        } catch (e: IOException) {
-            throw IOException("${e.javaClass.simpleName}: ${e.message}", e)
+        } catch (failure: IOException) {
+            throw IOException("${failure.javaClass.simpleName}: ${failure.message}", failure)
         }
     }
 

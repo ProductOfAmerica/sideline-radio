@@ -14,6 +14,7 @@ import app.sideline.radio.ui.components.rowLogos
 import app.sideline.radio.warm
 import coil3.request.CachePolicy
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -53,13 +54,7 @@ internal fun LiveState.heldBy(frame: FirstFrame): LiveState = when (frame) {
 internal suspend fun FirstFrameGate.holdForRows(keptToday: suspend () -> Boolean, live: Flow<LiveState>, load: suspend (List<ListedImages>) -> Unit) {
     if (frame.value != FirstFrame.Waiting) return
     coroutineScope {
-        val kept = withTimeoutOrNull(rowsTimeLeft()) {
-            if (!keptToday()) return@withTimeoutOrNull false
-            val today = live.first { state -> state.today !is Load.Loading }.today
-            // Launched outside the wait, so that its end does not cancel them.
-            (today as? Load.Loaded)?.value?.firstImages()?.let { images -> this@coroutineScope.launch { load(images) } }?.join()
-            true
-        }
+        val kept = withTimeoutOrNull(rowsTimeLeft()) { awaitRows(keptToday, live, load, loading = this@coroutineScope) }
         post(if (kept == false) FirstFrameEvent.ScreenShown else FirstFrameEvent.RowsReady)
     }
 }
@@ -71,4 +66,18 @@ internal suspend fun FirstFrameGate.holdForRows(keptToday: suspend () -> Boolean
  */
 internal suspend fun Context.inMemory(images: List<ListedImages>, defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) = withContext(defaultDispatcher) {
     images.forEach { set -> launch { warm(set.urls, set.size, set.size, crop = false, network = CachePolicy.DISABLED) } }
+}
+
+/** Whether the rows are to be waited for: false with no kept copy of today's list. Else waits for the rows and for [load] of their images, run in [loading]. */
+private suspend fun awaitRows(
+    keptToday: suspend () -> Boolean,
+    live: Flow<LiveState>,
+    load: suspend (List<ListedImages>) -> Unit,
+    loading: CoroutineScope,
+): Boolean {
+    if (!keptToday()) return false
+    val today = live.first { state -> state.today !is Load.Loading }.today
+    // Launched in [loading], outside the wait, so that its end does not cancel them.
+    (today as? Load.Loaded)?.value?.firstImages()?.let { images -> loading.launch { load(images) } }?.join()
+    return true
 }

@@ -159,15 +159,15 @@ class RemindingTest {
         ).forEach(core::post)
         reminding.restore()
         runCurrent()
-        val whole = async { reminding.settle(core) { ticket -> ReminderEvent.Asked(ReminderRefresh.Restart, ticket) } }
+        val whole = async { reminding.settle { ticket -> ReminderEvent.Asked(ReminderRefresh.Restart, ticket) } }
         runCurrent()
         assertTrue(whole.await())
         assertTrue("its plan was carried out first", "key [a-tonight]" in calls)
         keyFails += true
-        val failed = async { reminding.settle(core) { ticket -> ReminderEvent.Asked(ReminderRefresh.Restart, ticket) } }
+        val failed = async { reminding.settle { ticket -> ReminderEvent.Asked(ReminderRefresh.Restart, ticket) } }
         runCurrent()
         assertFalse(failed.await())
-        val unchecked = async { reminding.settle(core) { ticket -> ReminderEvent.Fired(earlier, ticket) } }
+        val unchecked = async { reminding.settle { ticket -> ReminderEvent.Fired(earlier, ticket) } }
         runCurrent()
         assertTrue("an alarm that went off is settled too", unchecked.await())
     }

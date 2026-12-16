@@ -1,5 +1,6 @@
 package app.sideline.radio.data
 
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.rules.Playable
 import kotlin.time.Instant
 
@@ -35,7 +36,8 @@ private fun opensAfter(status: BroadcastStatus, now: Instant): Boolean = when (s
 }
 
 /** [broadcast] of [row]'s game, the row's own or one of its crews, shown with [artworkUrl] and [color]. */
-private fun playable(row: Matchup, broadcast: Crew, artworkUrl: String?, color: Int?): Playable? = broadcast.streamUrl?.let { url ->
+private fun playable(row: Matchup, broadcast: Crew, artworkUrl: String?, color: ArgbColor?): Playable? {
+    val url = broadcast.streamUrl ?: return null
     val status = broadcast.status
     val (isLive, endsAt) = liveAndEnd(status)
     val startsAt = when (status) {
@@ -53,11 +55,11 @@ private fun playable(row: Matchup, broadcast: Crew, artworkUrl: String?, color: 
         is BroadcastStatus.Replay -> row.replayDescription(color)
         is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.NotStarted, is BroadcastStatus.Untimed -> null
     }
-    Playable(
+    return Playable(
         id = broadcast.id,
         streamUrl = url,
         // As the rows word them: "Iowa v Liberty", "Men's basketball".
-        title = row.away?.let { away -> "${row.home.name} v ${away.name}" } ?: row.title,
+        title = row.away?.let { away -> "${row.home.name.orEmpty()} v ${away.name}" } ?: row.title,
         subtitle = row.genderedSport?.label ?: row.sport,
         artworkUrl = artworkUrl,
         isLive = isLive,

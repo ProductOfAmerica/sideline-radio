@@ -29,9 +29,12 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 class TonightWidgetReceiver : GlanceAppWidgetReceiver() {
+    // Android makes the receiver and asks it for the widget, so there is no wiring to build it in.
+    @Suppress("ConstructionOutsideRoot")
     override val glanceAppWidget: GlanceAppWidget = TonightWidget()
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -54,41 +57,41 @@ class TonightWidget(private val defaultDispatcher: CoroutineDispatcher = Dispatc
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as AppGraph
-        val fits = mostRows(context)
-        app.core.post(WidgetEvent.Asked(fits))
+        val maxRows = mostRows(context)
+        app.core.post(WidgetEvent.Asked(maxRows))
         coroutineScope {
             // Followed here, not in the content, which runs once for each size the launcher asks for: one draw is one
             // bitmap per logo however many layouts show it. Followed too because an update to a session still running
             // recomposes it without calling provideGlance again.
-            val logos = Logos(context)
-            val shown = app.core.state.mapNotNull { state -> state.widget.drawn }.distinctUntilChanged()
-                .map { drawn -> Shown(drawn.content, drawn.at, drawn.scores, logos.of(fitting(drawn.content, fits))) }
+            val logos = Logos { url -> logo(context, url) }
+            val draws = app.core.state.mapNotNull { state -> state.widget.drawn }.distinctUntilChanged()
+                .map { drawn -> WidgetDraw(drawn.content, drawn.at, app.clock.zone(), drawn.scores, logos.of(fitting(drawn.content, maxRows))) }
                 .flowOn(defaultDispatcher)
                 .stateIn(this)
-            provideContent { Widget(shown.collectAsState().value, onRows = { rows -> app.core.post(WidgetEvent.Showed(rows)) }) }
+            provideContent { Widget(draws.collectAsState().value, onRows = { rows -> app.core.post(WidgetEvent.Showed(rows)) }) }
         }
     }
 }
 
-/** One draw: what to list as of [now], whether to show scores, and the logos found on this device by URL. */
-internal data class Shown(val content: WidgetContent, val now: Instant, val scores: Boolean, val logos: Map<String, Bitmap>)
+/** One draw: what to list as of [now], the [zone] its times are written in, whether to show scores, and the logos found on this device by URL. */
+internal data class WidgetDraw(val content: WidgetContent, val now: Instant, val zone: TimeZone, val scores: Boolean, val logos: Map<String, Bitmap>)
 
-/** The rows of [content] that any widget could show, [fits] of them at most. */
-private fun fitting(content: WidgetContent, fits: Int): List<Matchup> = when (content) {
+/** The rows of [content] that any widget could show, [maxRows] of them at most. */
+private fun fitting(content: WidgetContent, maxRows: Int): List<Matchup> = when (content) {
     WidgetContent.NothingSaved, WidgetContent.OutOfDate, WidgetContent.NothingOn -> emptyList()
-    is WidgetContent.Rows -> content.rows.take(fits)
+    is WidgetContent.Rows -> content.rows.take(maxRows)
 }
 
 /**
  * The logos one session drew last, by URL: each draw loads those of its rows not loaded yet, one not on the device again
  * at each draw, and keeps only its own.
  */
-private class Logos(private val context: Context) {
+private class Logos(private val find: suspend (String) -> Bitmap?) {
     private var loaded: Map<String, Bitmap> = emptyMap()
 
     suspend fun of(rows: List<Matchup>): Map<String, Bitmap> {
         val urls = rows.flatMap(Matchup::rowLogos).distinct()
-        loaded = buildMap { urls.forEach { url -> (loaded[url] ?: logo(context, url))?.let { bitmap -> put(url, bitmap) } } }
+        loaded = urls.mapNotNull { url -> (loaded[url] ?: find(url))?.let { bitmap -> url to bitmap } }.toMap()
         return loaded
     }
 }

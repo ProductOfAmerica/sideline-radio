@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.ByStatus
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.BackButton
 import app.sideline.radio.ui.components.ChipFilterLine
@@ -59,17 +60,20 @@ import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.datetime.TimeZone
 import okhttp3.HttpUrl
 
+private const val FAILURE = "failure"
+
 /**
- * A school's page, or a national show's (frame 14), on a wash of the school's [color] (an ARGB int; none, no wash).
+ * A school's page, or a national show's (frame 14), on a wash of the school's [color] (none, no wash).
  * [loadedId] is the broadcast the player has loaded, playing or not, which a tap on its row opens the player for.
  */
 @Composable
 fun TeamScreen(
     name: String,
     logoUrl: String?,
-    color: Int?,
+    color: ArgbColor?,
     page: SchoolPage,
     playingId: String?,
     loadedId: String?,
@@ -102,34 +106,50 @@ fun TeamScreen(
                     item(key = "hero", contentType = "hero") { Hero(name, logoUrl, logoDisc, page) }
                     when (page) {
                         SchoolPage.Reading -> Unit
-
-                        is SchoolPage.Shown -> when (val today = page.today) {
-                            // The status line says it is loading.
-                            Load.Loading -> Unit
-
-                            is Load.Failed -> item(key = "failure", contentType = "failure") {
-                                RetryCard(today.reason, onRetry, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
-                            }
-
-                            is Load.Loaded -> {
-                                val value = today.value
-                                if (value.website != null || featured != null) {
-                                    item(key = "actions", contentType = "actions") { Actions(value.website, featured, loadedId, top, rows, onWebsite) }
-                                }
-                                if (value.chips.isNotEmpty()) item(key = "chips", contentType = "chips") { ChipRow(value.chips, page.chip, onChip, Modifier.padding(top = 10.dp)) }
-                                page.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 8.dp)) } }
-                                refreshNotice(page.lastRefresh)
-                                compactRows("On air", value.lists.onAir, playingId, page.starred, rows)
-                                compactRows("Later today", value.lists.later, playingId, page.starred, rows)
-                                compactRows("Finished", value.lists.finished, playingId, page.starred, rows)
-                                replays(page, playingId, rows, onRetry)
-                            }
-                        }
+                        is SchoolPage.Shown -> todayRows(page, TodayPart(loadedId, playingId, top, rows, onWebsite, onChip, onRetry))
                     }
                 }
             }
         }
     }
+}
+
+/** What Today's part of the page needs besides the page: which broadcast is loaded and which plays, the wash, and what a tap does. */
+private data class TodayPart(
+    val loadedId: String?,
+    val playingId: String?,
+    val wash: Color,
+    val rows: RowActions,
+    val onWebsite: (String) -> Unit,
+    val onChip: (Chip?) -> Unit,
+    val onRetry: () -> Unit,
+)
+
+private fun LazyListScope.todayRows(page: SchoolPage.Shown, part: TodayPart) {
+    when (val today = page.today) {
+        // The status line says it is loading.
+        Load.Loading -> Unit
+
+        is Load.Failed -> item(key = "failure", contentType = FAILURE) {
+            RetryCard(today.reason, part.onRetry, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
+        }
+
+        is Load.Loaded -> loadedTodayRows(page, today.value, part)
+    }
+}
+
+private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolToday, part: TodayPart) {
+    val featured = page.featured()
+    if (value.website != null || featured != null) {
+        item(key = "actions", contentType = "actions") { Actions(value.website, featured, part.loadedId, part.wash, page.day.zone, part.rows, part.onWebsite) }
+    }
+    if (value.chips.isNotEmpty()) item(key = "chips", contentType = "chips") { ChipRow(value.chips, page.chip, part.onChip, Modifier.padding(top = 10.dp)) }
+    page.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { part.onChip(null) }, Modifier.padding(top = 8.dp)) } }
+    refreshNotice(page.lastRefresh)
+    compactRows("On air", value.lists.onAir, part.playingId, page.starred, part.rows, page.day)
+    compactRows("Later today", value.lists.later, part.playingId, page.starred, part.rows, page.day)
+    compactRows("Finished", value.lists.finished, part.playingId, page.starred, part.rows, page.day)
+    replays(page, part.playingId, part.rows, part.onRetry)
 }
 
 /** [page]'s replays, dated from its day. */
@@ -139,14 +159,14 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, playingId: String?, ro
 
         is Load.Failed -> {
             item(key = "label-Replays", contentType = "label") { SectionLabel("Replays") }
-            item(key = "replays-failure", contentType = "failure") { RetryCard(replays.reason, onRetry, Modifier.padding(horizontal = 12.dp)) }
+            item(key = "replays-failure", contentType = FAILURE) { RetryCard(replays.reason, onRetry, Modifier.padding(horizontal = 12.dp)) }
         }
 
         is Load.Loaded ->
             if (replays.value.isEmpty()) {
                 item(key = "no-replays", contentType = "label") { SectionLabel("No replays yet") }
             } else {
-                compactRows("Replays", replays.value, playingId, page.starred, rows, today = page.date)
+                compactRows("Replays", replays.value, playingId, page.starred, rows, page.day)
             }
     }
 }
@@ -175,17 +195,17 @@ private fun Hero(name: String, logoUrl: String?, logoDisc: Dp, page: SchoolPage)
         }
         Column(Modifier.padding(start = 16.dp)) {
             BasicText(name, style = Sideline.type.title.copy(color = Sideline.colors.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.padding(top = 4.dp)) { Status(page) }
+            Box(Modifier.padding(top = 4.dp)) { BroadcastsStatus(page) }
         }
     }
 }
 
 /**
  * The school's website, which opens in the browser as the game sheet's links do, and the disc that plays
- * [featured], or opens the player when [loadedId] is it, above its matchup card on [wash] when it is a game.
+ * [featured], or opens the player when [loadedId] is it, above its matchup card on [wash] when it is a game, its times in [zone].
  */
 @Composable
-private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wash: Color, rows: RowActions, onWebsite: (String) -> Unit) {
+private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wash: Color, zone: TimeZone, rows: RowActions, onWebsite: (String) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             website?.let { site -> PillButton(site.host, onClick = { onWebsite(site.toString()) }) }
@@ -210,6 +230,7 @@ private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wa
                     embeddedCrews = emptyList(),
                     selectedCrew = null,
                     onChooseCrew = {},
+                    zone = zone,
                 )
             }
         }
@@ -225,22 +246,27 @@ private fun SchoolPage.featured(): Matchup? = when (this) {
     }
 }
 
-@Composable
-private fun Status(page: SchoolPage) {
-    when (page) {
-        SchoolPage.Reading -> StatusLine("Loading broadcasts", live = false)
+/** What the status line says, and whether it is drawn as live. */
+private data class StatusText(val text: String, val live: Boolean)
 
-        is SchoolPage.Shown -> when (val today = page.today) {
-            Load.Loading -> StatusLine("Loading broadcasts", live = false)
-            is Load.Failed -> StatusLine("Could not load broadcasts", live = false)
-            is Load.Loaded -> today(today.value.day).let { (text, live) -> StatusLine(text, live) }
-        }
+@Composable
+private fun BroadcastsStatus(page: SchoolPage) {
+    val status = when (page) {
+        SchoolPage.Reading -> StatusText("Loading broadcasts", live = false)
+        is SchoolPage.Shown -> broadcastsStatus(page.today)
     }
+    StatusLine(status.text, status.live)
 }
 
-private fun today(broadcasts: ByStatus): Pair<String, Boolean> = when {
-    broadcasts.onAir.isNotEmpty() -> "On air now" to true
-    broadcasts.later.isNotEmpty() -> "On air later today" to false
-    broadcasts.finished.isNotEmpty() -> "Nothing more on air today" to false
-    else -> "Nothing on air today" to false
+private fun broadcastsStatus(today: Load<SchoolToday>): StatusText = when (today) {
+    Load.Loading -> StatusText("Loading broadcasts", live = false)
+    is Load.Failed -> StatusText("Could not load broadcasts", live = false)
+    is Load.Loaded -> statusOf(today.value.day)
+}
+
+private fun statusOf(broadcasts: ByStatus): StatusText = when {
+    broadcasts.onAir.isNotEmpty() -> StatusText("On air now", live = true)
+    broadcasts.later.isNotEmpty() -> StatusText("On air later today", live = false)
+    broadcasts.finished.isNotEmpty() -> StatusText("Nothing more on air today", live = false)
+    else -> StatusText("Nothing on air today", live = false)
 }

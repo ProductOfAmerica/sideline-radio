@@ -4,13 +4,11 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.rowAt
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
-import java.util.TimeZone
 import kotlin.time.Instant
 
 private val JSON = Json { ignoreUnknownKeys = true }
@@ -18,20 +16,10 @@ private val JSON = Json { ignoreUnknownKeys = true }
 /** How a list spanning days dates a start: by its weekday within the week from today, with its date outside it. */
 class DayLabelsTest {
 
-    private val zone = TimeZone.getDefault()
+    private val newYork = TimeZone.of("America/New_York")
 
     // A Sunday, as on the tester's screenshot l02.
     private val sunday = LocalDate(year = 2026, month = 12, day = 6)
-
-    @Before
-    fun inNewYork() {
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
-    }
-
-    @After
-    fun back() {
-        TimeZone.setDefault(zone)
-    }
 
     @Test
     fun `a day outside today and the six after it gets its date, so a week away never reads like today`() {
@@ -56,8 +44,8 @@ class DayLabelsTest {
         val saturdayBefore = Instant.parse("2026-11-28T22:00:00Z")
         val sundayBefore = Instant.parse("2026-11-29T22:00:00Z")
 
-        assertEquals("Starts Sat Dec 5, 2:00 pm", notStartedNotice(drexel.rowAt(saturdayBefore), saturdayBefore))
-        assertEquals("Starts Sat 2:00 pm", notStartedNotice(drexel.rowAt(sundayBefore), sundayBefore))
+        assertEquals("Starts Sat Dec 5, 2:00 pm", notStartedNotice(drexel.rowAt(saturdayBefore, newYork), saturdayBefore, newYork))
+        assertEquals("Starts Sat 2:00 pm", notStartedNotice(drexel.rowAt(sundayBefore, newYork), sundayBefore, newYork))
     }
 
     @Test
@@ -65,10 +53,10 @@ class DayLabelsTest {
         // Akron's replays as the content API answered on 2026-12-12: newest first, one from 2026 above the 2025 ones.
         val now = Instant.parse("2026-12-12T21:00:00Z")
         val items = JSON.decodeFromString<List<ContentItem>>(checkNotNull(javaClass.getResource("/content-replays-akron.json")).readText())
-        val dates = items.map { (it.rowAt(now).status as BroadcastStatus.Replay).date }
+        val dates = items.map { (it.rowAt(now, newYork).status as BroadcastStatus.Replay).date }
         assertEquals(dates.sortedDescending(), dates)
 
-        val labels = dates.map { publishedOn(day = it.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date, today = LocalDate(year = 2026, month = 12, day = 12)) }
+        val labels = dates.map { publishedOn(day = it.toLocalDateTime(newYork).date, today = LocalDate(year = 2026, month = 12, day = 12)) }
         assertEquals(
             listOf("Mar 20", "Mar 21, 2025", "Mar 15, 2025", "Mar 14, 2025", "Mar 13, 2025", "Mar 13, 2025", "Mar 8, 2025", "Mar 8, 2025", "Mar 7, 2025", "Mar 5, 2025"),
             labels,

@@ -18,8 +18,11 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImagePainter
 
-private val BADGE = 24.dp
-private val BADGE_OVERLAP = 6.dp
+/** The width of a team's badge on a row, as the widget's rows draw it too. */
+internal val BADGE = 24.dp
+
+/** How far the away badge's edge reaches over the home badge's. */
+internal val BADGE_OVERLAP = 6.dp
 
 /** The two teams' logos, each on a round badge, the away team's over the home team's. */
 @Composable

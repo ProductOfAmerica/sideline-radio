@@ -1,13 +1,12 @@
 package app.sideline.radio.core
 
-import app.sideline.radio.data.api.ContentItem
-import app.sideline.radio.data.api.endOfLocalDay
 import app.sideline.radio.reminders.Reminder
 import app.sideline.radio.reminders.keptForLater
 import app.sideline.radio.reminders.reminders
 import app.sideline.radio.reminders.scheduledReminders
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
+import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 /** [event] recorded in the reminders' plan. What it leads to is worked out after, in [reminded]. */
@@ -23,12 +22,12 @@ internal fun CoreState.after(event: ReminderEvent): CoreState = when (event) {
 }
 
 /**
- * The reminders whose alarm is set and has not gone off, as their broadcasts were known when they were set, at [now]:
- * for the settings page. Null until what they are read from is read in.
+ * The reminders whose alarm is set and has not gone off, as their broadcasts were known when they were set, at [now]
+ * in [zone]: for the settings page. Null until what they are read from is read in.
  */
-fun RemindersPlan.alarmsSet(now: Instant): List<Reminder>? {
-    val scheduled = scheduled ?: return null
-    return known?.let { items -> scheduledReminders(items, scheduled, now) }
+fun RemindersPlan.alarmsSet(now: Instant, zone: TimeZone): List<Reminder>? {
+    val scheduledAlarms = scheduled ?: return null
+    return known?.let { items -> scheduledReminders(items, scheduledAlarms, now, zone) }
 }
 
 /**
@@ -39,9 +38,9 @@ fun RemindersPlan.alarmsSet(now: Instant): List<Reminder>? {
  */
 internal fun CoreTurn.reminded(before: CoreState, event: CoreEvent): CoreTurn {
     val screen = Host.Screen in state.hosts
-    val changed = state.prefs.stars != before.prefs.stars || state.prefs.switches?.tipOffReminders != before.prefs.switches?.tipOffReminders
+    val changed = state.choices.stars != before.choices.stars || state.choices.switches?.tipOffReminders != before.choices.switches?.tipOffReminders
     val inApp = (event is CoreEvent.Attached && event.host == Host.Screen) || (screen && changed)
-    val asked = if (inApp) state.copy(reminders = state.reminders.asked(ReminderRefresh.InApp, ticket = 0)) else state
+    val asked = if (inApp) state.copy(reminders = state.reminders.asked(ReminderRefresh.InApp, ticket = null)) else state
     val fired = asked.checkFired()
     val refreshed = fired.state.refreshing()
     val steps = fired.steps + refreshed.steps
@@ -67,8 +66,8 @@ private data class Reminded(
 )
 
 /** With a refresh for [why] asked, which waits with any asked before it: the stronger of the two, its lists asked for again. */
-private fun RemindersPlan.asked(why: ReminderRefresh, ticket: Long): RemindersPlan {
-    val tickets = setOfNotNull(ticket.takeIf { it > 0 })
+private fun RemindersPlan.asked(why: ReminderRefresh, ticket: Long?): RemindersPlan {
+    val tickets = setOfNotNull(ticket)
     val waiting = pending ?: return copy(pending = PendingRefresh(why, tickets))
     // The lists of each reason hold those of the ones after it: the app's, the daily job's, a restart's.
     val stronger = if (why.lists.containsAll(waiting.why.lists)) why else waiting.why
@@ -84,23 +83,22 @@ private fun RemindersPlan.asked(why: ReminderRefresh, ticket: Long): RemindersPl
 private fun CoreState.checkFired(): Reminded {
     val plan = reminders
     val went = plan.fired
-    val tickets = went.mapNotNullTo(mutableSetOf()) { fired -> fired.ticket.takeIf { ticket -> ticket > 0 } }
+    val tickets = went.mapNotNullTo(mutableSetOf(), ReminderEvent.Fired::ticket)
     val scheduled = plan.scheduled
     return when {
         went.isEmpty() -> Reminded(this)
 
         plan.unreadable -> Reminded(copy(reminders = plan.copy(fired = emptyList())), steps = went.map { fired -> ReminderStep.Show(fired.reminder) }, tickets = tickets)
 
-        scheduled == null || prefs.stars == null || prefs.switches == null -> Reminded(this)
+        scheduled == null || choices.stars == null || choices.switches == null -> Reminded(this)
 
         else -> {
-            val teams = prefs.remindedTeams
-            var listed: Set<String> = scheduled
-            val steps = went.flatMap { fired ->
+            val teams = choices.remindedTeams
+            val (listed, steps) = went.fold(scheduled to emptyList<ReminderStep>()) { (listed, steps), fired ->
                 val reminder = fired.reminder
                 val due = reminder.contentUid in listed && reminder.sourceUids.any(teams::contains)
-                listed = listed - reminder.contentUid
-                listOfNotNull(ReminderStep.Keep(listed), ReminderStep.Show(reminder).takeIf { due })
+                val left = listed - reminder.contentUid
+                left to steps + listOfNotNull(ReminderStep.Keep(left), ReminderStep.Show(reminder).takeIf { due })
             }
             Reminded(copy(reminders = plan.copy(scheduled = listed, fired = emptyList())), steps = steps, tickets = tickets)
         }
@@ -114,8 +112,8 @@ private fun CoreState.checkFired(): Reminded {
  */
 private fun CoreState.refreshing(): Reminded {
     val waiting = reminders.pending ?: return Reminded(this)
-    val readIn = prefs.stars != null && prefs.switches != null && reminders.known != null && reminders.exact != null && (reminders.scheduled != null || reminders.unreadable)
-    val teams = prefs.remindedTeams
+    val readIn = choices.stars != null && choices.switches != null && reminders.known != null && reminders.exact != null && (reminders.scheduled != null || reminders.unreadable)
+    val teams = choices.remindedTeams
     return when {
         !readIn -> Reminded(this)
 
@@ -127,14 +125,17 @@ private fun CoreState.refreshing(): Reminded {
         waiting.needed -> if (waiting.why.lists.any { list -> catalog[list].asking.underWay }) Reminded(this) else planned(waiting)
 
         else -> {
-            val asked = waiting.why.lists.fold(Reminded(copy(reminders = reminders.copy(pending = waiting.copy(needed = true))))) { done, list ->
-                val turn = done.state.catalog.after(CatalogEvent.Needed(list), now, hosts, teams)
-                done.copy(state = done.state.copy(catalog = turn.catalog), fetches = done.fetches + turn.steps)
-            }
+            val asked = askedForLists(waiting, teams)
             val next = asked.state.refreshing()
             next.copy(fetches = asked.fetches + next.fetches)
         }
     }
+}
+
+/** This state marked as having asked for the lists of [waiting]'s reason, each needed for [teams], with the requests that makes. */
+private fun CoreState.askedForLists(waiting: PendingRefresh, teams: List<String>): Reminded = waiting.why.lists.fold(Reminded(copy(reminders = reminders.copy(pending = waiting.copy(needed = true))))) { done, list ->
+    val turn = done.state.catalog.after(CatalogEvent.Needed(list), now, hosts, teams)
+    done.copy(state = done.state.copy(catalog = turn.catalog), fetches = done.fetches + turn.steps)
 }
 
 /**
@@ -145,15 +146,15 @@ private fun CoreState.refreshing(): Reminded {
  */
 private fun CoreState.planned(waiting: PendingRefresh): Reminded {
     val before = reminders.scheduled.orEmpty()
-    val teams = prefs.remindedTeams.toSet()
+    val teams = choices.remindedTeams.toSet()
     val items = knownWithAnswers()
-    val set = reminders(items, teams, now, undelivered = before)
-    val listed = set.mapTo(LinkedHashSet()) { it.contentUid }
+    val plannedReminders = reminders(items, teams, now, zone, undelivered = before)
+    val listed = plannedReminders.mapTo(LinkedHashSet()) { it.contentUid }
     val exact = reminders.exact == true
-    val steps = listOf(ReminderStep.Keep(listed)) + (before - listed).map(ReminderStep::CancelAlarm) + set.map { reminder -> ReminderStep.SetAlarm(reminder, exact) } +
+    val steps = listOf(ReminderStep.Keep(listed)) + (before - listed).map(ReminderStep::CancelAlarm) + plannedReminders.map { reminder -> ReminderStep.SetAlarm(reminder, exact) } +
         listOf(ReminderStep.MakeChannel, ReminderStep.Daily(on = true))
     val answered = waiting.why.lists.all { list -> catalog[list].load.let { load -> load is Load.Loaded && load.lastRefresh == LastRefresh.Ok } }
-    val plan = reminders.copy(scheduled = listed, known = keptForLater(items, teams, now), mergedWeek = catalog.starred.asOf, pending = null)
+    val plan = reminders.copy(scheduled = listed, known = keptForLater(items, teams, now, zone), mergedWeek = catalog.starred.asOf, pending = null)
     return Reminded(copy(reminders = plan), steps = steps, tickets = waiting.tickets, answered = answered)
 }
 
@@ -165,27 +166,3 @@ private fun CoreState.stopped(waiting: PendingRefresh): Reminded {
     val plan = reminders.copy(scheduled = emptySet(), known = emptyList(), mergedWeek = null, pending = null)
     return Reminded(copy(reminders = plan), steps = steps, tickets = waiting.tickets)
 }
-
-/**
- * What is known with the catalog's answers merged in, each in place of the known broadcasts it stands for, the
- * freshest first so that its copy of a broadcast wins: today's list, in place of everything known that opens before
- * its day ended, every time, as no answer about that day is newer; then the starred teams' week, in place of its
- * teams' broadcasts in its stretch, once.
- */
-private fun CoreState.knownWithAnswers(): List<ContentItem> {
-    val known = reminders.known.orEmpty()
-    val today = catalog.today
-    val todayItems = (today.load as? Load.Loaded)?.value
-    val answeredAt = today.asOf
-    val withToday = if (todayItems == null || answeredAt == null) {
-        known
-    } else {
-        val ended = endOfLocalDay(answeredAt, zone)
-        todayItems + known.filterNot { item -> item.publishDate < ended }
-    }
-    val week = (catalog.starred.load as? Load.Loaded)?.value
-    return if (week == null || catalog.starred.asOf == reminders.mergedWeek) withToday else week.items + withToday.filterNot(week::standsFor)
-}
-
-/** Whether this answer stands for [item]: one of its teams' broadcasts opening in its stretch. */
-private fun StarredWeek.standsFor(item: ContentItem): Boolean = item.publishDate >= from && item.publishDate < until && item.sources.any { source -> source.sourceUid in teams }

@@ -12,9 +12,9 @@ The app's data is cleared first (`pm clear`), so a run never carries anything fr
 the files hold nothing of the phone's owner. The app must already be installed, and the phone awake
 and unlocked by a swipe. If the app asks for the notification permission, the script allows it.
 
-Copies five files with `adb exec-out run-as <package> cat`, which needs a debuggable build:
-favorites.preferences_pb, settings.preferences_pb, reminders.preferences_pb, listening_history.json
-and reminders.json. Standard library only.
+Copies four files with `adb exec-out run-as <package> cat`, which needs a debuggable build:
+favorites.preferences_pb, settings.preferences_pb, reminders.preferences_pb and listening_history.json.
+Standard library only.
 
 --adb names the adb executable when it is not on the PATH.
 """
@@ -34,7 +34,6 @@ FILES = {
     "settings.preferences_pb": "files/datastore/settings.preferences_pb",
     "reminders.preferences_pb": "files/datastore/reminders.preferences_pb",
     "listening_history.json": "files/datastore/listening_history.json",
-    "reminders.json": "files/reminders.json",
 }
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 # A replay's title carries both scores, as in "Washington 78, UCLA 91".

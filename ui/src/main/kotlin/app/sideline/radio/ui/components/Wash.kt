@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.ui.theme.Sideline
 
 /**
@@ -41,10 +42,10 @@ private const val WASH_SEARCH_STEPS = 14
  * green schools. The field itself for none, and for a color whose blend is darker than the field (black, near black):
  * that wash would darken the top into a lighter field, the wash turned upside down.
  */
-internal fun washColor(teamColor: Int?): Color {
+internal fun washColor(teamColor: ArgbColor?): Color {
     val field = Sideline.colors.field
     if (teamColor == null) return field
-    val base = Color(teamColor).copy(alpha = 1f)
+    val base = Color(teamColor.argb).copy(alpha = 1f)
     val initial = lerp(field, base, WASH_STRENGTH)
     return when {
         initial.luminance() < field.luminance() -> field

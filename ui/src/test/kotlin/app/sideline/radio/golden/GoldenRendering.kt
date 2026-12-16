@@ -9,6 +9,7 @@ import app.sideline.radio.data.GameDetails
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
 import app.sideline.radio.data.Side
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.scores.FeedKey
 import app.sideline.radio.data.scores.GameScore
 import app.sideline.radio.data.scores.ScoreState
@@ -118,7 +119,7 @@ internal fun key(key: FeedKey?): String = key?.let { known -> "${known.sport} ${
 
 internal fun school(school: School?): String = school?.let { known -> "${known.id} ${quoted(known.name)} full ${quoted(known.fullName)} logo ${known.logoUrl ?: "none"} color ${color(known.color)}" } ?: "none"
 
-internal fun color(color: Int?): String = color?.let { argb -> String.format(Locale.US, "#%08X", argb) } ?: "none"
+internal fun color(color: ArgbColor?): String = color?.let { known -> String.format(Locale.US, "#%08X", known.argb) } ?: "none"
 
 internal fun chip(chip: Chip?): String = when (chip) {
     null -> "none"
@@ -250,18 +251,7 @@ internal fun writtenWidget(cases: List<Pair<WidgetCase, WidgetContent>>): String
             append(header(case.day))
             appendLine("schedule saved ${case.savedAt ?: "never"} | saved on ${case.savedOn}")
             appendLine("games kept ${case.drawnBefore?.let { before -> "from a draw at ${before.at} with the board ${before.board.name}, by a process since killed" } ?: "none"}")
-            when (content) {
-                WidgetContent.NothingSaved -> appendLine("widget: nothing saved")
-
-                WidgetContent.OutOfDate -> appendLine("widget: out of date")
-
-                WidgetContent.NothingOn -> appendLine("widget: nothing on")
-
-                is WidgetContent.Rows -> {
-                    appendLine("widget:")
-                    for (row in content.rows) appendLine("  ${line(row, book)} | ${if (row.canPlayAt(case.day.at)) "plays" else "does not play"}")
-                }
-            }
+            appendWidget(content, case, book)
         }
     }
     return "$text\n${book.written()}"
@@ -297,14 +287,7 @@ internal fun writtenIntents(cases: List<Pair<IntentCase, List<Pair<String, Inten
         buildString {
             append(header(case.day))
             appendLine("${if (case.online) "online: the record fetched" else "offline: no record fetched"} | schedule saved ${case.savedAt ?: "never"}")
-            for ((contentUid, outcome) in outcomes) {
-                val done = when (outcome) {
-                    is IntentBroadcastOutcome.Play -> "plays ${playable(outcome.playable, plays)}"
-                    is IntentBroadcastOutcome.SayNotStarted -> "says ${quoted(outcome.notice)}"
-                    IntentBroadcastOutcome.OpenQuietly -> "opens quietly"
-                }
-                appendLine("$contentUid: $done")
-            }
+            for ((contentUid, outcome) in outcomes) appendLine("$contentUid: ${done(outcome, plays)}")
         }
     }
     return "$text\n${plays.written()}"
@@ -377,4 +360,25 @@ private fun StringBuilder.byStatus(title: String, lists: ByStatus, book: RowBook
     rows("$title, later", lists.later, book)
     rows("$title, finished", lists.finished, book)
     rows("$title, replays", lists.replays, book)
+}
+
+private fun StringBuilder.appendWidget(content: WidgetContent, case: WidgetCase, book: RowBook) {
+    when (content) {
+        WidgetContent.NothingSaved -> appendLine("widget: nothing saved")
+
+        WidgetContent.OutOfDate -> appendLine("widget: out of date")
+
+        WidgetContent.NothingOn -> appendLine("widget: nothing on")
+
+        is WidgetContent.Rows -> {
+            appendLine("widget:")
+            for (row in content.rows) appendLine("  ${line(row, book)} | ${if (row.canPlayAt(case.day.at)) "plays" else "does not play"}")
+        }
+    }
+}
+
+private fun done(outcome: IntentBroadcastOutcome, plays: Book): String = when (outcome) {
+    is IntentBroadcastOutcome.Play -> "plays ${playable(outcome.playable, plays)}"
+    is IntentBroadcastOutcome.SayNotStarted -> "says ${quoted(outcome.notice)}"
+    IntentBroadcastOutcome.OpenQuietly -> "opens quietly"
 }

@@ -2,6 +2,7 @@ package app.sideline.radio.ui.podcasts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.podcastShows
@@ -15,9 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import java.io.IOException
-import kotlin.time.Clock
 
 sealed interface AllShowsState {
     data object Loading : AllShowsState
@@ -33,7 +32,8 @@ sealed interface AllShowsState {
     data class Failed(val reason: String) : AllShowsState
 }
 
-class AllShowsViewModel(private val api: ContentApi) : ViewModel() {
+/** Every show, as asked for at the time and in the zone [clock] gives. */
+class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) : ViewModel() {
 
     private val _state = MutableStateFlow<AllShowsState>(AllShowsState.Loading)
     val state: StateFlow<AllShowsState> = _state
@@ -44,7 +44,7 @@ class AllShowsViewModel(private val api: ContentApi) : ViewModel() {
 
     fun retry() {
         val before = _state.value
-        on(AllShowsEvent.Retry)
+        send(AllShowsEvent.Retry)
         when (before) {
             is AllShowsState.Failed -> load(api)
             AllShowsState.Loading, is AllShowsState.Loaded, is AllShowsState.Refreshing -> Unit
@@ -54,7 +54,7 @@ class AllShowsViewModel(private val api: ContentApi) : ViewModel() {
     /** For a pull to refresh: asks the server again, and returns once the answer is shown. */
     suspend fun refresh() {
         val before = _state.value
-        on(AllShowsEvent.Refresh)
+        send(AllShowsEvent.Refresh)
         when (before) {
             is AllShowsState.Failed, is AllShowsState.Loaded -> load(api.revalidating).join()
 
@@ -65,19 +65,19 @@ class AllShowsViewModel(private val api: ContentApi) : ViewModel() {
 
     private fun load(from: ContentApi): Job = viewModelScope.launch {
         when (_state.value) {
-            AllShowsState.Loading -> from.savedPodcastShows(Clock.System.now())?.let { saved -> on(AllShowsEvent.Saved(saved.map { item -> item.toPodcastShow() })) }
+            AllShowsState.Loading -> from.savedPodcastShows(clock.now())?.let { saved -> send(AllShowsEvent.Saved(saved.map { item -> item.toPodcastShow() })) }
             is AllShowsState.Loaded, is AllShowsState.Refreshing, is AllShowsState.Failed -> Unit
         }
-        on(
+        send(
             try {
-                AllShowsEvent.Arrived(from.podcastShows(Clock.System.now(), TimeZone.currentSystemDefault()).map { it.toPodcastShow() })
-            } catch (e: IOException) {
-                AllShowsEvent.LoadFailed(failureReason(e))
+                AllShowsEvent.Arrived(from.podcastShows(clock.now(), clock.zone()).map { it.toPodcastShow() })
+            } catch (unreachable: IOException) {
+                AllShowsEvent.LoadFailed(failureReason(unreachable))
             },
         )
     }
 
-    private fun on(event: AllShowsEvent) = _state.update { it.next(event) }
+    private fun send(event: AllShowsEvent) = _state.update { it.next(event) }
 }
 
 private sealed interface AllShowsEvent {

@@ -69,7 +69,7 @@ class SchoolLogoTest {
 
     @Test
     fun `a logo is found by the school's id, never by a name`() {
-        fun logoOf(list: List<ContentItem>) = list.rowsAt(saved).single { it.id == missouri.contentUid }.home.logoUrl
+        fun logoOf(items: List<ContentItem>) = items.rowsAt(saved).single { it.id == missouri.contentUid }.home.logoUrl
 
         // Missouri State (260) is another school, though its name holds "Missouri".
         assertNull(logoOf(listOf(missouri, tulsa)))

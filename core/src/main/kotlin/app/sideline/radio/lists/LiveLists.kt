@@ -39,8 +39,8 @@ private val DAY_LABEL: DateTimeFormat<LocalDate> = LocalDate.Format {
 /** Live's two lists. */
 enum class LiveDay { Today, Upcoming }
 
-/** Live's rows for today, in the order data/Rows.kt sets: linked first, then split by team and status. */
-fun List<Matchup>.liveRows(starred: Set<String>): TodayRows = linkedAsRows(starred).todayRows(starred)
+/** Live's rows for today, in the order data/Rows.kt sets: linked first, then split by team and status, the days being [zone]'s. */
+fun List<Matchup>.liveRows(starred: Set<String>, zone: TimeZone): TodayRows = linkedAsRows(starred).todayRows(starred, zone)
 
 /**
  * The chips [rows] offer, and [chosen] after them when the list no longer has it (a refresh can take

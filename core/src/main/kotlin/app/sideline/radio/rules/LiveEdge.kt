@@ -1,9 +1,12 @@
 package app.sideline.radio.rules
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
 // Segments are mostly 2 to 6 s (Apple recommends 6). A 6 s segment's jump plus the load after a
 // jump stays under 10 s, and the 7 s between the two values is wider than that jump. One 15 s
 // skip back still counts as behind. The playing game's hold behind a radio stream uses it too (Listening).
-const val BEHIND_MS = 10_000L
+val BEHIND: Duration = 10.seconds
 
 /**
  * Where a live broadcast plays against its live window's edge. Read on every player event,

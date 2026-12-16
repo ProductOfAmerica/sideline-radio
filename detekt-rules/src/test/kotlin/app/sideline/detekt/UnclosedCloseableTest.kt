@@ -91,6 +91,35 @@ class UnclosedCloseableTest(private val env: KotlinEnvironmentContainer) {
     }
 
     @Test
+    fun `accepts the default file system, which is never to be closed, used in place or kept in a local`() {
+        val code = """
+            import java.nio.file.FileSystems
+            import java.nio.file.PathMatcher
+
+            fun matcher(glob: String): PathMatcher = FileSystems.getDefault().getPathMatcher("glob:${'$'}glob")
+
+            fun separator(): String {
+                val files = FileSystems.getDefault()
+                return files.separator
+            }
+        """.trimIndent()
+
+        assertThat(reportedLines(code)).isEmpty()
+    }
+
+    @Test
+    fun `reports another file system that is opened and never closed`() {
+        val code = """
+            import java.nio.file.FileSystems
+            import java.nio.file.Path
+
+            fun root(zip: Path): String = FileSystems.newFileSystem(zip).rootDirectories.first().toString()
+        """.trimIndent()
+
+        assertThat(reportedLines(code)).containsExactly(4)
+    }
+
+    @Test
     fun `reports resources behind an elvis or !!, under a shadowing lambda parameter, or from what let leaves open`() {
         val code = """
             import java.io.File

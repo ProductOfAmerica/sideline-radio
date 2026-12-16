@@ -38,7 +38,7 @@ private val VERSION = intPreferencesKey("version")
 
 /**
  * The store files release 0.3.0 wrote, read and written in place through the classes of today: reading writes nothing,
- * and a change keeps every key 0.3.0 wrote, beside the document's version. StoreFilesV030Test pins what the capture holds.
+ * and a change keeps every key 0.3.0 wrote, beside the document's version.
  */
 class StoreFilesUpgradeTest {
 
@@ -50,7 +50,7 @@ class StoreFilesUpgradeTest {
         val file = copyOf("favorites.preferences_pb")
         val written = file.readBytes()
         val before = read(file)
-        val favorites = Favorites(testPreferencesStore(file, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), File(folder.root, "same_school.preferences_pb"), MutableStateFlow(null))
+        val favorites = Favorites(testPreferencesStore(file, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()), MutableStateFlow(null))
 
         val teams = checkNotNull(before[TEAMS])
         assertEquals(teams, favorites.teams.first())
@@ -89,7 +89,7 @@ class StoreFilesUpgradeTest {
         // Its format field is its version: what 0.3.0 wrote is what this build writes for the same history.
         assertArrayEquals(written, encodeHistory(decodeHistory(written)))
 
-        val history = ListeningHistory(testDataStore(HistorySerializer, file, scope = backgroundScope, corruptionHandler = clearedWhenUnreadable()))
+        val history = ListeningHistory(testDataStore(HistorySerializer, file, scope = backgroundScope, corruptionHandler = clearedWhenUnreadable()), backgroundScope)
         assertEquals(listOf(kept), history.entries.first())
         assertEquals(kept, history.entry(kept.id))
         assertEquals(Reset.None, history.reset.first())

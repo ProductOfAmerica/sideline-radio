@@ -4,6 +4,10 @@ import app.sideline.radio.data.BroadcastStatus.Untimed.Kind.AllDay
 import app.sideline.radio.data.BroadcastStatus.Untimed.Kind.TimeTbd
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.DateInfo
+import app.sideline.radio.data.scores.FeedKey
+import app.sideline.radio.data.scores.GameScore
+import app.sideline.radio.data.scores.ScoreState
+import app.sideline.radio.rules.playingScore
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
@@ -67,7 +71,7 @@ class MatchupTest {
 
     @Test
     fun `a result reported before the scheduled end makes the game final`() {
-        assertEquals(BroadcastStatus.Final(gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = savedAt, result = gonzagaResult))
+        assertEquals(BroadcastStatus.Final(gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = savedAt, gameOver = gonzagaResult.isOver()))
 
         val row = gonzaga.rowAt(savedAt)
         assertEquals(BroadcastStatus.Final(gonzagaEnds), row.status)
@@ -77,9 +81,9 @@ class MatchupTest {
 
     @Test
     fun `a result counts from the game's start only, as a score does`() {
-        assertEquals(BroadcastStatus.StartsAt(time = gonzagaGame, opens = gonzagaOpens, endsAt = gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = Instant.parse("2026-12-05T01:00:00Z"), result = gonzagaResult))
-        assertEquals(BroadcastStatus.Pregame(time = gonzagaGame, endsAt = gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = gonzagaOpens, result = gonzagaResult))
-        assertEquals(BroadcastStatus.Final(gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = gonzagaGame, result = gonzagaResult))
+        assertEquals(BroadcastStatus.StartsAt(time = gonzagaGame, opens = gonzagaOpens, endsAt = gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = Instant.parse("2026-12-05T01:00:00Z"), gameOver = gonzagaResult.isOver()))
+        assertEquals(BroadcastStatus.Pregame(time = gonzagaGame, endsAt = gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = gonzagaOpens, gameOver = gonzagaResult.isOver()))
+        assertEquals(BroadcastStatus.Final(gonzagaEnds), liveStatus(opens = gonzagaOpens, gameStart = gonzagaGame, endsAt = gonzagaEnds, now = gonzagaGame, gameOver = gonzagaResult.isOver()))
     }
 
     @Test
@@ -90,8 +94,8 @@ class MatchupTest {
         assertNull(row.home.score)
         assertNull(row.away?.score)
         // Neither side is dimmed as the trailing one.
-        assertTrue(leads(side = row.home, other = row.away))
-        assertTrue(leads(side = checkNotNull(row.away), other = row.home))
+        assertTrue(isShownAtFullStrength(side = row.home, other = row.away))
+        assertTrue(isShownAtFullStrength(side = checkNotNull(row.away), other = row.home))
     }
 
     @Test
@@ -100,19 +104,19 @@ class MatchupTest {
 
         assertEquals(BroadcastStatus.OnAir(Instant.parse("2026-12-05T18:00:00Z")), row.status)
         // The API sends an empty result object before a game is over.
-        assertEquals(BroadcastStatus.OnAir(ends), liveStatus(opens = opens, gameStart = game, endsAt = ends, now = game, result = northDakotaState.game?.result))
+        assertEquals(BroadcastStatus.OnAir(ends), liveStatus(opens = opens, gameStart = game, endsAt = ends, now = game, gameOver = northDakotaState.game?.result.isOver()))
     }
 
     @Test
     fun `a result without both scores and a status does not count`() {
-        assertEquals(BroadcastStatus.OnAir(ends), liveStatus(opens = opens, gameStart = game, endsAt = ends, now = game, result = gonzagaResult.copy(teamScore = null)))
-        assertEquals(BroadcastStatus.OnAir(ends), liveStatus(opens = opens, gameStart = game, endsAt = ends, now = game, result = gonzagaResult.copy(status = null)))
+        assertEquals(BroadcastStatus.OnAir(ends), liveStatus(opens = opens, gameStart = game, endsAt = ends, now = game, gameOver = gonzagaResult.copy(teamScore = null).isOver()))
+        assertEquals(BroadcastStatus.OnAir(ends), liveStatus(opens = opens, gameStart = game, endsAt = ends, now = game, gameOver = gonzagaResult.copy(status = null).isOver()))
     }
 
     @Test
     fun `a result on a broadcast with no game start counts once the broadcast opens`() {
-        assertEquals(BroadcastStatus.StartsAt(opens, opens, ends), liveStatus(opens, gameStart = null, ends, now = Instant.parse("2026-12-05T13:59:59Z"), result = gonzagaResult))
-        assertEquals(BroadcastStatus.Final(ends), liveStatus(opens, gameStart = null, ends, now = opens, result = gonzagaResult))
+        assertEquals(BroadcastStatus.StartsAt(opens, opens, ends), liveStatus(opens, gameStart = null, ends, now = Instant.parse("2026-12-05T13:59:59Z"), gameOver = gonzagaResult.isOver()))
+        assertEquals(BroadcastStatus.Final(ends), liveStatus(opens, gameStart = null, ends, now = opens, gameOver = gonzagaResult.isOver()))
     }
 
     @Test
@@ -137,7 +141,7 @@ class MatchupTest {
 
     @Test
     fun `finished games are set apart from those on air and later`() {
-        val split = finals.map { it.rowAt(savedAt) }.byStatus()
+        val split = finals.map { it.rowAt(savedAt) }.byStatus(TimeZone.UTC)
 
         assertEquals(listOf(northDakotaState.contentUid), split.onAir.map { it.id })
         assertEquals(listOf(arkansas.contentUid), split.later.map { it.id })
@@ -236,7 +240,7 @@ class MatchupTest {
     @Test
     fun `pregame rows go with the later ones, in the order of the start each shows`() {
         // At 22:00 Liberty is in its pregame, showing 23:00; Iowa shows 22:45. The API lists Liberty first.
-        val split = listOf(liberty, iowa).map { it.rowAt(Instant.parse("2026-12-04T22:00:00Z")) }.byStatus()
+        val split = listOf(liberty, iowa).map { it.rowAt(Instant.parse("2026-12-04T22:00:00Z")) }.byStatus(TimeZone.UTC)
 
         assertEquals(emptyList<Matchup>(), split.onAir)
         assertEquals(listOf(iowa.contentUid, liberty.contentUid), split.later.map { it.id })
@@ -276,6 +280,29 @@ class MatchupTest {
         assertNull(row.away)
         assertNull(row.sport)
         assertEquals("Iowa @ Pitt", row.title)
+    }
+
+    @Test
+    fun `a broadcast that names no school has no home name, and reads as it did when that name was empty`() {
+        // Gonzaga's game with neither a source nor the game's school.
+        val noSchool = gonzaga.copy(sources = emptyList(), game = gonzaga.game?.copy(school = null))
+        val game = noSchool.rowAt(savedAt)
+
+        assertNull(game.home.name)
+        assertEquals(" and Yale", game.headline)
+        assertEquals(" v Yale", checkNotNull(game.playableAt(savedAt)).title)
+        assertEquals(ReplayTeam(name = null, logoUrl = null), game.replayDescription(color = null).home)
+        // Its game is found by the opponent alone, as with the empty name, which named no team.
+        val key = checkNotNull(game.feedKey)
+        assertEquals(FeedKey(sport = "wbball", start = gonzagaGame, home = null, away = "Yale"), key)
+        assertEquals(" 87, Yale 45", key.playingScore(GameScore(home = "87", away = "45", state = ScoreState.Final)).title)
+
+        // A show with no opponent either: its own title.
+        val show = noSchool.copy(title = "Bulldog Talk", game = null).rowAt(savedAt)
+        assertNull(show.home.name)
+        assertEquals("Bulldog Talk", show.headline)
+        assertEquals("Bulldog Talk", checkNotNull(show.playableAt(savedAt)).title)
+        assertNull(show.feedKey)
     }
 
     @Test

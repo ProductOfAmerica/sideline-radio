@@ -27,7 +27,7 @@ sealed interface IntentBroadcastOutcome {
 }
 
 /**
- * What an intent for the broadcast [contentUid] does at [now], as a tap on its Live row would. It reads
+ * What an intent for the broadcast [contentUid] does at [now] in [zone], as a tap on its Live row would. It reads
  * [fetched], the broadcast's record from the API, or when that could not be fetched (null), [saved]:
  * today's list as the core's catalog holds it ([app.sideline.radio.core.todayListed]), whose answers are
  * saved as the schedule widget rows are made from. A reminder's broadcast was found in a list filtered
@@ -35,15 +35,17 @@ sealed interface IntentBroadcastOutcome {
  * too. Its status is decided with the live scores' [board] and the playing game's hold, as the widget
  * row's is: empty, with no hold, with scores switched off, so the row is Varsity Network's.
  */
-fun resolveIntentBroadcast(fetched: ContentItem?, saved: List<ContentItem>, contentUid: String, now: Instant, board: ShownBoard): IntentBroadcastOutcome {
+// One parameter for each thing the outcome depends on, each of which a test fixes.
+@Suppress("LongParameterList")
+fun resolveIntentBroadcast(fetched: ContentItem?, saved: List<ContentItem>, contentUid: String, now: Instant, zone: TimeZone, board: ShownBoard): IntentBroadcastOutcome {
     val item = fetched ?: saved.firstOrNull { it.contentUid == contentUid } ?: return IntentBroadcastOutcome.OpenQuietly
     // The saved list holds the logo of a school without one that this item alone does not (schoolLogo).
     val facts = item.facts(held = listOf(item) + saved)
-    val row = present(facts, now, TimeZone.currentSystemDefault(), board.board, scoresOn = true, board.hold)
+    val row = present(facts, now, zone, board.board, scoresOn = true, board.hold)
     val playable = row.playableAt(now)
     return if (playable != null) {
         IntentBroadcastOutcome.Play(playable, facts)
     } else {
-        notStartedNotice(row, now)?.let { notice -> IntentBroadcastOutcome.SayNotStarted(notice) } ?: IntentBroadcastOutcome.OpenQuietly
+        notStartedNotice(row, now, zone)?.let { notice -> IntentBroadcastOutcome.SayNotStarted(notice) } ?: IntentBroadcastOutcome.OpenQuietly
     }
 }

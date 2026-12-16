@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Carries out the [Core]'s [CoreStep.WakeAt]s: waits in [scope] until the moment named, by [clock], then [post]s
@@ -18,8 +19,8 @@ class Waker(private val scope: CoroutineScope, private val clock: Clock, private
         waiting?.cancel()
         waiting = step.at?.let { at ->
             scope.launch {
-                // A millisecond more, as the wait is counted in whole ones and must not end before the change.
-                delay((at - clock.now()).inWholeMilliseconds + 1)
+                // A millisecond past the moment named, which may be the last one before the change (as todayListedChange's is).
+                delay(at - clock.now() + 1.milliseconds)
                 post(SurfaceEvent.Woke)
             }
         }

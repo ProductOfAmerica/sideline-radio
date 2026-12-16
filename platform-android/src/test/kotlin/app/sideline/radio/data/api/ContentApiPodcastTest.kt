@@ -1,5 +1,6 @@
 package app.sideline.radio.data.api
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import mockwebserver3.MockResponse
@@ -21,7 +22,7 @@ import kotlin.time.Instant
 class ContentApiPodcastTest {
 
     private val server = MockWebServer()
-    private lateinit var cacheDir: File
+    private lateinit var cacheDirectory: File
     private lateinit var api: ContentApi
 
     // Trimmed real responses: the official app's show list, one show, and one show's episodes.
@@ -36,9 +37,9 @@ class ContentApiPodcastTest {
     @Before
     fun setUp() {
         server.start()
-        cacheDir = Files.createTempDirectory("http-cache").toFile()
+        cacheDirectory = Files.createTempDirectory("http-cache").toFile()
         val client = OkHttpClient.Builder()
-            .cache(Cache(cacheDir, 1024L * 1024L))
+            .cache(Cache(cacheDirectory, 1024L * 1024L))
             .addNetworkInterceptor(ApiFreshnessInterceptor(server.hostName))
             .build()
         api = ContentApi(client, server.url("/"))
@@ -47,7 +48,7 @@ class ContentApiPodcastTest {
     @After
     fun tearDown() {
         server.close()
-        cacheDir.deleteRecursively()
+        cacheDirectory.deleteRecursively()
     }
 
     @Test
@@ -174,15 +175,15 @@ class ContentApiPodcastTest {
 
     @Test
     fun `the show list is saved to its file and read back for a day, the shows published after now left out`() = runTest {
-        val savedDir = Files.createTempDirectory("saved").toFile()
+        val savedDirectory = Files.createTempDirectory("saved").toFile()
         try {
             respond(shows)
-            val fetched = ContentApi(OkHttpClient(), server.url("/"), savedDir).podcastShows(now, chicago)
-            val file = File(savedDir, "shows.json")
+            val fetched = ContentApi(OkHttpClient(), server.url("/"), SavedCopies(savedDirectory, Dispatchers.IO)).podcastShows(now, chicago)
+            val file = File(savedDirectory, "shows.json")
             assertTrue(file.exists())
 
             // Another API over the same folder, as the next process has it: read from the file, with no request.
-            val next = ContentApi(OkHttpClient(), server.url("/"), savedDir)
+            val next = ContentApi(OkHttpClient(), server.url("/"), SavedCopies(savedDirectory, Dispatchers.IO))
             assertEquals(fetched, next.savedPodcastShows(now))
             assertEquals(1, server.requestCount)
             // Missouri Western's show was first published on 17 August 2021.
@@ -194,7 +195,7 @@ class ContentApiPodcastTest {
             file.setLastModified((now - 24.hours - 1.seconds).toEpochMilliseconds())
             assertNull(next.savedPodcastShows(now))
         } finally {
-            savedDir.deleteRecursively()
+            savedDirectory.deleteRecursively()
         }
     }
 

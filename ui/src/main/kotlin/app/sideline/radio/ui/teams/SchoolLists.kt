@@ -16,15 +16,14 @@ import app.sideline.radio.data.filter
 import app.sideline.radio.data.filteredBy
 import app.sideline.radio.data.linkedAsRows
 import app.sideline.radio.data.schoolSports
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -94,8 +93,8 @@ sealed interface SchoolPage {
         val replays: Load<List<Matchup>>,
         /** Failed when a list on screen could not be refreshed: one line says so for both. */
         val lastRefresh: LastRefresh,
-        /** The day it is at the state's time, which the replays' dates are written from. */
-        val date: LocalDate,
+        /** The day it is at the state's time, which the rows' starts and the replays' dates are written from. */
+        val day: ListenerDay,
     ) : SchoolPage
 }
 
@@ -136,7 +135,7 @@ internal fun schoolLists(rows: List<Matchup>, chip: Chip?, starred: Set<String>,
 
 /**
  * The page of [sourceUid] as it is drawn: its rows presented at [state]'s time, with its stars, switch and board, from
- * what it has loaded, the days being [zone]'s; [SchoolPage.Reading] until the stars and the switches are read. [saved]
+ * what it has loaded, the days being its zone's; [SchoolPage.Reading] until the stars and the switches are read. [saved]
  * is today's list as the core's catalog holds it: one school's own broadcasts hold no game to find the logo of a school
  * without one in, so each list finds it there too, as Search, which opens the page with that logo in its header, does.
  */
@@ -145,14 +144,14 @@ internal fun schoolPage(
     today: Load<SchoolDay>,
     replays: ChipReplays,
     state: CoreState,
-    zone: TimeZone,
     saved: List<ContentItem> = emptyList(),
 ): SchoolPage {
     val shownAs = state.shownAs ?: return SchoolPage.Reading
     val starred = shownAs.starred
+    val zone = state.zone
     fun shown(items: List<ContentItem>): List<Matchup> {
         val held = items + saved
-        return items.map { item -> shownAs.present(item.facts(held), state, zone) }
+        return items.map { item -> shownAs.present(item.facts(held), state) }
     }
     val todayShown = today.map { day ->
         val rows = shown(day.items)
@@ -167,6 +166,6 @@ internal fun schoolPage(
         chip = replays.chip,
         replays = replaysShown,
         lastRefresh = if (refreshFailed) LastRefresh.Failed else LastRefresh.Ok,
-        date = state.now.toLocalDateTime(zone).date,
+        day = ListenerDay(state.now, zone),
     )
 }

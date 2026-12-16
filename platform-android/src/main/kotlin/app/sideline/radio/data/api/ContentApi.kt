@@ -1,6 +1,7 @@
 package app.sideline.radio.data.api
 
 import app.sideline.radio.core.ContentSource
+import app.sideline.radio.core.FRESH_FOR
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -22,31 +23,32 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.coroutines.executeAsync
-import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
+/** How the content API's answers, and the copies [SavedCopies] keeps of them, are read: a field this build does not know is left alone. */
+internal val CONTENT_JSON = Json { ignoreUnknownKeys = true }
+
 private val SOURCES_PATH = sourcesRequest.path.joinToString(separator = "/", prefix = "/")
-private const val ONE_DAY_SECONDS = 24 * 60 * 60
-private const val PODCAST_SHOWS_SECONDS = 6 * 60 * 60
-private const val PODCAST_EPISODES_SECONDS = 30 * 60
+private val SOURCES_MAX_AGE: Duration = 1.days
+private val PODCAST_SHOWS_MAX_AGE: Duration = 6.hours
+private val PODCAST_EPISODES_MAX_AGE: Duration = 30.minutes
 
 /** Read-only client for the Varsity Network's content API: plain HTTPS and JSON, with no key, token or login. */
-// The client's own requests and saved copies, and the core's ContentSource, whose lists an interface can only take as members.
-@Suppress("TooManyFunctions")
 class ContentApi private constructor(
     private val client: OkHttpClient,
     private val baseUrl: HttpUrl,
-    /** Where the last podcast shows are kept for [savedPodcastShows]. Null keeps nothing. */
-    private val savedDir: File?,
+    /** The answers kept on this device, such as the last podcast shows for [savedPodcastShows]. Null keeps none. */
+    internal val savedCopies: SavedCopies?,
     private val shared: Shared,
     private val ioDispatcher: CoroutineDispatcher,
     private val defaultDispatcher: CoroutineDispatcher,
 ) : ContentSource {
-    private val json = Json { ignoreUnknownKeys = true }
-
     @Volatile
     private var decodedSources: DecodedSources? = null
 
@@ -59,9 +61,11 @@ class ContentApi private constructor(
      * This is `max-age=0`, not `no-cache`: OkHttp sends a `no-cache` request without the ETag
      * and takes the whole list again (see "Force a Network Response" on [okhttp3.Cache]).
      */
+    // A copy of this API with one more interceptor, over the same dispatchers and copies: no new wiring choice is made.
+    @Suppress("ConstructionOutsideRoot")
     override val revalidating: ContentApi by lazy {
         val revalidate = Interceptor { chain -> chain.proceed(chain.request().newBuilder().header(name = "Cache-Control", value = "max-age=0").build()) }
-        ContentApi(client.newBuilder().addInterceptor(revalidate).build(), baseUrl, savedDir, shared, ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)
+        ContentApi(client.newBuilder().addInterceptor(revalidate).build(), baseUrl, savedCopies, shared, ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)
     }
 
     // Schools listed twice (2026-12-06): which entries are one school is read from the school list, on
@@ -88,10 +92,11 @@ class ContentApi private constructor(
     constructor(
         client: OkHttpClient,
         baseUrl: HttpUrl,
-        savedDir: File? = null,
+        /** Where the last podcast shows are kept for [savedPodcastShows]. Null keeps nothing. */
+        savedCopies: SavedCopies? = null,
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    ) : this(client, baseUrl, savedDir, Shared(), ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)
+    ) : this(client, baseUrl, savedCopies, Shared(), ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)
 
     // The core's catalog.
 
@@ -114,47 +119,11 @@ class ContentApi private constructor(
         return sourcesFrom(url, text).also { shared.schoolLists.value = it }
     }
 
-    // Null when it cannot be read: a saved copy only stands in until the real request answers.
-    @Suppress("NullForError")
-    internal suspend fun saved(name: String, maxAgeHours: Int, now: Instant): List<ContentItem>? = withContext(ioDispatcher) {
-        val file = savedFile(name)?.takeIf { it.exists() } ?: return@withContext null
-        if (now.toEpochMilliseconds() - file.lastModified() > maxAgeHours.toLong().hours.inWholeMilliseconds) return@withContext null
-        try {
-            json.decodeFromString<List<ContentItem>>(file.readText())
-        } catch (_: SerializationException) {
-            // Written by an older build with other fields. The real request replaces it.
-            null
-        } catch (_: IOException) {
-            // Gone since it was looked for (the system clears caches when storage runs low)
-            // or unreadable. A saved copy only stands in until the real request answers, so
-            // one that cannot be read is no copy, and no caller has to handle this.
-            null
-        }
-    }
-
-    /**
-     * Keeps [items] as the saved copy [name], and says whether it did. A copy left short reads
-     * back as none, in [saved].
-     */
-    internal suspend fun save(name: String, items: List<ContentItem>): Boolean = withContext(ioDispatcher) {
-        val file = savedFile(name) ?: return@withContext false
-        try {
-            file.writeText(json.encodeToString(items))
-            true
-        } catch (_: IOException) {
-            // As with reading: a copy that cannot be kept (the storage is full) must not cost
-            // the listener the answer that just arrived.
-            false
-        }
-    }
-
     /** The answer to [request], read as [serializer] says. */
     internal suspend fun <T> get(request: ContentRequest, serializer: KSerializer<T>): T {
         val url = urlOf(request)
         return decode(url, getText(url), serializer)
     }
-
-    private fun savedFile(name: String): File? = savedDir?.let { File(it.apply { mkdirs() }, name) }
 
     /** Where [request] is sent: its path under [baseUrl], then its query, each part encoded here and only here. */
     private fun urlOf(request: ContentRequest): HttpUrl = baseUrl.newBuilder().apply {
@@ -172,10 +141,10 @@ class ContentApi private constructor(
 
     private suspend fun <T> decode(url: HttpUrl, text: String, serializer: KSerializer<T>): T = withContext(defaultDispatcher) {
         try {
-            json.decodeFromString(serializer, text)
-        } catch (e: SerializationException) {
+            CONTENT_JSON.decodeFromString(serializer, text)
+        } catch (failure: SerializationException) {
             // Their format changed. Screens show this like any other failed load.
-            throw UnreadableResponse("GET ${url.encodedPath} returned a response this app cannot read", e)
+            throw UnreadableResponse("GET ${url.encodedPath} returned a response this app cannot read", failure)
         }
     }
 
@@ -192,18 +161,21 @@ class ContentApi private constructor(
     @Suppress("NullForError")
     private suspend fun cachedSources(): List<Source>? {
         val url = urlOf(sourcesRequest)
-        val request = Request.Builder().url(url).header(name = "Accept", value = "application/json").cacheControl(CacheControl.FORCE_CACHE).build()
         return try {
-            val text = client.newCall(request).executeAsync().use { response ->
-                // 504 when the cache holds none (FORCE_CACHE).
-                if (!response.isSuccessful) return null
-                withContext(ioDispatcher) { response.body.string() }
-            }
-            sourcesFrom(url, text)
+            cachedText(url)?.let { text -> sourcesFrom(url, text) }
         } catch (_: IOException) {
-            // As with a saved copy (saved): a copy that cannot be read, or decoded (UnreadableResponse),
+            // As with a saved copy (SavedCopies.read): a copy that cannot be read, or decoded (UnreadableResponse),
             // is no copy. Search's warm-up after launch, Search and a school page fetch the list.
             null
+        }
+    }
+
+    /** The answer to [url] the HTTP cache holds, however old, or null when it holds none. Nothing reaches the network. */
+    private suspend fun cachedText(url: HttpUrl): String? {
+        val request = Request.Builder().url(url).header(name = "Accept", value = "application/json").cacheControl(CacheControl.FORCE_CACHE).build()
+        return client.newCall(request).executeAsync().use { response ->
+            // 504 when the cache holds none (FORCE_CACHE).
+            if (response.isSuccessful) withContext(ioDispatcher) { response.body.string() } else null
         }
     }
 
@@ -223,15 +195,15 @@ internal suspend inline fun <reified T> ContentApi.get(request: ContentRequest):
 suspend fun ContentApi.item(contentUid: String): ContentItem = get(itemRequest(contentUid))
 
 /**
- * Lets the HTTP cache serve content lists for [seconds], and the school list, which changes
- * rarely, for a day.
+ * Lets the HTTP cache serve content lists for [listMaxAge], by default as long as the catalog counts a list fresh
+ * ([FRESH_FOR]), and the school list, which changes rarely, for a day.
  *
  * The API sends an ETag but no Cache-Control, so without this every screen visit would hit the
  * server. Scoped to successful responses from [apiHost] only.
  */
 class ApiFreshnessInterceptor(
     private val apiHost: String,
-    private val seconds: Int = 60,
+    private val listMaxAge: Duration = FRESH_FOR,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
@@ -240,11 +212,11 @@ class ApiFreshnessInterceptor(
         // Lists that change a few times a day are not worth a download on every visit. A pull
         // to refresh still asks the server.
         val maxAge = when {
-            url.encodedPath == SOURCES_PATH -> ONE_DAY_SECONDS
-            url.queryParameter("type") == "podcast" -> PODCAST_SHOWS_SECONDS
-            url.queryParameter("type") == "podcast-episode" -> PODCAST_EPISODES_SECONDS
-            else -> seconds
+            url.encodedPath == SOURCES_PATH -> SOURCES_MAX_AGE
+            url.queryParameter("type") == ContentType.Podcast.wire -> PODCAST_SHOWS_MAX_AGE
+            url.queryParameter("type") == ContentType.PodcastEpisode.wire -> PODCAST_EPISODES_MAX_AGE
+            else -> listMaxAge
         }
-        return response.newBuilder().header(name = "Cache-Control", value = "max-age=$maxAge").build()
+        return response.newBuilder().header(name = "Cache-Control", value = "max-age=${maxAge.inWholeSeconds}").build()
     }
 }

@@ -42,15 +42,26 @@ private val NO_OP_CLOSE = listOf(
     "java.io.CharArrayWriter",
 ).map { name -> ClassId.topLevel(FqName(name)) }.toSet()
 
+// Calls that give a resource the caller does not own. The default file system lives as long as the JVM and its close()
+// throws: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/FileSystems.html#getDefault()
+private val SHARED = setOf(FqName("java.nio.file.FileSystems.getDefault"))
+
 private val BASE_STREAM = ClassId.topLevel(FqName("java.util.stream.BaseStream"))
+
+// The stream types of java.util.stream, by their names in that package.
+private val STREAM_TYPES = listOf("Stream", "IntStream", "LongStream", "DoubleStream")
+
+private const val STREAM = "stream"
+
+private val RANDOM_STREAMS = setOf("ints", "longs", "doubles")
 
 // Sources that keep a stream in memory, and so give it nothing to close.
 private val IN_MEMORY_STREAMS = (
-    listOf("Stream", "IntStream", "LongStream", "DoubleStream").flatMap { stream ->
+    STREAM_TYPES.flatMap { stream ->
         listOf("of", "empty", "iterate", "generate", "Builder.build").map { name -> "java.util.stream.$stream.$name" }
     } +
         listOf("IntStream", "LongStream").flatMap { stream -> listOf("range", "rangeClosed").map { name -> "java.util.stream.$stream.$name" } } +
-        listOf("stream", "intStream", "longStream", "doubleStream").map { name -> "java.util.stream.StreamSupport.$name" } +
+        listOf(STREAM, "intStream", "longStream", "doubleStream").map { name -> "java.util.stream.StreamSupport.$name" } +
         listOf("Optional", "OptionalInt", "OptionalLong", "OptionalDouble").map { optional -> "java.util.$optional.stream" } +
         listOf(
             "java.util.stream.Stream.ofNullable",
@@ -63,19 +74,19 @@ private val IN_MEMORY_STREAMS = (
     ).map(::FqName).toSet()
 
 // Streams made of others, which hold what those hold.
-private val CONCATS = listOf("Stream", "IntStream", "LongStream", "DoubleStream").map { stream -> FqName("java.util.stream.$stream.concat") }.toSet()
+private val CONCATS = STREAM_TYPES.map { stream -> FqName("java.util.stream.$stream.concat") }.toSet()
 
 // In-memory sources matched by name and receiver, since each resolves to the receiver's own type
 // (kotlin/collections/List.stream, kotlin/String.chars).
 private val IN_MEMORY_MEMBERS = listOf(
-    setOf("stream", "parallelStream") to "kotlin.collections.Collection",
+    setOf(STREAM, "parallelStream") to "kotlin.collections.Collection",
     setOf("chars", "codePoints") to "kotlin.CharSequence",
-    setOf("ints", "longs", "doubles") to "java.util.random.RandomGenerator",
-    setOf("ints", "longs", "doubles") to "java.util.Random",
-    setOf("ints", "longs", "doubles") to "java.util.SplittableRandom",
+    RANDOM_STREAMS to "java.util.random.RandomGenerator",
+    RANDOM_STREAMS to "java.util.Random",
+    RANDOM_STREAMS to "java.util.SplittableRandom",
     // The stream's close does nothing: the reader, or the file, is what has to be closed.
     setOf("lines") to "java.io.BufferedReader",
-    setOf("stream") to "java.util.zip.ZipFile",
+    setOf(STREAM) to "java.util.zip.ZipFile",
     setOf("versionedStream") to "java.util.jar.JarFile",
 ).map { (names, owner) -> names to ClassId.topLevel(FqName(owner)) }
 
@@ -85,9 +96,9 @@ private val IN_MEMORY_MEMBERS = listOf(
  * `release()`/`recycle()` of Android types such as `TypedArray`, whose `use {}` needs a newer API level than the app's
  * minimum. Returning it, passing it on, storing it, capturing it in a lambda or wrapping it (`buffered()`) hands it
  * on. A step of a stream, such as `filter {}`, holds what the stream before it holds, so closing either closes both.
- * Types whose `close()` does nothing, such as `ByteArrayOutputStream`, are left alone, as are streams from a
- * collection, an array, a string, a generator or another source in memory. A stream from anywhere else, such as
- * another function, may hold a file, so it counts as a resource.
+ * The default file system, which must never be closed, and types whose `close()` does nothing, such as
+ * `ByteArrayOutputStream`, are left alone, as are streams from a collection, an array, a string, a generator or another
+ * source in memory. A stream from anywhere else, such as another function, may hold a file, so it counts as a resource.
  *
  * Unity Kotlin guide, "Closeables", and jimh.xyz, "Releasing Resources": close resources with `use`
  * (https://unity-technologies.github.io/kotlin-guide/#closeables).
@@ -105,17 +116,19 @@ class UnclosedCloseable(config: Config) :
         super.visitQualifiedExpression(expression)
         val receiver = expression.receiverExpression
         if (expression.selectorName() in CLOSING || receiver.comesFromClosedResource()) return
-        if (receiver.opensWhatItHolds() && receiver.holdsResource() && !expression.holdsResource()) {
+        val usedInPlace = receiver.opensWhatItHolds() && receiver.holdsResource()
+        if (usedInPlace && !expression.holdsResource()) {
             report(receiver, "This opens a resource, uses it in place and never closes it.")
         }
     }
 
     // The block a local lives in, when the local holds a resource its initializer opened.
     private fun KtProperty.openedResourceScope(): KtBlockExpression? {
+        if (!isLocal) return null
         val value = initializer ?: return null
         val opening = value.openingCall()
-        val opened = isLocal && opening.opensWhatItHolds() && !opening.comesFromClosedResource() && value.holdsResource()
-        return (parent as? KtBlockExpression)?.takeIf { opened }
+        val opensResource = opening.opensWhatItHolds() && !opening.comesFromClosedResource()
+        return (parent as? KtBlockExpression)?.takeIf { opensResource && value.holdsResource() }
     }
 
     // Taken from a resource that use {} closes, as in execute().use { response -> response.body.byteStream() }.
@@ -136,8 +149,13 @@ class UnclosedCloseable(config: Config) :
         closes && !(type.isSubtypeOf(BASE_STREAM) && holdsNothing(this@holdsResource))
     }
 
-    // A call that opens what it holds, rather than a step of a stream that something else holds, as in lines.filter {}.
-    private fun KtExpression.opensWhatItHolds(): Boolean = isCall() && analyze(this) { pipeline(this@opensWhatItHolds).last().isCall() }
+    // A call that opens what it holds, rather than a step of a stream that something else holds, as in lines.filter {},
+    // or a call that shares a resource someone else owns.
+    private fun KtExpression.opensWhatItHolds(): Boolean = isCall() &&
+        analyze(this) {
+            val start = pipeline(this@opensWhatItHolds).last()
+            start.isCall() && start.resolveToCall()?.singleFunctionCallOrNull()?.symbol?.callableId?.asSingleFqName() !in SHARED
+        }
 
     private fun KtProperty.closedOrHandedOn(scope: KtBlockExpression): Boolean = referencesIn(scope).any { use -> use.closesOrHandsOn(scope) }
 

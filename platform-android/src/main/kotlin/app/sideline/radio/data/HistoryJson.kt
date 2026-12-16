@@ -25,8 +25,8 @@ internal object HistorySerializer : Serializer<History> {
 /** Throws [CorruptionException] for a file this build cannot read, which DataStore then replaces with an empty one. */
 internal fun decodeHistory(bytes: ByteArray): History = try {
     HISTORY_JSON.decodeFromString<History>(bytes.decodeToString())
-} catch (e: SerializationException) {
-    throw CorruptionException("The listening history could not be read", e)
+} catch (failure: SerializationException) {
+    throw CorruptionException("The listening history could not be read", failure)
 }
 
 internal fun encodeHistory(history: History): ByteArray = HISTORY_JSON.encodeToString(serializer<History>(), history).encodeToByteArray()

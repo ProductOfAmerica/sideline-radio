@@ -40,6 +40,25 @@ Kotlin is checked by ktlint (`intellij_idea` style, set in `.editorconfig`) and 
 - **detekt is pinned to `2.0.0-alpha.7`:** the stable 1.23.8 has no type-aware tasks with this AGP setup, and its plain task fails on JDK 25 (`Invalid value (25) passed to --jvm-target`), measured 2026-12-07.
 - **Worktrees:** `.worktreeinclude` copies `local.properties` (the SDK path) into worktrees Claude Code creates; without it Gradle, and so the hook, cannot run there.
 
+## Code standards
+
+detekt enforces what a rule can check (`config/detekt/detekt.yml`). The rest is judgment; apply it to the code you change:
+
+- A name that is hard to choose is a reason to rethink the design, not to pick a vaguer name.
+- A missing value is null, not 0, -1 or an empty string.
+- Prefer a rename, an extracted function or a type (nullable, sealed, `Duration`, a value class) to a comment. A comment says why: a performance reason or the source of an algorithm. Update or delete the comments near code you change.
+- Public declarations have KDoc saying what they represent and how to use them. A `:core` port's KDoc also states its threading, cancellation, states and failures.
+- The top function reads as an outline of steps; each extracted function does one thing. Code that computes is pure, with I/O and mutation at the edges, unless mutation is simpler.
+- Functions that differ by one condition become one function that takes a lambda.
+- A new interface or shared parent needs a one-sentence benefit; removing one duplicate line is not one. Add an interface when the implementation is chosen away from where it is used; keep a one-implementation interface that tests need as a seam. Prefer a little duplication to a parent that only shares constructor parameters.
+- A format that will be retired is its own class, so removing it is deleting a file.
+- Reuse by passing an object in, not by extending it; data and the operations on it are separate types.
+- Code that branches per backend, with nullable parameters only some branches use, becomes one interface with an implementation per backend, each taking its own non-null configuration, chosen at startup or by a factory.
+- Collaborators arrive through the constructor. Where Android or a library creates the object (a service, a receiver, a Coil factory), suppress `ConstructionOutsideRoot` with the reason.
+- Tests fake the seams (the clock, the stores, the network); integration tests wire real parts and fake only the outer boundary. Wanting to test a private function means extracting it.
+- Times are `Duration` and `Instant` in code, and become numbers only at the Media3, Android, storage and wire edges.
+- A rename or type change keeps what is stored or sent readable: DataStore keys, the snapshot and history JSON, saved navigation routes and Fastcast payloads keep their names and formats.
+
 ## Testing on a device
 
 - Test on the phone attached over `adb`, not on an emulator. It is strictly for development: install, replace, clear data or uninstall on it freely.

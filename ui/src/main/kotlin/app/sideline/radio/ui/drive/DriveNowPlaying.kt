@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
@@ -49,19 +50,15 @@ private val STATUS_SIZE = 22.sp
 /**
  * The title and status in the player's words, and the player's controls for that status as the
  * player page offers them: try again after a failure, otherwise play or pause, with back 15 and
- * "Jump to live" for a stream that can be seeked.
+ * "Jump to live" for a stream that can be seeked. A score's time is written in the zone [clock] gives.
  */
 @Composable
-internal fun DriveNowPlaying(player: NowPlaying, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
-    val colors = Sideline.colors
+internal fun DriveNowPlaying(player: NowPlaying, clock: Clock, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
     if (player.id == null) {
-        BasicText(
-            "Nothing playing",
-            style = Sideline.type.title.copy(color = colors.secondary, fontSize = TITLE_SIZE, textAlign = TextAlign.Center),
-            modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp),
-        )
+        NothingPlaying()
         return
     }
+    val colors = Sideline.colors
     Column(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         BasicText(
             player.scoredTitle().orEmpty(),
@@ -72,7 +69,7 @@ internal fun DriveNowPlaying(player: NowPlaying, onMain: () -> Unit, onStop: () 
         )
         // A line tall even when empty, so the controls stay put as "Paused" comes and goes.
         BasicText(
-            player.scoredStatusLine().orEmpty(),
+            player.scoredStatusLine(clock.zone()).orEmpty(),
             style = Sideline.type.status.copy(
                 color = if (player.isOnAir()) colors.onAir else LocalMutedInk.current,
                 fontSize = STATUS_SIZE,
@@ -82,37 +79,52 @@ internal fun DriveNowPlaying(player: NowPlaying, onMain: () -> Unit, onStop: () 
         )
         // The player page's transport, without its seek bar and forward 30: back 15 for a stream that can be
         // seeked and, on a live window behind its edge, "Jump to live".
-        val transport = player.transport()
         when (val action = player.mainAction()) {
-            MainAction.Retry -> {
-                BigButton(action.label, onMain, Modifier.padding(top = 22.dp), main = true)
-                Pill(onStop, Modifier.padding(top = 13.dp)) { PillLabel(Icons.Stop, "Stop") }
-            }
-
-            MainAction.Play, MainAction.Pause -> {
-                Box(
-                    Modifier
-                        .padding(top = 18.dp)
-                        .size(MAIN_SIZE)
-                        .background(colors.button, CircleShape)
-                        .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onMain),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(action.icon, colors.onButton, Modifier.size(MAIN_ICON_SIZE), contentDescription = action.label)
-                }
-                Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                    when (transport) {
-                        Transport.Unseekable -> Unit
-                        Transport.LiveWindow, Transport.OnDemand -> Pill(onSeekBack) { BackFifteen() }
-                    }
-                    Pill(onStop) { PillLabel(Icons.Stop, "Stop") }
-                }
-                when (transport) {
-                    Transport.LiveWindow -> if (player.isBehindLive()) BigButton("Jump to live", onGoToLive, Modifier.padding(top = 13.dp))
-                    Transport.Unseekable, Transport.OnDemand -> Unit
-                }
-            }
+            MainAction.Retry -> RetryControls(action, onMain, onStop)
+            MainAction.Play, MainAction.Pause -> PlayPauseControls(action, player, onMain, onStop, onSeekBack, onGoToLive)
         }
+    }
+}
+
+@Composable
+private fun NothingPlaying() {
+    BasicText(
+        "Nothing playing",
+        style = Sideline.type.title.copy(color = Sideline.colors.secondary, fontSize = TITLE_SIZE, textAlign = TextAlign.Center),
+        modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp),
+    )
+}
+
+@Composable
+private fun RetryControls(action: MainAction, onMain: () -> Unit, onStop: () -> Unit) {
+    BigButton(action.label, onMain, Modifier.padding(top = 22.dp), main = true)
+    Pill(onStop, Modifier.padding(top = 13.dp)) { PillLabel(Icons.Stop, "Stop") }
+}
+
+@Composable
+private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
+    val colors = Sideline.colors
+    val transport = player.transport()
+    Box(
+        Modifier
+            .padding(top = 18.dp)
+            .size(MAIN_SIZE)
+            .background(colors.button, CircleShape)
+            .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onMain),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(action.icon, colors.onButton, Modifier.size(MAIN_ICON_SIZE), contentDescription = action.label)
+    }
+    Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+        when (transport) {
+            Transport.Unseekable -> Unit
+            is Transport.LiveWindow, is Transport.OnDemand -> Pill(onSeekBack) { BackFifteen() }
+        }
+        Pill(onStop) { PillLabel(Icons.Stop, "Stop") }
+    }
+    when (transport) {
+        is Transport.LiveWindow -> if (player.isBehindLive()) BigButton("Jump to live", onGoToLive, Modifier.padding(top = 13.dp))
+        Transport.Unseekable, is Transport.OnDemand -> Unit
     }
 }
 

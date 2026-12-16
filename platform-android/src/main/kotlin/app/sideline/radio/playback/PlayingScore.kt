@@ -1,5 +1,6 @@
 package app.sideline.radio.playback
 
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.rules.PlayingScore
@@ -12,7 +13,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -28,21 +28,21 @@ internal val CLOCK_GAP: Duration = 1.seconds
 /**
  * Until cancelled, writes the score of the game playing live, as the core's selector gives it for each of these states
  * ([nowPlaying], run on [selecting]), into [session]'s metadata, where the notification, the lock screen and a car read
- * it: each change when [sessionUpdateAt] says. Collect on the main thread, which [SessionPlayer.show] needs.
+ * it: each change when [sessionUpdateAt] says, by [clock]. Collect on the main thread, which [SessionPlayer.show] needs.
  */
-internal suspend fun Flow<CoreState>.showScores(session: SessionPlayer, selecting: CoroutineDispatcher = Dispatchers.Default) {
+internal suspend fun Flow<CoreState>.showScores(session: SessionPlayer, clock: Clock, selecting: CoroutineDispatcher = Dispatchers.Default) {
     // What the session was last given, and when.
     var shown: PlayingScore? = null
     var shownAt = EPOCH
-    map { state -> nowPlaying(state).let { playing -> playing.id?.let { id -> playing.score?.let { score -> id to score } } } }
+    map { state -> shownScore(state) }
         .distinctUntilChanged()
         .flowOn(selecting)
         .collectLatest { next ->
-            val now = Clock.System.now()
-            delay((sessionUpdateAt(shown, shownAt, next?.second, now) - now).inWholeMilliseconds)
-            shown = next?.second
-            shownAt = Clock.System.now()
-            session.show(next?.first, next?.second)
+            val now = clock.now()
+            delay(sessionUpdateAt(shown, shownAt, next?.score, now) - now)
+            shown = next?.score
+            shownAt = clock.now()
+            session.show(next)
         }
 }
 
@@ -54,4 +54,12 @@ internal suspend fun Flow<CoreState>.showScores(session: SessionPlayer, selectin
 internal fun sessionUpdateAt(shown: PlayingScore?, shownAt: Instant, next: PlayingScore?, now: Instant): Instant {
     val clockOnly = shown != null && next != null && shown.title == next.title && shown.state::class == next.state::class
     return if (clockOnly) maxOf(now, shownAt + CLOCK_GAP) else now
+}
+
+/** The score of the game playing live in [state] and the item that plays it, or null for none. */
+private fun shownScore(state: CoreState): ShownScore? {
+    val playing = nowPlaying(state)
+    val id = playing.id
+    val score = playing.score
+    return if (id != null && score != null) ShownScore(id, score) else null
 }

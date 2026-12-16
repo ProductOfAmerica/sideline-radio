@@ -17,12 +17,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.PodcastEpisode
 import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.replayDate
 import app.sideline.radio.ui.theme.Sideline
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 
 private val EPISODE_TITLE_STYLE = Sideline.type.label.copy(color = Sideline.colors.ink)
 private val EPISODE_SUBTITLE_STYLE = Sideline.type.caption.copy(color = Sideline.colors.secondary)
@@ -32,13 +29,13 @@ private val EPISODE_SUBTITLE_STYLE = Sideline.type.caption.copy(color = Sideline
 /**
  * An episode as the spec's Listen draws one: its artwork (else its [show]'s), title, show and date,
  * and a play button that does what a tap on the row does. [show] is null when the list of shows does
- * not have it.
+ * not have it. The date is written from [today].
  */
 @Composable
-fun EpisodeRow(episode: PodcastEpisode, show: PodcastShow?, onPlay: () -> Unit, today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())) {
+fun EpisodeRow(episode: PodcastEpisode, show: PodcastShow?, onPlay: () -> Unit, today: ListenerDay) {
     val playable = episode.streamUrl != null
     val subtitle = remember(show?.title, episode.publishedAt, today) {
-        listOfNotNull(show?.title, replayDate(episode.publishedAt, today)).joinToString(" · ")
+        listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
     }
     // Set as a broadcast row is, so the two kinds line up on one screen.
     Row(
@@ -61,6 +58,6 @@ fun EpisodeRow(episode: PodcastEpisode, show: PodcastShow?, onPlay: () -> Unit, 
             }
         }
         Spacer(Modifier.width(4.dp))
-        if (playable) PlayButton(onPlay) else Spacer(Modifier.size(48.dp))
+        if (playable) PlayButton(onPlay) else Spacer(Modifier.size(TOUCH_TARGET))
     }
 }

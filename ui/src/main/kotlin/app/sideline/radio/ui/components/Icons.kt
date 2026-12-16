@@ -85,17 +85,19 @@ private fun line(name: String, path: String, mirrored: Boolean = false, dots: St
 
 private fun solid(name: String, path: String) = icon(name, stroked = null, filled = path, mirrored = false)
 
-private fun icon(name: String, stroked: String?, filled: String?, mirrored: Boolean): ImageVector = ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
-    addGroup(scaleX = if (mirrored) -1f else 1f, pivotX = 12f)
-    stroked?.let {
-        addPath(
-            pathData = addPathNodes(it),
+private fun icon(name: String, stroked: String?, filled: String?, mirrored: Boolean): ImageVector {
+    val builder = ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+    builder.addGroup(scaleX = if (mirrored) -1f else 1f, pivotX = 12f)
+    if (stroked != null) {
+        builder.addPath(
+            pathData = addPathNodes(stroked),
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 1.9f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         )
     }
-    filled?.let { addPath(pathData = addPathNodes(it), fill = SolidColor(Color.Black)) }
-    clearGroup()
-}.build()
+    if (filled != null) builder.addPath(pathData = addPathNodes(filled), fill = SolidColor(Color.Black))
+    builder.clearGroup()
+    return builder.build()
+}

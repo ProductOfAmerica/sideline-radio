@@ -65,7 +65,7 @@ internal fun liveToday(items: List<ContentItem>, case: DayCase): Today = loaded(
 
 /** Live's rows in Today's order (the listener's, on air, later, finished), as its selector makes them at [at] when the board becomes [board]. */
 internal fun liveRows(items: List<ContentItem>, board: Board, at: Instant): List<Matchup> {
-    val state = stateAt(at, STARRED, board = board, catalog = Catalog(today = answered(items, at)))
+    val state = stateAt(at, STARRED, board = board, catalog = Catalog(today = answered(items, at)), zone = ZONE)
     val today = loaded(liveState(state, Chosen(LiveDay.Today, todayChip = null, weekChip = null)).today)
     return today.mine + today.onAir + today.later + today.finished
 }
@@ -73,7 +73,7 @@ internal fun liveRows(items: List<ContentItem>, board: Board, at: Instant): List
 /** Live's Upcoming, as its selector makes it from the week's items in the core's catalog, at the case's moment. */
 internal fun liveUpcoming(items: List<ContentItem>, case: WeekCase): Upcoming {
     val day = case.day
-    val state = stateAt(day.at, day.starred, day.scores, day.board.board, Catalog(week = answered(Scheduled(items, case.listedUntil), day.at)), day.board.hold)
+    val state = stateAt(day.at, day.starred, day.scores, day.board.board, Catalog(week = answered(Scheduled(items, case.listedUntil), day.at)), day.board.hold, zone = ZONE)
     return loaded(liveState(state, Chosen(LiveDay.Upcoming, todayChip = null, weekChip = day.chip)).upcoming)
 }
 
@@ -83,25 +83,25 @@ internal fun liveUpcoming(items: List<ContentItem>, case: WeekCase): Upcoming {
  */
 internal fun searchTitles(found: List<ContentItem>, saved: List<ContentItem>, case: DayCase): List<Matchup> {
     val searched = Searched.For(SEARCHED, Load.Loaded(found, LastRefresh.Ok), Load.Loaded(emptyList(), LastRefresh.Ok))
-    val page = checkNotNull(searchState(SEARCHED, searched, case.state(today = saved), ZONE)).page as SearchPage.Results
+    val page = checkNotNull(searchState(SEARCHED, searched, case.state(today = saved))).page as SearchPage.Results
     return ((page.titles as Titles.Asked).broadcasts as Load.Loaded).value
 }
 
 /**
  * A school's page as TeamViewModel.state draws it: today's answer made into the school's day with the school list
- * ([SCHOOL_LIST]), Live's saved list standing in when that request fails with nothing shown, and the replays of the
+ * ([RECORDED_SCHOOLS]), Live's saved list standing in when that request fails with nothing shown, and the replays of the
  * case's chip, each through the events the view model applies.
  */
 internal fun teamPage(case: TeamCase): SchoolPage.Shown {
     val school = case.school
     val today = case.today.events(
-        answer = { schoolDay(school.sourceUid, sources = SCHOOL_LIST, entries = school.entries, items = school.today) },
-        saved = { savedSchoolDay(school.sourceUid, sources = SCHOOL_LIST, entries = school.entries, saved = SAVED) },
+        answer = { schoolDay(school.sourceUid, sources = RECORDED_SCHOOLS, entries = school.entries, items = school.today) },
+        saved = { savedSchoolDay(school.sourceUid, sources = RECORDED_SCHOOLS, entries = school.entries, saved = SAVED) },
     ).fold<LoadEvent<SchoolDay>, Load<SchoolDay>>(Load.Loading) { load, event -> load.next(event) }
     val chip = case.day.chip
     val replays = case.replays.events(answer = { school.replays }, saved = { error("Replays have no saved copy") })
         .fold(ChipReplays(chip, Load.Loading)) { shown, event -> shown.next(ReplaysEvent.Loaded(chip, event)) }
-    return schoolPage(school.sourceUid, today, replays, case.day.state(), ZONE, saved = SAVED) as SchoolPage.Shown
+    return schoolPage(school.sourceUid, today, replays, case.day.state(), saved = SAVED) as SchoolPage.Shown
 }
 
 /**
@@ -114,14 +114,14 @@ internal fun widget(case: WidgetCase): WidgetContent {
     val today = case.savedAt?.let { savedAt -> KeptToday(DAY, savedAt) }
     val kept = case.drawnBefore?.let { before ->
         val turns = listOf(ReminderEvent.ExactAlarms(true), CoreEvent.SnapshotRead(Snapshot(today = today)), WidgetEvent.Placed(placed = true, fits = Int.MAX_VALUE))
-            .runningFold(CoreTurn(before.state().copy(zone = ZONE))) { turn, event -> reduce(turn.state, event, before.at) }
+            .runningFold(CoreTurn(before.state())) { turn, event -> reduce(turn.state, event, before.at) }
         turns.flatMap(CoreTurn::steps).filterIsInstance<CoreStep.Persist>().last().snapshot
     }
     return checkNotNull(widgetShown(case.day.restored(kept ?: Snapshot(today = today)))) { "The stores and the snapshot are read" }
 }
 
 /** Drive mode's tiles, as its selector makes them from today's items in the core's catalog. */
-internal fun driveTiles(items: List<ContentItem>, case: DayCase): OnAir = loaded(checkNotNull(drive(case.state(today = items), ZONE)) { "The stores are read" })
+internal fun driveTiles(items: List<ContentItem>, case: DayCase): OnAir = loaded(checkNotNull(drive(case.state(today = items))) { "The stores are read" })
 
 /**
  * What an intent for each of [INTENT_IDS] does, as MainActivity resolves it: the record fetched, or none offline, with
@@ -134,7 +134,7 @@ internal fun intentOutcomes(case: IntentCase): List<Pair<String, IntentBroadcast
     val board = if (case.day.scores) ShownBoard(case.day.board.board, case.day.board.hold) else ShownBoard()
     return INTENT_IDS.map { contentUid ->
         val fetched = if (case.online) DAY.firstOrNull { item -> item.contentUid == contentUid } else null
-        contentUid to resolveIntentBroadcast(fetched, saved, contentUid, now, board)
+        contentUid to resolveIntentBroadcast(fetched, saved, contentUid, now, ZONE, board)
     }
 }
 
@@ -142,11 +142,11 @@ internal fun intentOutcomes(case: IntentCase): List<Pair<String, IntentBroadcast
 internal fun remindersOf(case: ReminderCase): List<Reminder> {
     val starred = case.day.starred
     val answered = ofSchool(if (case.week) WEEK else DAY, *starred.toTypedArray())
-    return reminders(answered, starred, case.day.at, undelivered = case.undelivered)
+    return reminders(answered, starred, case.day.at, ZONE, undelivered = case.undelivered)
 }
 
 /** What Live shows of [state] with [chosen] and no latest episodes loaded. */
-private fun liveState(state: CoreState, chosen: Chosen): LiveState = checkNotNull(live(state, chosen, episodes = Load.Loading, ZONE)) { "The stores are read" }
+private fun liveState(state: CoreState, chosen: Chosen): LiveState = checkNotNull(live(state, chosen, episodes = Load.Loading)) { "The stores are read" }
 
 /** [this] state after [event], at its own time. */
 private fun CoreState.after(event: CoreEvent): CoreState = reduce(this, event, now).state
@@ -160,11 +160,14 @@ private fun <T> Fetched.events(answer: () -> T, saved: () -> T): List<LoadEvent<
     Fetched.SavedThenFailed -> listOf(LoadEvent.Saved(saved()), FAILED)
 }
 
-/** The core's state at the case's moment, with its stars, switch and board, and today's list [today] answered in its catalog. */
-private fun DayCase.state(today: List<ContentItem>? = null): CoreState = stateAt(at, starred, scores, board.board, Catalog(today = today?.let { items -> answered(items, at) } ?: Listing()), board.hold)
+/**
+ * The core's state at the case's moment in [ZONE], with its stars, switch and board, and today's list [today] answered in
+ * its catalog.
+ */
+private fun DayCase.state(today: List<ContentItem>? = null): CoreState = stateAt(at, starred, scores, board.board, Catalog(today = today?.let { items -> answered(items, at) } ?: Listing()), board.hold, zone = ZONE)
 
-/** As [state], in [ZONE] as a process on the phone is, with nothing in its catalog until [snapshot] is read in. */
-private fun DayCase.restored(snapshot: Snapshot): CoreState = state().copy(zone = ZONE).after(CoreEvent.SnapshotRead(snapshot))
+/** As [state], with nothing in its catalog until [snapshot] is read in. */
+private fun DayCase.restored(snapshot: Snapshot): CoreState = state().after(CoreEvent.SnapshotRead(snapshot))
 
 /** A list of the catalog holding [value], answered [at]. */
 private fun <T> answered(value: T, at: Instant): Listing<T> = Listing(load = Load.Loaded(value, LastRefresh.Ok), asOf = at)

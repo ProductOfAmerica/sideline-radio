@@ -1,6 +1,7 @@
 package app.sideline.radio.data
 
 import androidx.datastore.core.CorruptionException
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** The listening history's rules: what is kept, how much, where an item resumes, what the card lists, and the stored file. */
@@ -41,8 +47,8 @@ class ListeningHistoryTest {
         isLive = false,
         item = replay,
         seekable = true,
-        positionMs = 600_000,
-        lengthMs = 10_800_000,
+        position = 10.minutes,
+        length = 3.hours,
         phase = ItemPhase.Open,
     )
 
@@ -54,12 +60,12 @@ class ListeningHistoryTest {
             Case("a live broadcast, whatever else is true", playing.copy(isLive = true), null),
             Case("an item that cannot seek, so could not resume", playing.copy(seekable = false), null),
             Case("an on-demand item played with no description", playing.copy(item = null), null),
-            Case("an item not ready since it was set: its zero is not the listener's", playing.copy(phase = ItemPhase.Opening, positionMs = 0), null),
-            Case("an item the listener sought back to its start", playing.copy(positionMs = 0), kept(Progress.Unfinished(0))),
-            Case("half a minute left", playing.copy(positionMs = 10_770_000), kept(Progress.Unfinished(10_770_000))),
-            Case("less than half a minute left", playing.copy(positionMs = 10_770_001), kept(Progress.Finished)),
-            Case("played to its end", playing.copy(phase = ItemPhase.Ended, positionMs = 10_800_000), kept(Progress.Finished)),
-            Case("a length the player does not know", playing.copy(lengthMs = null), kept(Progress.Unfinished(600_000), lengthMs = null)),
+            Case("an item not ready since it was set: its zero is not the listener's", playing.copy(phase = ItemPhase.Opening, position = Duration.ZERO), null),
+            Case("an item the listener sought back to its start", playing.copy(position = Duration.ZERO), kept(Progress.Unfinished(0))),
+            Case("half a minute left", playing.copy(position = 10_770_000.milliseconds), kept(Progress.Unfinished(10_770_000))),
+            Case("less than half a minute left", playing.copy(position = 10_770_001.milliseconds), kept(Progress.Finished)),
+            Case("played to its end", playing.copy(phase = ItemPhase.Ended, position = 3.hours), kept(Progress.Finished)),
+            Case("a length the player does not know", playing.copy(length = null), kept(Progress.Unfinished(600_000), length = null)),
         )
         for (case in cases) assertEquals(case.name, case.expected, listenedFrom(case.snapshot, now))
     }
@@ -83,7 +89,7 @@ class ListeningHistoryTest {
     @Test
     fun `the newest entry comes first, an item has one entry, and past thirty the oldest goes`() {
         var history = History()
-        for (n in 1..30) history = history.with(kept(Progress.Unfinished(n * 1_000L), id = "item$n"))
+        for (number in 1..30) history = history.with(kept(Progress.Unfinished(number * 1_000L), id = "item$number"))
         assertEquals(30, history.entries.size)
         assertEquals("item30", history.entries.first().id)
         assertEquals("item1", history.entries.last().id)
@@ -111,8 +117,8 @@ class ListeningHistoryTest {
     fun `where an item starts when it is played`() {
         assertNull("no entry: its own start", resumeAt(isLive = false, entry = null))
         assertNull("finished: from its start again", resumeAt(isLive = false, entry = kept(Progress.Finished)))
-        assertEquals("five seconds before where the listener stopped", 595_000L, resumeAt(isLive = false, entry = kept(Progress.Unfinished(600_000))))
-        assertEquals("never before the start", 0L, resumeAt(isLive = false, entry = kept(Progress.Unfinished(3_000))))
+        assertEquals("five seconds before where the listener stopped", 595.seconds, resumeAt(isLive = false, entry = kept(Progress.Unfinished(600_000))))
+        assertEquals("never before the start", Duration.ZERO, resumeAt(isLive = false, entry = kept(Progress.Unfinished(3_000))))
         assertNull("a live broadcast never resumes", resumeAt(isLive = true, entry = kept(Progress.Unfinished(600_000))))
     }
 
@@ -122,12 +128,12 @@ class ListeningHistoryTest {
         val finished = kept(Progress.Finished, id = "finished")
         val oldest = kept(Progress.Unfinished(2_000), id = "oldest", item = episode)
 
-        assertEquals(listOf(InProgress(newest, 1_000), InProgress(oldest, 2_000)), inProgress(listOf(newest, finished, oldest)))
+        assertEquals(listOf(InProgress(newest, 1.seconds), InProgress(oldest, 2.seconds)), inProgress(listOf(newest, finished, oldest)))
         assertTrue(inProgress(listOf(finished)).isEmpty())
 
         // Five unfinished and one finished, written as the service writes them: the store keeps all six.
         var history = History()
-        for (n in 1..5) history = history.with(kept(Progress.Unfinished(n * 1_000L), id = "item$n"))
+        for (number in 1..5) history = history.with(kept(Progress.Unfinished(number * 1_000L), id = "item$number"))
         history = history.with(kept(Progress.Finished, id = "done"))
         assertEquals(6, history.entries.size)
         assertEquals(listOf("item5", "item4", "item3"), inProgress(history.entries).map { it.entry.id })
@@ -140,7 +146,7 @@ class ListeningHistoryTest {
 
     @Test
     fun `the stored file, byte for byte`() {
-        val stored = History(entries = listOf(kept(Progress.Unfinished(2_460_000)), kept(Progress.Finished, lengthMs = null, item = episode, id = "episode")))
+        val stored = History(entries = listOf(kept(Progress.Unfinished(2_460_000)), kept(Progress.Finished, length = null, item = episode, id = "episode")))
         val expected = """{"format":1,"entries":[""" +
             """{"id":"replay","item":{"type":"replay","home":{"name":"Texas Tech","logoUrl":"https://example.com/ttu.png"},""" +
             """"away":{"name":"Utah","logoUrl":"https://example.com/utah.png"},"title":"Texas Tech vs. Utah","sport":"Football","color":null},""" +
@@ -177,12 +183,28 @@ class ListeningHistoryTest {
         assertEquals(listOf("replay", "episode"), read.entries.map { it.id })
         assertTrue(read.entries.all { it.item.color == null })
 
-        val red = 0xFFCC0000.toInt()
+        val red = ArgbColor(0xFFCC0000.toInt())
         for (colored in listOf(replay.copy(color = red), episode.copy(color = red))) {
             val stored = History(entries = listOf(kept(Progress.Unfinished(5_000), item = colored)))
             // The whole item, as the extras' round trip checked it before ecf6c0b removed that codec.
             assertEquals(colored, decodeHistory(encodeHistory(stored)).entries.single().item)
+            assertTrue("kept as the int a build before ArgbColor wrote", "\"color\":${red.argb}" in encodeHistory(stored).decodeToString())
         }
+    }
+
+    @Test
+    fun `a replay that names no school is kept with no home name, and one an earlier build kept with an empty name is read as it was`() {
+        // As builds before the name could be null kept a replay of a broadcast that named no school.
+        val before = """{"format":1,"entries":[""" +
+            """{"id":"replay","item":{"type":"replay","home":{"name":"","logoUrl":null},"away":{"name":"Utah","logoUrl":null},"title":"Texas Tech vs. Utah","sport":"Football","color":null},""" +
+            """"progress":{"type":"unfinished","positionMs":5000},"lengthMs":60000,"lastPlayed":"2026-12-06T21:30:00Z"}],"reset":"None"}"""
+        val earlier = ListenedItem.Replay(home = ReplayTeam(name = "", logoUrl = null), away = ReplayTeam(name = "Utah", logoUrl = null), title = "Texas Tech vs. Utah", sport = "Football")
+        assertEquals(earlier, decodeHistory(before.encodeToByteArray()).entries.single().item)
+
+        val noSchool = replay.copy(home = ReplayTeam(name = null, logoUrl = null))
+        val stored = History(entries = listOf(kept(Progress.Unfinished(5_000), item = noSchool)))
+        assertTrue("""{"type":"replay","home":{"name":null,"logoUrl":null},""" in encodeHistory(stored).decodeToString())
+        assertEquals(noSchool, decodeHistory(encodeHistory(stored)).entries.single().item)
     }
 
     @Test
@@ -228,7 +250,7 @@ class ListeningHistoryTest {
                 title = "vs. Western Michigan",
                 sport = "Men's hockey",
                 // Miami's red, #B61E2E, as the API gives the school.
-                color = 0xFFB61E2E.toInt(),
+                color = ArgbColor(0xFFB61E2E.toInt()),
             ),
             checkNotNull(hockey.rowAt(now).toPlayable()).description,
         )
@@ -240,7 +262,7 @@ class ListeningHistoryTest {
             show = "Defend the Block",
             artworkUrl = "https://admin.mgoblue.com/images/2021/10/26/Defend_the_Block_logo_VARSITY.png?ftype=jpg",
             // The episode's own source color, #01274C, as the API gives it.
-            color = 0xFF01274C.toInt(),
+            color = ArgbColor(0xFF01274C.toInt()),
         )
         assertEquals(episode, checkNotNull(defendTheBlock.toPlayable(show)).description)
 
@@ -264,11 +286,11 @@ class ListeningHistoryTest {
         val listened = ListenedItem.Episode(title = null, show = null, artworkUrl = untitled.artworkUrl, color = untitled.color)
         assertEquals(listened, playable.description)
 
-        val stored = History(entries = listOf(kept(Progress.Finished, lengthMs = null, item = listened, id = "episode")))
+        val stored = History(entries = listOf(kept(Progress.Finished, length = null, item = listened, id = "episode")))
         assertEquals(stored, decodeHistory(encodeHistory(stored)))
     }
 
-    private fun kept(progress: Progress, lengthMs: Long? = 10_800_000, item: ListenedItem = replay, id: String = "replay") = Listened(id, item, progress, lengthMs, now)
+    private fun kept(progress: Progress, length: Duration? = 3.hours, item: ListenedItem = replay, id: String = "replay") = Listened(id, item, progress, length?.inWholeMilliseconds, now)
 
     private fun fixture(name: String) = checkNotNull(javaClass.getResource("/$name")).readText()
 

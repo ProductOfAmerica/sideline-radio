@@ -86,7 +86,7 @@ class NextChangeTest {
         assertNull(next(listOf(liberty, iowa), Instant.parse("2026-12-05T07:00:00Z")))
     }
 
-    private fun next(items: List<ContentItem>, now: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): Instant? = items.map { it.rowAt(now, zone) }.nextChangeAfter(now)
+    private fun next(items: List<ContentItem>, now: Instant, zone: TimeZone = TimeZone.UTC): Instant? = items.map { it.rowAt(now, zone) }.nextChangeAfter(now)
 
     private fun items(name: String): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/$name")).readText())
 }

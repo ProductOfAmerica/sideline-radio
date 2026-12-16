@@ -36,6 +36,7 @@ import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.math.ceil
+import kotlin.time.Duration
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 
@@ -83,7 +84,7 @@ internal fun ResumeCard(row: InProgress, opening: Opening, loadedId: String?, on
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp),
             )
-            entry.lengthMs?.let { length -> ProgressBar(row.positionMs.toFloat() / length, Modifier.padding(top = 8.dp)) }
+            entry.length?.let { length -> ProgressBar((row.position / length).toFloat(), Modifier.padding(top = 8.dp)) }
         }
         val name = title(item) ?: "the item"
         PrimaryDisc(Icons.Play, if (entry.id == loadedId) "Open the player for $name" else "Resume $name", onClick = onOpen)
@@ -120,16 +121,16 @@ internal fun ContinueRow(row: InProgress, opening: Opening, onOpen: () -> Unit) 
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            entry.lengthMs?.let { length -> ProgressBar(row.positionMs.toFloat() / length, Modifier.padding(top = 6.dp)) }
+            entry.length?.let { length -> ProgressBar((row.position / length).toFloat(), Modifier.padding(top = 6.dp)) }
         }
         PlayButton(onOpen)
     }
 }
 
 /** Why the row [id] could not be played, when the last tap was on it and failed. */
-private fun Opening.failureOf(id: String): Why? = when (this) {
+private fun Opening.failureOf(id: String): OpenFailure? = when (this) {
     Opening.Idle, is Opening.Fetching -> null
-    is Opening.Failed -> why.takeIf { this.id == id }
+    is Opening.Failed -> failure.takeIf { this.id == id }
 }
 
 /** What [row] says under its title: Loading while it is fetched, why it could not be played, else what it is and how much is left. */
@@ -139,7 +140,7 @@ private fun caption(row: InProgress, opening: Opening): String {
     return when {
         (opening as? Opening.Fetching)?.id == row.entry.id -> "Loading"
         failure != null -> failureLine(item, failure)
-        else -> kindAndTimeLeft(item = item, positionMs = row.positionMs, lengthMs = row.entry.lengthMs)
+        else -> kindAndTimeLeft(item = item, position = row.position, length = row.entry.length)
     }
 }
 
@@ -147,40 +148,42 @@ private fun caption(row: InProgress, opening: Opening): String {
 @Composable
 private fun ResumeArt(item: ListenedItem) {
     when (item) {
-        is ListenedItem.Replay -> {
-            val away = item.away
-            if (away == null) {
-                LogoDisc(item.home.logoUrl, RESUME_LOGO)
-            } else {
-                Box {
-                    LogoDisc(item.home.logoUrl, RESUME_LOGO)
-                    LogoDisc(away.logoUrl, RESUME_LOGO, Modifier.padding(start = RESUME_LOGO - RESUME_LOGO_OVERLAP))
-                }
-            }
-        }
-
+        is ListenedItem.Replay -> ReplayArt(item)
         is ListenedItem.Episode -> Artwork(item.artworkUrl, size = RESUME_ARTWORK, corner = 14.dp)
+    }
+}
+
+@Composable
+private fun ReplayArt(item: ListenedItem.Replay) {
+    val away = item.away
+    if (away == null) {
+        LogoDisc(item.home.logoUrl, RESUME_LOGO)
+    } else {
+        Box {
+            LogoDisc(item.home.logoUrl, RESUME_LOGO)
+            LogoDisc(away.logoUrl, RESUME_LOGO, Modifier.padding(start = RESUME_LOGO - RESUME_LOGO_OVERLAP))
+        }
     }
 }
 
 /** "Texas Tech v Utah", never with a score (none is kept); a show's or an episode's own title, null when the API sent none. */
 private fun title(item: ListenedItem): String? = when (item) {
-    is ListenedItem.Replay -> item.away?.let { "${item.home.name} v ${it.name}" } ?: item.title
+    is ListenedItem.Replay -> item.away?.let { "${item.home.name.orEmpty()} v ${it.name}" } ?: item.title
     is ListenedItem.Episode -> item.title
 }
 
 /** "Football replay · 19 min left", "Carolina Insider · 1 hr 5 min left"; without the time when the length is not known. */
-private fun kindAndTimeLeft(item: ListenedItem, positionMs: Long, lengthMs: Long?): String {
+private fun kindAndTimeLeft(item: ListenedItem, position: Duration, length: Duration?): String {
     val what = when (item) {
         is ListenedItem.Replay -> item.sport?.let { "$it replay" } ?: "Replay"
         is ListenedItem.Episode -> item.show ?: "Episode"
     }
-    return listOfNotNull(what, lengthMs?.let { timeLeft(it - positionMs) }).joinToString(" · ")
+    return listOfNotNull(what, length?.let { timeLeft(it - position) }).joinToString(" · ")
 }
 
 /** Rounded up: an item with less than half a minute left counts as finished and is not listed. */
-private fun timeLeft(leftMs: Long): String {
-    val minutes = ceil(leftMs / 60_000.0).toLong()
+private fun timeLeft(left: Duration): String {
+    val minutes = ceil(left.toDouble(DurationUnit.MINUTES)).toLong()
     return minutes.toDuration(DurationUnit.MINUTES).toComponents { hours, minutesOfHour, _, _ ->
         when {
             hours == 0L -> "$minutes min left"
@@ -190,14 +193,14 @@ private fun timeLeft(leftMs: Long): String {
     }
 }
 
-private fun failureLine(item: ListenedItem, why: Why): String {
+private fun failureLine(item: ListenedItem, failure: OpenFailure): String {
     val what = when (item) {
         is ListenedItem.Replay -> "This replay"
         is ListenedItem.Episode -> "This episode"
     }
-    return when (why) {
-        Why.Unloadable -> "$what could not be loaded"
-        Why.NothingToPlay -> "$what can no longer be played"
+    return when (failure) {
+        OpenFailure.Unloadable -> "$what could not be loaded"
+        OpenFailure.NothingToPlay -> "$what can no longer be played"
     }
 }
 

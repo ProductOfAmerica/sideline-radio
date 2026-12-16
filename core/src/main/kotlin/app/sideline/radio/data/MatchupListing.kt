@@ -12,7 +12,7 @@ import kotlin.time.Instant
 data class ByStatus(val onAir: List<Matchup>, val later: List<Matchup>, val finished: List<Matchup>, val replays: List<Matchup>)
 
 /** [zone] is the listener's: its days are the ones the lists show. */
-fun List<Matchup>.byStatus(zone: TimeZone = TimeZone.currentSystemDefault()): ByStatus {
+fun List<Matchup>.byStatus(zone: TimeZone): ByStatus {
     val onAir = mutableListOf<Matchup>()
     val later = mutableListOf<Pair<ListedStart, Matchup>>()
     val finished = mutableListOf<Matchup>()
@@ -44,16 +44,6 @@ fun ListedStart.dayIn(zone: TimeZone): LocalDate = when (this) {
 }
 
 /** By day in [zone], then by start: a game with no clock time goes after the timed games of its day. */
-fun listedOrder(zone: TimeZone): Comparator<ListedStart> = compareBy<ListedStart> { it.dayIn(zone) }.thenComparator { a, b ->
-    when (a) {
-        is ListedStart.At -> when (b) {
-            is ListedStart.At -> a.time.compareTo(b.time)
-            is ListedStart.Untimed -> -1
-        }
-
-        is ListedStart.Untimed -> when (b) {
-            is ListedStart.At -> 1
-            is ListedStart.Untimed -> 0
-        }
-    }
-}
+fun listedOrder(zone: TimeZone): Comparator<ListedStart> = compareBy<ListedStart> { start -> start.dayIn(zone) }
+    .thenBy { start -> start is ListedStart.Untimed }
+    .thenBy { start -> (start as? ListedStart.At)?.time }

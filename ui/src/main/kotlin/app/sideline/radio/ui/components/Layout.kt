@@ -34,6 +34,9 @@ import app.sideline.radio.ui.theme.Sideline
 /** What covers the bottom of a screen: the floating bar, or the system bar when there is none. The shell sets it. */
 val LocalBottomChrome = compositionLocalOf { 0.dp }
 
+/** The smallest size of a thing that is tapped, as the spec sets it. */
+internal val TOUCH_TARGET = 48.dp
+
 private val PANEL_RADIUS: Dp = CARD_CORNER
 private val PANEL_SINGLE = RoundedCornerShape(PANEL_RADIUS)
 private val PANEL_TOP = RoundedCornerShape(topStart = PANEL_RADIUS, topEnd = PANEL_RADIUS)
@@ -85,18 +88,18 @@ fun BackButton(onClick: () -> Unit) {
     RoundButton(Icons.ChevronLeft, "Back", onClick)
 }
 
-/** The spec's 48 dp round panel button around an icon, as the settings button: back, and the player's close and drive mode. */
+/** The spec's round panel button around an icon, as the settings button: back, and the player's close and drive mode. */
 @Composable
 fun RoundButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.size(48.dp).ringed(Sideline.colors.panel).roundClickable(onClick), contentAlignment = Alignment.Center) {
+    Box(modifier.size(TOUCH_TARGET).ringed(Sideline.colors.panel).roundClickable(onClick), contentAlignment = Alignment.Center) {
         Icon(icon, Sideline.colors.ink, Modifier.size(18.dp), contentDescription = description)
     }
 }
 
 /** A divider across the whole width, as the spec draws a sheet's: between a panel's parts, and over the player's dock. */
 @Composable
-fun Hairline() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
+fun Hairline(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
 }
 
 /** The small grey label above a panel. */
@@ -132,7 +135,7 @@ fun <T> LazyListScope.panelRows(
             Modifier.padding(horizontal = 12.dp).clip(shape).background(Sideline.colors.panel)
         }
         Column(modifier) {
-            if (index > 0) Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
+            if (index > 0) Hairline(Modifier.padding(horizontal = 12.dp))
             row(item)
         }
     }

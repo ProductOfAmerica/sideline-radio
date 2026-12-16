@@ -3,6 +3,7 @@ package app.sideline.radio.ui.nav
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.navigation3.runtime.NavKey
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.podcasts.PodcastShowRoute
 import app.sideline.radio.ui.settings.SettingsRoute
@@ -39,15 +40,28 @@ class NavigationRestoreTest {
 
     @Test
     fun `a team page comes back with its color, and one saved before the route had a color comes back with none`() {
-        val milwaukee = TeamRoute(sourceUid = "oas-970", name = "Milwaukee", logoUrl = null, color = 0xFFFFBD00.toInt())
+        val milwaukee = TeamRoute(sourceUid = "oas-970", name = "Milwaukee", logoUrl = null, color = ArgbColor(0xFFFFBD00.toInt()))
         val stacks = fresh + (SearchRoute to listOf(SearchRoute, milwaukee))
-        assertEquals(RestoredNavigation(SearchRoute, stacks), restoredNavigation(savedNavigation(SearchRoute, stacks.values), LiveRoute, tabs))
+        val saved = savedNavigation(SearchRoute, stacks.values)
+        // The number alone, as the build before saved the color when it was an Int.
+        assertTrue(saved, "\"color\":${0xFFFFBD00.toInt()}" in saved)
+        assertEquals(RestoredNavigation(SearchRoute, stacks), restoredNavigation(saved, LiveRoute, tabs))
 
         // A route with no color is saved as the build before saved every team page: without the field.
         val before = savedNavigation(SearchRoute, (fresh + (SearchRoute to listOf(SearchRoute, team))).values)
         assertTrue("saved without a color", "color" !in before)
         val restored = restoredNavigation(before, LiveRoute, tabs).stacks.getValue(SearchRoute).last()
         assertEquals(TeamRoute(sourceUid = "oas-1320", name = "Tennessee", logoUrl = null), restored)
+    }
+
+    @Test
+    fun `a show page comes back with its color, saved as the number an Int was`() {
+        val longhorns = PodcastShowRoute("utexas:podcast-e5fbcb5e2607469da052aad5ec48a801", color = ArgbColor(0xFFB54D00.toInt()))
+        val stacks = fresh + (ListenRoute to listOf(ListenRoute, longhorns))
+        val saved = savedNavigation(ListenRoute, stacks.values)
+
+        assertTrue(saved, "\"color\":${0xFFB54D00.toInt()}" in saved)
+        assertEquals(RestoredNavigation(ListenRoute, stacks), restoredNavigation(saved, LiveRoute, tabs))
     }
 
     @Test

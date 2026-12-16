@@ -13,7 +13,7 @@ suspend fun Core.need(list: CatalogList): CoreState {
 /** Asks the server again for [list], as a pull to refresh does, and returns the state once that is answered or has failed. */
 suspend fun Core.refresh(list: CatalogList): CoreState {
     val asked = after(CatalogEvent.Refresh(list)).catalog[list].asking.asked
-    return state.first { current -> current.catalog[list].asking.settled >= asked }
+    return state.first { current -> current.catalog[list].asking.hasSettled(asked) }
 }
 
 /** The catalog once the copy of today's list kept on this device has been read in: for a surface that reads it without asking. */

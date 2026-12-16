@@ -6,15 +6,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The longest the launch screen is held for the first screen, counted from the moment the activity is created. */
-internal const val MAX_HOLD_MS = 1_500L
+internal val MAX_HOLD: Duration = 1_500.milliseconds
 
 /**
  * How much sooner than the launch screen the wait for Live's first images gives up, on the same clock: a frame
  * that composes the rows before the launch screen goes. Unmeasured.
  */
-internal const val ROWS_AFTER_LOGOS_MS = 100L
+internal val ROWS_AFTER_LOGOS: Duration = 100.milliseconds
 
 // The way apps make a screen appear all at once: nothing is revealed until what it shows is already in memory. At
 // launch that is Live's rows and the images they list. See
@@ -60,12 +62,12 @@ fun FirstFrame.after(event: FirstFrameEvent): FirstFrame = when (this) {
 
 /**
  * Holds an activity's launch screen until its first screen is composed with something to show, for at most
- * [MAX_HOLD_MS] from [started], by [uptime] (SystemClock.uptimeMillis). On Live that is today's rows with the images
- * they list in memory; another screen lets go at once. A view model, so that the activity a rotation makes, which
- * shows no launch screen, finds it let go. [shownBefore] when an activity of this process already had its first frame
- * up: an activity created after it, as at a warm start, is not held, and draws what it has at once.
+ * [MAX_HOLD] from [started], by [uptime] (SystemClock.uptimeMillis, as time since boot). On Live that is today's rows
+ * with the images they list in memory; another screen lets go at once. A view model, so that the activity a rotation
+ * makes, which shows no launch screen, finds it let go. [shownBefore] when an activity of this process already had its
+ * first frame up: an activity created after it, as at a warm start, is not held, and draws what it has at once.
  */
-class FirstFrameGate(private val started: Long, private val uptime: () -> Long, shownBefore: Boolean = false) : ViewModel() {
+class FirstFrameGate(private val started: Duration, private val uptime: () -> Duration, shownBefore: Boolean = false) : ViewModel() {
     private val mutableFrame = MutableStateFlow(if (shownBefore) FirstFrame.Shown else FirstFrame.Waiting)
 
     val frame: StateFlow<FirstFrame> = mutableFrame
@@ -75,13 +77,13 @@ class FirstFrameGate(private val started: Long, private val uptime: () -> Long, 
     }
 
     /** Whether the activity may draw now: once its first screen is shown, or past the cap, as a slow disk or a first run must not look like a hang. */
-    fun mayDraw(): Boolean = frame.value == FirstFrame.Shown || uptime() - started > MAX_HOLD_MS
+    fun mayDraw(): Boolean = frame.value == FirstFrame.Shown || uptime() - started > MAX_HOLD
 
     /**
-     * How long from now Live's rows may still wait for their images: until [ROWS_AFTER_LOGOS_MS] before the cap, so
+     * How long from now Live's rows may still wait for their images: until [ROWS_AFTER_LOGOS] before the cap, so
      * a slow start still puts them up before the launch screen goes. Zero or less once that has passed.
      */
-    fun rowsTimeLeft(): Long = started + MAX_HOLD_MS - ROWS_AFTER_LOGOS_MS - uptime()
+    fun rowsTimeLeft(): Duration = started + MAX_HOLD - ROWS_AFTER_LOGOS - uptime()
 
     /** Returns once the first screen is shown: what must not appear over the launch screen waits for this. */
     suspend fun shown() {

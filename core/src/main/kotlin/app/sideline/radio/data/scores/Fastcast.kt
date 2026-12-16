@@ -14,6 +14,12 @@ val FASTCAST_JSON = Json { ignoreUnknownKeys = true }
 
 private const val OK = 200
 
+/** A payload's "~c" when its "pl" is the list of changes itself. */
+private const val UNCOMPRESSED = 0
+
+/** A payload's "~c" when its "pl" is that list as JSON text, zlib-compressed, in base64. */
+private const val COMPRESSED = 1
+
 // Padding optional, as java.util.Base64 read it before this module left the JVM.
 private val PAYLOAD_BASE64 = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
 
@@ -58,7 +64,38 @@ sealed interface Frame {
 
 /** One change inside a topic: [path], and a copy's or a move's [from], start with an event's uid, then keys and indexes inside that event. */
 @Serializable
-data class PatchOp(val op: String, val path: String, val value: JsonElement = JsonNull, val from: String? = null)
+data class PatchOp(val op: PatchKind, val path: String, val value: JsonElement = JsonNull, val from: String? = null)
+
+/**
+ * The JSON Patch (RFC 6902) ops the app applies ([Feed.applied]). A payload holding another, "test" among them, does not
+ * decode, so its topic loses its place, as one that cannot be applied does.
+ */
+@Serializable
+enum class PatchKind {
+    @SerialName("add")
+    Add,
+
+    @SerialName("remove")
+    Remove,
+
+    @SerialName("replace")
+    Replace,
+
+    @SerialName("copy")
+    Copy,
+
+    @SerialName("move")
+    Move,
+}
+
+/** What the app asks of a topic ([message]). The server answers each with a frame of the same op. */
+internal enum class TopicOp(val wire: String) {
+    /** Follow the topic: its checkpoint and changes come. */
+    Subscribe("S"),
+
+    /** Stop following it: nothing more comes for it. */
+    Unsubscribe("U"),
+}
 
 /** What an "R" or "P" payload holds. */
 sealed interface Patches {
@@ -71,67 +108,96 @@ sealed interface Patches {
 fun parseFrame(text: String, zlib: ZlibInflater): Frame {
     val envelope = try {
         FASTCAST_JSON.decodeFromString<Envelope>(text)
-    } catch (e: IllegalArgumentException) {
+    } catch (exception: IllegalArgumentException) {
         // SerializationException is one.
-        return Frame.Unreadable("not a message: ${e.message}")
+        return Frame.Unreadable("not a message: ${exception.message}")
     }
-    return when (envelope.op) {
-        "C" -> envelope.sid?.let(Frame::Connected) ?: Frame.Unreadable("C without a sid")
-        "S" -> envelope.subscription()
-        "U" -> envelope.tc?.let(Frame::Unsubscribed) ?: Frame.Unreadable("U without a topic")
-        "B" -> Frame.Heartbeat
-        "H", "R", "P", "I" -> envelope.topicFrame(zlib)
-        else -> Frame.Unreadable("op ${envelope.op}")
+    return when (envelope.operation) {
+        ServerOp.Connected.wire -> envelope.sessionId?.let(Frame::Connected) ?: Frame.Unreadable("C without a sid")
+        TopicOp.Subscribe.wire -> envelope.subscription()
+        TopicOp.Unsubscribe.wire -> envelope.topic?.let(Frame::Unsubscribed) ?: Frame.Unreadable("U without a topic")
+        ServerOp.Heartbeat.wire -> Frame.Heartbeat
+        ServerOp.Checkpoint.wire, ServerOp.Replay.wire, ServerOp.Patch.wire, ServerOp.Marker.wire -> envelope.topicFrame(zlib)
+        else -> Frame.Unreadable("op ${envelope.operation}")
     }
 }
 
 /**
- * The changes in an "R" or "P" frame's payload, {"ts", "~c", "pl"}, where "~c" says how "pl" holds
- * them: with 0 it is the list itself; with 1 it is that list as JSON text, zlib-compressed, in base64, inflated by [zlib].
+ * The changes in an "R" or "P" frame's payload, {"ts", "~c", "pl"}, where "~c" says how "pl" holds them: [UNCOMPRESSED],
+ * or [COMPRESSED], which [zlib] inflates.
  */
 fun decodePatches(payload: String, zlib: ZlibInflater): Patches = try {
     val wrapped = FASTCAST_JSON.decodeFromString<Payload>(payload)
     when (wrapped.compressed) {
-        0 -> Patches.Ops(FASTCAST_JSON.decodeFromJsonElement(wrapped.pl))
-        1 -> Patches.Ops(FASTCAST_JSON.decodeFromString(zlib.inflate(PAYLOAD_BASE64.decode(wrapped.pl.jsonPrimitive.content)).decodeToString()))
+        UNCOMPRESSED -> Patches.Ops(FASTCAST_JSON.decodeFromJsonElement(wrapped.changes))
+        COMPRESSED -> Patches.Ops(FASTCAST_JSON.decodeFromString(zlib.inflate(PAYLOAD_BASE64.decode(wrapped.changes.jsonPrimitive.content)).decodeToString()))
         else -> Patches.Unreadable("~c ${wrapped.compressed}")
     }
-} catch (e: IllegalArgumentException) {
+} catch (exception: IllegalArgumentException) {
     // JSON of another shape (SerializationException is one), or not base64.
-    Patches.Unreadable("payload: ${e.message}")
-} catch (e: IOException) {
+    Patches.Unreadable("payload: ${exception.message}")
+} catch (exception: IOException) {
     // Not zlib, or cut short.
-    Patches.Unreadable("payload: ${e.message}")
+    Patches.Unreadable("payload: ${exception.message}")
 }
 
 private fun Envelope.subscription(): Frame {
-    val topic = tc
+    val topic = topic
     return when {
-        topic == null || rc == null -> Frame.Unreadable("S without a topic or rc")
-        rc == OK -> Frame.Subscribed(topic)
-        else -> Frame.Refused(topic, reason = "rc $rc: $pl")
+        topic == null || returnCode == null -> Frame.Unreadable("S without a topic or rc")
+        returnCode == OK -> Frame.Subscribed(topic)
+        else -> Frame.Refused(topic, reason = "rc $returnCode: $payload")
     }
 }
 
-/** H, R, P and I: a topic's messages, numbered by [Envelope.mid]. */
+/** H, R, P and I: a topic's messages, numbered by [Envelope.messageId]. */
 private fun Envelope.topicFrame(zlib: ZlibInflater): Frame {
-    val topic = tc
-    val mid = mid
-    if (topic == null || mid == null) return Frame.Unreadable("$op without a topic or mid")
+    val topic = topic
+    val mid = messageId
+    if (topic == null || mid == null) return Frame.Unreadable("$operation without a topic or mid")
     return when {
         // Its payload is "0".
-        op == "I" -> Frame.Marker(topic, mid)
+        operation == ServerOp.Marker.wire -> Frame.Marker(topic, mid)
 
-        pl == null -> Frame.Unreadable("$op without a payload")
+        payload == null -> Frame.Unreadable("$operation without a payload")
 
-        op == "H" -> Frame.Checkpoint(topic, mid, url = pl)
+        operation == ServerOp.Checkpoint.wire -> Frame.Checkpoint(topic, mid, url = payload)
 
-        else -> Frame.Patch(topic, mid, decodePatches(pl, zlib))
+        else -> Frame.Patch(topic, mid, decodePatches(payload, zlib))
     }
 }
 
+/** One message as the socket sends it: the names on the wire are in each [SerialName]. */
 @Serializable
-private data class Envelope(val op: String, val sid: String? = null, val tc: String? = null, val mid: Long? = null, val pl: String? = null, val rc: Int? = null)
+private data class Envelope(
+    @SerialName("op") val operation: String,
+    @SerialName("sid") val sessionId: String? = null,
+    @SerialName("tc") val topic: String? = null,
+    @SerialName("mid") val messageId: Long? = null,
+    @SerialName("pl") val payload: String? = null,
+    @SerialName("rc") val returnCode: Int? = null,
+)
 
 @Serializable
-private data class Payload(@SerialName("~c") val compressed: Int, val pl: JsonElement)
+private data class Payload(@SerialName("~c") val compressed: Int, @SerialName("pl") val changes: JsonElement)
+
+/** What the server sends that is not an answer to a [TopicOp] alone. */
+private enum class ServerOp(val wire: String) {
+    /** The answer to the connection's first message. */
+    Connected("C"),
+
+    /** Sent when there is nothing else to send. */
+    Heartbeat("B"),
+
+    /** A topic's checkpoint. */
+    Checkpoint("H"),
+
+    /** The replay sent after a checkpoint. */
+    Replay("R"),
+
+    /** A change after the replay. */
+    Patch("P"),
+
+    /** A message that changes nothing. */
+    Marker("I"),
+}

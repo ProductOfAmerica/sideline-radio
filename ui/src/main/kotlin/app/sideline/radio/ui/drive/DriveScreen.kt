@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.rules.LastRefresh
@@ -75,12 +76,13 @@ private val LABEL_SIZE = 18.sp
  * Drive mode (the spec's frames 17 and 18): what is playing with the player's controls, and what
  * else can be played, all large enough to read and tap at arm's length. [outputs] are the
  * Bluetooth outputs connected now; [car] is the one marked as the car. [onMain] does the player's
- * main action ([mainAction]): play, pause, or try again.
+ * main action ([mainAction]): play, pause, or try again. [clock] gives the zone the playing game's score time is written in.
  */
 @Composable
 fun DriveScreen(
     onAir: Load<OnAir>,
     player: NowPlaying,
+    clock: Clock,
     outputs: Set<String>,
     car: String?,
     onMain: () -> Unit,
@@ -109,31 +111,8 @@ fun DriveScreen(
             PullToRefresh(onRefresh, Modifier.fillMaxSize().keepScreenOn()) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
                     item(key = "exit") { BigButton("Exit drive mode", onExit) }
-                    item(key = "now") { DriveNowPlaying(player, onMain, onStop, onSeekBack, onGoToLive) }
-                    when (onAir) {
-                        Load.Loading -> item(key = "note") { Note("Loading what is on air") }
-
-                        is Load.Failed -> item(key = "failure") { Failure(onAir.reason, onRetry) }
-
-                        is Load.Loaded -> {
-                            when (onAir.lastRefresh) {
-                                LastRefresh.Ok -> Unit
-
-                                // Unlike other screens, a large way to ask again: a pull is awkward at arm's length.
-                                LastRefresh.Failed -> item(key = REFRESH_FAILED_KEY) {
-                                    val scope = rememberCoroutineScope()
-                                    Failure(REFRESH_FAILED, onRetry = { scope.launch { onRefresh() } })
-                                }
-                            }
-                            // What else can be played: the game already loaded belongs to the controls above.
-                            val listed = onAir.value.without(player)
-                            group("My teams", starred = true, listed.mine, onPlay)
-                            group("On air", starred = false, listed.others, onPlay)
-                            if (listed.mine.isEmpty() && listed.others.isEmpty()) {
-                                item(key = "note") { Note(if (player.id == null) "Nothing on air right now" else "Nothing else on air right now") }
-                            }
-                        }
-                    }
+                    item(key = "now") { DriveNowPlaying(player, clock, onMain, onStop, onSeekBack, onGoToLive) }
+                    onAirItems(onAir, player, onRetry, onRefresh, onPlay)
                     items(outputs.toList(), key = { "car-$it" }) { name ->
                         CarSwitch(name, isCar = name == car, onToggle = { onToggleCar(name) })
                     }
@@ -170,6 +149,35 @@ internal fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = M
                 textAlign = TextAlign.Center,
             ),
         )
+    }
+}
+
+/** What is on air below the controls: its loading note or failure, or its tiles, with a large retry above them when a refresh failed. */
+private fun LazyListScope.onAirItems(onAir: Load<OnAir>, player: NowPlaying, onRetry: () -> Unit, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
+    when (onAir) {
+        Load.Loading -> item(key = "note") { Note("Loading what is on air") }
+        is Load.Failed -> item(key = "failure") { Failure(onAir.reason, onRetry) }
+        is Load.Loaded -> loadedOnAirItems(onAir, player, onRefresh, onPlay)
+    }
+}
+
+private fun LazyListScope.loadedOnAirItems(onAir: Load.Loaded<OnAir>, player: NowPlaying, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
+    when (onAir.lastRefresh) {
+        LastRefresh.Ok -> Unit
+
+        // Unlike other screens, a large way to ask again: a pull is awkward at arm's length.
+        LastRefresh.Failed -> item(key = REFRESH_FAILED_KEY) {
+            val scope = rememberCoroutineScope()
+            Failure(REFRESH_FAILED, onRetry = { scope.launch { onRefresh() } })
+        }
+    }
+    // What else can be played: the game already loaded belongs to the controls above.
+    val listed = onAir.value.without(player)
+    group("My teams", starred = true, listed.mine, onPlay)
+    group("On air", starred = false, listed.others, onPlay)
+    val nothingListed = if (player.id == null) "Nothing on air right now" else "Nothing else on air right now"
+    if (listed.mine.isEmpty() && listed.others.isEmpty()) {
+        item(key = "note") { Note(nothingListed) }
     }
 }
 

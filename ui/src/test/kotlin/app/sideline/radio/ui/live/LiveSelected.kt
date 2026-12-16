@@ -27,14 +27,14 @@ internal fun todayAt(
     chip: Chip? = null,
     episodes: Load<List<LatestEpisode>> = Load.Loading,
 ): Today {
-    val state = stateAt(now, starred, board = board, catalog = Catalog(today = Listing(Load.Loaded(items, LastRefresh.Ok), asOf = now)))
-    val live = checkNotNull(live(state, Chosen(LiveDay.Today, todayChip = chip, weekChip = null), episodes, zone))
+    val state = stateAt(now, starred, board = board, catalog = Catalog(today = Listing(Load.Loaded(items, LastRefresh.Ok), asOf = now)), zone = zone)
+    val live = checkNotNull(live(state, Chosen(LiveDay.Today, todayChip = chip, weekChip = null), episodes))
     return (live.today as Load.Loaded).value
 }
 
 /** Live's Upcoming as its selector makes it at [now] from the week's [items], answered then, the days being [zone]'s. */
 internal fun upcomingAt(now: Instant, items: List<ContentItem>, zone: TimeZone): Upcoming {
-    val state = stateAt(now, catalog = Catalog(week = Listing(Load.Loaded(Scheduled(items, listedUntil = null), LastRefresh.Ok), asOf = now)))
-    val live = checkNotNull(live(state, Chosen(LiveDay.Upcoming, todayChip = null, weekChip = null), Load.Loading, zone))
+    val state = stateAt(now, catalog = Catalog(week = Listing(Load.Loaded(Scheduled(items, listedUntil = null), LastRefresh.Ok), asOf = now)), zone = zone)
+    val live = checkNotNull(live(state, Chosen(LiveDay.Upcoming, todayChip = null, weekChip = null), Load.Loading))
     return (live.upcoming as Load.Loaded).value
 }

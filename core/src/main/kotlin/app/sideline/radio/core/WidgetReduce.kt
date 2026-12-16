@@ -8,6 +8,7 @@ import app.sideline.radio.lists.keptFor
 import app.sideline.radio.lists.nextGameTime
 import app.sideline.radio.lists.orKept
 import app.sideline.radio.lists.redraws
+import app.sideline.radio.time.hasPassed
 import app.sideline.radio.time.truncatedTo
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -68,13 +69,18 @@ private fun CoreState.widgetWorkedOut(before: CoreState, event: CoreEvent): Pair
 
 private fun CoreState.workedOut(content: WidgetContent, first: Boolean, forced: Boolean, moved: Boolean): Pair<CoreState, List<WidgetStep>> {
     val plan = widget
-    val scores = prefs.switches?.scores == true
+    val scores = choices.switches?.scores == true
     // Asked in this turn or before its rows could be made, Glance draws it anew. In the turn the plan is first worked
     // out in, what is on the home screen stays until a change, unless its redraw was due.
-    val draws = !plan.asked && if (first) plan.redrawAt?.let { redraw -> redraw > now } == false else moved && plan.drawn.readsOtherwise(content, scores, plan.rows)
+    val redrawDue = plan.redrawAt.hasPassed(now)
+    val draws = when {
+        plan.asked -> false
+        first -> redrawDue
+        else -> moved && plan.drawn.readsOtherwise(content, scores, plan.rows)
+    }
     val rows = (content as? WidgetContent.Rows)?.rows.orEmpty()
     val redrawAt = drawnAgainAt(content, madeAt = now, drawnAt = now)
-    val gameTimeAt = rows.nextGameTime(prefs.stars.orEmpty(), now).takeIf { reminders.exact == true && scores }
+    val gameTimeAt = rows.nextGameTime(choices.stars.orEmpty(), now).takeIf { reminders.exact == true && scores }
     val kept = board.orKept(plan.kept).keptFor(rows.take(plan.fits), now)
     val next = plan.copy(
         drawn = if (plan.asked || draws) WidgetDrawn(content, now, scores) else plan.drawn,
@@ -93,13 +99,13 @@ private fun CoreState.workedOut(content: WidgetContent, first: Boolean, forced: 
 }
 
 /** Whether [content] reads otherwise than this draw in one of its first [rows] rows, or shows scores otherwise; true with none drawn. */
-private fun WidgetDrawn?.readsOtherwise(content: WidgetContent, scores: Boolean, rows: Int): Boolean = this == null || this.scores != scores || redraws(drawn = this.content, next = content, rows = rows)
+private fun WidgetDrawn?.readsOtherwise(content: WidgetContent, scores: Boolean, rows: Int): Boolean = this == null || this.scores != scores || redraws(drawn = this.content, next = content, rowCount = rows)
 
 /** Whether the widget's plan can be worked out at this state: a widget placed, and its rows and the alarms' exactness read in. */
 private fun CoreState.plansWidget(): Boolean = widget.placed == true && reminders.exact != null && shownAs != null && snapshot != null
 
 /** Whether what the widget's rows are made from changed since [before]. The time alone does not count: the redraw's alarm asks for it. */
-private fun CoreState.widgetReadsMoved(before: CoreState): Boolean = board !== before.board || hold != before.hold || prefs !== before.prefs ||
+private fun CoreState.widgetReadsMoved(before: CoreState): Boolean = board !== before.board || hold != before.hold || choices !== before.choices ||
     catalog.today !== before.catalog.today || snapshot?.today !== before.snapshot?.today || zone != before.zone || widget.rows != before.widget.rows
 
 /** Each topic's [LastSeen.at] to the minute, as an as-of row shows it (startTime). */

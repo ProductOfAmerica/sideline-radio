@@ -20,7 +20,7 @@ fun searchBroadcastsRequest(query: String, now: Instant, zone: TimeZone): Conten
     require(query.isNotBlank()) { BLANK }
     return content(
         "includeParentContent" to "1",
-        "type" to "av",
+        typeParameter(ContentType.Broadcast),
         "streamType" to "audio",
         "order" to "publishDate",
         "orderDirection" to "DESC",
@@ -38,7 +38,7 @@ fun searchEpisodesRequest(query: String, now: Instant, zone: TimeZone): ContentR
     require(query.isNotBlank()) { BLANK }
     return content(
         "includeParentContent" to "1",
-        "type" to "podcast,podcast-episode",
+        typeParameter(ContentType.Podcast, ContentType.PodcastEpisode),
         "order" to "publishDate",
         "orderDirection" to "DESC",
         "dateAfter" to EPOCH.toString(),

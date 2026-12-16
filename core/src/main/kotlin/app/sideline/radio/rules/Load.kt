@@ -66,7 +66,7 @@ enum class RequestFailure {
     Unreadable,
 }
 
-fun requestFailure(e: IOException): RequestFailure = when (e) {
+fun requestFailure(exception: IOException): RequestFailure = when (exception) {
     is UnknownHostException -> RequestFailure.NoConnection
     is UnreadableResponse -> RequestFailure.Unreadable
     else -> RequestFailure.NoAnswer

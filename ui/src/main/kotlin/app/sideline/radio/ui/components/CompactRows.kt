@@ -31,19 +31,14 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
 import app.sideline.radio.data.headline
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.dayAndTime
 import app.sideline.radio.ui.theme.Sideline
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
 import kotlin.math.hypot
-import kotlin.time.Clock
 
-/** A row's end padding where it has a [PlayButton], a filled 48 dp disc: as far from the panel's edge as the logo is at the other end, where it was 2 dp. */
+/** A row's end padding where it has a [PlayButton], a filled disc of the touch size: as far from the panel's edge as the logo is at the other end, where it was 2 dp. */
 internal val PLAY_BUTTON_END = 11.dp
 
-/** The spec's touch size: every button on a row. */
-private val TOUCH = 48.dp
 private val ROW_INSET = 4.4.dp
 
 /**
@@ -63,17 +58,19 @@ private val ROW_STATUS_STYLE = Sideline.type.caption.copy(color = Sideline.color
  * [rows] on one panel under [label] (none when it is null), or nothing when there are none. Keyed by
  * id, so a broadcast may be in one group of a list only. [mine] puts the star of "My teams" before the
  * label, [withDay] the day before a start ([dayAndTime]), for a group that spans days. [starred] is the listener's
- * teams, which the rows' stars show. [today] is the day those days and a replay's date are written from.
+ * teams, which the rows' stars show. [today] is the day, and its zone, the rows' days, starts and dates are written from.
  */
+// Besides its own label and rows, each list takes what all of its screen's lists share: what plays, the stars, the actions, the day.
+@Suppress("LongParameterList")
 fun LazyListScope.compactRows(
     label: String?,
     rows: List<Matchup>,
     playingId: String?,
     starred: Set<String>,
     actions: RowActions,
+    today: ListenerDay,
     mine: Boolean = false,
     withDay: Boolean = false,
-    today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ) {
     if (rows.isEmpty()) return
     label?.let { item(key = "label-$it", contentType = "label") { if (mine) StarredLabel(it) else SectionLabel(it) } }
@@ -122,7 +119,7 @@ fun CompactRow(
     onOpen: () -> Unit,
     onStar: (School) -> Unit,
     onInfo: () -> Unit,
-    today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
+    today: ListenerDay,
 ) {
     // The spec's gameRow: 4 px above and below, 4 px more around the text, and lines 18, 15 and 15.75 px
     // tall (1.5 times their size) with 1 px before the status: 65.75 px, 72 dp at 360 dp to its 328 px.
@@ -138,53 +135,26 @@ fun CompactRow(
         Row(Modifier.weight(1f).padding(vertical = ROW_INSET), verticalAlignment = Alignment.CenterVertically) {
             val away = row.away
             if (away != null) Badges(home = row.home.logoUrl, away = away.logoUrl) else Art(row.home.logoUrl)
-            val title = remember(row) { rowNames(row) }
-            val meta = remember(row) { rowMeta(row) }
-            val status = remember(row, listening, withDay, today) { rowStatus(row, listening, withDay, today) }
-            Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                BasicText(
-                    title,
-                    style = ROW_TITLE_STYLE,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                BasicText(
-                    // A show has no crew or sport of its own to name: it is its school's.
-                    meta,
-                    style = ROW_META_STYLE,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                BasicText(
-                    status,
-                    style = ROW_STATUS_STYLE,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 1.dp),
-                )
-            }
+            RowTexts(row, listening, withDay, today, Modifier.weight(1f).padding(start = 9.dp))
         }
         Spacer(Modifier.width(4.dp))
-        when (row.status) {
-            is BroadcastStatus.Replay -> if (row.streamUrl != null) PlayButton(onOpen) else Spacer(Modifier.size(TOUCH))
-
-            is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.NotStarted, is BroadcastStatus.Untimed -> {
-                val school = row.school
-                if (school != null) StarButton(starred, school.name, onClick = { onStar(school) }) else Spacer(Modifier.size(TOUCH))
-                // A show has no game details to open. Its place stays, so the stars line up.
-                if (row.away != null) InfoButton("Details of ${row.headline}", onInfo) else Spacer(Modifier.size(TOUCH))
-            }
-        }
+        RowTrailing(row, starred, onOpen, onStar, onInfo)
     }
 }
 
-/** A row's second line: for a game whose call it is, its sport and tournament; a show has none of its own, so its school. Also the top of Live's hero card. */
-fun rowMeta(row: Matchup): String = if (row.away != null) listOfNotNull(row.crew, row.genderedSport?.label, row.game?.tournament).joinToString(" · ") else row.home.name
+/**
+ * A row's second line: for a game whose call it is, its sport and tournament; a show has none of its own, so its
+ * school, and blank when it names none. Also the top of Live's hero card.
+ */
+fun rowMeta(row: Matchup): String {
+    val parts = if (row.away != null) listOfNotNull(row.crew, row.genderedSport?.label, row.game?.tournament) else listOfNotNull(row.home.name)
+    return parts.joinToString(" · ")
+}
 
 /** The favorite toggle of the school [name], its own target so it never opens what it sits on. [ink] draws it in one color, starred or not, on a fill of its own. */
 @Composable
 fun StarButton(starred: Boolean, name: String, onClick: () -> Unit, ink: Color? = null) {
-    Box(Modifier.size(TOUCH).roundClickable(onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(TOUCH_TARGET).roundClickable(onClick), contentAlignment = Alignment.Center) {
         Icon(
             if (starred) Icons.Star else Icons.StarOutline,
             ink ?: if (starred) Sideline.colors.ink else Sideline.colors.secondary,
@@ -199,7 +169,7 @@ fun StarButton(starred: Boolean, name: String, onClick: () -> Unit, ink: Color? 
 @Composable
 fun PlayButton(onClick: () -> Unit) {
     Box(
-        Modifier.size(TOUCH).background(Sideline.colors.inner, CircleShape).roundClickable(onClick),
+        Modifier.size(TOUCH_TARGET).background(Sideline.colors.inner, CircleShape).roundClickable(onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Play, Sideline.colors.ink, Modifier.size(16.dp), contentDescription = "Play")
@@ -219,7 +189,35 @@ internal object InsideCircle : ContentScale {
 
 @Composable
 private fun InfoButton(description: String, onClick: () -> Unit) {
-    Box(Modifier.size(TOUCH).roundClickable(onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(TOUCH_TARGET).roundClickable(onClick), contentAlignment = Alignment.Center) {
         Icon(Icons.Info, Sideline.colors.secondary, Modifier.size(18.dp), contentDescription = description)
+    }
+}
+
+/** A row's three lines: the names, the meta line, and the status. */
+@Composable
+private fun RowTexts(row: Matchup, listening: Boolean, withDay: Boolean, today: ListenerDay, modifier: Modifier) {
+    val title = remember(row) { rowNames(row) }
+    val meta = remember(row) { rowMeta(row) }
+    val status = remember(row, listening, withDay, today) { rowStatus(row, listening, withDay, today) }
+    Column(modifier) {
+        BasicText(title, style = ROW_TITLE_STYLE, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BasicText(meta, style = ROW_META_STYLE, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BasicText(status, style = ROW_STATUS_STYLE, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+    }
+}
+
+/** A row's buttons: a replay's play button; a live broadcast's star and, for a game, details. */
+@Composable
+private fun RowTrailing(row: Matchup, starred: Boolean, onOpen: () -> Unit, onStar: (School) -> Unit, onInfo: () -> Unit) {
+    when (row.status) {
+        is BroadcastStatus.Replay -> if (row.streamUrl != null) PlayButton(onOpen) else Spacer(Modifier.size(TOUCH_TARGET))
+
+        is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.NotStarted, is BroadcastStatus.Untimed -> {
+            val school = row.school
+            if (school != null) StarButton(starred, school.name, onClick = { onStar(school) }) else Spacer(Modifier.size(TOUCH_TARGET))
+            // A show has no game details to open. Its place stays, so the stars line up.
+            if (row.away != null) InfoButton("Details of ${row.headline}", onInfo) else Spacer(Modifier.size(TOUCH_TARGET))
+        }
     }
 }

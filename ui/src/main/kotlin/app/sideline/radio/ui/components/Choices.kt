@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.ui.theme.Sideline
 
-private val TOUCH = 48.dp
 private val SEGMENT_COUNTS = 2..3
 private val SEGMENT_INSET = 3.dp
 
@@ -44,24 +44,7 @@ fun <T> SegmentedControl(options: List<T>, selected: T, label: (T) -> String, on
             .padding(SEGMENT_INSET)
             .selectableGroup(),
     ) {
-        options.forEach { option ->
-            val on = option == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(TOUCH)
-                    .then(if (on) Modifier.background(colors.inner, ControlShape) else Modifier)
-                    .selectable(selected = on, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(option) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                BasicText(
-                    label(option),
-                    style = Sideline.type.label.copy(color = if (on) colors.ink else colors.secondary),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        options.forEach { option -> Segment(label(option), on = option == selected, onClick = { onSelect(option) }) }
     }
 }
 
@@ -105,7 +88,7 @@ fun ChipFilterLine(chip: Chip, onClear: () -> Unit, modifier: Modifier = Modifie
 fun PillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Color = Sideline.colors.panel, enabled: Boolean = true) {
     Box(
         modifier
-            .height(TOUCH)
+            .height(TOUCH_TARGET)
             .ringed(fill)
             .clickable(enabled = enabled, interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
@@ -120,7 +103,7 @@ private fun FilterChip(text: String, on: Boolean, onClick: () -> Unit) {
     val colors = Sideline.colors
     Box(
         Modifier
-            .height(TOUCH)
+            .height(TOUCH_TARGET)
             .background(if (on) colors.segmentOn else colors.panel, CircleShape)
             .selectable(selected = on, interactionSource = null, indication = RoundIndication, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
@@ -135,4 +118,19 @@ private fun FilterChip(text: String, on: Boolean, onClick: () -> Unit) {
 private fun chipKey(chip: Chip): String = when (chip) {
     is Chip.SportChip -> "sport-${chip.sport.key}"
     is Chip.ConferenceChip -> "conference-${chip.conference.key}"
+}
+
+@Composable
+private fun RowScope.Segment(text: String, on: Boolean, onClick: () -> Unit) {
+    val colors = Sideline.colors
+    Box(
+        Modifier
+            .weight(1f)
+            .height(TOUCH_TARGET)
+            .then(if (on) Modifier.background(colors.inner, ControlShape) else Modifier)
+            .selectable(selected = on, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(text, style = Sideline.type.label.copy(color = if (on) colors.ink else colors.secondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }

@@ -24,11 +24,7 @@ import org.jetbrains.kotlin.psi.KtSecondaryConstructor
 import org.jetbrains.kotlin.psi.KtTypeAlias
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.isPrivate
-
-private const val TIER_OVERRIDE = 0
-private const val TIER_NON_PRIVATE = 1
-private const val TIER_PRIVATE = 2
-private val TIER_NAMES = listOf("override", "non-private", "private")
+import java.util.EnumMap
 
 /**
  * Complements detekt's `ClassOrdering` inside class and object bodies:
@@ -67,63 +63,57 @@ class MemberOrder(config: Config) :
         var gapPrivate: KtSecondaryConstructor? = null
         for (constructor in constructors) {
             if (constructor.isPrivate()) {
-                if (gapPrivate == null) gapPrivate = constructor
-            } else {
-                val misplaced = gapPrivate
-                if (misplaced != null) {
-                    report(
-                        Finding(
-                            entity = Entity.from(constructor.getConstructorKeyword()),
-                            message = "Non-private secondary constructor appears after a private one. " +
-                                "Put non-private constructors before private ones.",
-                            references = listOf(Entity.from(misplaced.getConstructorKeyword())),
-                        ),
-                    )
-                    gapPrivate = null
-                }
+                gapPrivate = gapPrivate ?: constructor
+                continue
             }
+            gapPrivate?.let { misplaced -> report(constructorAfterPrivateFinding(constructor, misplaced)) }
+            gapPrivate = null
         }
     }
 
     // One finding for each function that follows one of a lower tier, and none for a function its overloads reported.
     private fun reportMethodOrder(functions: List<KtNamedFunction>) {
         val reported = reportOverloadOrder(functions)
-        val groupTiers = HashMap<String, Int>()
-        val firstByTier = arrayOfNulls<KtNamedFunction>(TIER_NAMES.size)
-        var lastTier = TIER_OVERRIDE
+        val groupTiers = HashMap<String, Tier>()
+        val firstByTier = EnumMap<Tier, KtNamedFunction>(Tier::class.java)
+        var lastTier = Tier.OVERRIDE
         for (function in functions) {
             // An overload counts in the lowest tier of its group so far, so that a group of mixed tiers stays together.
             val name = function.name
             val tier = minOf(function.tier(), name?.let(groupTiers::get) ?: function.tier())
             if (name != null) groupTiers[name] = tier
-            if (tier < lastTier) {
-                val earlier = (tier + 1 until firstByTier.size).firstNotNullOf { higher -> firstByTier[higher] }
-                if (function !in reported) report(tierFinding(function, tier, earlier))
-                for (higher in tier + 1 until firstByTier.size) firstByTier[higher] = null
-            }
+            if (tier < lastTier) reportTierDrop(function, tier, firstByTier, reported)
             lastTier = tier
-            if (firstByTier[tier] == null) firstByTier[tier] = function
+            firstByTier.putIfAbsent(tier, function)
         }
+    }
+
+    // A function that follows one of a lower tier, unless its overloads reported it; forgets the tiers it now precedes.
+    private fun reportTierDrop(function: KtNamedFunction, tier: Tier, firstByTier: MutableMap<Tier, KtNamedFunction>, reported: Set<KtNamedFunction>) {
+        val higher = Tier.entries.filter { other -> other > tier }
+        val earlier = higher.firstNotNullOf { other -> firstByTier[other] }
+        if (function !in reported) report(tierFinding(function, tier, earlier))
+        higher.forEach { other -> firstByTier.remove(other) }
     }
 
     // Overloads from override to non-private to private. Returns the functions reported.
     private fun reportOverloadOrder(functions: List<KtNamedFunction>): Set<KtNamedFunction> {
-        val reported = HashSet<KtNamedFunction>()
-        for (overloads in functions.filter { function -> function.name != null }.groupBy { function -> function.name }.values) {
-            for ((previous, next) in overloads.zipWithNext()) {
-                if (next.tier() < previous.tier() && reported.add(next)) {
-                    report(
-                        Finding(
-                            entity = Entity.atName(next),
-                            message = "'${next.name}' (${next.tierName()}) appears after its ${previous.tierName()} overload. " +
-                                "Order overloads from override to non-private to private.",
-                            references = listOf(Entity.atName(previous)),
-                        ),
-                    )
-                }
-            }
+        val misplaced = functions.filter { function -> function.name != null }
+            .groupBy { function -> function.name }
+            .values
+            .flatMap { overloads -> overloads.zipWithNext() }
+            .filter { (previous, next) -> next.tier() < previous.tier() }
+        misplaced.forEach { (previous, next) ->
+            report(
+                Finding(
+                    entity = Entity.atName(next),
+                    message = "'${next.name}' (${next.tier().label}) appears after its ${previous.tier().label} overload. " +
+                        "Order overloads from override to non-private to private.",
+                    references = listOf(Entity.atName(previous)),
+                ),
+            )
         }
-        return reported
+        return misplaced.mapTo(HashSet()) { (_, next) -> next }
     }
 
     // At most one finding for each nested type: where it sits among the members first, then its place among the
@@ -134,10 +124,19 @@ class MemberOrder(config: Config) :
             val afterPrivate = gapPrivate?.takeUnless { type.isPrivate() }?.let { misplaced -> afterPrivateFinding(type = type, misplaced = misplaced) }
             val finding = layout.misplaced(type) ?: afterPrivate
             if (finding != null) report(finding)
-            if (layout.isAfterMethods(type)) gapPrivate = if (type.isPrivate()) gapPrivate ?: type else null
+            if (layout.isAfterMethods(type)) gapPrivate = gapAfter(type, gapPrivate)
         }
     }
 }
+
+// The first private nested type of the run that [type] ends or extends.
+private fun gapAfter(type: KtNamedDeclaration, gapPrivate: KtNamedDeclaration?): KtNamedDeclaration? = if (type.isPrivate()) gapPrivate ?: type else null
+
+private fun constructorAfterPrivateFinding(constructor: KtSecondaryConstructor, misplaced: KtSecondaryConstructor): Finding = Finding(
+    entity = Entity.from(constructor.getConstructorKeyword()),
+    message = "Non-private secondary constructor appears after a private one. Put non-private constructors before private ones.",
+    references = listOf(Entity.from(misplaced.getConstructorKeyword())),
+)
 
 // Where the state, the methods and the companion object of a class body end, which its nested types are placed by.
 private class BodyLayout(classBody: KtClassBody, declarations: List<KtDeclaration>) {
@@ -154,23 +153,33 @@ private class BodyLayout(classBody: KtClassBody, declarations: List<KtDeclaratio
 
     fun misplaced(type: KtNamedDeclaration): Finding? = when {
         lastState != null && type.isBefore(lastState) -> beforeStateFinding(type, lastState)
-
-        lastMethod != null && type.isPrivate() && type.isBefore(lastMethod) -> privateBeforeMethodFinding(type, lastMethod)
-
-        companion != null && owner != null && type.isBefore(companion) && !type.isPrivate() && !type.isReferencedInside(owner) ->
-            externalBeforeCompanionFinding(type, owner, companion)
-
-        else -> null
+        lastMethod != null && type.isPrivateBefore(lastMethod) -> privateBeforeMethodFinding(type, lastMethod)
+        else -> externalBeforeCompanion(type)
     }
+
+    // A non-private nested type ahead of the companion object, when nothing inside the class uses it.
+    private fun externalBeforeCompanion(type: KtNamedDeclaration): Finding? {
+        if (companion == null || owner == null) return null
+        if (type.isPrivate()) return null
+        val usedOnlyOutside = type.isBefore(companion) && !type.isReferencedInside(owner)
+        return if (usedOnlyOutside) externalBeforeCompanionFinding(type, owner, companion) else null
+    }
+
+    private fun KtNamedDeclaration.isPrivateBefore(method: KtNamedFunction): Boolean = isPrivate() && isBefore(method)
 }
 
-private fun KtNamedFunction.tier(): Int = when {
-    hasModifier(KtTokens.OVERRIDE_KEYWORD) -> TIER_OVERRIDE
-    !isPrivate() -> TIER_NON_PRIVATE
-    else -> TIER_PRIVATE
+// Where a method goes among the methods, first to last.
+private enum class Tier(val label: String) {
+    OVERRIDE("override"),
+    NON_PRIVATE("non-private"),
+    PRIVATE("private"),
 }
 
-private fun KtNamedFunction.tierName(): String = TIER_NAMES[tier()]
+private fun KtNamedFunction.tier(): Tier = when {
+    hasModifier(KtTokens.OVERRIDE_KEYWORD) -> Tier.OVERRIDE
+    !isPrivate() -> Tier.NON_PRIVATE
+    else -> Tier.PRIVATE
+}
 
 private fun KtDeclaration.asNestedType(): KtNamedDeclaration? = when {
     this is KtObjectDeclaration && isCompanion() -> null
@@ -192,9 +201,9 @@ private fun KtNamedDeclaration.isReferencedInside(owner: KtClassOrObject): Boole
     }
 }
 
-private fun tierFinding(function: KtNamedFunction, tier: Int, earlier: KtNamedFunction): Finding {
-    val message = if (tier == TIER_OVERRIDE) {
-        "Override '${function.name}' appears after ${earlier.tierName()} '${earlier.name}'. " +
+private fun tierFinding(function: KtNamedFunction, tier: Tier, earlier: KtNamedFunction): Finding {
+    val message = if (tier == Tier.OVERRIDE) {
+        "Override '${function.name}' appears after ${earlier.tier().label} '${earlier.name}'. " +
             "Put override methods at the top of the methods section."
     } else {
         "'${function.name}' appears after private '${earlier.name}'. Put non-private methods before private helpers."

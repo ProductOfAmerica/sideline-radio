@@ -35,6 +35,7 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalSheetNoticeLift
 import app.sideline.radio.ui.components.roundClickable
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 /** What the bottom of a game's sheet offers for the broadcast its crew switch has chosen (spec frames 12 and 13). */
@@ -49,8 +50,8 @@ sealed interface GameBottom {
     data object NoStream : GameBottom
 }
 
-/** [GameBottom] at [now] for [crew], one of [Matchup.crews], or for this row's own broadcast when it is null. */
-fun Matchup.bottomFor(crew: Crew?, now: Instant): GameBottom {
+/** [GameBottom] at [now] in [zone] for [crew], one of [Matchup.crews], or for this row's own broadcast when it is null. */
+fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
     val status = crew?.status ?: status
     val label = if (crew == null) this.crew else crew.label
     val playable = if (crew == null) playableAt(now) else playableAt(crew, now)
@@ -62,9 +63,9 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant): GameBottom {
             listen ?: GameBottom.NoStream
 
         // Listed before its window opened: it plays once that has opened.
-        is BroadcastStatus.StartsAt -> listen ?: notOpen(status, status.opens, now)
+        is BroadcastStatus.StartsAt -> listen ?: notOpen(status, status.opens, now, zone)
 
-        is BroadcastStatus.UntimedNotOpen -> listen ?: notOpen(status, status.opens, now)
+        is BroadcastStatus.UntimedNotOpen -> listen ?: notOpen(status, status.opens, now, zone)
     }
 }
 
@@ -85,8 +86,11 @@ internal fun PinnedBottom(bottom: GameBottom, onListen: (GameBottom.Listen) -> U
     }
 }
 
-/** The tap line of a row with [status], or nothing once [opens] has passed with no stream to play. */
-private fun Matchup.notOpen(status: BroadcastStatus, opens: Instant, now: Instant): GameBottom = notStartedNotice(copy(status = status), now)?.let { GameBottom.NotOpen(it, opens) } ?: GameBottom.NoStream
+/** What its button says: "Listen · Georgia crew", or "Listen" alone for a crew with no name. */
+internal fun GameBottom.Listen.label(): String = listOfNotNull("Listen", crew).joinToString(" · ")
+
+/** The tap line of a row with [status], in [zone], or nothing once [opens] has passed with no stream to play. */
+private fun Matchup.notOpen(status: BroadcastStatus, opens: Instant, now: Instant, zone: TimeZone): GameBottom = notStartedNotice(copy(status = status), now, zone)?.let { GameBottom.NotOpen(it, opens) } ?: GameBottom.NoStream
 
 /** The sheet's one primary action: a white pill across its width, as the player's play disc is white. */
 @Composable
@@ -104,7 +108,7 @@ private fun ListenButton(listen: GameBottom.Listen, onListen: (GameBottom.Listen
     ) {
         Icon(Icons.Play, colors.onButton, Modifier.size(14.dp))
         Spacer(Modifier.width(8.dp))
-        BasicText("Listen · ${listen.crew.orEmpty()}", style = Sideline.type.status.copy(color = colors.onButton), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BasicText(listen.label(), style = Sideline.type.status.copy(color = colors.onButton), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

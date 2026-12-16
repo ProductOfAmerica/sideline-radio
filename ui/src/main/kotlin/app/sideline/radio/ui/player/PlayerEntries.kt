@@ -34,9 +34,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How often the page reads the position while it is shown. */
-private const val POSITION_TICK_MS = 500L
+private val POSITION_TICK = 500.milliseconds
 
 fun EntryProviderScope<NavKey>.playerEntries(app: AppGraph, navigator: Navigator) {
     entry<PlayerRoute>(metadata = SheetSceneStrategy.sheet(PlayerRoute, SheetHeight.Full)) {
@@ -48,7 +50,7 @@ fun EntryProviderScope<NavKey>.playerEntries(app: AppGraph, navigator: Navigator
 @Composable
 private fun PlayerPage(app: AppGraph, navigator: Navigator) {
     val model: PlayerViewModel = viewModel(
-        factory = viewModelFactory { initializer { PlayerViewModel(app.contentApi, app.core.playing.map { playing -> playing.id }, app.settings, app.shownBoard) } },
+        factory = viewModelFactory { initializer { PlayerViewModel(app.contentApi, app.core.playing.map { playing -> playing.id }, app.settings.liveScores, app.shownBoard, app.clock) } },
     )
     val page by model.state.collectAsStateWithLifecycle()
     // Stop unloads the item while the sheet is still sliding away: keep drawing the item it showed.
@@ -64,11 +66,16 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
 
     // Every transport command can move the playhead (play after the end and retry start over).
     var commands by remember { mutableIntStateOf(0) }
-    val position = rememberPosition(app.player, seekable = player.durationMs != null, commands)
+    fun command(send: () -> Unit) {
+        send()
+        commands++
+    }
+    val position = rememberPosition(app.player, seekable = player.duration != null, commands)
     PlayerScreen(
         player = player,
         page = page,
-        positionMs = position.value ?: 0,
+        clock = app.clock,
+        position = position.value ?: Duration.ZERO,
         starred = starred,
         onStar = { school -> scope.launch { app.favorites.toggle(school.id) } },
         onClose = close,
@@ -78,32 +85,16 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
             app.player.stop()
             close()
         },
-        onPlayPause = {
-            app.player.togglePlayPause(player.status)
-            commands++
-        },
-        onRetry = {
-            app.player.retry()
-            commands++
-        },
-        onSeekBack = {
-            app.player.seekBack()
-            commands++
-        },
-        onSeekForward = {
-            app.player.seekForward()
-            commands++
-        },
+        onPlayPause = { command { app.player.togglePlayPause(player.status) } },
+        onRetry = { command(app.player::retry) },
+        onSeekBack = { command(app.player::seekBack) },
+        onSeekForward = { command(app.player::seekForward) },
         onSeek = { target ->
-            app.player.seekTo(target)
             // Until the read after the seek: the thumb stays where the finger left it.
             position.value = target
-            commands++
+            command { app.player.seekTo(target) }
         },
-        onGoToLive = {
-            app.player.goToLive()
-            commands++
-        },
+        onGoToLive = { command(app.player::goToLive) },
         // Another crew is an ordinary change of item for the service.
         onPlayCrew = app.core::playTapped,
         onLink = links::openUri,
@@ -125,20 +116,23 @@ private fun CloseWhenUnloaded(core: Core, close: () -> Unit) {
  * and again after each transport command ([commands] counts them).
  */
 @Composable
-private fun rememberPosition(connection: PlayerConnection, seekable: Boolean, commands: Int): MutableState<Long?> {
+private fun rememberPosition(connection: PlayerConnection, seekable: Boolean, commands: Int): MutableState<Duration?> {
     // Read once at the start too: the page only resumes after its opening transition has settled.
-    val position = remember { mutableStateOf(connection.positionMs) }
+    val position = remember { mutableStateOf(connection.position) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(seekable, lifecycle, commands) {
         if (!seekable) return@LaunchedEffect
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (true) {
-                // Commands are posted to the main thread; a frame later the controller has the new position.
-                withFrameNanos {}
-                position.value = connection.positionMs
-                delay(POSITION_TICK_MS)
-            }
-        }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { position.track(connection) }
     }
     return position
+}
+
+/** Holds [connection]'s playhead, read every [POSITION_TICK] until cancelled. */
+private suspend fun MutableState<Duration?>.track(connection: PlayerConnection) {
+    while (true) {
+        // Commands are posted to the main thread; a frame later the controller has the new position.
+        withFrameNanos {}
+        value = connection.position
+        delay(POSITION_TICK)
+    }
 }

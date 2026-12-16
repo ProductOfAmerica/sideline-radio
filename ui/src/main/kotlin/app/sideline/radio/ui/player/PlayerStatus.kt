@@ -10,6 +10,7 @@ import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.withoutLiveMark
 import app.sideline.radio.ui.components.HeroBadge
 import app.sideline.radio.ui.components.Icons
+import kotlin.time.Duration
 
 // What the player page and the mini player say and offer in each playback status. Every `when`
 // lists all statuses, so a new one has to be placed on purpose.
@@ -104,33 +105,32 @@ internal fun PlayerConnection.perform(shown: NowPlaying) = when (shown.mainActio
 }
 
 /** The kind of transport for what is loaded, beside the main button. The player page and drive mode both draw from it. */
-internal enum class Transport {
+internal sealed interface Transport {
     /** Nothing to seek: a radio stream, or any stream whose length is not known yet. Stop only. */
-    Unseekable,
+    data object Unseekable : Transport
 
-    /** A live broadcast's window: back 15 and the seek bar, and "Jump to live" while behind its edge. No forward 30: nothing is ahead of the edge. */
-    LiveWindow,
+    /** A live broadcast's window, [duration] long: back 15 and the seek bar, and "Jump to live" while behind its edge. No forward 30: nothing is ahead of the edge. */
+    data class LiveWindow(val duration: Duration) : Transport
 
-    /** A replay or an episode: back 15, forward 30 and the seek bar. */
-    OnDemand,
+    /** A replay or an episode of [duration]: back 15, forward 30 and the seek bar. */
+    data class OnDemand(val duration: Duration) : Transport
 }
 
-internal fun NowPlaying.transport(): Transport = when {
-    durationMs == null -> Transport.Unseekable
-    isLive -> Transport.LiveWindow
-    else -> Transport.OnDemand
+internal fun NowPlaying.transport(): Transport {
+    val known = duration ?: return Transport.Unseekable
+    return if (isLive) Transport.LiveWindow(known) else Transport.OnDemand(known)
 }
 
 /** Whether the player's back-15 button is active in the 5-slot transport row. */
 internal fun NowPlaying.canSeekBack(): Boolean = mainAction() != MainAction.Retry && when (transport()) {
-    Transport.OnDemand, Transport.LiveWindow -> true
+    is Transport.OnDemand, is Transport.LiveWindow -> true
     Transport.Unseekable -> false
 }
 
 /** Whether the player's forward-30 button is active: on demand, or on a live window while behind live. */
 internal fun NowPlaying.canSeekForward(): Boolean = mainAction() != MainAction.Retry && when (transport()) {
-    Transport.OnDemand -> true
-    Transport.LiveWindow -> isBehindLive()
+    is Transport.OnDemand -> true
+    is Transport.LiveWindow -> isBehindLive()
     Transport.Unseekable -> false
 }
 

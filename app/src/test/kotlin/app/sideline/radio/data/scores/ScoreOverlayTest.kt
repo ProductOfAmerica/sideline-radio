@@ -132,7 +132,7 @@ class ScoreOverlayTest {
         val onAir = Instant.parse("2026-12-12T19:31:00Z")
         val noKey = okStateFacts().copy(feedKey = null)
 
-        assertEquals(present(noKey, onAir, TimeZone.currentSystemDefault(), Board(), scoresOn = true), present(noKey, onAir, TimeZone.currentSystemDefault(), current(inPlay), scoresOn = true))
+        assertEquals(present(noKey, onAir, TimeZone.UTC, Board(), scoresOn = true), present(noKey, onAir, TimeZone.UTC, current(inPlay), scoresOn = true))
     }
 
     @Test
@@ -260,7 +260,7 @@ class ScoreOverlayTest {
         val canceled = okStateFacts().copy(feedKey = CANCELED_KEY)
 
         for (at in listOf(Instant.parse("2026-12-12T18:45:00Z"), Instant.parse("2026-12-12T19:31:00Z"))) {
-            assertEquals(present(canceled, at, TimeZone.currentSystemDefault(), Board(), scoresOn = true), present(canceled, at, TimeZone.currentSystemDefault(), board, scoresOn = true))
+            assertEquals(present(canceled, at, TimeZone.UTC, Board(), scoresOn = true), present(canceled, at, TimeZone.UTC, board, scoresOn = true))
         }
     }
 

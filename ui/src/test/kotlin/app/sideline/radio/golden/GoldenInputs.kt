@@ -28,7 +28,7 @@ import kotlin.time.Instant
 // First: the lists below read with it as this file's properties are made, in order.
 private val JSON = Json { ignoreUnknownKeys = true }
 
-/** The listener's zone in every case, also set as the JVM's default while the cases run ([inGoldenZone]). */
+/** The listener's zone in every case. */
 internal val ZONE: TimeZone = TimeZone.of("America/Chicago")
 
 /**
@@ -153,7 +153,7 @@ internal val WEEK_CASES: List<WeekCase> = listOf(
 )
 
 /** The school list as recorded: Kansas's two entries are on it; Oklahoma State, Toledo and South Dakota State are not. */
-internal val SCHOOL_LIST: List<Source> = JSON.decodeFromString(fixture("sources-same-school.json"))
+internal val RECORDED_SCHOOLS: List<Source> = JSON.decodeFromString(fixture("sources-same-school.json"))
 
 /** Oklahoma State: its men's basketball game with Oklahoma and its wrestling, no replays. */
 internal val OKLAHOMA_STATE = SchoolOpened("oas-1024", setOf("oas-1024"), today = ofSchool(DAY, "oas-1024"), replays = emptyList())

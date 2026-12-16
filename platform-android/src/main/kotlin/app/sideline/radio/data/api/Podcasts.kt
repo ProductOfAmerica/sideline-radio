@@ -1,6 +1,7 @@
 package app.sideline.radio.data.api
 
 import kotlinx.datetime.TimeZone
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 // Podcasts. Their requests ask up to the end of the local day so the URL holds all day
@@ -9,12 +10,12 @@ import kotlin.time.Instant
 /** Every podcast show, the most recently updated first. */
 suspend fun ContentApi.podcastShows(now: Instant, zone: TimeZone): List<ContentItem> {
     val shows = get<List<ContentItem>>(podcastShowsRequest(now, zone))
-    save("shows.json", shows)
+    savedCopies?.save("shows.json", shows)
     return shows.filter { it.publishDate <= now }
 }
 
-/** The last answer to [podcastShows], kept on this device ([ContentApi.saved]) for a day, or null. */
-suspend fun ContentApi.savedPodcastShows(now: Instant): List<ContentItem>? = saved("shows.json", maxAgeHours = 24, now)?.filter { it.publishDate <= now }
+/** The last answer to [podcastShows], kept on this device ([SavedCopies]) for a day, or null. */
+suspend fun ContentApi.savedPodcastShows(now: Instant): List<ContentItem>? = savedCopies?.read("shows.json", maxAge = 24.hours, now)?.filter { it.publishDate <= now }
 
 /** The latest episodes of the show [showUid], newest first. */
 suspend fun ContentApi.podcastEpisodes(showUid: String, now: Instant, zone: TimeZone): List<ContentItem> = get<List<ContentItem>>(podcastEpisodesRequest(showUid, now, zone)).filter { it.publishDate <= now }

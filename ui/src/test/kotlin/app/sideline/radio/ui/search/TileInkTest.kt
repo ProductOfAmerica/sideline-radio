@@ -30,7 +30,7 @@ class TileInkTest {
     fun `the ink holds 4_5 to 1 on every color the school list held`() {
         assertEquals(174, captured.size)
         for (fill in captured) {
-            val contrast = contrastRatio(a = tileInk(fill), b = fill)
+            val contrast = contrastRatio(first = tileInk(fill), second = fill)
             assertTrue("ink on ${fill.value.toString(16)} (got $contrast)", contrast >= 4.5f)
         }
     }
@@ -39,7 +39,7 @@ class TileInkTest {
     fun `it is the one of white and black with more contrast`() {
         for (fill in captured) {
             val other = if (tileInk(fill) == Color.White) Color.Black else Color.White
-            assertTrue(contrastRatio(a = tileInk(fill), b = fill) >= contrastRatio(a = other, b = fill))
+            assertTrue(contrastRatio(first = tileInk(fill), second = fill) >= contrastRatio(first = other, second = fill))
         }
     }
 

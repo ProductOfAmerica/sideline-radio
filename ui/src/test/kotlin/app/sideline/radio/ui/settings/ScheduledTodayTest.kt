@@ -19,6 +19,7 @@ class ScheduledTodayTest {
         items("/content-live-two.json") + items("/content-live-pregame.json"),
         starred = setOf("oas-2055", "oas-2308", "oas-41"),
         now = Instant.parse("2026-12-04T15:00:00Z"),
+        zone = TimeZone.of("America/Chicago"),
         undelivered = emptySet(),
     )
     private val iowa = stored.single { it.title == "Iowa @ Pitt" }

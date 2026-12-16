@@ -17,7 +17,7 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as AppGraph
         val reminder = intent.toReminder()
-        app.reminding.settle(app.core, goAsync()::finish) { ticket -> ReminderEvent.Fired(reminder, ticket) }
+        app.reminding.settle(goAsync()::finish) { ticket -> ReminderEvent.Fired(reminder, ticket) }
     }
 }
 
@@ -29,19 +29,19 @@ class RestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as AppGraph
         // Read again: allowing exact alarms is one of the reasons this runs.
-        app.core.post(ReminderEvent.ExactAlarms(app.exactAlarmsAllowed()))
+        app.core.post(ReminderEvent.ExactAlarms(context.exactAlarmsAllowed()))
         // From what is kept on the phone: no request leaves it.
-        app.reminding.settle(app.core, goAsync()::finish) { ticket -> ReminderEvent.Asked(ReminderRefresh.Restart, ticket) }
+        app.reminding.settle(goAsync()::finish) { ticket -> ReminderEvent.Asked(ReminderRefresh.Restart, ticket) }
     }
 }
 
 /** Once a day, the starred teams' week from the server. */
-class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+class ReminderWorker(context: Context, workerParameters: WorkerParameters) : CoroutineWorker(context, workerParameters) {
     override suspend fun doWork(): Result {
         val app = applicationContext as AppGraph
         app.core.post(CoreEvent.Attached(Host.DailyJob))
         try {
-            val answered = app.reminding.settle(app.core) { ticket -> ReminderEvent.Asked(ReminderRefresh.Daily, ticket) }
+            val answered = app.reminding.settle { ticket -> ReminderEvent.Asked(ReminderRefresh.Daily, ticket) }
             // No retry: one request a day is the limit, and the next day's run asks for the same week.
             return if (answered) Result.success() else Result.failure()
         } finally {

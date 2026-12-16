@@ -38,40 +38,21 @@ class TopLevelOrder(config: Config) :
         val headerProperties = mutableListOf<KtProperty>()
         val bodyDeclarations = mutableListOf<KtDeclaration>()
         for (declaration in file.declarations) {
-            if (declaration is KtProperty && !declaration.isComputedGetter()) {
-                headerProperties += declaration
-                val body = bodyDeclarations.firstOrNull()
-                if (body != null) {
-                    report(
-                        Finding(
-                            entity = Entity.atName(declaration),
-                            message = "Top-level property '${declaration.name}' appears after '${body.name ?: "a declaration"}'. " +
-                                "Put top-level constants and stored properties at the top of the file.",
-                            references = listOf(body.entity()),
-                        ),
-                    )
-                }
-            } else {
+            if (declaration !is KtProperty || declaration.isComputedGetter()) {
                 bodyDeclarations += declaration
+                continue
             }
+            headerProperties += declaration
         }
-        for ((nonPrivate, misplacedPrivate) in outOfOrderPropertyPairs(properties = headerProperties, declarations = file.declarations)) {
-            report(
-                Finding(
-                    entity = Entity.atName(nonPrivate),
-                    message = "'${nonPrivate.name}' appears after private '${misplacedPrivate.name}'. " +
-                        "Put non-private top-level properties before private ones.",
-                    references = listOf(Entity.atName(misplacedPrivate)),
-                ),
-            )
-        }
+        bodyDeclarations.firstOrNull()?.let { firstBody -> reportLateProperties(headerProperties, firstBody) }
+        reportPropertyPairs(properties = headerProperties, declarations = file.declarations)
         reportBodyOrder(bodyDeclarations)
     }
 
     override fun visitObjectDeclaration(declaration: KtObjectDeclaration) {
         super.visitObjectDeclaration(declaration)
-        val enclosing = declaration.getStrictParentOfType<KtClassOrObject>()
-        if (enclosing != null && declaration.holdsOnlyConstants() && !declaration.referencesEnclosingInternals(enclosing)) {
+        val enclosing = declaration.getStrictParentOfType<KtClassOrObject>() ?: return
+        if (declaration.holdsOnlyConstants() && !declaration.referencesEnclosingInternals(enclosing)) {
             report(
                 Finding(
                     entity = Entity.from(declaration.modifierList?.getModifier(KtTokens.COMPANION_KEYWORD) ?: declaration),
@@ -82,43 +63,65 @@ class TopLevelOrder(config: Config) :
         }
     }
 
+    // Each stored property that comes after the file's first type, function or computed property.
+    private fun reportLateProperties(properties: List<KtProperty>, firstBody: KtDeclaration) {
+        for (property in properties.filter { property -> property.textRange.startOffset > firstBody.textRange.startOffset }) {
+            report(
+                Finding(
+                    entity = Entity.atName(property),
+                    message = "Top-level property '${property.name}' appears after '${firstBody.name ?: "a declaration"}'. " +
+                        "Put top-level constants and stored properties at the top of the file.",
+                    references = listOf(firstBody.entity()),
+                ),
+            )
+        }
+    }
+
+    private fun reportPropertyPairs(properties: List<KtProperty>, declarations: List<KtDeclaration>) {
+        for ((nonPrivate, misplacedPrivate) in outOfOrderPropertyPairs(properties, declarations)) {
+            report(
+                Finding(
+                    entity = Entity.atName(nonPrivate),
+                    message = "'${nonPrivate.name}' appears after private '${misplacedPrivate.name}'. " +
+                        "Put non-private top-level properties before private ones.",
+                    references = listOf(Entity.atName(misplacedPrivate)),
+                ),
+            )
+        }
+    }
+
     // One finding for each run of private declarations that a non-private one follows. A private overload of a
     // non-private function above it sits with that function, among the non-private declarations.
     private fun reportBodyOrder(declarations: List<KtDeclaration>) {
-        val nonPrivateOverloads = HashSet<Pair<String?, String>>()
-        val privateOverloads = HashMap<Pair<String?, String>, KtNamedFunction>()
+        val overloads = OverloadTracker()
         var gapPrivate: KtDeclaration? = null
         for (declaration in declarations) {
-            val function = declaration as? KtNamedFunction
-            val key = function?.name?.let { name -> function.receiverKey() to name }
             if (declaration.isPrivate()) {
-                if (function != null && key != null) privateOverloads.putIfAbsent(key, function)
-                if (gapPrivate == null && (key == null || key !in nonPrivateOverloads)) gapPrivate = declaration
+                val joinsNonPrivateOverload = overloads.addPrivate(declaration)
+                gapPrivate = gapPrivate ?: declaration.takeUnless { joinsNonPrivateOverload }
                 continue
             }
-            if (key != null) nonPrivateOverloads += key
-            val privateOverload = key?.let(privateOverloads::get)
-            val misplaced = gapPrivate
-            if (privateOverload != null) {
-                report(
-                    Finding(
-                        entity = declaration.entity(),
-                        message = "'${declaration.name}' appears after its private overload. Put non-private overloads before private ones.",
-                        references = listOf(Entity.atName(privateOverload)),
-                    ),
-                )
-            } else if (misplaced != null) {
-                report(
-                    Finding(
-                        entity = declaration.entity(),
-                        message = "'${declaration.name}' appears after private '${misplaced.name}'. " +
-                            "Put non-private top-level declarations before private helpers.",
-                        references = listOf(misplaced.entity()),
-                    ),
-                )
-            }
+            nonPrivateFinding(declaration, privateOverload = overloads.addNonPrivate(declaration), misplaced = gapPrivate)?.let { finding -> report(finding) }
             gapPrivate = null
         }
+    }
+
+    // A non-private declaration after its private overload, else after a run of private declarations; null when it is in place.
+    private fun nonPrivateFinding(declaration: KtDeclaration, privateOverload: KtNamedFunction?, misplaced: KtDeclaration?): Finding? = when {
+        privateOverload != null -> Finding(
+            entity = declaration.entity(),
+            message = "'${declaration.name}' appears after its private overload. Put non-private overloads before private ones.",
+            references = listOf(Entity.atName(privateOverload)),
+        )
+
+        misplaced != null -> Finding(
+            entity = declaration.entity(),
+            message = "'${declaration.name}' appears after private '${misplaced.name}'. " +
+                "Put non-private top-level declarations before private helpers.",
+            references = listOf(misplaced.entity()),
+        )
+
+        else -> null
     }
 
     // A private companion object of vals alone, with no supertypes and no annotations on it or its vals.
@@ -137,4 +140,27 @@ class TopLevelOrder(config: Config) :
     }
 
     private fun KtDeclaration.entity(): Entity = (this as? KtNamedDeclaration)?.let { named -> Entity.atName(named) } ?: Entity.from(this)
+}
+
+// The top-level functions met so far by receiver and name, which tell a private overload from a private helper.
+private class OverloadTracker {
+    private val nonPrivate = HashSet<Pair<String?, String>>()
+    private val firstPrivate = HashMap<Pair<String?, String>, KtNamedFunction>()
+
+    /** Notes a private declaration. Whether it overloads a non-private function met before. */
+    fun addPrivate(declaration: KtDeclaration): Boolean {
+        val function = declaration as? KtNamedFunction
+        val key = function?.overloadKey() ?: return false
+        firstPrivate.putIfAbsent(key, function)
+        return key in nonPrivate
+    }
+
+    /** Notes a non-private declaration. The first private overload of it met before, if any. */
+    fun addNonPrivate(declaration: KtDeclaration): KtNamedFunction? {
+        val key = (declaration as? KtNamedFunction)?.overloadKey() ?: return null
+        nonPrivate += key
+        return firstPrivate[key]
+    }
+
+    private fun KtNamedFunction.overloadKey(): Pair<String?, String>? = name?.let { name -> receiverKey() to name }
 }

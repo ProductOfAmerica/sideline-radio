@@ -1,12 +1,9 @@
 package app.sideline.radio.data.scores
 
-import app.sideline.radio.rules.BEHIND_MS
+import app.sideline.radio.rules.BEHIND
 import app.sideline.radio.rules.LiveEdge
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
-
-private val BEHIND: Duration = BEHIND_MS.milliseconds
 
 /**
  * How the playback service's player is heard, for the playing game's hold. Held ([holdSince] set), the game's score,
@@ -14,7 +11,7 @@ private val BEHIND: Duration = BEHIND_MS.milliseconds
  * hearing it live:
  * - not playing (paused, buffering, reconnecting, failed): held from that moment;
  * - playing a stream with a live window: held behind its edge, released at it, by [LiveEdge] as Jump to live reads it;
- * - playing a radio stream: held while [lag] is [BEHIND_MS] or more, else live;
+ * - playing a radio stream: held while [lag] is [BEHIND] or more, else live;
  * - another item, none, or a windowed stream ended: released. A radio stream started afresh is a new item to the
  *   player, so its new connection releases a hold however long it took; so does a connection the player opens again
  *   inside the item ([ListenEvent.Connecting]). A resume from buffered audio, or from audio still arriving on the same
@@ -60,19 +57,18 @@ sealed interface ListenEvent {
 
 fun Listening.after(event: ListenEvent): Listening = when (event) {
     is ListenEvent.Item -> Listening(game = event.game, window = event.window, notPlayingSince = event.at).holding(event.at)
-
-    is ListenEvent.Playing -> if (event.playing) {
-        val stalled = if (played) (event.at - (notPlayingSince ?: event.at)) else Duration.ZERO
-        copy(lag = lag + stalled, notPlayingSince = null, played = true).holding(event.at)
-    } else {
-        copy(notPlayingSince = notPlayingSince ?: event.at).holding(event.at)
-    }
-
+    is ListenEvent.Playing -> playingAfter(event)
     is ListenEvent.Edge -> copy(edge = event.edge).holding(event.at)
-
     is ListenEvent.Ended -> if (window) copy(game = null).holding(event.at) else this
-
     is ListenEvent.Connecting -> copy(played = false, lag = Duration.ZERO).holding(event.at)
+}
+
+/** [this] after the player started or stopped playing: a stop that lasted adds to [Listening.lag] once it plays again. */
+private fun Listening.playingAfter(event: ListenEvent.Playing): Listening = if (event.playing) {
+    val stalled = if (played) (event.at - (notPlayingSince ?: event.at)) else Duration.ZERO
+    copy(lag = lag + stalled, notPlayingSince = null, played = true).holding(event.at)
+} else {
+    copy(notPlayingSince = notPlayingSince ?: event.at).holding(event.at)
 }
 
 /** Held from [at] if it should be and is not yet; released if it should not be. */

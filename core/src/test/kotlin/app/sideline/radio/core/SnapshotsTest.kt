@@ -5,7 +5,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException
@@ -27,21 +26,6 @@ class SnapshotsTest {
             posted
         }
         assertEquals(listOf(kept, null, null, null).map { snapshot -> listOf(CoreEvent.SnapshotRead(snapshot)) }, read)
-    }
-
-    @Test
-    fun `with no snapshot kept, the starred teams' broadcasts the last release kept are read in its place, if they can be read`() = runTest {
-        val item = ContentItem(contentUid = "a-tonight", type = "av", publishDate = at, isLive = true)
-        val legacy = Json.encodeToString(listOf(item))
-        val kept = snapshot("kept")
-        val stores = listOf(Store(legacy = legacy), Store(snapshotText(kept), legacy = legacy), Store("{", legacy = legacy), Store(legacy = "[{"))
-        val read = stores.map { store ->
-            val posted = mutableListOf<CoreEvent>()
-            Snapshots(store, backgroundScope, posted::add).restore()
-            runCurrent()
-            posted.single()
-        }
-        assertEquals(listOf(Snapshot(starred = listOf(item)), kept, Snapshot(starred = listOf(item)), null).map(CoreEvent::SnapshotRead), read)
     }
 
     @Test
@@ -99,8 +83,8 @@ class SnapshotsTest {
 
     private fun snapshot(id: String) = Snapshot(KeptToday(listOf(ContentItem(contentUid = id, type = "av", publishDate = at)), at))
 
-    /** Gives [text] to be read, or throws [unreadable], and [legacy] as 0.3's starred list, and keeps each text written. */
-    private class Store(private val text: String? = null, private val unreadable: IOException? = null, private val legacy: String? = null) : SnapshotStore {
+    /** Gives [text] to be read, or throws [unreadable], and keeps each text written. */
+    private class Store(private val text: String? = null, private val unreadable: IOException? = null) : SnapshotStore {
         val written = mutableListOf<String>()
 
         /** Each write in turn waits for the next of these, while there is one. */
@@ -110,8 +94,6 @@ class SnapshotsTest {
         val failures = ArrayDeque<IOException>()
 
         override suspend fun read(): String? = unreadable?.let { throw it } ?: text
-
-        override suspend fun readLegacyStarred(): String? = legacy
 
         override suspend fun write(text: String) {
             writes.removeFirstOrNull()?.await()

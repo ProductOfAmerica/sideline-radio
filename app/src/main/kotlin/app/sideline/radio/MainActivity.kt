@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import java.io.IOException
-import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val OPENING = "opening"
 private const val OPENING_SEQUENCE = "openingSequence"
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // First, on the clock the launch screen is held by.
-        val started = SystemClock.uptimeMillis()
+        val started = SystemClock.uptimeMillis().milliseconds
         // The app is dark whatever the phone's setting, so the system bars' icons are always light.
         // The navigation bar is "auto" told it is always dark: unlike dark(), that keeps the
         // system's own shade behind three-button navigation, which sits over the list.
@@ -72,32 +72,16 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         // Kept across a rotation, which shows no launch screen: the cap counts from the activity that did.
-        gate = ViewModelProvider(this, viewModelFactory { initializer { FirstFrameGate(started, SystemClock::uptimeMillis, shownBefore = app.firstFrameWasUp) } })[FirstFrameGate::class.java]
+        gate = ViewModelProvider(this, viewModelFactory { initializer { FirstFrameGate(started, uptime = { SystemClock.uptimeMillis().milliseconds }, shownBefore = app.firstFrameWasUp) } })[FirstFrameGate::class.java]
         setContent { AppShell(app, notices, gate) }
         holdLaunchScreen()
         lifecycleScope.launch {
             gate.shown()
             app.firstFrameShown()
         }
-        lifecycleScope.launch {
-            // A newer play intent, or audio the app started since, wins over the intent's: its lookup stops.
-            app.core.state.map { state -> state.intents.latest }.distinctUntilChanged().collect { latest -> opening?.takeIf { current -> current.sequence < latest }?.job?.cancel() }
-        }
-        lifecycleScope.launch {
-            // On screen, the app may start it; once closed, only an exact alarm can.
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // As today's list is answered, or a widget is found placed as the process starts.
-                val changes = app.core.state.map { state -> state.todayAnsweredAt to state.widget.placed }.distinctUntilChanged()
-                gameTimeAsks(app.core.state.mapNotNull { state -> state.prefs.switches?.scores }, changes).collect { if (gameTimeDue(app.core.state.value)) withStarted { startGameTime(app) } }
-            }
-        }
-        when {
-            // A rotation cut a load short: this activity finishes it.
-            savedInstanceState != null -> savedInstanceState.getString(OPENING)?.let { startBroadcast(it, handedOver = savedInstanceState.getLong(OPENING_SEQUENCE)) }
-
-            // Reopened from Recents, it carries an intent that was already handled.
-            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 -> intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::startBroadcast)
-        }
+        stopLookupWhenOverridden()
+        keepGameTimeStarted()
+        openFromIntent(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -129,6 +113,34 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    /** A newer play intent, or audio the app started since, wins over the intent's: its lookup stops. */
+    private fun stopLookupWhenOverridden() {
+        lifecycleScope.launch {
+            app.core.state.map { state -> state.intents.latest }.distinctUntilChanged().collect { latest -> opening?.takeIf { current -> current.sequence < latest }?.job?.cancel() }
+        }
+    }
+
+    /** On screen, the app may start the game-time service; once closed, only an exact alarm can. */
+    private fun keepGameTimeStarted() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // As today's list is answered, or a widget is found placed as the process starts.
+                val changes = app.core.state.map { state -> state.todayAnsweredAt to state.widget.placed }.distinctUntilChanged()
+                gameTimeAsks(app.core.state.mapNotNull { state -> state.choices.switches?.scores }, changes).collect { if (gameTimeDue(app.core.state.value)) withStarted { startGameTime(app) } }
+            }
+        }
+    }
+
+    private fun openFromIntent(savedInstanceState: Bundle?) {
+        when {
+            // A rotation cut a load short: this activity finishes it.
+            savedInstanceState != null -> savedInstanceState.getString(OPENING)?.let { startBroadcast(it, handedOver = savedInstanceState.getLong(OPENING_SEQUENCE)) }
+
+            // Reopened from Recents, it carries an intent that was already handled.
+            !intent.launchedFromHistory -> intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::startBroadcast)
+        }
+    }
+
     /**
      * Plays the broadcast [contentUid], as a tap on its Live row does, or says when it starts if it
      * has not. Offline, today's list in the core's catalog stands in for its record; the app simply
@@ -155,8 +167,8 @@ class MainActivity : ComponentActivity() {
             }
             // On a cold start, once the core's snapshot is read in.
             val catalog = app.core.restored()
-            val now = Clock.System.now()
-            val outcome = resolveIntentBroadcast(fetched, catalog.todayListed(now).orEmpty(), contentUid, now, if (app.settings.liveScores.first()) app.shownBoard.value else ShownBoard())
+            val now = app.clock.now()
+            val outcome = resolveIntentBroadcast(fetched, catalog.todayListed(now).orEmpty(), contentUid, now, app.clock.zone(), if (app.settings.liveScores.first()) app.shownBoard.value else ShownBoard())
             app.core.post(PlayEvent.Resolved(sequence, (outcome as? IntentBroadcastOutcome.Play)?.picked))
             if (outcome is IntentBroadcastOutcome.SayNotStarted) {
                 // Over the first screen, not over the launch screen that holds the window until then.
@@ -186,3 +198,5 @@ class MainActivity : ComponentActivity() {
     /** The broadcast an intent asked for while it is looked up, with the sequence of its play intent in the core. See [startBroadcast]. */
     private data class Opening(val contentUid: String, val sequence: Long, val job: Job)
 }
+
+private val Intent.launchedFromHistory: Boolean get() = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0

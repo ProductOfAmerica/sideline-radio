@@ -6,7 +6,12 @@ import app.sideline.radio.data.api.Source
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
-/** The content API's lists that the [Catalog] holds, as [CatalogFetches] asks for them. Each throws an IOException when it fails. */
+/**
+ * The content API's lists that the [Catalog] holds, as [CatalogFetches] asks for them, each in a coroutine of the
+ * core's scope: any number may run at once, one for each list, and a newer request for a list cancels the one under
+ * way, so each call stops at its next suspension when cancelled. Each throws an IOException when it fails, which the
+ * list shows as its failure; another exception is a bug, and is not caught.
+ */
 interface ContentSource {
     /** This source with each request checked with the server, for a pull to refresh. */
     val revalidating: ContentSource

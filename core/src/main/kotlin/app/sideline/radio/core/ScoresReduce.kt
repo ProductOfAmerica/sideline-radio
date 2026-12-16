@@ -8,10 +8,11 @@ import app.sideline.radio.data.scores.board
 import app.sideline.radio.data.scores.lingerEnds
 import app.sideline.radio.data.scores.silentAt
 import app.sideline.radio.data.scores.topics
+import app.sideline.radio.time.hasPassed
 import kotlin.time.Instant
 
 /** The times, at most, the topics wanted are worked out in a turn: letting a topic go can make the board want it again once, as a topic let go keeps what it held. */
-private const val SETTLING = 3
+private const val MAX_SETTLING_PASSES = 3
 
 /**
  * [event] applied to the live scores. What comes of a try other than the one under way is let go, as it is of a
@@ -36,12 +37,13 @@ internal fun CoreState.after(event: ScoreEvent): CoreTurn = when (event) {
  */
 internal fun CoreTurn.scored(before: CoreState, woke: Boolean): CoreTurn {
     val waited = if (woke) waited() else this
-    val switched = if (waited.state.prefs.switches !== before.prefs.switches) waited.switched() else waited
+    val switched = if (waited.state.choices.switches !== before.choices.switches) waited.switched() else waited
     val scores = switched.state.scores
     val after = switched.state
-    val due = woke && scores.wantsChangeAt?.let { at -> at <= after.now } == true
+    val due = woke && scores.wantsChangeAt.hasPassed(after.now)
     val moved = after.followed != before.followed || after.board !== before.board || after.hold != before.hold
-    val wanting = if (scores.demand.scoresOn && (moved || due)) switched.wantedAgain() else switched
+    val worthWorkingOut = moved || due
+    val wanting = if (scores.demand.scoresOn && worthWorkingOut) switched.wantedAgain() else switched
     return wanting.settled(told = before.scores.demand.topics())
 }
 
@@ -50,7 +52,7 @@ internal fun CoreTurn.scored(before: CoreState, woke: Boolean): CoreTurn {
  * wanted worked out again from the board that makes, again while that changes them, [passes] times at most. The socket
  * is always told the last.
  */
-private tailrec fun CoreTurn.settled(told: Set<String>, passes: Int = SETTLING): CoreTurn {
+private tailrec fun CoreTurn.settled(told: Set<String>, passes: Int = MAX_SETTLING_PASSES): CoreTurn {
     val topics = state.scores.demand.topics()
     if (topics == told) return this
     val board = state.board
@@ -62,8 +64,8 @@ private tailrec fun CoreTurn.settled(told: Set<String>, passes: Int = SETTLING):
 /** This turn with each wait of the live scores that has ended by its time carried on: the try, the silence, the resyncs in the order due, then the linger. */
 private fun CoreTurn.waited(): CoreTurn {
     val now = state.now
-    val retried = if (state.scores.retryAt?.let { at -> at <= now } == true) withScores { copy(retryAt = null) }.onSocket(SocketEvent.RetryDue) else this
-    val silent = if (retried.state.scores.socket.silentAt()?.let { at -> at <= now } == true) retried.onSocket(SocketEvent.Silent(now)) else retried
+    val retried = if (state.scores.retryAt.hasPassed(now)) withScores { copy(retryAt = null) }.onSocket(SocketEvent.RetryDue) else this
+    val silent = if (retried.state.scores.socket.silentAt().hasPassed(now)) retried.onSocket(SocketEvent.Silent(now)) else retried
     val resyncs = silent.state.scores.resyncAt.entries.filter { (_, at) -> at <= now }.sortedBy { (_, at) -> at }
     val resynced = resyncs.fold(silent) { turn, (topic, _) -> turn.withScores { copy(resyncAt = resyncAt - topic) }.onSocket(SocketEvent.ResyncDue(topic)) }
     val lingerEnds = resynced.state.scores.demand.lingerEnds()
@@ -75,7 +77,7 @@ private fun CoreTurn.waited(): CoreTurn {
  * what was wanted before they went off does not linger; switched off, nothing is followed and nothing lingers.
  */
 private fun CoreTurn.switched(): CoreTurn {
-    val on = state.prefs.switches?.scores
+    val on = state.choices.switches?.scores
     if (on == null || on == state.scores.demand.scoresOn) return this
     val wanting = if (on) wantedAgain() else this
     return wanting.withScores { copy(demand = demand.after(DemandEvent.Switched(on)), wantsChangeAt = wantsChangeAt.takeIf { on }) }

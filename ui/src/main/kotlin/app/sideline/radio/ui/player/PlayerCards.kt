@@ -37,10 +37,11 @@ import app.sideline.radio.ui.components.Hairline
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
 
 /**
- * Fallback crew picker below the transport row (`6B`):
+ * Fallback crew picker below the transport row:
  * - 2 crews (at least one unavailable with a `"Starts at..."` note): 2-up [CrewSwitch] inside a panel card.
  * - 3+ crews (e.g. home, away, and Spanish feeds): stacked selectable rows so long labels + start notes never clip.
  */
@@ -118,10 +119,11 @@ private fun CrewList(options: List<CrewOption>, selected: String?, onChoose: (St
 private fun CrewRow(option: CrewOption, on: Boolean, onChoose: (String) -> Unit) {
     val colors = Sideline.colors
     val enabled = option is CrewOption.Choosable
+    val labelColor = if (enabled || on) colors.ink else colors.secondary
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = TOUCH_TARGET)
             .selectable(
                 selected = on,
                 interactionSource = null,
@@ -137,21 +139,11 @@ private fun CrewRow(option: CrewOption, on: Boolean, onChoose: (String) -> Unit)
         Column(Modifier.weight(1f)) {
             BasicText(
                 option.label.orEmpty(),
-                style = Sideline.type.label.copy(color = if (enabled || on) colors.ink else colors.secondary),
+                style = Sideline.type.label.copy(color = labelColor),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (option is CrewOption.Unavailable) {
-                option.note?.let { note ->
-                    BasicText(
-                        note,
-                        style = Sideline.type.caption.copy(color = colors.secondary),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 1.dp),
-                    )
-                }
-            }
+            CrewNote(option)
         }
         if (on) {
             Box(
@@ -164,6 +156,19 @@ private fun CrewRow(option: CrewOption, on: Boolean, onChoose: (String) -> Unit)
             }
         }
     }
+}
+
+/** When an unavailable crew's broadcast opens, in a row's words, under its name; nothing for a crew that can be chosen. */
+@Composable
+private fun CrewNote(option: CrewOption) {
+    val note = (option as? CrewOption.Unavailable)?.note ?: return
+    BasicText(
+        note,
+        style = Sideline.type.caption.copy(color = Sideline.colors.secondary),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 1.dp),
+    )
 }
 
 @Composable

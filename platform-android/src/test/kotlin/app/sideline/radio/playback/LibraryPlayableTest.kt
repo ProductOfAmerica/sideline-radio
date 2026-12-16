@@ -21,6 +21,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.IOException
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 private val JSON = Json { ignoreUnknownKeys = true }
 
@@ -30,8 +31,9 @@ class LibraryPlayableTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    // Library reads the system clock, so the broadcast is made open around it: Liberty's, from content-live-two.json.
-    private val now = kotlin.time.Clock.System.now()
+    // The broadcast is made open around the test's clock: Liberty's, from content-live-two.json.
+    private val now = Instant.parse("2026-12-04T22:00:00Z")
+    private val clock = Clock { now }
     private val onAir: ContentItem = JSON
         .decodeFromString<List<ContentItem>>(checkNotNull(javaClass.getResource("/content-live-two.json")).readText())
         .first()
@@ -42,7 +44,7 @@ class LibraryPlayableTest {
 
     @Test
     fun `a broadcast in today's list plays from the catalog's copy when its record cannot be fetched`() = runTest {
-        val core = Core(Clock { kotlin.time.Clock.System.now() }, backgroundScope) {}
+        val core = Core(clock, backgroundScope) {}
         core.readIn()
 
         val picked = checkNotNull(library(core).playable(onAir.contentUid))
@@ -53,7 +55,7 @@ class LibraryPlayableTest {
 
     @Test
     fun `an id today's list does not hold fails as the fetch did`() = runTest {
-        val core = Core(Clock { kotlin.time.Clock.System.now() }, backgroundScope) {}
+        val core = Core(clock, backgroundScope) {}
         core.readIn()
 
         val failure = runCatching { library(core).playable("not:in-today") }.exceptionOrNull()
@@ -61,7 +63,7 @@ class LibraryPlayableTest {
         assertTrue("$failure", failure is IOException)
     }
 
-    private fun library(core: Core) = Library(offline, core, ArtworkAddresses(folder.root.resolve("artwork.key")))
+    private fun library(core: Core) = Library(offline, core, ArtworkAddresses(folder.root.resolve("artwork.key")), clock)
 
     private fun Core.readIn() {
         post(CoreEvent.SnapshotRead(Snapshot(today = KeptToday(listOf(onAir), savedAt = now - 1.minutes))))

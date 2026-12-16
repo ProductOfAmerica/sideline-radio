@@ -37,7 +37,8 @@ internal fun CoreTurn.persisted(before: CoreState): CoreTurn {
     val today = state.catalog.today.keptOver(kept.today)
     val starred = state.reminders.known ?: kept.starred
     val widget = state.widget
-    val moved = today !== kept.today || starred !== kept.starred || state.board.movedFrom(before.board) || (widget.kept !== kept.widget.drawn && widget.kept.written() != kept.widget.drawn.written())
+    val widgetMoved = widget.kept !== kept.widget.drawn && widget.kept.written() != kept.widget.drawn.written()
+    val moved = today !== kept.today || starred !== kept.starred || state.board.movedFrom(before.board) || widgetMoved
     val snapshot = if (moved) {
         Snapshot(today = today, scores = kept.scores + state.board.lastScores(state.now), starred = starred, widget = KeptWidget(widget.redrawAt, widget.kept))
     } else {
@@ -48,10 +49,10 @@ internal fun CoreTurn.persisted(before: CoreState): CoreTurn {
 
 /** Today's list as it is to be kept in place of [kept]: the last answer, whole, as of when it was answered; [kept] while the list holds no newer one. */
 private fun Listing<List<ContentItem>>.keptOver(kept: KeptToday?): KeptToday? {
-    val answered = (load as? Load.Loaded)?.value
-    val at = asOf
+    val answered = (load as? Load.Loaded)?.value ?: return kept
+    val at = asOf ?: return kept
     // A copy read in holds the time it was answered, which is the kept one's.
-    return if (answered == null || at == null || at == kept?.savedAt) kept else KeptToday(answered, at)
+    return if (at == kept?.savedAt) kept else KeptToday(answered, at)
 }
 
 /**
@@ -61,10 +62,10 @@ private fun Listing<List<ContentItem>>.keptOver(kept: KeptToday?): KeptToday? {
  */
 private fun Board.movedFrom(before: Board): Boolean = topics !== before.topics && (topics.keys != before.topics.keys || topics.any { (topic, state) -> state.movedFrom(before.topics.getValue(topic)) })
 
-private fun TopicState.movedFrom(before: TopicState): Boolean = if (this is TopicState.Current && before is TopicState.Current) {
-    events !== before.events && (events.size != before.events.size || events.indices.any { at -> events[at].uid != before.events[at].uid || events[at].phase != before.events[at].phase })
-} else {
-    this != before
+private fun TopicState.movedFrom(before: TopicState): Boolean {
+    if (this !is TopicState.Current || before !is TopicState.Current) return this != before
+    val eventsMoved = events.size != before.events.size || events.indices.any { at -> events[at].uid != before.events[at].uid || events[at].phase != before.events[at].phase }
+    return events !== before.events && eventsMoved
 }
 
 /** The games each topic of this board holds, by topic: a current topic's as at [now], a stale one's as when last current. */

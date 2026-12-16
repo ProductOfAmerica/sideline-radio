@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.CatalogEvent
 import app.sideline.radio.core.CatalogList
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.LatestWins
@@ -26,6 +27,7 @@ import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.statusAt
 import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.LatestEpisodes
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.lists.UpcomingDay
 import app.sideline.radio.lists.keptBy
@@ -54,10 +56,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 // A handful: Live is about what is on air, and Listen's Podcasts has the rest.
@@ -91,6 +90,8 @@ data class Today(
      */
     val logos: List<String>,
     val latest: LatestEpisodes,
+    /** The day it is at the state's time, which the rows' starts are written from. */
+    val today: ListenerDay,
 )
 
 /** The seven days after [today] as Upcoming shows them. */
@@ -106,7 +107,7 @@ data class Upcoming(
     val listedUntil: Instant?,
     val starred: Set<String>,
     /** The day it is at the state's time, which the days and the starts are named from ("Tomorrow"). */
-    val today: LocalDate,
+    val today: ListenerDay,
 )
 
 /** The list Live shows, and the chip each list keeps. */
@@ -122,6 +123,8 @@ class LiveViewModel(
     private val api: ContentApi,
     private val core: Core,
     private val favorites: Favorites,
+    /** What the latest episodes are asked for at. */
+    private val clock: Clock,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
@@ -141,7 +144,7 @@ class LiveViewModel(
 
     // About 440 broadcasts in the week: made off the main thread.
     val state: StateFlow<LiveState> =
-        combine(core.state, chosen, episodes) { state, chosen, episodes -> live(state, chosen, episodes, TimeZone.currentSystemDefault(), facts) }
+        combine(core.state, chosen, episodes) { state, chosen, episodes -> live(state, chosen, episodes, facts) }
             .filterNotNull()
             .flowOn(defaultDispatcher)
             .stateIn(viewModelScope, SharingStarted.Eagerly, LiveState(LiveDay.Today, Load.Loading, Load.Loading, scoresCannotConnect = false))
@@ -153,9 +156,6 @@ class LiveViewModel(
 
     /** The latest request for today whose answer [followAnswers] has acted on. */
     private val handled = MutableStateFlow(0L)
-
-    /** While a pull to refresh of today is under way, so the episodes asked after its answer are asked of the server again too. */
-    private var pulling = false
 
     private val surface = core.surface()
 
@@ -206,13 +206,10 @@ class LiveViewModel(
     /** For a pull to refresh of the list shown: asks the server again, and returns once the answer is shown. */
     suspend fun refresh() {
         when (day.value) {
-            LiveDay.Today -> try {
-                pulling = true
-                val settled = core.refresh(CatalogList.Today).catalog.today.asking.settled
+            LiveDay.Today -> {
+                val settled = core.refresh(CatalogList.Today).catalog.today.asking.settled ?: return
                 // And the episodes asked after it, as they are part of the list shown.
                 handled.first { done -> done >= settled }
-            } finally {
-                pulling = false
             }
 
             LiveDay.Upcoming -> core.refresh(CatalogList.Week)
@@ -236,32 +233,34 @@ class LiveViewModel(
     /**
      * Asks for the latest episodes after each answer to today's request with nothing on air: so never beside
      * that request at launch, and not after it failed, as offline they would fail too and the line of the
-     * failed refresh already says so. Returns only when cancelled.
+     * failed refresh already says so. After a pull to refresh's answer, of the server again too, as the pull's request
+     * was. Returns only when cancelled.
      */
     private suspend fun followAnswers() {
         core.state.distinctUntilChangedBy { state -> state.catalog.today }.collect { state ->
             val today = state.catalog.today
-            val settled = today.asking.settled
+            val settled = today.asking.settled ?: return@collect
             // A list waiting for a host or for its request has no answer yet.
-            if (today.asking.underWay || today.asking.waiting || settled <= handled.value) return@collect
-            if (today.answered() && today.nothingOnAir(state)) fetchEpisodes(if (pulling) api.revalidating else api).join()
+            val unanswered = today.asking.underWay || today.asking.waiting
+            if (unanswered || settled <= handled.value) return@collect
+            if (today.answered() && today.nothingOnAir(state)) fetchEpisodes(if (today.asking.revalidating) api.revalidating else api).join()
             handled.value = settled
         }
     }
 
-    private fun fetchEpisodes(from: ContentApi): Job = fetches.run(Unit, fetch = { load { newestEpisodes(from, Clock.System.now(), TimeZone.currentSystemDefault()).take(EPISODES_SHOWN) } }) { result ->
+    private fun fetchEpisodes(from: ContentApi): Job = fetches.run(Unit, fetch = { load { newestEpisodes(from, clock.now(), clock.zone()).take(EPISODES_SHOWN) } }) { result ->
         episodes.update { held -> held.next(result) }
     }
 }
 
 /**
  * Live's selector: what it shows of [state] with the lists and chips [chosen] and the latest [episodes], the days being
- * [zone]'s, the facts made by [facts]. Null until the stars and the switches are read. The launch screen waits for
- * its first rows and the images they list (holdForRows).
+ * the state's zone's, the facts made by [facts]. Null until the stars and the switches are read. The launch screen waits
+ * for its first rows and the images they list (holdForRows).
  */
-internal fun live(state: CoreState, chosen: Chosen, episodes: Load<List<LatestEpisode>>, zone: TimeZone, facts: LiveFacts = LiveFacts()): LiveState? {
+internal fun live(state: CoreState, chosen: Chosen, episodes: Load<List<LatestEpisode>>, facts: LiveFacts = LiveFacts()): LiveState? {
     val shownAs = state.shownAs ?: return null
-    val presenting = Presenting(state, shownAs, zone)
+    val presenting = Presenting(state, shownAs)
     // The snapshot's list at launch, then the answer.
     val today = state.catalog.today.load
     return LiveState(
@@ -272,19 +271,21 @@ internal fun live(state: CoreState, chosen: Chosen, episodes: Load<List<LatestEp
     )
 }
 
-/** How Live's lists are presented: at [state]'s time, as [shownAs], the days being [zone]'s. */
-private class Presenting(val state: CoreState, val shownAs: ShownAs, val zone: TimeZone) {
-    /** The day it is at the state's time: the core wakes as the next one starts. */
-    val today: LocalDate = state.now.toLocalDateTime(zone).date
+/** How Live's lists are presented: at [state]'s time, as [shownAs], the days being the state's [zone]'s. */
+private class Presenting(val state: CoreState, val shownAs: ShownAs) {
+    val zone: TimeZone get() = state.zone
 
-    fun rows(facts: List<BroadcastFacts>): List<Matchup> = facts.map { broadcast -> shownAs.present(broadcast, state, zone) }
+    /** The day it is at the state's time: the core wakes as the next one starts. */
+    val today: ListenerDay = ListenerDay(state.now, zone)
+
+    fun rows(facts: List<BroadcastFacts>): List<Matchup> = facts.map { broadcast -> shownAs.present(broadcast, state) }
 }
 
 /** Today's broadcasts, their [facts], as Live shows them ([presenting]) with [chip] chosen. */
 private fun today(facts: List<BroadcastFacts>, presenting: Presenting, chip: Chip?, episodes: Load<List<LatestEpisode>>): Today {
     val starred = presenting.shownAs.starred
     val rows = presenting.rows(facts)
-    val shown = rows.keptBy(chip).liveRows(starred)
+    val shown = rows.keptBy(chip).liveRows(starred, presenting.zone)
     val (mine, others) = shown
     return Today(
         chips = offeredChips(rows, chip),
@@ -299,6 +300,7 @@ private fun today(facts: List<BroadcastFacts>, presenting: Presenting, chip: Chi
         // From the whole list: a chip narrows what is listed, not what is on air. By Varsity Network's statuses, as
         // followAnswers asks for the episodes by them.
         latest = if (facts.none { broadcast -> broadcast.statusAt(presenting.state.now, presenting.zone) is BroadcastStatus.OnAir }) LatestEpisodes.NothingOnAir(episodes, presenting.today) else LatestEpisodes.SomethingOnAir,
+        today = presenting.today,
     )
 }
 
@@ -311,7 +313,7 @@ private fun upcoming(facts: List<BroadcastFacts>, listedUntil: Instant?, present
 }
 
 /** Whether [this] holds an answer of this process to its latest request. */
-private fun Listing<*>.answered(): Boolean = asking.settled > 0 && (load as? Load.Loaded)?.lastRefresh == LastRefresh.Ok
+private fun Listing<*>.answered(): Boolean = asking.settled != null && (load as? Load.Loaded)?.lastRefresh == LastRefresh.Ok
 
-/** Whether nothing in today's whole list is on air at [state]'s time, by Varsity Network's statuses, whatever a chip keeps. */
-private fun Listing<List<ContentItem>>.nothingOnAir(state: CoreState): Boolean = (load as? Load.Loaded)?.value.orEmpty().none { item -> item.statusAt(state.now, TimeZone.currentSystemDefault()) is BroadcastStatus.OnAir }
+/** Whether nothing in today's whole list is on air at [state]'s time and in its zone, by Varsity Network's statuses, whatever a chip keeps. */
+private fun Listing<List<ContentItem>>.nothingOnAir(state: CoreState): Boolean = (load as? Load.Loaded)?.value.orEmpty().none { item -> item.statusAt(state.now, state.zone) is BroadcastStatus.OnAir }

@@ -10,10 +10,12 @@ import android.content.Intent
 import app.sideline.radio.core.WidgetStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 // See developer.android.com/reference/android/app/AlarmManager#setWindow(int,%20long,%20long,%20android.app.PendingIntent)
-private const val INEXACT_WINDOW_MS = 10 * 60 * 1000L
+private val INEXACT_WINDOW: Duration = 10.minutes
 
 /**
  * Carries out the widget's plan as the core hands it on ([WidgetStep]): its draws, its redraw's alarm and the game-time service's.
@@ -65,7 +67,7 @@ class WidgetUpdates(
         if (exact) {
             alarms.setExact(AlarmManager.RTC, at.toEpochMilliseconds(), operation)
         } else {
-            alarms.setWindow(AlarmManager.RTC, at.toEpochMilliseconds(), INEXACT_WINDOW_MS, operation)
+            alarms.setWindow(AlarmManager.RTC, at.toEpochMilliseconds(), INEXACT_WINDOW.inWholeMilliseconds, operation)
         }
     }
 

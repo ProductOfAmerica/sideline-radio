@@ -11,6 +11,7 @@ import androidx.navigation3.scene.OverlayScene
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
+import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.Sheet
 import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.components.SheetState
@@ -23,15 +24,15 @@ import app.sideline.radio.ui.components.rememberSheetState
 /**
  * Shows the route on top as a [Sheet] when its entry asks for one with [sheet], over the screen under
  * it, which stays as it is. Back, the scrim, a drag and the sheet's own buttons all end in
- * [Navigator.close]; the sheet then slides away before it goes.
+ * [Navigator.close]; the sheet then slides away before it goes. The sheet on top shows [notices].
  */
-class SheetSceneStrategy(private val navigation: NavigationState, private val navigator: Navigator) : SceneStrategy<NavKey> {
+class SheetSceneStrategy(private val navigation: NavigationState, private val navigator: Navigator, private val notices: Notices) : SceneStrategy<NavKey> {
 
     override fun SceneStrategyScope<NavKey>.calculateScene(entries: List<NavEntry<NavKey>>): Scene<NavKey>? {
         val entry = entries.lastOrNull()
         val spec = entry?.metadata?.get(SheetKey)
         if (entry == null || spec == null) return null
-        return SheetScene(entry = entry, under = entries.dropLast(1), spec = spec, navigation = navigation, navigator = navigator)
+        return SheetScene(entry = entry, under = entries.dropLast(1), spec = spec, navigation = navigation, navigator = navigator, notices = notices)
     }
 
     /** What an entry asks for. */
@@ -51,6 +52,7 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
         spec: SheetSpec,
         navigation: NavigationState,
         navigator: Navigator,
+        notices: Notices,
     ) : OverlayScene<NavKey> {
         override val key: Any = entry.contentKey
         override val previousEntries: List<NavEntry<NavKey>> = under
@@ -68,6 +70,7 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
                 spec.height,
                 // Read here, where it recomposes, so the notice line moves between the shell and the sheet in one frame.
                 onTop = navigation.current == spec.route,
+                notices = notices,
                 onClose = { navigator.close(spec.route) },
             ) { entry.Content() }
         }

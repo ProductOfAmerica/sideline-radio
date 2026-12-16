@@ -20,7 +20,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
+import kotlin.time.Duration
 
 private val THUMB_RADIUS = 8.dp
 
@@ -30,60 +32,57 @@ internal fun StaticHorizonTrack(isLive: Boolean, onAir: Boolean) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(TOUCH_TARGET)
             .drawBehind {
                 val edge = THUMB_RADIUS.toPx()
                 val centerY = size.height / 2
                 val stroke = 4.dp.toPx()
                 val endX = size.width - edge
                 drawLine(color = colors.track, start = Offset(edge, centerY), end = Offset(endX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
-                if (isLive) {
-                    val fillColor = if (onAir) colors.listened else colors.track
-                    drawLine(color = fillColor, start = Offset(edge, centerY), end = Offset(endX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
-                    if (onAir) {
-                        drawCircle(colors.onAir, 5.dp.toPx(), Offset(endX, centerY))
-                    }
+                if (isLive && onAir) {
+                    drawLine(color = colors.listened, start = Offset(edge, centerY), end = Offset(endX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawCircle(colors.onAir, 5.dp.toPx(), Offset(endX, centerY))
                 }
             },
     )
 }
 
 /** Where the time under the seek bar points: the playhead, or while [dragFraction] is set, where the drag would land. */
-internal fun shownMs(dragFraction: Float?, positionMs: Long, durationMs: Long): Long = (dragFraction?.let { (it * durationMs).toLong() } ?: positionMs).coerceIn(0, durationMs)
+internal fun shownPosition(dragFraction: Float?, position: Duration, duration: Duration): Duration = (dragFraction?.let { duration * it.toDouble() } ?: position).coerceIn(Duration.ZERO, duration)
 
 /** Tap or drag to seek. While dragging it follows the finger, held in [drag]; the seek happens on release. */
 @Composable
-internal fun SeekTrack(positionMs: Long, durationMs: Long, drag: MutableState<Float?>, onSeek: (Long) -> Unit) {
+internal fun SeekTrack(position: Duration, duration: Duration, drag: MutableState<Float?>, onSeek: (Duration) -> Unit) {
     val colors = Sideline.colors
     // Null when no drag is under way. A drag cut short by the track leaving the screen leaves nothing behind.
     var dragFraction by drag
     DisposableEffect(drag) { onDispose { drag.value = null } }
     // A live window's length changes as it plays; the gesture handlers must use today's value.
-    val duration by rememberUpdatedState(durationMs)
+    val length by rememberUpdatedState(duration)
     val seek by rememberUpdatedState(onSeek)
-    val fraction = dragFraction ?: if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+    val fraction = dragFraction ?: if (duration > Duration.ZERO) (position / duration).toFloat().coerceIn(0f, 1f) else 0f
     Box(
         Modifier
             .fillMaxWidth()
             // The touch height; the track is drawn across its middle.
-            .height(48.dp)
+            .height(TOUCH_TARGET)
             .pointerInput(Unit) {
-                detectTapGestures { seek((fractionAt(x = it.x, width = size.width.toFloat(), thumb = THUMB_RADIUS.toPx()) * duration).toLong()) }
+                detectTapGestures { seek(length * fractionAt(touchX = it.x, width = size.width.toFloat(), thumbRadius = THUMB_RADIUS.toPx()).toDouble()) }
             }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
-                    onDragStart = { dragFraction = fractionAt(x = it.x, width = size.width.toFloat(), thumb = THUMB_RADIUS.toPx()) },
+                    onDragStart = { dragFraction = fractionAt(touchX = it.x, width = size.width.toFloat(), thumbRadius = THUMB_RADIUS.toPx()) },
                     onDragEnd = {
-                        dragFraction?.let { seek((it * duration).toLong()) }
+                        dragFraction?.let { seek(length * it.toDouble()) }
                         dragFraction = null
                     },
                     onDragCancel = { dragFraction = null },
-                ) { change, _ -> dragFraction = fractionAt(x = change.position.x, width = size.width.toFloat(), thumb = THUMB_RADIUS.toPx()) }
+                ) { change, _ -> dragFraction = fractionAt(touchX = change.position.x, width = size.width.toFloat(), thumbRadius = THUMB_RADIUS.toPx()) }
             }
             .progressSemantics(fraction)
             .semantics {
                 setProgress { target ->
-                    seek((target.coerceIn(0f, 1f) * duration).toLong())
+                    seek(length * target.coerceIn(0f, 1f).toDouble())
                     true
                 }
             }
@@ -99,5 +98,5 @@ internal fun SeekTrack(positionMs: Long, durationMs: Long, drag: MutableState<Fl
     )
 }
 
-/** Where along the track [x] falls, 0 to 1. The track starts and ends a thumb's radius in from the edges. */
-private fun fractionAt(x: Float, width: Float, thumb: Float): Float = ((x - thumb) / (width - 2 * thumb)).coerceIn(0f, 1f)
+/** Where along the track [touchX] falls, 0 to 1. The track starts and ends a [thumbRadius] in from the edges. */
+private fun fractionAt(touchX: Float, width: Float, thumbRadius: Float): Float = ((touchX - thumbRadius) / (width - 2 * thumbRadius)).coerceIn(0f, 1f)

@@ -53,7 +53,9 @@ fun FeedKey.wants(board: Board, now: Instant, hold: HeldGame? = null): Wants {
  * one whose topic never gets there (refused, or no connection) is let go at its broadcast's end.
  */
 fun List<Matchup>.keepsGameTime(board: Board, now: Instant, hold: HeldGame? = null): Boolean = any { row ->
-    row.endsAt()?.let { ends -> ends > now } != false && row.feedKey?.let { key -> key.wanted(row.dueAt(key), board, now, hold).isNotEmpty() } == true
+    val notEndedBy = row.endsAt().let { ends -> ends == null || ends > now }
+    val wantsTopics = row.feedKey?.let { key -> key.wanted(row.dueAt(key), board, now, hold).isNotEmpty() } == true
+    notEndedBy && wantsTopics
 }
 
 /**

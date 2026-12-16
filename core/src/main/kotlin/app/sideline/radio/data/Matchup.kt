@@ -6,10 +6,16 @@ import app.sideline.radio.data.scores.withBoard
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** One team's half of a game row. */
-data class Side(val name: String, val logoUrl: String?, val score: String?)
+/**
+ * One team's half of a game row. [name] is null for the home side of a broadcast that names no school, which the
+ * screens leave blank (" v Yale").
+ */
+data class Side(val name: String?, val logoUrl: String?, val score: String?)
 
-/** [liveStatus] makes all but [Replay]. In each, [endsAt] is the scheduled end, when the API gives one. */
+/**
+ * What [StatusFacts.at] gives: a [Replay] for a broadcast that is not live, an [Untimed] one for a game with no clock
+ * time, and any other [liveStatus] makes. In each with one, [endsAt] is the scheduled end, when the API gives one.
+ */
 sealed interface BroadcastStatus {
     /** Open, and its game has started or it has no game start. */
     data class OnAir(val endsAt: Instant?) : BroadcastStatus
@@ -151,12 +157,12 @@ internal fun GameDetails.withoutResult(status: BroadcastStatus): GameDetails = w
     is BroadcastStatus.OnAir, is BroadcastStatus.NotStarted, is BroadcastStatus.Untimed -> this
 }
 
-/** Whether [side] shows at full strength: the trailing team's score is dimmed; with no scores yet, neither side is. */
-fun leads(side: Side, other: Side?): Boolean {
+/** The trailing team's score is dimmed; with no scores yet, neither side is. */
+fun isShownAtFullStrength(side: Side, other: Side?): Boolean {
     val mine = side.score?.toIntOrNull()
     val theirs = other?.score?.toIntOrNull()
     return mine == null || theirs == null || mine >= theirs
 }
 
 /** "Iowa and Liberty", or the broadcast's own title when it is not a game. */
-val Matchup.headline: String get() = away?.let { "${home.name} and ${it.name}" } ?: title
+val Matchup.headline: String get() = away?.let { "${home.name.orEmpty()} and ${it.name}" } ?: title

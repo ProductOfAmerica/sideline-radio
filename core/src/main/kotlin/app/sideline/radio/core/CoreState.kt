@@ -16,7 +16,7 @@ data class CoreState(
     /** The listener's zone, as the [Clock] read it with [now]: where a day starts for what the surfaces show. */
     val zone: TimeZone = TimeZone.UTC,
     val hosts: Hosts = Hosts(),
-    val prefs: Prefs = Prefs(),
+    val choices: ListenerChoices = ListenerChoices(),
     /** The live scores' board as their socket last showed it ([Scores.socket]), made again only when it shows another, so that its readers share what it caches. */
     val board: Board = Board(),
     /** The live scores: the socket, what is wanted of it, and their waits. */

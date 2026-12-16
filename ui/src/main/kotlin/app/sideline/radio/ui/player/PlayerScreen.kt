@@ -16,16 +16,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
@@ -37,14 +35,14 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
 import app.sideline.radio.ui.components.MatchupHeroCard
+import app.sideline.radio.ui.components.rememberNow
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.game.Details
 import app.sideline.radio.ui.game.hasShownDetails
 import app.sideline.radio.ui.theme.Sideline
-import kotlinx.coroutines.delay
-import kotlin.time.Clock
+import kotlin.time.Duration
 
 private val HORIZONTAL_PAD = 18.dp
 private val TOP_PAD = 6.dp
@@ -58,20 +56,16 @@ private val HERO_MIN_HEIGHT = 224.dp
 private const val WASH_TRANSITION_MS = 220
 
 /**
- * Full-screen Now Playing sheet in a Spotify-style vertical layout:
- * - Soft team-color ambient wash at the top, clamped dark for contrast (`1A`)
- * - Top bar with Close, live/playback status, and Drive mode
- * - Unified scrollable stage (`3A`) with a Matchup Hero Card (or square artwork hero),
- *   adaptive 2-crew switch inside the hero (`6B`), left-aligned metadata + school star (`5A`),
- *   seek/live timeline, 5-icon transport row (`2B`, `+30s` active when behind live `4A`),
- *   compact utility pills, overflow crew card (3+ crews or start-time notes), and a peeking
- *   "Game details" or "About the show" card at the bottom.
+ * The Now Playing page for [player]: the playing game or episode as a hero card, its crews, title, seek bar and
+ * transport, with the game's or the show's details peeking below. Its top takes a wash of the playing team's colour.
+ * [page] is what has loaded about the item.
  */
 @Composable
 fun PlayerScreen(
     player: NowPlaying,
     page: PlayerPageState,
-    positionMs: Long,
+    clock: Clock,
+    position: Duration,
     starred: Set<String>,
     onStar: (School) -> Unit,
     onClose: () -> Unit,
@@ -81,7 +75,7 @@ fun PlayerScreen(
     onRetry: () -> Unit,
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
-    onSeek: (Long) -> Unit,
+    onSeek: (Duration) -> Unit,
     onGoToLive: () -> Unit,
     onPlayCrew: (Playable) -> Unit,
     onLink: (String) -> Unit,
@@ -105,13 +99,13 @@ fun PlayerScreen(
     val shown = page.shownFor(player.id)
     val broadcastRow = (shown?.details as? PlayerDetails.Broadcast)?.row
     val crewOptions = if (broadcastRow != null && shown.crewOrder.isNotEmpty()) {
-        rememberCrewOptions(broadcastRow, shown.crewOrder)
+        rememberCrewOptions(broadcastRow, shown.crewOrder, clock)
     } else {
         emptyList()
     }
     val chooseCrew: (String) -> Unit = { id ->
         if (broadcastRow != null && id != player.id) {
-            crewPlayable(broadcastRow, id, Clock.System.now())?.let(onPlayCrew)
+            crewPlayable(broadcastRow, id, clock.now())?.let(onPlayCrew)
         }
     }
 
@@ -125,10 +119,11 @@ fun PlayerScreen(
             PlayerStage(
                 player = player,
                 shown = shown,
+                clock = clock,
                 crewOptions = crewOptions,
                 onChooseCrew = chooseCrew,
                 wash = { wash },
-                positionMs = positionMs,
+                position = position,
                 starred = starred,
                 onStar = onStar,
                 onStop = onStop,
@@ -151,10 +146,11 @@ fun PlayerScreen(
 private fun ColumnScope.PlayerStage(
     player: NowPlaying,
     shown: PlayerPageState.Loaded?,
+    clock: Clock,
     crewOptions: List<CrewOption>,
     onChooseCrew: (String) -> Unit,
     wash: () -> Color,
-    positionMs: Long,
+    position: Duration,
     starred: Set<String>,
     onStar: (School) -> Unit,
     onStop: () -> Unit,
@@ -162,25 +158,27 @@ private fun ColumnScope.PlayerStage(
     onRetry: () -> Unit,
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
-    onSeek: (Long) -> Unit,
+    onSeek: (Duration) -> Unit,
     onGoToLive: () -> Unit,
     onLink: (String) -> Unit,
     onShow: (String) -> Unit,
     onRetryShow: () -> Unit,
 ) {
-    val embedCrews = embedCrewsInHero(crewOptions)
-    val hasOverflowCrews = crewOptions.isNotEmpty() && !embedCrews
-    val hasBelowFold = hasOverflowCrews || shown.hasDetailsCard()
+    val crews = stageCrews(crewOptions)
+    val hasBelowFold = crews.overflow.isNotEmpty() || shown.hasDetailsCard()
     val bottomChrome = LocalBottomChrome.current
 
     val action = player.mainAction()
-    val behindLive = player.isBehindLive() && action != MainAction.Retry
     val loadedShow = ((shown?.details as? PlayerDetails.Episode)?.show?.show as? Load.Loaded)?.value
-    val hasUtilityRow = behindLive || loadedShow != null
+    val offer = when {
+        player.isBehindLive() && action != MainAction.Retry -> UtilityOffer.JumpToLive
+        loadedShow != null -> UtilityOffer.ShowLink(loadedShow)
+        else -> null
+    }
 
     // Ends above the navigation bar: the scroll clips to its own bounds, so the stage never scrolls under the bar's buttons.
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomChrome)) {
-        val budget = stageBudget(maxWidth = maxWidth, maxHeight = maxHeight, hasBelowFold = hasBelowFold, hasUtilityRow = hasUtilityRow)
+        val budget = stageBudget(maxWidth = maxWidth, maxHeight = maxHeight, hasBelowFold = hasBelowFold, hasUtilityRow = offer != null)
         Column(
             Modifier
                 .fillMaxSize()
@@ -192,13 +190,13 @@ private fun ColumnScope.PlayerStage(
                     bottom = BOTTOM_PAD,
                 ),
         ) {
-            FirstFold(player, shown, budget, wash(), embeddedCrews = if (embedCrews) crewOptions else emptyList(), onChooseCrew = onChooseCrew) {
+            FirstFold(player, shown, budget, wash(), clock, embeddedCrews = crews.embedded, onChooseCrew = onChooseCrew) {
                 PlayerControls(
                     player = player,
                     shown = shown,
                     action = action,
-                    utility = if (hasUtilityRow) Utility(behindLive, loadedShow) else null,
-                    positionMs = positionMs,
+                    offer = offer,
+                    position = position,
                     starred = starred,
                     onStar = onStar,
                     onStop = onStop,
@@ -213,7 +211,7 @@ private fun ColumnScope.PlayerStage(
             }
 
             BelowFold(
-                overflowCrews = if (hasOverflowCrews) crewOptions else emptyList(),
+                overflowCrews = crews.overflow,
                 selected = player.id,
                 onChooseCrew = onChooseCrew,
                 shown = shown,
@@ -232,6 +230,7 @@ private fun FirstFold(
     shown: PlayerPageState.Loaded?,
     budget: StageBudget,
     wash: Color,
+    clock: Clock,
     embeddedCrews: List<CrewOption>,
     onChooseCrew: (String) -> Unit,
     controls: @Composable () -> Unit,
@@ -249,7 +248,7 @@ private fun FirstFold(
                 .heightIn(min = budget.heroBudget),
             contentAlignment = Alignment.Center,
         ) {
-            PlayerHero(player, shown, wash, budget, embeddedCrews = embeddedCrews, onChooseCrew = onChooseCrew)
+            PlayerHero(player, shown, wash, budget, clock, embeddedCrews = embeddedCrews, onChooseCrew = onChooseCrew)
         }
 
         // Lower stage: Metadata + Timeline + 5-Icon Transport + Utility Sub-Row anchored cleanly near the bottom.
@@ -268,7 +267,7 @@ private fun BelowFold(
     onShow: (String) -> Unit,
     onRetryShow: () -> Unit,
 ) {
-    // 6. Overflow crew selector (6B fallback for 3+ crews or any "Starts at..." unavailable crew).
+    // Overflow crew selector, for 3+ crews or any "Starts at..." unavailable crew.
     if (overflowCrews.isNotEmpty()) {
         OverflowCrewCard(
             options = overflowCrews,
@@ -277,13 +276,13 @@ private fun BelowFold(
         )
     }
 
-    // 7. Peeking bottom details card ("Game details" or "About the show").
+    // Peeking bottom details card ("Game details" or "About the show").
     BottomCard(shown, onLink = onLink, onShow = onShow, onRetryShow = onRetryShow)
 }
 
-/** The matchup card for a game of two teams, else the artwork. */
+/** The matchup card for a game of two teams, its score's time in the zone [clock] gives, else the artwork. */
 @Composable
-private fun PlayerHero(player: NowPlaying, shown: PlayerPageState.Loaded?, wash: Color, budget: StageBudget, embeddedCrews: List<CrewOption>, onChooseCrew: (String) -> Unit) {
+private fun PlayerHero(player: NowPlaying, shown: PlayerPageState.Loaded?, wash: Color, budget: StageBudget, clock: Clock, embeddedCrews: List<CrewOption>, onChooseCrew: (String) -> Unit) {
     val broadcastRow = (shown?.details as? PlayerDetails.Broadcast)?.row?.withFeedScore()
     val away = broadcastRow?.away
     if (broadcastRow != null && away != null) {
@@ -296,6 +295,7 @@ private fun PlayerHero(player: NowPlaying, shown: PlayerPageState.Loaded?, wash:
             embeddedCrews = embeddedCrews,
             selectedCrew = player.id,
             onChooseCrew = onChooseCrew,
+            zone = clock.zone(),
         )
     } else {
         ArtworkHeroCard(
@@ -339,8 +339,13 @@ private fun PlayerPageState.Loaded?.hasDetailsCard(): Boolean = when (val detail
     null -> false
 }
 
+/** Where the stage shows the crews: in the hero ([embedded]) when it has room for them, else in a card below ([overflow]). */
+private data class StageCrews(val embedded: List<CrewOption>, val overflow: List<CrewOption>)
+
 /** How the stage's height is shared between the hero and the controls. */
 private data class StageBudget(val firstFoldMinHeight: Dp, val heroBudget: Dp, val artworkSize: Dp, val matchupMinHeight: Dp)
+
+private fun stageCrews(options: List<CrewOption>): StageCrews = if (embedCrewsInHero(options)) StageCrews(embedded = options, overflow = emptyList()) else StageCrews(embedded = emptyList(), overflow = options)
 
 /** The budget of a stage [maxHeight] tall, which ends above the navigation bar. */
 private fun stageBudget(maxWidth: Dp, maxHeight: Dp, hasBelowFold: Boolean, hasUtilityRow: Boolean): StageBudget {
@@ -368,14 +373,7 @@ private fun stageBudget(maxWidth: Dp, maxHeight: Dp, hasBelowFold: Boolean, hasU
  * without closing and reopening the player sheet.
  */
 @Composable
-private fun rememberCrewOptions(row: Matchup, order: List<String>): List<CrewOption> {
-    var now by remember(row) { mutableStateOf(Clock.System.now()) }
-    val opens = nextOpening(row, now)
-    LaunchedEffect(opens) {
-        if (opens == null) return@LaunchedEffect
-        // By the wall clock, which delay does not follow, and past the millisecond toMillis cuts off.
-        while (Clock.System.now() < opens) delay((opens - Clock.System.now()).inWholeMilliseconds + 1)
-        now = Clock.System.now()
-    }
-    return crewOptions(row, order, now)
+private fun rememberCrewOptions(row: Matchup, order: List<String>, clock: Clock): List<CrewOption> {
+    val now = rememberNow(row, clock) { at -> nextOpening(row, at) }
+    return crewOptions(row, order, now, clock.zone())
 }

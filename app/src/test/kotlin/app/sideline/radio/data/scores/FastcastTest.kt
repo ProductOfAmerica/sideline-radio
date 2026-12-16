@@ -75,7 +75,7 @@ class FastcastTest {
     fun `every recorded payload reads, in both encodings, and holds replace, add, remove and copy`() {
         assertEquals(setOf("0", "1"), patches.map { (_, text) -> encoding(text) }.toSet())
         val ops = patches.flatMap { (patch, _) -> (patch.patches as Patches.Ops).ops }
-        assertEquals(setOf("replace", "add", "remove", "copy"), ops.map(PatchOp::op).toSet())
+        assertEquals(setOf(PatchKind.Replace, PatchKind.Add, PatchKind.Remove, PatchKind.Copy), ops.map(PatchOp::op).toSet())
     }
 
     @Test
@@ -89,10 +89,10 @@ class FastcastTest {
             Patches.Ops(
                 listOf("$event/competitions/0/status", "$event/status").flatMap { status ->
                     listOf(
-                        PatchOp(op = "replace", path = "$status/clock", value = JsonPrimitive(542)),
-                        PatchOp(op = "replace", path = "$status/displayClock", value = JsonPrimitive("9:02")),
-                        PatchOp(op = "replace", path = "$status/type/detail", value = JsonPrimitive("9:02 - 1st Half")),
-                        PatchOp(op = "replace", path = "$status/type/shortDetail", value = JsonPrimitive("9:02 - 1st")),
+                        PatchOp(op = PatchKind.Replace, path = "$status/clock", value = JsonPrimitive(542)),
+                        PatchOp(op = PatchKind.Replace, path = "$status/displayClock", value = JsonPrimitive("9:02")),
+                        PatchOp(op = PatchKind.Replace, path = "$status/type/detail", value = JsonPrimitive("9:02 - 1st Half")),
+                        PatchOp(op = PatchKind.Replace, path = "$status/type/shortDetail", value = JsonPrimitive("9:02 - 1st")),
                     )
                 },
             ),
@@ -106,7 +106,7 @@ class FastcastTest {
 
         assertEquals(41779110, patch.mid)
         assertEquals(
-            Patches.Ops(listOf(PatchOp(op = "replace", path = "s:40~l:41~e:401911050/competitions/0/competitors/1/leaders/3/leaders/0/value", value = JsonPrimitive(25.600000381469727)))),
+            Patches.Ops(listOf(PatchOp(op = PatchKind.Replace, path = "s:40~l:41~e:401911050/competitions/0/competitors/1/leaders/3/leaders/0/value", value = JsonPrimitive(25.600000381469727)))),
             patch.patches,
         )
     }

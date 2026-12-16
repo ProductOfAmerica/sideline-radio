@@ -22,6 +22,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.DailyRefresh
 import app.sideline.radio.core.ReminderAlarms
 import app.sideline.radio.core.ReminderNotices
@@ -71,7 +72,7 @@ class ReminderStore internal constructor(store: DataStore<Preferences>) : Schedu
     override suspend fun read(): Set<String> = document.data.first()[SCHEDULED].orEmpty()
 
     override suspend fun write(scheduled: Set<String>?) {
-        document.edit { prefs -> if (scheduled == null) prefs.remove(SCHEDULED) else prefs[SCHEDULED] = scheduled }
+        document.edit { preferences -> if (scheduled == null) preferences.remove(SCHEDULED) else preferences[SCHEDULED] = scheduled }
     }
 
     suspend fun askedForNotifications(): Boolean = document.data.first()[ASKED] ?: false
@@ -86,9 +87,9 @@ class ReminderStore internal constructor(store: DataStore<Preferences>) : Schedu
      */
     suspend fun claimExactAlarmsOffer(): Boolean {
         var first = false
-        document.edit { prefs ->
-            first = prefs[OFFERED_EXACT] != true
-            prefs[OFFERED_EXACT] = true
+        document.edit { preferences ->
+            first = preferences[OFFERED_EXACT] != true
+            preferences[OFFERED_EXACT] = true
         }
         return first
     }
@@ -109,12 +110,12 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
             .putExtra(EXTRA_STARTS_AT, reminder.startsAt.toEpochMilliseconds())
             .putExtra(EXTRA_SOURCES, reminder.sourceUids.toTypedArray())
         val operation = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val at = reminder.at.toEpochMilliseconds()
+        val triggerAtMillis = reminder.at.toEpochMilliseconds()
         // One already due goes off at once: Android fires an alarm set in the past straight away.
         if (exact) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, operation)
         } else {
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, operation)
         }
     }
 
@@ -128,8 +129,8 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
     private fun intent(contentUid: String): Intent = Intent(context, ReminderReceiver::class.java).setData(reminderUri(contentUid))
 }
 
-/** The reminders' notifications, in their own channel. */
-class NoticesOnDevice(private val context: Context) : ReminderNotices {
+/** The reminders' notifications, in their own channel, each start written in the zone [clock] gives. */
+class NoticesOnDevice(private val context: Context, private val clock: Clock) : ReminderNotices {
     override fun makeChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
             .setName("Tip-off reminders")
@@ -139,7 +140,7 @@ class NoticesOnDevice(private val context: Context) : ReminderNotices {
 
     override fun show(reminder: Reminder) {
         // Refused or not yet asked. Android would drop the notification anyway.
-        if (!permitted()) return
+        if (!context.notificationsPermitted()) return
         makeChannel()
         val open = PendingIntent.getActivity(
             context,
@@ -151,26 +152,23 @@ class NoticesOnDevice(private val context: Context) : ReminderNotices {
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_sideline)
             .setContentTitle(reminder.title)
-            .setContentText(listOfNotNull(reminder.sport, startTime(reminder.startsAt)).joinToString(", "))
+            .setContentText(listOfNotNull(reminder.sport, startTime(reminder.startsAt, clock.zone())).joinToString(", "))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(reminder.contentUid, 0, notification)
     }
+}
 
-    /**
-     * Whether a reminder posted now would be seen: notifications allowed for the app (the
-     * permission, from Android 13) and its reminders channel not switched off in Android's settings.
-     */
-    fun notificationsShown(): Boolean {
-        val manager = NotificationManagerCompat.from(context)
-        // Null until the first plan makes the channel, and a channel not made yet is not switched off.
-        return permitted() && manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(CHANNEL)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
-    }
-
-    private fun permitted(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+/**
+ * Whether a reminder posted now would be seen: notifications allowed for the app (the
+ * permission, from Android 13) and its reminders channel not switched off in Android's settings.
+ */
+fun Context.reminderNotificationsShown(): Boolean {
+    val manager = NotificationManagerCompat.from(this)
+    // Null until the first plan makes the channel, and a channel not made yet is not switched off.
+    return notificationsPermitted() && manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(CHANNEL)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 }
 
 /** The once-a-day job, [ReminderWorker], kept as WorkManager's unique periodic work. */
@@ -200,5 +198,8 @@ internal fun Intent.toReminder(): Reminder {
         sourceUids = getStringArrayExtra(EXTRA_SOURCES).orEmpty().toList(),
     )
 }
+
+private fun Context.notificationsPermitted(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 private fun reminderUri(contentUid: String): Uri = Uri.fromParts("sideline-reminder", contentUid, null)

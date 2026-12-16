@@ -51,7 +51,7 @@ class ScoresTest {
     fun `what comes of a try dropped is let go, whatever it is`() {
         val failed = firstFailed()
         assertEquals(ScoreStep.Drop(1, "host: UnknownHostException: Unable to resolve host", retryAfter = 2.seconds), failed.steps.first())
-        val second = failed.state.after(Woke, seconds = 2)
+        val second = failed.state.after(Woke, delay = 2.seconds)
         assertEquals(ScoreStep.Connect(2), second.steps.first())
         val open = second.state.after(on(2, SocketEvent.Opened(second.state.now.plus(1.seconds)))).state
         val current = open.after(on(2, SocketEvent.Arrived(Frame.Connected("sid"), open.now.plus(1.seconds)))).state
@@ -118,8 +118,8 @@ class ScoresTest {
         assertEquals(listOf(ScoreStep.Drop(1, "no message for 30 s", retryAfter = Duration.ZERO), CoreStep.WakeAt(heardAt + SILENCE)), silent.steps)
     }
 
-    /** [event] applied [seconds] after this state's time. */
-    private fun CoreState.after(event: CoreEvent, seconds: Long = 1): CoreTurn = reduce(this, event, now.plus(seconds.seconds))
+    /** [event] applied [delay] after this state's time. */
+    private fun CoreState.after(event: CoreEvent, delay: Duration = 1.seconds): CoreTurn = reduce(this, event, now.plus(delay))
 
     private fun on(attempt: Int, event: SocketEvent) = ScoreEvent.OnAttempt(attempt, event)
 

@@ -45,12 +45,12 @@ fun SwitchRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mo
 private fun SwitchTrack(checked: Boolean) {
     val colors = Sideline.colors
     // One value moves the thumb and blends the colour, so the two stay together.
-    val on by animateFloatAsState(if (checked) 1f else 0f, animationSpec = tween(150), label = "switch")
+    val thumbProgress by animateFloatAsState(if (checked) 1f else 0f, animationSpec = tween(150), label = "switch")
     Box(
         Modifier.size(width = TRACK_WIDTH, height = TRACK_HEIGHT).drawBehind {
             val radius = size.height / 2
-            drawRoundRect(lerp(colors.track, colors.switchOn, on), cornerRadius = CornerRadius(radius))
-            drawCircle(colors.ink, radius - THUMB_INSET.toPx(), Offset(radius + (size.width - 2 * radius) * on, radius))
+            drawRoundRect(lerp(colors.track, colors.switchOn, thumbProgress), cornerRadius = CornerRadius(radius))
+            drawCircle(colors.ink, radius - THUMB_INSET.toPx(), Offset(radius + (size.width - 2 * radius) * thumbProgress, radius))
         },
     )
 }

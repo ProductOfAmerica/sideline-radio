@@ -1,6 +1,7 @@
 package app.sideline.radio.data
 
 import app.sideline.radio.data.api.AlternateSource
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.Game
 import app.sideline.radio.data.api.Logo
@@ -19,8 +20,8 @@ data class School(
     /** As the API writes it, for search: "University of Tennessee". */
     val fullName: String,
     val logoUrl: String?,
-    /** The school's primary brand color as an ARGB int, or null when the API leaves it out. */
-    val color: Int? = null,
+    /** The school's primary brand color, or null when the API leaves it out. */
+    val color: ArgbColor? = null,
 )
 
 /** Its logo is [schoolLogo]'s, found in [held]; a source alone holds no game to find it in. */

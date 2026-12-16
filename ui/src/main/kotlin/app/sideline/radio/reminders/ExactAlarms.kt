@@ -1,6 +1,7 @@
 package app.sideline.radio.reminders
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -25,7 +26,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import app.sideline.radio.AppGraph
 import app.sideline.radio.exactAlarmsAllowed
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.PillButton
@@ -60,14 +60,14 @@ internal fun Activity.openExactAlarmsPage() {
 }
 
 /**
- * Offers exact alarms with [ExactAlarmsRoute], once ever: when a reminder would be seen but may come late, as
- * notifications are shown and exact alarms refused. Called where notifications are asked for: the first screen once
- * reminders are set up ([TipOffReminders]), which is also the first screen after an update from a build that never
- * offered them, and reminders switched on ([rememberNotifications]).
+ * Offers exact alarms with [ExactAlarmsRoute], once ever as [store] keeps it: when a reminder would be seen but may
+ * come late, as notifications are shown and exact alarms refused. Called where notifications are asked for: the first
+ * screen once reminders are set up ([TipOffReminders]), which is also the first screen after an update from a build
+ * that never offered them, and reminders switched on ([rememberNotifications]).
  */
-internal suspend fun AppGraph.offerExactAlarms(offer: () -> Unit) {
-    if (!reminderNotices.notificationsShown() || exactAlarmsAllowed()) return
-    if (reminderStore.claimExactAlarmsOffer()) offer()
+internal suspend fun Context.offerExactAlarms(store: ReminderStore, offer: () -> Unit) {
+    if (!reminderNotificationsShown() || exactAlarmsAllowed()) return
+    if (store.claimExactAlarmsOffer()) offer()
 }
 
 /** The offer of exact alarms: see [offerExactAlarms]. */

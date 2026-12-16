@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.CatalogEvent
 import app.sideline.radio.core.CatalogList
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.LatestWins
 import app.sideline.radio.core.Listed
@@ -53,13 +54,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
-import kotlin.time.Clock
 
 class SearchViewModel(
     private val api: ContentApi,
     private val core: Core,
     private val favorites: Favorites,
+    /** What the service is asked at. */
+    private val clock: Clock,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
@@ -73,7 +74,7 @@ class SearchViewModel(
     val state: StateFlow<SearchState> =
         combine(text, searched, core.state) { text, searched, state ->
             withContext(defaultDispatcher) {
-                searchState(text, searched, state, TimeZone.currentSystemDefault())
+                searchState(text, searched, state)
             }
         }
             .filterNotNull()
@@ -163,7 +164,7 @@ class SearchViewModel(
     // Each fetch replaces the one under way for its group, so an older answer cannot land after it, and a newer
     // query's fetch cancels the older query's.
 
-    private fun fetchBroadcasts(from: ContentApi, term: String): Job = fetches.run(SearchFetch.Broadcasts, fetch = { load { from.searchBroadcasts(term, Clock.System.now(), TimeZone.currentSystemDefault()) } }) { result ->
+    private fun fetchBroadcasts(from: ContentApi, term: String): Job = fetches.run(SearchFetch.Broadcasts, fetch = { load { from.searchBroadcasts(term, clock.now(), clock.zone()) } }) { result ->
         settle(SearchEvent.BroadcastsLoaded(term, result))
     }
 
@@ -176,7 +177,7 @@ class SearchViewModel(
         searched.update { last -> last.next(event) }
     }
 
-    private fun fetchEpisodes(from: ContentApi, term: String): Job = fetches.run(SearchFetch.Episodes, fetch = { load { from.searchEpisodes(term, Clock.System.now(), TimeZone.currentSystemDefault()).map(ContentItem::withShow) } }) { result ->
+    private fun fetchEpisodes(from: ContentApi, term: String): Job = fetches.run(SearchFetch.Episodes, fetch = { load { from.searchEpisodes(term, clock.now(), clock.zone()).map(ContentItem::withShow) } }) { result ->
         searched.update { last -> last.next(SearchEvent.EpisodesLoaded(term, result)) }
     }
 }
@@ -208,13 +209,13 @@ private fun Searched.askedTerm(): String = when (this) {
  * the id or the title is missing.
  */
 private fun ContentItem.withShow(): LatestEpisode {
-    val id = parentContentUid
-    val parent = parentContent
-    val title = parent?.title
-    val show = if (id != null && title != null) {
+    val showUid = parentContentUid
+    val showItem = parentContent
+    val showTitle = showItem?.title
+    val show = if (showUid != null && showTitle != null) {
         // As data/Podcast.kt reads a show's artwork: one show sends {"url": ""} when it has none.
-        val artwork = parent.image?.url?.takeIf { it.isNotBlank() }
-        PodcastShow(id = id, title = title, school = null, artworkUrl = artwork, episodeCount = null, appleLink = null, spotifyLink = null)
+        val artwork = showItem.image?.url?.takeIf { it.isNotBlank() }
+        PodcastShow(id = showUid, title = showTitle, school = null, artworkUrl = artwork, episodeCount = null, appleLink = null, spotifyLink = null)
     } else {
         null
     }

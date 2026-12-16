@@ -1,27 +1,15 @@
 package app.sideline.radio.rules
 
 import kotlinx.datetime.LocalDate
-import org.junit.After
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
-import java.util.TimeZone
 import kotlin.time.Instant
 
 /** The words a start and a replay's date are written in, in the listener's zone: what DayLabelsTest does not reach. */
 class DateWordsTest {
 
-    private val zone = TimeZone.getDefault()
-
-    @Before
-    fun inNewYork() {
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
-    }
-
-    @After
-    fun back() {
-        TimeZone.setDefault(zone)
-    }
+    private val newYork = TimeZone.of("America/New_York")
 
     @Test
     fun `a start reads as the hour without a zero, minutes, and am or pm in lower case`() {
@@ -35,7 +23,7 @@ class DateWordsTest {
             "2026-12-05T20:30:00Z" to "3:30 pm",
             "2026-12-06T04:59:00Z" to "11:59 pm",
         )
-        for ((instant, words) in table) assertEquals(instant, words, startTime(Instant.parse(instant)))
+        for ((instant, words) in table) assertEquals(instant, words, startTime(Instant.parse(instant), newYork))
     }
 
     @Test
@@ -43,18 +31,18 @@ class DateWordsTest {
         val today = LocalDate(year = 2026, month = 12, day = 5)
 
         // 01:30Z on the 6th is 8:30 pm on the 5th in New York.
-        assertEquals("Sat 8:30 pm", dayAndTime(Instant.parse("2026-12-06T01:30:00Z"), today))
-        assertEquals("Sat Dec 12, 8:30 pm", dayAndTime(Instant.parse("2026-12-13T01:30:00Z"), today))
+        assertEquals("Sat 8:30 pm", dayAndTime(Instant.parse("2026-12-06T01:30:00Z"), today, newYork))
+        assertEquals("Sat Dec 12, 8:30 pm", dayAndTime(Instant.parse("2026-12-13T01:30:00Z"), today, newYork))
     }
 
     @Test
     fun `a replay is dated by its day in the listener's zone, with its year only outside the year of today`() {
         val today = LocalDate(year = 2026, month = 12, day = 12)
 
-        assertEquals("Dec 4", replayDate(Instant.parse("2026-12-05T02:00:00Z"), today))
-        assertEquals("Jan 1", replayDate(Instant.parse("2026-01-01T12:00:00Z"), today))
-        assertEquals("Dec 31, 2025", replayDate(Instant.parse("2026-01-01T03:00:00Z"), today))
-        assertEquals("Mar 5, 2025", replayDate(Instant.parse("2025-03-05T21:00:00Z"), today))
-        assertEquals("Jan 2, 2027", replayDate(Instant.parse("2027-01-02T21:00:00Z"), today))
+        assertEquals("Dec 4", replayDate(Instant.parse("2026-12-05T02:00:00Z"), today, newYork))
+        assertEquals("Jan 1", replayDate(Instant.parse("2026-01-01T12:00:00Z"), today, newYork))
+        assertEquals("Dec 31, 2025", replayDate(Instant.parse("2026-01-01T03:00:00Z"), today, newYork))
+        assertEquals("Mar 5, 2025", replayDate(Instant.parse("2025-03-05T21:00:00Z"), today, newYork))
+        assertEquals("Jan 2, 2027", replayDate(Instant.parse("2027-01-02T21:00:00Z"), today, newYork))
     }
 }

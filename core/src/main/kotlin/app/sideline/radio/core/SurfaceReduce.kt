@@ -42,7 +42,8 @@ internal fun CoreTurn.clocked(before: CoreState, woke: Boolean): CoreTurn {
     val after = state
     val moved = woke || after.listed !== before.listed || after.shown !== before.shown || after.catalog.today !== before.catalog.today ||
         after.catalog.week !== before.catalog.week || after.zone != before.zone
-    if (!moved && after.playing.item == before.playing.item && after.picked === before.picked) return this
+    val playerMoved = after.playing.item != before.playing.item || after.picked !== before.picked
+    if (!moved && !playerMoved) return this
     val onScreen = after.shown.mapNotNull { surface -> after.listed[surface] }
     // A day starting where the listener is: the surfaces name days from today, as Upcoming's "Tomorrow", a start's
     // weekday or a replay's year.

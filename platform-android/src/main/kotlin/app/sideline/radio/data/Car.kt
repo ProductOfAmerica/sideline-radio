@@ -27,8 +27,8 @@ class Car internal constructor(store: DataStore<Preferences>) {
 
     /** Marks [name] as the car in place of any other, or clears the mark if it already is the car. */
     suspend fun toggle(name: String) {
-        document.edit { prefs ->
-            if (prefs[NAME] == name) prefs.remove(NAME) else prefs[NAME] = name
+        document.edit { preferences ->
+            if (preferences[NAME] == name) preferences.remove(NAME) else preferences[NAME] = name
         }
     }
 

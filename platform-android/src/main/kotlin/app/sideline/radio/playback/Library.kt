@@ -3,6 +3,7 @@ package app.sideline.radio.playback
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import app.sideline.radio.core.CatalogList
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.Picked
 import app.sideline.radio.core.need
@@ -37,7 +38,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.datetime.TimeZone
 import java.io.IOException
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 private const val ROOT = "root"
@@ -55,19 +55,20 @@ private const val SHOW = "show/"
  * today's list in the [core]'s catalog, which the phone's screens read too. The rest is built from the
  * same requests as the phone's screens, so the two share the HTTP cache.
  *
- * A playable item's id is its contentUid, as on the phone.
+ * A playable item's id is its contentUid, as on the phone. The time and the listener's zone are the [clock]'s.
  */
 internal class Library(
     private val api: ContentApi,
     private val core: Core,
     private val artwork: ArtworkAddresses,
+    private val clock: Clock,
 ) {
 
     val root: MediaItem = folder(id = ROOT, title = "Sideline Radio")
 
     suspend fun children(parentId: String): List<MediaItem> {
-        val now = Clock.System.now()
-        val zone = TimeZone.currentSystemDefault()
+        val now = clock.now()
+        val zone = clock.zone()
         return when {
             parentId == ROOT -> listOf(
                 folder(id = ON_AIR, title = "On air"),
@@ -76,21 +77,9 @@ internal class Library(
                 folder(id = PODCASTS, title = "Podcasts"),
             )
 
-            parentId == ON_AIR -> {
-                val shownAs = shownAs()
-                val mine = shownAs.starred
-                onAir(carRows(today(), shownAs, now, zone), now)
-                    .sortedByDescending { row -> row.sourceUids.any(mine::contains) }
-                    .mapNotNull(::playable)
-            }
+            parentId == ON_AIR -> onAirItems(now, zone) { rows, mine -> rows.sortedByDescending { row -> row.sourceUids.any(mine::contains) } }
 
-            parentId == MY_TEAMS -> {
-                val shownAs = shownAs()
-                val mine = shownAs.starred
-                onAir(carRows(today(), shownAs, now, zone), now)
-                    .filter { row -> row.sourceUids.any(mine::contains) }
-                    .mapNotNull(::playable)
-            }
+            parentId == MY_TEAMS -> onAirItems(now, zone) { rows, mine -> rows.filter { row -> row.sourceUids.any(mine::contains) } }
 
             parentId == TEAMS -> {
                 val mine = shownAs().starred
@@ -126,21 +115,28 @@ internal class Library(
     suspend fun playable(contentUid: String): Picked? {
         val item = try {
             api.item(contentUid)
-        } catch (e: IOException) {
+        } catch (failure: IOException) {
             // A request cancelled while its answer was read still lands here: it plays nothing.
             currentCoroutineContext().ensureActive()
-            core.restored().todayListed(Clock.System.now())?.firstOrNull { listed -> listed.contentUid == contentUid } ?: throw e
+            core.restored().todayListed(clock.now())?.firstOrNull { listed -> listed.contentUid == contentUid } ?: throw failure
         }
         val show = item.parentContentUid
         return if (show == null) {
-            val now = Clock.System.now()
-            carRows(listOf(item), shownAs(), now, TimeZone.currentSystemDefault()).single().playableAt(now)?.let { playable -> Picked(playable, item.facts()) }
+            val now = clock.now()
+            carRows(listOf(item), shownAs(), now, clock.zone()).single().playableAt(now)?.let { playable -> Picked(playable, item.facts()) }
         } else {
-            episodes(show, Clock.System.now(), TimeZone.currentSystemDefault()).firstOrNull { it.id == contentUid }?.picked()
+            episodes(show, clock.now(), clock.zone()).firstOrNull { it.id == contentUid }?.picked()
         }
     }
 
     private fun playable(row: Matchup): MediaItem? = row.toPlayable()?.let(::entry)
+
+    /** Today's broadcasts on air at [now], as [arrange] orders or narrows them given the listener's stars, as playable items. */
+    private suspend fun onAirItems(now: Instant, zone: TimeZone, arrange: (rows: List<Matchup>, starred: Set<String>) -> List<Matchup>): List<MediaItem> {
+        val shownAs = shownAs()
+        val rows = onAir(carRows(today(), shownAs, now, zone), now)
+        return arrange(rows, shownAs.starred).mapNotNull(::playable)
+    }
 
     /** Today's list as the catalog holds it once a need of it is met. With none, the failure, as an IOException like a failed request's. */
     private suspend fun today(): List<ContentItem> = when (val listed = core.need(CatalogList.Today).catalog.today.load) {

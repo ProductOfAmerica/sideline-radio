@@ -1,9 +1,11 @@
 package app.sideline.radio.ui.player
 
 import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -19,7 +21,7 @@ class PlayerPageTest {
     private val show = PodcastShow(id = showId, title = "Longhorn Network", school = "University of Texas", artworkUrl = null, episodeCount = 211, appleLink = null, spotifyLink = null)
 
     private val fetched = PlayerPageState.Loading.on(
-        PlayerPageEvent.Fetched(episodeId, PlayerDetails.Episode(published, ShowLookup(showId, Load.Loading))),
+        PlayerPageEvent.Fetched(episodeId, PlayerDetails.Episode(published, ShowLookup(showId, Load.Loading), ListenerDay(published, TimeZone.UTC))),
     )
 
     @Test

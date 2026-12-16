@@ -7,7 +7,6 @@ import app.sideline.radio.data.BroadcastWindow
 import app.sideline.radio.data.Side
 import app.sideline.radio.data.StatusFacts
 import app.sideline.radio.data.api.DateInfo
-import app.sideline.radio.data.api.GameResult
 import app.sideline.radio.data.api.Scheduled
 import app.sideline.radio.data.changes
 import app.sideline.radio.data.facts
@@ -19,10 +18,8 @@ import app.sideline.radio.rules.PlayingScore
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.playingScore
 import app.sideline.radio.time.EPOCH
+import kotlin.time.Duration
 import kotlin.time.Instant
-
-// What counts as a result once a game is over (isOver). These facts name no game, so no row of them shows it.
-private val OVER = GameResult(teamScore = "-", opponentScore = "-", status = "-")
 
 /**
  * What the player has loaded and how it plays. The item's facts are the ones it was loaded with, never looked up in the
@@ -34,7 +31,7 @@ data class NowPlaying(
     val item: Playable? = null,
     val status: Status = Status.Idle,
     /** Null for a stream that cannot be seeked, and while the length is unknown. */
-    val durationMs: Long? = null,
+    val duration: Duration? = null,
     val liveEdge: LiveEdge = LiveEdge.Unknown,
     /** Whether the player is set to play when it can, though a call may hold it back: the listener wants it heard. */
     val wantsAudio: Boolean = false,
@@ -122,11 +119,15 @@ fun CoreState.loadedFacts(id: String): Playable? = picked?.item?.takeIf { item -
  * media item carries only its id, address and display text. An item no play intent put there keeps what it was
  * reported with. Its game's start and result stay with the intent's facts ([CoreState.picked]).
  */
-internal fun CoreState.withFacts(reported: NowPlaying): NowPlaying = reported.item?.let { item ->
-    loadedFacts(item.id)?.let { facts ->
+internal fun CoreState.withFacts(reported: NowPlaying): NowPlaying {
+    val item = reported.item ?: return reported
+    val facts = loadedFacts(item.id)
+    return if (facts == null) {
+        reported
+    } else {
         reported.copy(item = item.copy(isLive = facts.isLive, description = facts.description, endsAt = facts.endsAt, color = facts.color, feedKey = facts.feedKey))
     }
-} ?: reported
+}
 
 /** [this] as a tap on a row picks it, with no record of its broadcast to read facts from: its own ([ownFacts]). */
 fun Playable.picked(): Picked = Picked(this, ownFacts())
@@ -137,7 +138,7 @@ fun Playable.picked(): Picked = Picked(this, ownFacts())
  * nothing of it, and with scores off or not read yet.
  */
 private fun CoreState.scoreOf(item: Playable): PlayingScore? {
-    val key = item.feedKey?.takeIf { item.isLive && prefs.switches?.scores == true } ?: return null
+    val key = item.feedKey?.takeIf { item.isLive && choices.switches?.scores == true } ?: return null
     return key.scoreOn(board, hold)?.let(key::playingScore)
 }
 
@@ -159,7 +160,7 @@ private fun BroadcastStatus.heardAs(): Status = when (this) {
 private fun CoreState.statusOf(item: Playable): BroadcastStatus {
     val held = catalog.held(item.id)
     // Until the switches are read, as with scores off: nothing from the board can give a result away.
-    val row = present(held?.row ?: factsOf(item), now, zone, board, scoresOn = prefs.switches?.scores == true, hold)
+    val row = present(held?.row ?: factsOf(item), now, zone, board, scoresOn = choices.switches?.scores == true, hold)
     return held?.crew?.let { crew -> row.crews.single { listed -> listed.id == crew }.status } ?: row.status
 }
 
@@ -214,6 +215,6 @@ private fun Playable.ownFacts(): BroadcastFacts = BroadcastFacts(
         // Long open: it was open when picked, and it plays.
         window = BroadcastWindow(opens = EPOCH, endsAt = endsAt),
         dateInfo = startsAt?.let { start -> DateInfo(startDateTime = start) },
-        result = OVER.takeIf { gameOver },
+        gameOver = gameOver,
     ),
 )

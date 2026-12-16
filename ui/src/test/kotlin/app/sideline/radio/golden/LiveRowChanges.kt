@@ -77,7 +77,7 @@ private class Came(val topic: String, val at: Instant, text: String) {
     fun cause(): String = when (val frame = frame) {
         is Frame.Numbered -> "$op ${frame.topic} ${frame.mid}"
         is Frame.Checkpoint -> "$op ${frame.topic} ${frame.mid}"
-        else -> "$op of $topic's recording"
+        is Frame.Connected, is Frame.Subscribed, is Frame.Refused, is Frame.Unsubscribed, Frame.Heartbeat, is Frame.Unreadable -> "$op of $topic's recording"
     }
 }
 

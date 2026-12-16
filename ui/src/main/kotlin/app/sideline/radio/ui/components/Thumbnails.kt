@@ -2,6 +2,7 @@ package app.sideline.radio.ui.components
 
 import android.graphics.Bitmap
 import android.os.Build
+import app.sideline.radio.core.Clock
 import app.sideline.radio.data.Age
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.ageOf
@@ -31,6 +32,7 @@ import okio.Path.Companion.toOkioPath
 import java.io.IOException
 import java.io.OutputStream
 import java.security.MessageDigest
+import kotlin.time.Instant
 
 /** HTTP's successful statuses, 2xx. */
 private val HTTP_SUCCESS = 200..299
@@ -58,6 +60,8 @@ class ThumbnailFetcher(
     private val options: Options,
     private val loader: ImageLoader,
     private val files: CachedFiles,
+    /** What a file's age is measured against, as [files] measures it. */
+    private val clock: Clock,
     /** Whether an old thumbnail may be fetched again now. When not, it is also kept out of memory: see [fetch]. */
     private val refreshes: () -> Boolean,
 ) : Fetcher {
@@ -83,7 +87,7 @@ class ThumbnailFetcher(
         // reaching it, so such a load is refused instead (one while no screen is attached; the
         // widget keeps nothing in memory). A screen's own load then reads it and has it made again.
         if (!refreshing && options.memoryCachePolicy.writeEnabled) {
-            when (ageOf(madeAt = file.lastModified(), now = System.currentTimeMillis())) {
+            when (ageOf(madeAt = Instant.fromEpochMilliseconds(file.lastModified()), now = clock.now())) {
                 Age.Fresh -> Unit
                 Age.Stale, Age.Abandoned -> throw IOException("${data.url}: an old thumbnail is not kept in memory before it may be made again")
             }
@@ -127,8 +131,10 @@ class ThumbnailFetcher(
         }
     }
 
-    class Factory(private val files: CachedFiles, private val refreshes: () -> Boolean) : Fetcher.Factory<Thumbnail> {
-        override fun create(data: Thumbnail, options: Options, imageLoader: ImageLoader): Fetcher = ThumbnailFetcher(data, options, imageLoader, files, refreshes)
+    class Factory(private val files: CachedFiles, private val clock: Clock, private val refreshes: () -> Boolean) : Fetcher.Factory<Thumbnail> {
+        // Coil asks this factory for a fetcher per request, with the request's own data and options, so it cannot be built in the root.
+        @Suppress("ConstructionOutsideRoot")
+        override fun create(data: Thumbnail, options: Options, imageLoader: ImageLoader): Fetcher = ThumbnailFetcher(data, options, imageLoader, files, clock, refreshes)
     }
 }
 

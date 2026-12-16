@@ -73,17 +73,17 @@ class WidgetContentTest {
 
     @Test
     fun `on air comes before later`() {
-        assertEquals(listOf(iowa.contentUid, liberty.contentUid), ids(widgetContent(listOf(liberty, iowa).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now)))
+        assertEquals(listOf(iowa.contentUid, liberty.contentUid), ids(widgetContent(listOf(liberty, iowa).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now, chicago)))
     }
 
     @Test
     fun `the listener's teams come first, even when the rest are on air`() {
-        assertEquals(listOf(liberty.contentUid, iowa.contentUid), ids(widgetContent(listOf(iowa, liberty).facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-2308"), scores = true, Board()), now)))
+        assertEquals(listOf(liberty.contentUid, iowa.contentUid), ids(widgetContent(listOf(iowa, liberty).facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-2308"), scores = true, Board()), now, chicago)))
     }
 
     @Test
     fun `among the listener's teams, on air comes before later`() {
-        val content = widgetContent(listOf(liberty, iowa).facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-2055", "oas-2308"), scores = true, Board()), now)
+        val content = widgetContent(listOf(liberty, iowa).facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-2055", "oas-2308"), scores = true, Board()), now, chicago)
 
         assertEquals(listOf(iowa.contentUid, liberty.contentUid), ids(content))
     }
@@ -94,41 +94,41 @@ class WidgetContentTest {
         val onAir = iowa.copy(contentUid = "on-air", publishDate = Instant.parse("2026-12-04T21:00:00Z"))
         val second = iowa.copy(contentUid = "second", publishDate = Instant.parse("2026-12-04T23:30:00Z"))
 
-        val content = widgetContent(listOf(onAir, liberty, iowa, second).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), Instant.parse("2026-12-04T22:00:00Z"))
+        val content = widgetContent(listOf(onAir, liberty, iowa, second).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), Instant.parse("2026-12-04T22:00:00Z"), chicago)
 
         assertEquals(listOf("on-air", iowa.contentUid, liberty.contentUid, "second"), ids(content))
     }
 
     @Test
     fun `nothing saved, nothing on today and an out of date schedule are told apart`() {
-        assertEquals(WidgetContent.NothingSaved, widgetContent(saved = null, savedOn = SavedOn.Never, ShownAs(emptySet(), scores = true, Board()), now))
-        assertEquals(WidgetContent.NothingOn, widgetContent(saved = emptyList(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now))
+        assertEquals(WidgetContent.NothingSaved, widgetContent(saved = null, savedOn = SavedOn.Never, ShownAs(emptySet(), scores = true, Board()), now, chicago))
+        assertEquals(WidgetContent.NothingOn, widgetContent(saved = emptyList(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now, chicago))
         // A broadcast no longer live is a replay, which the widget does not list.
-        assertEquals(WidgetContent.NothingOn, widgetContent(listOf(liberty.copy(isLive = false)).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now))
+        assertEquals(WidgetContent.NothingOn, widgetContent(listOf(liberty.copy(isLive = false)).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now, chicago))
         // Saved this morning, more than 12 hours ago: ContentApi no longer reads it back.
-        assertEquals(WidgetContent.OutOfDate, widgetContent(saved = null, savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now))
+        assertEquals(WidgetContent.OutOfDate, widgetContent(saved = null, savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now, chicago))
     }
 
     @Test
     fun `an earlier day's schedule with nothing left is not taken for today's`() {
-        assertEquals(WidgetContent.OutOfDate, widgetContent(saved = emptyList(), savedOn = SavedOn.EarlierDay, ShownAs(emptySet(), scores = true, Board()), now))
-        assertEquals(WidgetContent.OutOfDate, widgetContent(saved = null, savedOn = SavedOn.EarlierDay, ShownAs(emptySet(), scores = true, Board()), now))
+        assertEquals(WidgetContent.OutOfDate, widgetContent(saved = emptyList(), savedOn = SavedOn.EarlierDay, ShownAs(emptySet(), scores = true, Board()), now, chicago))
+        assertEquals(WidgetContent.OutOfDate, widgetContent(saved = null, savedOn = SavedOn.EarlierDay, ShownAs(emptySet(), scores = true, Board()), now, chicago))
         // What it still has on air is on air today all the same.
-        assertEquals(listOf(iowa.contentUid), ids(widgetContent(listOf(iowa).facts(), savedOn = SavedOn.EarlierDay, ShownAs(emptySet(), scores = true, Board()), now)))
+        assertEquals(listOf(iowa.contentUid), ids(widgetContent(listOf(iowa).facts(), savedOn = SavedOn.EarlierDay, ShownAs(emptySet(), scores = true, Board()), now, chicago)))
     }
 
     @Test
     fun `the widget is redrawn when the next listed broadcast starts, the listener's teams or not`() {
         // At 22:00 Liberty is in its pregame until 23:00; Iowa, not starred and listed last, starts at 22:45.
         val at = Instant.parse("2026-12-04T22:00:00Z")
-        val content = widgetContent(listOf(liberty, iowa).facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-2308"), scores = true, Board()), at)
+        val content = widgetContent(listOf(liberty, iowa).facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-2308"), scores = true, Board()), at, chicago)
 
         assertEquals(Instant.parse("2026-12-04T22:45:00Z"), nextRedraw(content, at))
     }
 
     @Test
     fun `a finished game comes after everything on air or still to come`() {
-        val content = widgetContent(listed.facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), savedAt)
+        val content = widgetContent(listed.facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), savedAt, chicago)
 
         assertEquals(listOf(northDakotaState.contentUid, arkansas.contentUid, gonzaga.contentUid), ids(content))
     }
@@ -137,18 +137,18 @@ class WidgetContentTest {
     fun `a starred team's finished game gives way to other games still on air or to come`() {
         assertEquals(
             listOf(northDakotaState.contentUid, arkansas.contentUid, gonzaga.contentUid),
-            ids(widgetContent(listed.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1503"), scores = true, Board()), savedAt)),
+            ids(widgetContent(listed.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1503"), scores = true, Board()), savedAt, chicago)),
         )
         // The listener's teams' games still to come keep their place first.
         assertEquals(
             listOf(arkansas.contentUid, northDakotaState.contentUid, gonzaga.contentUid),
-            ids(widgetContent(listed.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1503", "oas-2049"), scores = true, Board()), savedAt)),
+            ids(widgetContent(listed.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1503", "oas-2049"), scores = true, Board()), savedAt, chicago)),
         )
     }
 
     @Test
     fun `with only a finished game left, the widget lists it and is redrawn at its end`() {
-        val content = widgetContent(listOf(gonzaga).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), savedAt)
+        val content = widgetContent(listOf(gonzaga).facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), savedAt, chicago)
 
         assertEquals(listOf(gonzaga.contentUid), ids(content))
         assertEquals(Instant.parse("2026-12-05T06:30:00Z"), nextRedraw(content, savedAt))
@@ -172,33 +172,33 @@ class WidgetContentTest {
 
     @Test
     fun `with no rows, no redraw`() {
-        assertEquals(null, nextRedraw(widgetContent(saved = emptyList(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now), now))
-        assertEquals(null, nextRedraw(widgetContent(saved = null, savedOn = SavedOn.Never, ShownAs(emptySet(), scores = true, Board()), now), now))
+        assertEquals(null, nextRedraw(widgetContent(saved = emptyList(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), now, chicago), now))
+        assertEquals(null, nextRedraw(widgetContent(saved = null, savedOn = SavedOn.Never, ShownAs(emptySet(), scores = true, Board()), now, chicago), now))
     }
 
     @Test
     fun `linked broadcasts are one row, as Live lists them`() {
         assertEquals(
             listOf(linked[1], linked[3], linked[6], linked[0]).map { it.contentUid },
-            ids(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), beforeMichiganOpens)),
+            ids(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), beforeMichiganOpens, chicago)),
         )
         // A starred school's crew stands for its game, which goes first with the listener's teams.
         assertEquals(
             listOf(linked[4], linked[1], linked[6], linked[0]).map { it.contentUid },
-            ids(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1344"), scores = true, Board()), beforeMichiganOpens)),
+            ids(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1344"), scores = true, Board()), beforeMichiganOpens, chicago)),
         )
     }
 
     @Test
     fun `a row offers play only once its broadcast has opened, and only with a stream`() {
         // Michigan's crew opens at 18:45 and Bradley at 19:20; Rhode Island is on air, Georgia Southern's game final.
-        val starredMichigan = rows(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1344"), scores = true, Board()), beforeMichiganOpens))
+        val starredMichigan = rows(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1344"), scores = true, Board()), beforeMichiganOpens, chicago))
         assertEquals(listOf(false, true, false, true), starredMichigan.map { it.canPlayAt(beforeMichiganOpens) })
         // Liberty in its pregame.
         assertTrue(liberty.rowAt(now).canPlayAt(now))
 
         val michiganOpens = Instant.parse("2026-12-05T18:45:00Z")
-        assertTrue(rows(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1344"), scores = true, Board()), michiganOpens)).first().canPlayAt(michiganOpens))
+        assertTrue(rows(widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(setOf("oas-1344"), scores = true, Board()), michiganOpens, chicago)).first().canPlayAt(michiganOpens))
 
         assertFalse(iowa.copy(playbackFormats = emptyMap()).rowAt(now).canPlayAt(now))
         // A game whose time is to be decided, before its opening and after.
@@ -282,13 +282,13 @@ class WidgetContentTest {
 
         // Its clock ran on.
         val clock = content(inPlay.copy(shortDetail = "1:58 - 2nd"))
-        assertTrue(redraws(drawn, clock, rows = okState + 1))
-        assertFalse(redraws(drawn, clock, rows = okState))
+        assertTrue(redraws(drawn, clock, rowCount = okState + 1))
+        assertFalse(redraws(drawn, clock, rowCount = okState))
 
         // Another game of the topic, in no row.
         val other = inPlay.copy(uid = "s:40~l:41~e:401", teams = listOf(FeedTeam(id = "2", location = "Auburn", shortDisplayName = "Auburn", abbreviation = "AUB", score = "41"), FeedTeam(id = "333", location = "Alabama", shortDisplayName = "Alabama", abbreviation = "ALA", score = "39")))
-        assertFalse(redraws(drawn, content(inPlay, other), rows = rows(drawn).size))
-        assertFalse(redraws(drawn, content(inPlay, other.copy(shortDetail = "0:40 - 2nd")), rows = rows(drawn).size))
+        assertFalse(redraws(drawn, content(inPlay, other), rowCount = rows(drawn).size))
+        assertFalse(redraws(drawn, content(inPlay, other.copy(shortDetail = "0:40 - 2nd")), rowCount = rows(drawn).size))
     }
 
     @Test

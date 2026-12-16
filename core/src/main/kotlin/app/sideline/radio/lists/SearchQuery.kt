@@ -76,14 +76,17 @@ sealed interface SearchEvent {
 
 /** The only place [Searched] changes. An answer comes only for the query asked last: an older one's requests are cancelled. */
 fun Searched.next(event: SearchEvent): Searched = when (this) {
-    Searched.None -> when (event) {
-        is SearchEvent.Asked -> Searched.For(event.term, Load.Loading, Load.Loading)
-        is SearchEvent.BroadcastsLoaded, is SearchEvent.EpisodesLoaded -> invalidTransition(this, event)
-    }
+    is Searched.None -> after(event)
+    is Searched.For -> after(event)
+}
 
-    is Searched.For -> when (event) {
-        is SearchEvent.Asked -> if (event.term != term) Searched.For(event.term, Load.Loading, Load.Loading) else invalidTransition(this, event)
-        is SearchEvent.BroadcastsLoaded -> if (event.term == term) copy(broadcasts = broadcasts.next(event.event)) else invalidTransition(this, event)
-        is SearchEvent.EpisodesLoaded -> if (event.term == term) copy(episodes = episodes.next(event.event)) else invalidTransition(this, event)
-    }
+private fun Searched.None.after(event: SearchEvent): Searched = when (event) {
+    is SearchEvent.Asked -> Searched.For(event.term, Load.Loading, Load.Loading)
+    is SearchEvent.BroadcastsLoaded, is SearchEvent.EpisodesLoaded -> invalidTransition(this, event)
+}
+
+private fun Searched.For.after(event: SearchEvent): Searched = when (event) {
+    is SearchEvent.Asked -> if (event.term != term) Searched.For(event.term, Load.Loading, Load.Loading) else invalidTransition(this, event)
+    is SearchEvent.BroadcastsLoaded -> if (event.term == term) copy(broadcasts = broadcasts.next(event.event)) else invalidTransition(this, event)
+    is SearchEvent.EpisodesLoaded -> if (event.term == term) copy(episodes = episodes.next(event.event)) else invalidTransition(this, event)
 }

@@ -31,7 +31,7 @@ import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.theme.Sideline
 import java.util.Locale
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration
 
 private val LinkIndication = CornerIndication(6.dp)
 
@@ -39,22 +39,35 @@ private val LinkIndication = CornerIndication(6.dp)
 internal fun TimelineSlot(
     player: NowPlaying,
     action: MainAction,
-    positionMs: Long,
-    onSeek: (Long) -> Unit,
+    position: Duration,
+    onSeek: (Duration) -> Unit,
     onGoToLive: () -> Unit,
 ) {
     // Where a drag on the seek bar would land, while one is under way: the times read it in place of the playhead.
     val drag = remember { mutableStateOf<Float?>(null) }
     Box(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        if (action == MainAction.Retry) {
-            RetryMessage(player)
-        } else {
-            when (player.transport()) {
-                Transport.OnDemand -> OnDemandTimeline(player, positionMs, drag, onSeek)
-                Transport.LiveWindow -> LiveWindowTimeline(player, positionMs, drag, onSeek, onGoToLive)
-                Transport.Unseekable -> UnseekableTimeline(player)
-            }
-        }
+        TimelineBody(player, action, position, drag, onSeek, onGoToLive)
+    }
+}
+
+/** Why [player] stopped, when [action] is to try again; else the timeline its transport has. */
+@Composable
+private fun TimelineBody(
+    player: NowPlaying,
+    action: MainAction,
+    position: Duration,
+    drag: MutableState<Float?>,
+    onSeek: (Duration) -> Unit,
+    onGoToLive: () -> Unit,
+) {
+    if (action == MainAction.Retry) {
+        RetryMessage(player)
+        return
+    }
+    when (val transport = player.transport()) {
+        is Transport.OnDemand -> OnDemandTimeline(position, transport.duration, drag, onSeek)
+        is Transport.LiveWindow -> LiveWindowTimeline(player, position, transport.duration, drag, onSeek, onGoToLive)
+        Transport.Unseekable -> UnseekableTimeline(player)
     }
 }
 
@@ -81,30 +94,28 @@ private fun RetryMessage(player: NowPlaying) {
 }
 
 @Composable
-private fun OnDemandTimeline(player: NowPlaying, positionMs: Long, drag: MutableState<Float?>, onSeek: (Long) -> Unit) {
+private fun OnDemandTimeline(position: Duration, duration: Duration, drag: MutableState<Float?>, onSeek: (Duration) -> Unit) {
     val times = timeStyle()
-    val durationMs = player.durationMs ?: 0L
     Column(Modifier.fillMaxWidth()) {
-        SeekTrack(positionMs, durationMs, drag, onSeek)
+        SeekTrack(position, duration, drag, onSeek)
         Row(Modifier.fillMaxWidth()) {
-            BasicText(formatTime(shownMs(drag.value, positionMs, durationMs)), style = times, modifier = Modifier.weight(1f))
-            BasicText(formatTime(durationMs), style = times)
+            BasicText(formatTime(shownPosition(drag.value, position, duration)), style = times, modifier = Modifier.weight(1f))
+            BasicText(formatTime(duration), style = times)
         }
     }
 }
 
 @Composable
-private fun LiveWindowTimeline(player: NowPlaying, positionMs: Long, drag: MutableState<Float?>, onSeek: (Long) -> Unit, onGoToLive: () -> Unit) {
+private fun LiveWindowTimeline(player: NowPlaying, position: Duration, duration: Duration, drag: MutableState<Float?>, onSeek: (Duration) -> Unit, onGoToLive: () -> Unit) {
     val colors = Sideline.colors
     val times = timeStyle()
-    val durationMs = player.durationMs ?: 0L
-    val clamped = shownMs(drag.value, positionMs, durationMs)
+    val clamped = shownPosition(drag.value, position, duration)
     val behind = player.isBehindLive()
     Column(Modifier.fillMaxWidth()) {
-        SeekTrack(positionMs, durationMs, drag, onSeek)
+        SeekTrack(position, duration, drag, onSeek)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val leftLabel = if (behind && durationMs > clamped) {
-                "${formatTime(clamped)} (-${formatTime(durationMs - clamped)})"
+            val leftLabel = if (behind && duration > clamped) {
+                "${formatTime(clamped)} (-${formatTime(duration - clamped)})"
             } else {
                 formatTime(clamped)
             }
@@ -160,7 +171,7 @@ private fun LiveEdgeLabel(onAir: Boolean) {
     }
 }
 
-private fun formatTime(ms: Long): String = ms.milliseconds.toComponents { hours, minutes, seconds, _ ->
+private fun formatTime(time: Duration): String = time.toComponents { hours, minutes, seconds, _ ->
     if (hours > 0) {
         String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
     } else {

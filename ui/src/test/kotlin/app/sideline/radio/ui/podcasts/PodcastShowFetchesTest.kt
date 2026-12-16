@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.podcasts
 
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.data.api.HeldCalls
 import app.sideline.radio.lists.Older
 import app.sideline.radio.lists.Paged
@@ -25,6 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Instant
 
 private const val TEXAS = "utexas:podcast-e5fbcb5e2607469da052aad5ec48a801"
 
@@ -34,7 +36,7 @@ private val EPISODE_IDS = listOf("utexas:podcast-episode-d60831bebeaa56785314f07
 private const val OLDEST_EPISODE = "2026-12-04T02:00:00Z"
 
 /**
- * A show page's episodes while a fetch is under way (ARCHITECTURE.md 5.11, Listen): a pull to refresh cancels an older
+ * A show page's episodes while a fetch is under way ([LatestWins] keys each fetch): a pull to refresh cancels an older
  * page under way, and Load older neither cancels a pull to refresh nor asks anything while one runs.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,6 +50,9 @@ class PodcastShowFetchesTest {
     private val show = Json.encodeToString(JsonObject(Json.parseToJsonElement(fixture("podcast-show.json")).jsonObject - "description"))
     private val episodes = fixture("podcast-episodes.json")
     private val older = fixture("episodes-older.json")
+
+    // After the newest episode was published, which the page lists only once it is.
+    private val clock = Clock { Instant.parse("2026-12-05T12:00:00Z") }
 
     @Before
     fun onMain() = Dispatchers.setMain(StandardTestDispatcher())
@@ -101,7 +106,7 @@ class PodcastShowFetchesTest {
 
     /** The page as it opens, its show and newest episodes answered and shown. */
     private fun TestScope.pageWithFirstEpisodes(): PodcastShowViewModel {
-        val page = PodcastShowViewModel(held.api(StandardTestDispatcher(testScheduler)), TEXAS)
+        val page = PodcastShowViewModel(held.api(StandardTestDispatcher(testScheduler)), TEXAS, clock)
         runCurrent()
         answerShowAndEpisodes(since = 0)
         runCurrent()

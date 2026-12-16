@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import app.sideline.radio.core.Document
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.properties.ReadOnlyProperty
@@ -24,9 +23,9 @@ private val VERSION = intPreferencesKey("version")
 // number of its own.
 private const val PREFERENCES_VERSION = 1
 
-// The listener's documents (the Document port) as DataStore keeps them. DataStore writes a file whole or not at all: to
-// a file beside it, synced, then moved over it in one step (its FileStorage, with Files.move's ATOMIC_MOVE from API 26,
-// this app's minimum).
+// The listener's documents as DataStore keeps them. DataStore writes a file whole or not at all: to a file beside it,
+// synced, then moved over it in one step (its FileStorage, with Files.move's ATOMIC_MOVE from API 26, this app's
+// minimum).
 
 /** How one kind of stored value holds what every document holds beside its own keys: its version and its reset mark. */
 internal interface Marks<T> {
@@ -49,18 +48,36 @@ internal interface Marks<T> {
  */
 internal fun <T> Marks<T>.whenUnreadable(): ReplaceFileCorruptionHandler<T> = ReplaceFileCorruptionHandler { versioned(withReset(empty, Reset.None.after(ResetEvent.Emptied))) }
 
-/** [store] as a [Document]. Its corruption handler is [marks]' [whenUnreadable], given where the store is made. */
-internal class DataStoreDocument<T>(private val store: DataStore<T>, private val marks: Marks<T>) : Document<T> {
-    override val data: Flow<T> = store.data
+/**
+ * One of the listener's documents on this device (the stars, the switches, the car, the reminders' bookkeeping, the
+ * listening history) in [store], kept under the name and keys the release that made it gave it, and read in place.
+ *
+ * Beside its own keys, each holds the version of its shape, written with every change, and whether it was reset. A write
+ * is whole or not at all: one cut short leaves the last. One that cannot be read is replaced, in the same write, by an
+ * empty one marked [Reset.Unacknowledged], which stays marked until the listener is told ([acknowledgeReset]). Reading
+ * or writing it throws an IOException when the storage fails. The store's corruption handler is [marks]'
+ * [whenUnreadable], given where the store is made.
+ *
+ * Callers are the stores of each document (favorites, settings, car, reminders, history), from any coroutine: DataStore
+ * serializes the writes and reads on its own dispatcher, so no caller needs a lock. [update] suspends until the write
+ * lands; cancelling the caller before then may leave the write done or not, never half done. [data] and [reset] never
+ * complete, and a read that fails ends the flow with the IOException.
+ */
+internal class DataStoreDocument<T>(private val store: DataStore<T>, private val marks: Marks<T>) {
+    /** What is kept, as each write leaves it. */
+    val data: Flow<T> = store.data
 
-    override val reset: Flow<Reset> = store.data.map(marks::resetOf)
+    /** Whether the document could not be read and was emptied, and the listener not yet told. */
+    val reset: Flow<Reset> = store.data.map(marks::resetOf)
 
-    override suspend fun update(change: (T) -> T) {
+    /** Keeps [change] of what is kept, with the version this build writes. A change that leaves it equal writes nothing. */
+    suspend fun update(change: (T) -> T) {
         // DataStore writes nothing for an equal value; the version alone is not a change.
         store.updateData { kept -> change(kept).let { next -> if (next == kept) kept else marks.versioned(next) } }
     }
 
-    override suspend fun acknowledgeReset() {
+    /** The listener was told of the reset, so its mark goes. With no mark, nothing is written. */
+    suspend fun acknowledgeReset() {
         update { kept -> marks.withReset(kept, marks.resetOf(kept).after(ResetEvent.Acknowledged)) }
     }
 }
@@ -90,9 +107,9 @@ fun emptiedWhenUnreadable(): ReplaceFileCorruptionHandler<Preferences> = Prefere
  */
 internal fun listenerPreferences(name: String): ReadOnlyProperty<Context, DataStore<Preferences>> = preferencesDataStore(name = name, corruptionHandler = emptiedWhenUnreadable())
 
-internal fun DataStore<Preferences>.asDocument(): Document<Preferences> = DataStoreDocument(this, PreferencesMarks)
+internal fun DataStore<Preferences>.asDocument(): DataStoreDocument<Preferences> = DataStoreDocument(this, PreferencesMarks)
 
 /** Changes the document as DataStore's `edit` changes a store. */
-internal suspend fun Document<Preferences>.edit(change: (MutablePreferences) -> Unit) {
-    update { prefs -> prefs.toMutablePreferences().apply(change) }
+internal suspend fun DataStoreDocument<Preferences>.edit(change: (MutablePreferences) -> Unit) {
+    update { preferences -> preferences.toMutablePreferences().apply(change) }
 }

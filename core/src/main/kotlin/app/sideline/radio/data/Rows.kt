@@ -21,7 +21,7 @@ fun List<Matchup>.linkedAsRows(starred: Set<String>): List<Matchup> {
     val position = withIndex().associate { (index, row) -> row.id to index }
     // Each position points to another of its game, and the chain ends at one for the whole game.
     val parent = IntArray(size) { it }
-    fun root(index: Int): Int = if (parent[index] == index) index else root(parent[index])
+    tailrec fun root(index: Int): Int = if (parent[index] == index) index else root(parent[index])
     forEachIndexed { index, row ->
         row.crews.forEach { crew -> position[crew.id]?.let { other -> parent[root(other)] = root(index) } }
     }
@@ -77,7 +77,7 @@ data class TodayRows(val mine: ByStatus, val others: ByStatus) {
  * Live's Today rows, which the launch warms the first of. A live list holds no replays, so neither
  * split has any.
  */
-fun List<Matchup>.todayRows(starred: Set<String>, zone: TimeZone = TimeZone.currentSystemDefault()): TodayRows {
+fun List<Matchup>.todayRows(starred: Set<String>, zone: TimeZone): TodayRows {
     val (mine, others) = partition { row -> row.sourceUids.any(starred::contains) }
     return TodayRows(mine = mine.byStatus(zone), others = others.byStatus(zone))
 }

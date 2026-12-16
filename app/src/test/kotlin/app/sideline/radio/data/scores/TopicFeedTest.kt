@@ -33,10 +33,26 @@ class TopicFeedTest {
     fun `a change that names nothing the feed holds loses it`() {
         val feed = (feedOf(scoreboardCheckpoint()) as FeedRead.Read).feed
 
-        assertEquals(FeedChange.Unappliable("replace s:40~l:41~e:1/status/clock"), feed.applied(listOf(PatchOp(op = "replace", path = "s:40~l:41~e:1/status/clock", value = JsonPrimitive(1)))))
-        assertTrue(feed.applied(listOf(PatchOp(op = "replace", path = "$MILWAUKEE/status/nothing", value = JsonPrimitive(1)))) is FeedChange.Unappliable)
-        assertTrue(feed.applied(listOf(PatchOp(op = "remove", path = "$MILWAUKEE/competitions/0/competitors/2"))) is FeedChange.Unappliable)
-        assertTrue(feed.applied(listOf(PatchOp(op = "move", path = "$MILWAUKEE/status/clock"))) is FeedChange.Unappliable)
+        assertEquals(FeedChange.Unappliable("replace s:40~l:41~e:1/status/clock"), feed.applied(listOf(PatchOp(op = PatchKind.Replace, path = "s:40~l:41~e:1/status/clock", value = JsonPrimitive(1)))))
+        assertTrue(feed.applied(listOf(PatchOp(op = PatchKind.Replace, path = "$MILWAUKEE/status/nothing", value = JsonPrimitive(1)))) is FeedChange.Unappliable)
+        assertTrue(feed.applied(listOf(PatchOp(op = PatchKind.Remove, path = "$MILWAUKEE/competitions/0/competitors/2"))) is FeedChange.Unappliable)
+        assertTrue(feed.applied(listOf(PatchOp(op = PatchKind.Move, path = "$MILWAUKEE/status/clock"))) is FeedChange.Unappliable)
+    }
+
+    @Test
+    fun `a change of a kind not handled, as JSON Patch's test, loses the feed`() {
+        val started = startAt(checkpoint, scoreboardCheckpoint()) as FeedStep.Moved
+        val next = started.topic.last + 1
+        val untested = Frame.Patch(checkpoint.topic, next, decodePatches("""{"ts":1,"~c":0,"pl":[{"op":"test","path":"$MILWAUKEE/status/clock","value":1}]}""", JavaZlibInflater))
+        // After one it handles, too.
+        val afterReplace = Frame.Patch(
+            checkpoint.topic,
+            next,
+            decodePatches("""{"ts":1,"~c":0,"pl":[{"op":"replace","path":"$MILWAUKEE/status/clock","value":1},{"op":"test","path":"$MILWAUKEE/status/clock","value":1}]}""", JavaZlibInflater),
+        )
+
+        assertTrue(started.topic.after(untested) is FeedStep.Lost)
+        assertTrue(started.topic.after(afterReplace) is FeedStep.Lost)
     }
 
     @Test
@@ -45,7 +61,7 @@ class TopicFeedTest {
         val competitors = "$MILWAUKEE/competitions/0/competitors"
         val added = buildJsonObject { put(key = "score", value = "0") }
 
-        val changed = (feed.applied(listOf(PatchOp(op = "add", path = "$competitors/0", value = added), PatchOp(op = "remove", path = "$competitors/1"))) as FeedChange.Changed).feed
+        val changed = (feed.applied(listOf(PatchOp(op = PatchKind.Add, path = "$competitors/0", value = added), PatchOp(op = PatchKind.Remove, path = "$competitors/1"))) as FeedChange.Changed).feed
 
         val before = checkNotNull(feed.events[MILWAUKEE]).competitors()
         val after = checkNotNull(changed.events[MILWAUKEE]).competitors()

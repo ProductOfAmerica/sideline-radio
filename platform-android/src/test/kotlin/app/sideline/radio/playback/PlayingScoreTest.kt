@@ -1,8 +1,8 @@
 package app.sideline.radio.playback
 
 import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.ListenerChoices
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.core.Prefs
 import app.sideline.radio.core.Switches
 import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.data.scores.Board
@@ -19,6 +19,7 @@ import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.detail
 import app.sideline.radio.rules.playingScore
 import app.sideline.radio.rules.startTime
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,14 +33,15 @@ class PlayingScoreTest {
     private val key = FeedKey(sport = "mbball", start = Instant.parse("2026-12-12T19:30:00Z"), home = "Oklahoma State", away = "Oklahoma")
     private val live = key.playingScore(GameScore(home = "30", away = "28", ScoreState.Current("12:34 - 1st")))
     private val shownAt = Instant.parse("2026-12-12T20:00:00Z")
+    private val newYork = TimeZone.of("America/New_York")
 
     @Test
     fun `the session reads as the rows do, its names the row's way round, the clock or what stands for it under them`() {
         assertEquals("Oklahoma State 30, Oklahoma 28", live.title)
-        assertEquals("12:34 - 1st", live.detail)
-        assertEquals("12:34 - 1st", live.copy(state = ScoreState.Held("12:34 - 1st")).detail)
-        assertEquals("as of ${startTime(shownAt)}", live.copy(state = ScoreState.AsOf(shownAt)).detail)
-        assertEquals("Final", live.copy(state = ScoreState.Final).detail)
+        assertEquals("12:34 - 1st", live.detail(newYork))
+        assertEquals("12:34 - 1st", live.copy(state = ScoreState.Held("12:34 - 1st")).detail(newYork))
+        assertEquals("as of ${startTime(shownAt, newYork)}", live.copy(state = ScoreState.AsOf(shownAt)).detail(newYork))
+        assertEquals("Final", live.copy(state = ScoreState.Final).detail(newYork))
     }
 
     @Test
@@ -65,7 +67,7 @@ class PlayingScoreTest {
         val inPlay = okStateGame().copy(phase = Phase.In, shortDetail = "12:34 - 1st", teams = okStateGame().teams.map { team -> team.copy(score = if (team.location == "Oklahoma State") "30" else "28") })
         val board = Board(mapOf(topicsOf("mbball").single() to TopicState.Current(listOf(inPlay))))
         fun scoreOf(item: Playable, shown: Board = board, scores: Boolean? = true) = nowPlaying(
-            CoreState(now = now, prefs = Prefs(switches = scores?.let { on -> Switches(scores = on, tipOffReminders = false) }), board = shown, playing = NowPlaying(item, NowPlaying.Status.Playing)),
+            CoreState(now = now, choices = ListenerChoices(switches = scores?.let { on -> Switches(scores = on, tipOffReminders = false) }), board = shown, playing = NowPlaying(item, NowPlaying.Status.Playing)),
         ).score
 
         assertEquals(game.playingScore(GameScore(home = "30", away = "28", ScoreState.Current("12:34 - 1st"))), scoreOf(live))

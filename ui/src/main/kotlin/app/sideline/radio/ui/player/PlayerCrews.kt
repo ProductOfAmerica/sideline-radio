@@ -8,6 +8,7 @@ import app.sideline.radio.data.playableAt
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.notStartedNotice
 import app.sideline.radio.ui.components.CrewOption
+import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 // The player's crew switch: the broadcasts linked to the loaded one as the same game ([Matchup.crews]).
@@ -20,15 +21,15 @@ internal fun crewOrder(row: Matchup): List<String> = if (row.crews.isEmpty()) em
 
 /**
  * The options in [order] at [now]: one that can play now is choosable; one that cannot is not, and
- * says when it starts in the words of a tap on its row while its window has not opened.
+ * says when it starts, in [zone], in the words of a tap on its row while its window has not opened.
  */
-internal fun crewOptions(row: Matchup, order: List<String>, now: Instant): List<CrewOption> = order.map { id ->
+internal fun crewOptions(row: Matchup, order: List<String>, now: Instant, zone: TimeZone): List<CrewOption> = order.map { id ->
     val crew = crewOf(row, id)
     val label = if (crew == null) row.crew else crew.label
     if (crewPlayable(row, id, now) != null) {
         CrewOption.Choosable(id, label)
     } else {
-        CrewOption.Unavailable(id, label, notStartedNotice(row.copy(status = crew?.status ?: row.status), now))
+        CrewOption.Unavailable(id, label, notStartedNotice(row.copy(status = crew?.status ?: row.status), now, zone))
     }
 }
 

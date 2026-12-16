@@ -2,11 +2,11 @@ package app.sideline.radio.ui.listen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.LatestWins
+import app.sideline.radio.data.BroadcastFacts
 import app.sideline.radio.data.Chip
-import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.Matchup
-import app.sideline.radio.data.Settings
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContextFilter
 import app.sideline.radio.data.api.latestReplays
@@ -18,6 +18,7 @@ import app.sideline.radio.data.linkedAsRows
 import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.lists.LatestEpisode
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.Older
 import app.sideline.radio.lists.OlderEvent
 import app.sideline.radio.lists.Paged
@@ -35,6 +36,7 @@ import app.sideline.radio.ui.components.load
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,16 +44,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.datetime.TimeZone
 import java.io.IOException
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /** Listen's two lists. */
 enum class ListenList { Replays, Podcasts }
 
-/** What Listen shows: the list chosen, and each list as far as it has loaded. */
-data class ListenState(val list: ListenList, val replays: Load<Replays>, val podcasts: Load<List<LatestEpisode>>)
+/** What Listen shows: the list chosen, each list as far as it has loaded, and [today], which the rows' dates are written from. */
+data class ListenState(val list: ListenList, val replays: Load<Replays>, val podcasts: Load<List<LatestEpisode>>, val today: ListenerDay)
 
 /** The replays as Listen shows them, once the unfiltered list has loaded. */
 data class Replays(
@@ -68,7 +67,14 @@ data class Replays(
 /** One row per linked game, newest first, the next older page, and whether the first page is being asked for again. */
 data class ReplayRows(val rows: List<Matchup>, val older: Older, val refreshing: Boolean)
 
-class ListenViewModel(private val api: ContentApi, favorites: Favorites, settings: Settings, defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) : ViewModel() {
+class ListenViewModel(
+    private val api: ContentApi,
+    starred: Flow<Set<String>>,
+    liveScores: Flow<Boolean>,
+    /** What the lists are asked for and shown at. */
+    private val clock: Clock,
+    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
+) : ViewModel() {
 
     private val list = MutableStateFlow(ListenList.Replays)
     private val chip = MutableStateFlow<Chip?>(null)
@@ -78,15 +84,19 @@ class ListenViewModel(private val api: ContentApi, favorites: Favorites, setting
     private val replays = MutableStateFlow<Map<Chip?, Load<Paged>>>(emptyMap())
     private val episodes = MutableStateFlow<Load<List<LatestEpisode>>>(Load.Loading)
 
-    private val shownAs = combine(favorites.teams, settings.liveScores) { starred, scores -> starred to scores }
+    private val shownAs = combine(starred, liveScores, ::Pair)
 
     val state: StateFlow<ListenState> =
         combine(list, chip, replays, episodes, shownAs) { list, chip, replays, episodes, (starred, scores) ->
-            ListenState(list, replaysShown(replays, chip, starred, scores, Clock.System.now()), episodes)
+            val now = clock.now()
+            val zone = clock.zone()
+            // Replays are not followed: no board.
+            val noBoard = Board()
+            ListenState(list, replaysShown(replays, chip, starred) { facts -> present(facts, now, zone, noBoard, scores) }, episodes, ListenerDay(now, zone))
         }
             // Every page loaded is read again on each change: off the main thread.
             .flowOn(defaultDispatcher)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ListenState(ListenList.Replays, Load.Loading, Load.Loading))
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ListenState(ListenList.Replays, Load.Loading, Load.Loading, ListenerDay(clock.now(), clock.zone())))
 
     private val fetches = LatestWins<ListenFetch>(viewModelScope)
     private var episodesAsked = false
@@ -146,7 +156,7 @@ class ListenViewModel(private val api: ContentApi, favorites: Favorites, setting
     private fun fetchReplays(chip: Chip?, from: ContentApi): Job {
         fetches.cancel(ListenFetch.OlderPage(chip))
         replays.update { lists -> lists + (chip to (lists[chip]?.startingFirstPage() ?: Load.Loading)) }
-        return fetches.run(ListenFetch.FirstPage(chip), fetch = { load { from.latestReplays(Clock.System.now(), replayFilters(chip)) } }) { result ->
+        return fetches.run(ListenFetch.FirstPage(chip), fetch = { load { from.latestReplays(clock.now(), replayFilters(chip)) } }) { result ->
             replays.update { lists -> lists + (chip to lists.getValue(chip).afterFirstPage(result)) }
         }
     }
@@ -157,8 +167,8 @@ class ListenViewModel(private val api: ContentApi, favorites: Favorites, setting
         val fetch = suspend {
             try {
                 OlderEvent.Arrived(api.replaysBefore(before, replayFilters(chip)))
-            } catch (e: IOException) {
-                OlderEvent.LoadFailed(failureReason(e))
+            } catch (unreachable: IOException) {
+                OlderEvent.LoadFailed(failureReason(unreachable))
             }
         }
         fetches.run(ListenFetch.OlderPage(chip), fetch) { event ->
@@ -168,7 +178,7 @@ class ListenViewModel(private val api: ContentApi, favorites: Favorites, setting
 
     private fun fetchEpisodes(from: ContentApi): Job {
         episodesAsked = true
-        return fetches.run(ListenFetch.Podcasts, fetch = { load { newestEpisodes(from, Clock.System.now(), TimeZone.currentSystemDefault()) } }) { result ->
+        return fetches.run(ListenFetch.Podcasts, fetch = { load { newestEpisodes(from, clock.now(), clock.zone()) } }) { result ->
             episodes.update { held -> held.next(result) }
         }
     }
@@ -179,12 +189,10 @@ internal fun replayFilters(chip: Chip?): List<ContextFilter> = listOfNotNull(chi
 
 /**
  * The replays shown for [chip], from each list in [lists] as far as it has loaded, for the listener's
- * teams [starred] and with or without [scores]. A list missing from [lists] is about to be asked for.
+ * teams [starred], each made a row by [rowOf]. A list missing from [lists] is about to be asked for.
  */
-internal fun replaysShown(lists: Map<Chip?, Load<Paged>>, chip: Chip?, starred: Set<String>, scores: Boolean, now: Instant): Load<Replays> {
-    // Replays are not followed: no board.
-    val noBoard = Board()
-    fun rowsOf(paged: Paged): List<Matchup> = paged.items.facts().map { facts -> present(facts, now, TimeZone.currentSystemDefault(), noBoard, scores) }
+internal fun replaysShown(lists: Map<Chip?, Load<Paged>>, chip: Chip?, starred: Set<String>, rowOf: (BroadcastFacts) -> Matchup): Load<Replays> {
+    fun rowsOf(paged: Paged): List<Matchup> = paged.items.facts().map(rowOf)
     return (lists[null] ?: Load.Loading).map { all ->
         val allRows = rowsOf(all)
         Replays(

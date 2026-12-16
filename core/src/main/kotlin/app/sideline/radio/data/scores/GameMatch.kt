@@ -39,12 +39,16 @@ private val RANK_PREFIX = Regex("""^(?:#$RANK(?:/#?$RANK)?|\($RANK(?:/$RANK)?\)|
 /**
  * What names a broadcast's game, as Varsity Network writes it: the content API's sport key ("mbball"),
  * the game's start, and its two teams as the row names them. [home] is the broadcasting school, not the
- * home team, so the two crews of one game have their names the other way round.
+ * home team, so the two crews of one game have their names the other way round. It is null for a broadcast
+ * that names no school, whose game only [away] can find.
  */
-data class FeedKey(val sport: String, val start: Instant, val home: String, val away: String)
+data class FeedKey(val sport: String, val start: Instant, val home: String?, val away: String)
 
 /** The key of a game with a [sport], a clock time ([start]) and an opponent ([away]); null for any other. */
-fun feedKey(sport: String?, start: Instant?, home: String, away: String?): FeedKey? = if (sport == null || start == null || away == null) null else FeedKey(sport, start, home, away)
+fun feedKey(sport: String?, start: Instant?, home: String?, away: String?): FeedKey? {
+    if (sport == null || start == null) return null
+    return away?.let { opponent -> FeedKey(sport, start, home, opponent) }
+}
 
 /** The feed's [event] for a key, its teams the key's way round. */
 data class FeedMatch(val event: FeedEvent, val home: FeedTeam, val away: FeedTeam)
@@ -94,7 +98,7 @@ class GamesByStart(events: List<FeedEvent>) {
 /** [matchIn] of [near], the games starting within [START_WINDOW] of this key's start. */
 private fun FeedKey.matchNear(near: List<FeedEvent>): FeedMatch? {
     if (near.isEmpty()) return null
-    val names = NAMES.getOrPut(this) { KeyNames(sport = sport, home = bare(home), away = bare(away)) }
+    val names = NAMES.getOrPut(this) { KeyNames(sport = sport, home = home?.let(::bare), away = bare(away)) }
     val both = near.mapNotNull { event -> names.bothOf(event) }
     val fits = both.ifEmpty { near.filter { event -> event.start.truncatedTo(1.minutes) == start.truncatedTo(1.minutes) }.mapNotNull { event -> names.oneOf(event) } }
     val nearest = fits.minOfOrNull { match -> (match.event.start - start).absoluteValue }
@@ -102,7 +106,7 @@ private fun FeedKey.matchNear(near: List<FeedEvent>): FeedMatch? {
 }
 
 /** The key's names, each with its alias row's team id ([ALIASES]), looked up once for all the games they are compared with. */
-private data class KeyNames(val sport: String, val home: String, val away: String, val homeId: String? = ALIASES[sport to home], val awayId: String? = ALIASES[sport to away]) {
+private data class KeyNames(val sport: String, val home: String?, val away: String, val homeId: String? = home?.let { name -> ALIASES[AliasKey(sport, name)] }, val awayId: String? = ALIASES[AliasKey(sport, away)]) {
     fun bothOf(event: FeedEvent): FeedMatch? {
         val (first, second) = event.teams.takeIf { it.size == 2 } ?: return null
         val straight = names(team = first, name = home, aliasId = homeId) && names(team = second, name = away, aliasId = awayId)
@@ -125,9 +129,9 @@ private data class KeyNames(val sport: String, val home: String, val away: Strin
 
     /**
      * Whether ESPN's [team] is the school Varsity Network calls [name]: its location, its short name or abbreviation in
-     * a sport of [SHORT_NAMED], or its id by a row of [ALIASES], [aliasId].
+     * a sport of [SHORT_NAMED], or its id by a row of [ALIASES], [aliasId]. A null [name] names no team.
      */
-    private fun names(team: FeedTeam, name: String, aliasId: String?): Boolean = team.location == name || (sport in SHORT_NAMED && (team.shortDisplayName == name || team.abbreviation == name)) || aliasId == team.id
+    private fun names(team: FeedTeam, name: String?, aliasId: String?): Boolean = team.location == name || (sport in SHORT_NAMED && (team.shortDisplayName == name || team.abbreviation == name)) || aliasId == team.id
 }
 
 /**

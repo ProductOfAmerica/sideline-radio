@@ -51,7 +51,7 @@ class ResetTest {
     @Test
     fun `the stars`() = runTest {
         assertResetRule("favorites.preferences_pb", empty = emptySet<String>()) { file, scope, handled ->
-            val favorites = Favorites(preferences(file, scope, handled), File(folder.root, "same_school.preferences_pb"), MutableStateFlow(null))
+            val favorites = Favorites(preferences(file, scope, handled), MutableStateFlow(null))
             Opened(favorites.reset, read = { favorites.teams.first() }, acknowledge = favorites::acknowledgeReset)
         }
     }
@@ -67,7 +67,7 @@ class ResetTest {
     @Test
     fun `the listening history`() = runTest {
         assertResetRule("listening_history.json", empty = emptyList<Listened>()) { file, scope, handled ->
-            val history = ListeningHistory(testDataStore(HistorySerializer, file, scope, corruptionHandler = if (handled) clearedWhenUnreadable() else null))
+            val history = ListeningHistory(testDataStore(HistorySerializer, file, scope, corruptionHandler = if (handled) clearedWhenUnreadable() else null), backgroundScope)
             Opened(history.reset, read = { history.entries.first() }, acknowledge = history::acknowledgeReset)
         }
     }

@@ -10,6 +10,7 @@ import app.sideline.radio.data.chips
 import app.sideline.radio.data.nextChangeAfter
 import app.sideline.radio.data.rowAt
 import app.sideline.radio.lists.LatestEpisodes
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.dayLabel
 import app.sideline.radio.lists.offeredChips
 import app.sideline.radio.lists.upcomingRows
@@ -118,8 +119,8 @@ class LiveListsTest {
         val episodes = Load.Failed("The latest episodes could not be loaded")
 
         assertTrue(pregame.map { it.rowAt(at) }.none { it.status is BroadcastStatus.OnAir })
-        assertEquals(LatestEpisodes.NothingOnAir(episodes, LocalDate(year = 2026, month = 12, day = 5)), todayAt(at, pregame, chicago, episodes = episodes).latest)
-        assertEquals(LatestEpisodes.NothingOnAir(Load.Loading, LocalDate(year = 2026, month = 12, day = 5)), todayAt(at, emptyList(), chicago).latest)
+        assertEquals(LatestEpisodes.NothingOnAir(episodes, ListenerDay(LocalDate(year = 2026, month = 12, day = 5), chicago)), todayAt(at, pregame, chicago, episodes = episodes).latest)
+        assertEquals(LatestEpisodes.NothingOnAir(Load.Loading, ListenerDay(LocalDate(year = 2026, month = 12, day = 5), chicago)), todayAt(at, emptyList(), chicago).latest)
     }
 
     @Test
@@ -145,8 +146,8 @@ class LiveListsTest {
         // 23:59:59 on the 5th in Chicago, then just past midnight there.
         val days = listOf(Instant.parse("2026-12-06T05:59:59Z") to LocalDate(year = 2026, month = 12, day = 5), Instant.parse("2026-12-06T06:00:00.001Z") to LocalDate(year = 2026, month = 12, day = 6))
         for ((at, day) in days) {
-            assertEquals("$at", day, (todayAt(at, emptyList(), chicago).latest as LatestEpisodes.NothingOnAir).today)
-            assertEquals("$at", day, upcomingAt(at, emptyList(), chicago).today)
+            assertEquals("$at", day, (todayAt(at, emptyList(), chicago).latest as LatestEpisodes.NothingOnAir).today.date)
+            assertEquals("$at", day, upcomingAt(at, emptyList(), chicago).today.date)
         }
     }
 

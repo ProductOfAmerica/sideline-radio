@@ -1,6 +1,5 @@
 package app.sideline.radio.playback
 
-import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import app.sideline.radio.core.CoreEvent
@@ -8,6 +7,8 @@ import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.rules.LiveEdge
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Tells the core what the service's player has loaded and how it plays ([CoreEvent.PlayerChanged]), whenever that reads
@@ -26,13 +27,13 @@ internal class NowPlayingReporter(
     private var reported = NowPlaying()
 
     /** The timestamp of the error [Reconnector] last gave up on as not on air, as [EXTRA_NOT_ON_AIR_ERROR] holds it. */
-    private var notOnAirErrorAt: Long? = null
+    private var notOnAirErrorAt: Duration? = null
 
     override fun onEvents(player: Player, events: Player.Events) = report()
 
-    /** [Reconnector] gave up on the error of [timestampMs] because the broadcast is not on air. */
-    fun notOnAir(timestampMs: Long) {
-        notOnAirErrorAt = timestampMs
+    /** [Reconnector] gave up on the error of [timestamp] (the player error's own clock, [androidx.media3.common.PlaybackException.timestampMs]) because the broadcast is not on air. */
+    fun notOnAir(timestamp: Duration) {
+        notOnAirErrorAt = timestamp
         report()
     }
 
@@ -52,7 +53,7 @@ internal class NowPlayingReporter(
  * What this player has loaded and how it plays, by [ControllerSnapshot]'s rules. [liveEdgeBefore] is the last value
  * read ([liveEdge]); [notOnAirErrorAt] and [state] as [snapshot] takes them.
  */
-internal fun Player.nowPlaying(liveEdgeBefore: LiveEdge, notOnAirErrorAt: Long?, artwork: ArtworkAddresses, state: CoreState): NowPlaying {
+internal fun Player.nowPlaying(liveEdgeBefore: LiveEdge, notOnAirErrorAt: Duration?, artwork: ArtworkAddresses, state: CoreState): NowPlaying {
     val item = currentMediaItem
     val loaded = item?.toPlayable(artwork)
     if (item == null || loaded == null) return NowPlaying()
@@ -60,10 +61,15 @@ internal fun Player.nowPlaying(liveEdgeBefore: LiveEdge, notOnAirErrorAt: Long?,
     return NowPlaying(
         item = loaded,
         status = snapshot(notOnAirErrorAt, state).status(),
-        durationMs = duration.takeIf { it != C.TIME_UNSET && isCurrentMediaItemSeekable },
+        duration = knownTime(duration)?.takeIf { isCurrentMediaItemSeekable },
         // A radio stream's live window has no length, so it reads Unknown: it is always joined at the edge.
         liveEdge = if (state.isLive(item) && window.isLive) {
-            liveEdge(before = liveEdgeBefore, positionMs = currentPosition, defaultPositionMs = window.defaultPositionMs, durationMs = window.durationMs)
+            liveEdge(
+                before = liveEdgeBefore,
+                position = currentPosition.milliseconds,
+                defaultPosition = knownTime(window.defaultPositionMs),
+                windowLength = knownTime(window.durationMs),
+            )
         } else {
             LiveEdge.Unknown
         },

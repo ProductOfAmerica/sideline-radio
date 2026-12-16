@@ -2,9 +2,9 @@ package app.sideline.radio.playback
 
 import android.os.Handler
 import android.os.Looper
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.loadedFacts
 import app.sideline.radio.data.ItemPhase
@@ -16,9 +16,11 @@ import app.sideline.radio.data.after
 import app.sideline.radio.data.listenedFrom
 import app.sideline.radio.rules.Playable
 import kotlinx.coroutines.flow.StateFlow
-import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
-private const val TICK_MS = 15_000L
+private val TICK = 15.seconds
 
 /**
  * Keeps [history]: where the listener is in each replay and episode. Here in the service, which
@@ -27,11 +29,11 @@ private const val TICK_MS = 15_000L
  * state, [state], holds of it ([loadedFacts]): its play intent's. So nothing is fetched here, and
  * the catalog is not asked. An item no play intent put there has none, so it is not recorded.
  *
- * It writes every [TICK_MS] while an item plays, and when it stops playing (a pause included), is
+ * It writes every [TICK] while an item plays, and when it stops playing (a pause included), is
  * sought, ends, is replaced, and when the app's task is removed or the service ends. Whether a
- * moment gives an entry is [listenedFrom]'s to decide. Main thread only.
+ * moment gives an entry is [listenedFrom]'s to decide, at the time [clock] gives. Main thread only.
  */
-internal class HistoryWriter(private val player: Player, private val history: ListeningHistory, private val state: StateFlow<CoreState>) : Player.Listener {
+internal class HistoryWriter(private val player: Player, private val history: ListeningHistory, private val state: StateFlow<CoreState>, private val clock: Clock) : Player.Listener {
 
     /** What the player has, as this follows it: null when it has nothing. */
     private var followed: Followed? = null
@@ -41,14 +43,14 @@ internal class HistoryWriter(private val player: Player, private val history: Li
     private val tick: Runnable = object : Runnable {
         override fun run() {
             write()
-            handler.postDelayed(this, TICK_MS)
+            handler.postDelayed(this, TICK.inWholeMilliseconds)
         }
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         followed = mediaItem?.let { item ->
             val facts = state.value.loadedFacts(item.mediaId)
-            Followed(item.mediaId, facts?.isLive == true, facts?.description, ItemPhase.Opening, seekable = false, lengthMs = null)
+            Followed(item.mediaId, facts?.isLive == true, facts?.description, ItemPhase.Opening, seekable = false, length = null)
         }
     }
 
@@ -58,14 +60,14 @@ internal class HistoryWriter(private val player: Player, private val history: Li
             Player.STATE_ENDED -> PhaseEvent.Ended
             else -> null
         }
-        event?.let { followed = followed?.run { copy(phase = phase.after(it)) } }
+        if (event != null) followed = followed?.run { copy(phase = phase.after(event)) }
         // A stop too: it leaves the player idle where the listener was.
         write()
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         handler.removeCallbacks(tick)
-        if (isPlaying) handler.postDelayed(tick, TICK_MS) else write()
+        if (isPlaying) handler.postDelayed(tick, TICK.inWholeMilliseconds) else write()
     }
 
     override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
@@ -77,7 +79,7 @@ internal class HistoryWriter(private val player: Player, private val history: Li
 
             // The item is being replaced, and the player already reads the next one: this one's last
             // position comes with the event. onMediaItemTransition follows.
-            Player.DISCONTINUITY_REASON_REMOVE -> followed?.let { record(it.snapshot(oldPosition.positionMs)) }
+            Player.DISCONTINUITY_REASON_REMOVE -> followed?.let { record(it.snapshot(oldPosition.positionMs.milliseconds)) }
 
             else -> Unit
         }
@@ -94,16 +96,16 @@ internal class HistoryWriter(private val player: Player, private val history: Li
     private fun write() {
         val current = followed ?: return
         // What the player says now is about this item. Kept for when it is replaced.
-        val read = current.copy(seekable = player.isCurrentMediaItemSeekable, lengthMs = player.duration.takeIf { it != C.TIME_UNSET })
+        val read = current.copy(seekable = player.isCurrentMediaItemSeekable, length = knownTime(player.duration))
         followed = read
-        record(read.snapshot(player.currentPosition))
+        record(read.snapshot(player.currentPosition.milliseconds))
     }
 
     private fun record(snapshot: PlayerSnapshot) {
-        listenedFrom(snapshot, Clock.System.now())?.let(history::record)
+        listenedFrom(snapshot, clock.now())?.let(history::record)
     }
 
-    private fun Followed.snapshot(positionMs: Long) = PlayerSnapshot(id, isLive, item, seekable, positionMs, lengthMs, phase)
+    private fun Followed.snapshot(position: Duration) = PlayerSnapshot(id, isLive, item, seekable, position, length, phase)
 
     /** The item the player has, and what the player alone does not say of it. */
     private data class Followed(
@@ -114,6 +116,6 @@ internal class HistoryWriter(private val player: Player, private val history: Li
         val phase: ItemPhase,
         /** As last read from the player while it had this item. */
         val seekable: Boolean,
-        val lengthMs: Long?,
+        val length: Duration?,
     )
 }

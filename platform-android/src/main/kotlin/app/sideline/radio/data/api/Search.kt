@@ -14,4 +14,4 @@ suspend fun ContentApi.searchBroadcasts(query: String, now: Instant, zone: TimeZ
  * is not matched. Shows are asked for too, as measured, but none was found by its title, so only
  * episodes are kept.
  */
-suspend fun ContentApi.searchEpisodes(query: String, now: Instant, zone: TimeZone): List<ContentItem> = get<List<ContentItem>>(searchEpisodesRequest(query, now, zone)).filter { it.type == "podcast-episode" && it.publishDate <= now }
+suspend fun ContentApi.searchEpisodes(query: String, now: Instant, zone: TimeZone): List<ContentItem> = get<List<ContentItem>>(searchEpisodesRequest(query, now, zone)).filter { it.type == ContentType.PodcastEpisode.wire && it.publishDate <= now }

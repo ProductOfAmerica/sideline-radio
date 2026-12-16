@@ -6,13 +6,17 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 // Read by starredWeek too, whose stretch ends where the request does.
 internal const val UPCOMING_DAYS = 7L
 
-/** As many as today's list takes for one day, about 1.2 MB at most; the rest is cut and reported. */
+/**
+ * One day's broadcasts at most, about 1.2 MB: today's list whole. A longer stretch asked for with it ([upcomingRequest])
+ * is cut there and reported ([scheduledFrom]).
+ */
 const val UPCOMING_TAKE = 200
 
 /**
@@ -21,7 +25,7 @@ const val UPCOMING_TAKE = 200
  */
 const val WEEK_TAKE = 1000
 
-private const val TODAY_SINCE_HOURS = 12L
+private val TODAY_SINCE: Duration = 12.hours
 
 /**
  * Live and scheduled audio broadcasts from 12 hours before [now] to the end of its day in [zone], narrowed by [filters].
@@ -30,15 +34,15 @@ private const val TODAY_SINCE_HOURS = 12L
  */
 fun liveAndUpcomingRequest(now: Instant, zone: TimeZone, filters: List<ContextFilter>): ContentRequest = content(
     "includeParentContent" to "1",
-    "type" to "av",
+    typeParameter(ContentType.Broadcast),
     "streamType" to "audio",
     "order" to "publishDate",
     "orderDirection" to "ASC",
     "isLive" to "true",
-    "dateAfter" to (now - TODAY_SINCE_HOURS.hours).truncatedTo(1.hours).toString(),
+    "dateAfter" to (now - TODAY_SINCE).truncatedTo(1.hours).toString(),
     "dateBefore" to endOfLocalDay(now, zone).toString(),
     // The whole evening in one cached request; a smaller page can cut games off.
-    "take" to "200",
+    "take" to UPCOMING_TAKE.toString(),
     "contexts" to encodeContexts(filters),
 )
 
@@ -53,7 +57,7 @@ fun upcomingRequest(now: Instant, zone: TimeZone, filters: List<ContextFilter>, 
     val tomorrow = now.toLocalDateTime(zone).date.plus(1, DateTimeUnit.DAY)
     return content(
         "includeParentContent" to "1",
-        "type" to "av",
+        typeParameter(ContentType.Broadcast),
         "streamType" to "audio",
         "order" to "publishDate",
         "orderDirection" to "ASC",

@@ -26,6 +26,7 @@ private const val OPAQUE = 0xFF000000L
 @Serializable
 data class ContentItem(
     val contentUid: String,
+    /** A [ContentType.wire], kept as the API sends it. */
     val type: String,
     /** The show an episode belongs to. */
     val parentContentUid: String? = null,
@@ -59,6 +60,18 @@ data class ContentItem(
     val parentContent: ParentContent? = null,
 )
 
+/** A kind of item, as an item's type and a request's "type" parameter name it ([wire]). */
+enum class ContentType(val wire: String) {
+    /** A broadcast: live, scheduled or a replay. */
+    Broadcast("av"),
+
+    /** A podcast show. */
+    Podcast("podcast"),
+
+    /** One episode of a podcast show. */
+    PodcastEpisode("podcast-episode"),
+}
+
 @Serializable
 data class Source(
     val sourceUid: String,
@@ -82,21 +95,30 @@ data class Logo(val url: String? = null)
 @Serializable
 data class SourceColors(val primaryBackground: String? = null)
 
-/** [SourceColors.primaryBackground] as an opaque ARGB color int, or null when missing or unreadable. */
-fun SourceColors?.primaryBackgroundColor(): Int? = parseHexColor(this?.primaryBackground)
+/**
+ * A color as one ARGB int, as [parseHexColor] reads the API's. The listening history and a saved route keep it as
+ * that int.
+ */
+@Serializable
+@JvmInline
+value class ArgbColor(val argb: Int)
 
-/** Parses `#RRGGBB`, `#RGB`, or `#AARRGGBB` (with or without leading `#`) into an ARGB int. */
-fun parseHexColor(hex: String?): Int? {
+/** [SourceColors.primaryBackground] as an opaque color, or null when missing or unreadable. */
+fun SourceColors?.primaryBackgroundColor(): ArgbColor? = parseHexColor(this?.primaryBackground)
+
+/** Parses `#RRGGBB`, `#RGB`, or `#AARRGGBB` (with or without leading `#`) into an [ArgbColor]. */
+fun parseHexColor(hex: String?): ArgbColor? {
     val clean = hex?.trim()?.removePrefix("#")?.takeIf { it.isNotEmpty() } ?: return null
     // #RGB is #RRGGBB with each digit written once: https://www.w3.org/TR/css-color-4/#hex-notation
     val digits = if (clean.length == SHORT_RGB_DIGITS) clean.map { "$it$it" }.joinToString("") else clean
     val value = digits.toLongOrNull(radix = 16)
-    return when {
+    val argb = when {
         value == null -> null
         digits.length == RGB_DIGITS -> (OPAQUE or value).toInt()
         digits.length == ARGB_DIGITS -> value.toInt()
         else -> null
     }
+    return argb?.let(::ArgbColor)
 }
 
 @Serializable
@@ -128,6 +150,20 @@ data class Team(
 @Serializable
 data class GameResult(val teamScore: String? = null, val opponentScore: String? = null, val status: String? = null)
 
+/** Whether the broadcast's scheduled end ([ContentItem.expireDate]) is at or before [now]. One with no end has not ended. */
+fun ContentItem.hasEnded(now: Instant): Boolean = expireDate?.let { expires -> expires <= now } == true
+
+/**
+ * Whether this broadcast's window holds its game's [start]: false for a live show linked to the game, whose window
+ * opens after it or ends before it. True when that cannot be told: a replay, or a game with no clock time.
+ */
+internal fun ContentItem.carriesGameAt(start: Instant?): Boolean {
+    if (!isLive || start == null) return true
+    val opensBefore = publishDate <= start
+    val endsAfter = expireDate == null || expireDate > start
+    return opensBefore && endsAfter
+}
+
 /** The stream to play, in the order the official app prefers. Null when nothing is playable. */
 fun ContentItem.streamUrl(): String? = preferredStream(playbackFormats)
 
@@ -139,15 +175,13 @@ object InstantSerializer : KSerializer<Instant> {
         val text = decoder.decodeString()
         return try {
             Instant.parse(text)
-        } catch (e: IllegalArgumentException) {
-            throw SerializationException("Not an ISO 8601 instant: $text", e)
+        } catch (cause: IllegalArgumentException) {
+            throw SerializationException("Not an ISO 8601 instant: $text", cause)
         }
     }
 
     override fun serialize(encoder: Encoder, value: Instant) = encoder.encodeString(value.toString())
 }
-
-// Teams and favorites.
 
 /**
  * The game's own start. A live broadcast opens (publishDate) before it, up to five hours before on
@@ -178,7 +212,7 @@ data class DateInfo(
         get() = (startDate as? JsonPrimitive)?.takeIf { it.isString }?.let { text ->
             try {
                 Instant.parse(text.content).toLocalDateTime(TimeZone.UTC).date
-            } catch (e: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 null
             }
         }
@@ -205,8 +239,7 @@ data class ContentContext(val sportGlobalShortname: String? = null, val conferen
 /**
  * Another broadcast of the same game, by another crew (or another program of the same school, a
  * Spanish call or a tailgate show). It carries no game of its own. Kept to what a crew switch
- * needs, as it is kept in the core's snapshot (snapshot.json) and was in the lists 0.3 kept
- * (reminders.json, schedule.json), which a first start after the upgrade reads.
+ * needs, as it is kept in the core's snapshot (snapshot.json).
  * One without an id or an opening is left out where crews are made.
  */
 @Serializable

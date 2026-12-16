@@ -31,8 +31,8 @@ class OperatorOverload(config: Config) : Rule(config, "Arithmetic and logic oper
         super.visitNamedFunction(function)
         val isOverload = function.hasModifier(KtTokens.OPERATOR_KEYWORD) && !function.hasModifier(KtTokens.OVERRIDE_KEYWORD)
         if (!isOverload || function.name !in RESERVED) return
-        val pkg = function.containingKtFile.packageFqName.asString()
-        if (allowedPackages.none { allowed -> pkg == allowed || pkg.startsWith("$allowed.") }) {
+        val packageName = function.containingKtFile.packageFqName.asString()
+        if (allowedPackages.none { allowed -> packageName == allowed || packageName.startsWith("$allowed.") }) {
             report(
                 Finding(
                     entity = Entity.atName(function),

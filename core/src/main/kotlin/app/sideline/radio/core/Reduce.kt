@@ -10,14 +10,14 @@ import kotlin.time.Instant
 fun reduce(state: CoreState, event: CoreEvent, now: Instant, zone: TimeZone = state.zone): CoreTurn {
     val at = state.copy(now = now, zone = zone)
     val turn = when (event) {
-        is CoreEvent.Attached -> at.copy(hosts = at.hosts.attach(event.host)).let { attached -> attached.with(attached.catalog.attached(now, attached.hosts, attached.prefs.remindedTeams)) }.then(CoreState::handingOn)
+        is CoreEvent.Attached -> at.attach(event.host)
         is CoreEvent.Detached -> CoreTurn(at.detached(event.host, event.rotating))
-        is CoreEvent.StarsRead -> CoreTurn(at.copy(prefs = at.prefs.copy(stars = event.stars)))
-        is CoreEvent.SwitchesRead -> CoreTurn(at.copy(prefs = at.prefs.copy(switches = event.switches)))
+        is CoreEvent.StarsRead -> CoreTurn(at.copy(choices = at.choices.copy(stars = event.stars)))
+        is CoreEvent.SwitchesRead -> CoreTurn(at.copy(choices = at.choices.copy(switches = event.switches)))
         is CoreEvent.PlayerChanged -> CoreTurn(at.copy(playing = at.withFacts(event.playing)).followingPlay())
         is CoreEvent.Listened -> CoreTurn(at.copy(listening = at.listening.after(event.event)).withHold(before = at.listening))
         is CoreEvent.SnapshotRead -> CoreTurn(at.restored(event.snapshot))
-        is CatalogEvent -> at.with(at.catalog.after(event, now, at.hosts, at.prefs.remindedTeams))
+        is CatalogEvent -> at.with(at.catalog.after(event, now, at.hosts, at.choices.remindedTeams))
         is SurfaceEvent -> CoreTurn(at.after(event))
         is PlayEvent -> at.after(event)
         is ReminderEvent -> CoreTurn(at.after(event))
@@ -27,6 +27,12 @@ fun reduce(state: CoreState, event: CoreEvent, now: Instant, zone: TimeZone = st
     val woke = event == SurfaceEvent.Woke
     return turn.reminded(before = state, event).clocked(before = state, woke).scored(before = state, woke).widgeted(before = state, event).woken(before = state, woke)
         .persisted(before = state).remindingLast()
+}
+
+/** This state with [host] attached: the lists it was waiting for asked for now one can fetch them, and an intent that waited for it handed on. */
+private fun CoreState.attach(host: Host): CoreTurn {
+    val attached = copy(hosts = hosts.attach(host))
+    return attached.with(attached.catalog.attached(now, attached.hosts, attached.choices.remindedTeams)).then(CoreState::handingOn)
 }
 
 private fun CoreState.with(turn: CatalogTurn): CoreTurn = CoreTurn(copy(catalog = turn.catalog), turn.steps)

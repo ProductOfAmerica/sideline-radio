@@ -92,10 +92,10 @@ class ReduceTest {
 
     @Test
     fun `the stars and the switches are unknown until their stores are read, then as read last`() {
-        assertEquals(Prefs(), start.prefs)
+        assertEquals(ListenerChoices(), start.choices)
         val switches = Switches(scores = true, tipOffReminders = false)
         val read = start.then(StarsRead(setOf("8541", "8542")), SwitchesRead(switches), StarsRead(emptySet()))
-        assertEquals(Prefs(stars = emptySet(), switches = switches), read.prefs)
+        assertEquals(ListenerChoices(stars = emptySet(), switches = switches), read.choices)
     }
 
     @Test
@@ -132,12 +132,7 @@ class ReduceTest {
             val turns = start.turns(attached.map(::Attached) + everyKind)
             val unattended = turns.filter { turn -> Host.Screen !in turn.state.hosts && Host.Playback !in turn.state.hosts }
             assertTrue("no turn without a screen or the media service, after $attached", unattended.isNotEmpty())
-            for (turn in unattended) {
-                val fetched = turn.steps.filterIsInstance<CoreStep.FetchList>().map(CoreStep.FetchList::list)
-                val allowed = if (Host.DailyJob in turn.state.hosts) listOf(CatalogList.Starred) else emptyList()
-                assertTrue("with $attached: $fetched", allowed.containsAll(fetched))
-                assertEquals("with $attached", fetched.size, turn.steps.filterIsInstance<CoreStep.Fetch>().size)
-            }
+            unattended.forEach { turn -> assertFetchesOnlyForDailyJob(turn, attached) }
         }
     }
 
@@ -153,6 +148,13 @@ class ReduceTest {
         val quiet = everyKind - asks.toSet() - reminding.toSet()
         val turns = start.turns(Host.entries.map(::Attached) + quiet + Host.entries.map(::Detached) + quiet)
         assertEquals(emptyList<CoreStep>(), turns.flatMap(CoreTurn::steps))
+    }
+
+    private fun assertFetchesOnlyForDailyJob(turn: CoreTurn, attached: List<Host>) {
+        val fetched = turn.steps.filterIsInstance<CoreStep.FetchList>().map(CoreStep.FetchList::list)
+        val allowed = if (Host.DailyJob in turn.state.hosts) listOf(CatalogList.Starred) else emptyList()
+        assertTrue("with $attached: $fetched", allowed.containsAll(fetched))
+        assertEquals("with $attached", fetched.size, turn.steps.filterIsInstance<CoreStep.Fetch>().size)
     }
 
     /** The turns of [events] applied in order from this state, a second apart. */

@@ -160,7 +160,7 @@ internal fun waitAfter(unsteady: Int): Duration = BACKOFF[unsteady.coerceAtMost(
 /** The wait before a topic asks for its checkpoint again, after [failed] in a row that did not read. */
 internal fun waitUnread(failed: Int): Duration = UNREAD[failed.coerceAtMost(UNREAD.lastIndex)]
 
-internal fun message(op: String, sid: String, topic: String): String = JsonObject(mapOf("op" to JsonPrimitive(op), "sid" to JsonPrimitive(sid), "tc" to JsonPrimitive(topic))).toString()
+internal fun message(op: TopicOp, sid: String, topic: String): String = JsonObject(mapOf("op" to JsonPrimitive(op.wire), "sid" to JsonPrimitive(sid), "tc" to JsonPrimitive(topic))).toString()
 
 /** The next try, now, if one is waited for. */
 private fun ScoreSocket.connectNow(): SocketTurn = if (link == Link.Waiting) SocketTurn(copy(link = Link.Connecting), listOf(SocketStep.Connect)) else SocketTurn(this)
@@ -179,7 +179,7 @@ private fun ScoreSocket.wanted(wanted: Set<String>): SocketTurn {
 
         sid != null -> SocketTurn(
             copy(topics = following, kept = letGo),
-            added.map { topic -> SocketStep.Send(message(op = "S", sid = sid, topic = topic)) } + removed.map { topic -> SocketStep.Send(message(op = "U", sid = sid, topic = topic)) },
+            added.map { topic -> SocketStep.Send(message(TopicOp.Subscribe, sid = sid, topic = topic)) } + removed.map { topic -> SocketStep.Send(message(TopicOp.Unsubscribe, sid = sid, topic = topic)) },
         )
 
         // Subscribed all at once when the session opens.
@@ -192,7 +192,7 @@ private fun ScoreSocket.arrived(frame: Frame, at: Instant): SocketTurn {
     val heard = copy(link = open.copy(heardAt = at))
     return when (frame) {
         is Frame.Connected -> if (open.sid == null) {
-            SocketTurn(heard.copy(link = open.copy(sid = frame.sid, heardAt = at), failedConnects = 0), topics.keys.map { topic -> SocketStep.Send(message(op = "S", sid = frame.sid, topic = topic)) })
+            SocketTurn(heard.copy(link = open.copy(sid = frame.sid, heardAt = at), failedConnects = 0), topics.keys.map { topic -> SocketStep.Send(message(TopicOp.Subscribe, sid = frame.sid, topic = topic)) })
         } else {
             ended("a second C", at)
         }

@@ -10,6 +10,7 @@ sideline:
     active: true
   PlaceholderFallback:
     active: true
+    noneChecks: ['> 0', '<= 0', '== -1', '< 0']
   NestedLambdaIt:
     active: true
   PairTripleReturn:
@@ -23,3 +24,191 @@ sideline:
     active: true
   DataClassBodyProperty:
     active: true
+  ForbiddenJvmApi:
+    active: false
+    forbidden: ['java.time', 'java.util.concurrent', 'java.util.zip', 'java.util.Base64']
+  SingleLetterName:
+    active: false
+  TypeInName:
+    active: false
+    typeNames:
+      - 'String'
+      - 'CharSequence'
+      - 'Char'
+      - 'Boolean'
+      - 'Byte'
+      - 'Short'
+      - 'Int'
+      - 'Long'
+      - 'Float'
+      - 'Double'
+      - 'Number'
+      - 'Array'
+      - 'BooleanArray'
+      - 'ByteArray'
+      - 'CharArray'
+      - 'ShortArray'
+      - 'IntArray'
+      - 'LongArray'
+      - 'FloatArray'
+      - 'DoubleArray'
+      - 'Iterable'
+      - 'MutableIterable'
+      - 'Collection'
+      - 'MutableCollection'
+      - 'List'
+      - 'MutableList'
+      - 'ArrayList'
+      - 'Set'
+      - 'MutableSet'
+      - 'HashSet'
+      - 'LinkedHashSet'
+      - 'Map'
+      - 'MutableMap'
+      - 'HashMap'
+      - 'LinkedHashMap'
+      - 'Sequence'
+      - 'Flow'
+      - 'StateFlow'
+      - 'MutableStateFlow'
+      - 'SharedFlow'
+      - 'MutableSharedFlow'
+  InterfaceIPrefix:
+    active: false
+  BaseClassPrefix:
+    active: false
+    prefixes: ['Base', 'Abstract']
+  VagueFileName:
+    active: false
+    suffixes: ['Utils', 'Util', 'Helper', 'Helpers', 'Manager', 'Support']
+  ElseAfterJump:
+    active: false
+  ExposedMutableType:
+    active: false
+    mutableTypes: ['kotlin.collections.MutableCollection', 'kotlin.collections.MutableMap', 'java.util.concurrent.atomic.*']
+  CurriedFunction:
+    active: false
+  MissingTailrec:
+    active: false
+  OpenDeclaration:
+    active: false
+  ProtectedMember:
+    active: false
+  ProtectedVar:
+    active: false
+  ExtendsProjectClass:
+    active: false
+    projectPackages: ['app.sideline']
+    ignoreSealedParents: true
+  UnsupportedOperationThrow:
+    active: false
+  ForbiddenPackage:
+    active: false
+    denylist: []
+  CompositionRootParameter:
+    active: false
+    rootClass: 'app.sideline.radio.AppGraph'
+    allowedFiles: ['**/*Entries.kt', '**/AppShell.kt']
+  AbbreviatedName:
+    active: false
+    abbreviations:
+      - value: 'prefs'
+        reason: 'preferences'
+      - value: 'dir'
+        reason: 'directory'
+      - value: 'pkg'
+        reason: 'package'
+      - value: 'bg'
+        reason: 'background'
+      - value: 'params'
+        reason: 'parameters'
+  TimeAsNumber:
+    active: false
+    units: ['Ms', 'Millis', 'Seconds', 'Secs', 'Minutes', 'Hours', 'Days', 'Nanos']
+    ignoreSerializable: true
+    allowedNames: []
+  UnitlessConstant:
+    active: false
+    quantityWords: ['BUFFER', 'SIZE', 'TIMEOUT', 'WINDOW', 'DELAY', 'LIMIT', 'KEPT', 'MAX']
+    unitWords:
+      - 'MS'
+      - 'MILLIS'
+      - 'MICROS'
+      - 'NANOS'
+      - 'SECONDS'
+      - 'SECS'
+      - 'MINUTES'
+      - 'HOURS'
+      - 'DAYS'
+      - 'WEEKS'
+      - 'BYTES'
+      - 'BITS'
+      - 'KB'
+      - 'MB'
+      - 'GB'
+      - 'KIB'
+      - 'MIB'
+      - 'GIB'
+      - 'PX'
+      - 'DP'
+      - 'SP'
+      - 'PERCENT'
+      - 'CHILDREN'
+    pluralsAreUnits: true
+  DeepNesting:
+    active: false
+    allowedDepth: 3
+  MissingGuardClause:
+    active: false
+    minStatements: 3
+  LongLoopOrBranch:
+    active: false
+    allowedLines: 10
+    loopFunctions: ['forEach', 'forEachIndexed', 'repeat']
+  LongStateBranch:
+    active: false
+    allowedLines: 6
+  LoopBuildsCollection:
+    active: false
+    collectionFactories:
+      - 'mutableListOf'
+      - 'mutableSetOf'
+      - 'mutableMapOf'
+      - 'arrayListOf'
+      - 'hashSetOf'
+      - 'linkedSetOf'
+      - 'hashMapOf'
+      - 'linkedMapOf'
+      - 'ArrayList'
+      - 'HashSet'
+      - 'LinkedHashSet'
+      - 'HashMap'
+      - 'LinkedHashMap'
+    addingFunctions: ['add', 'addAll', 'put', 'putAll', 'set', 'getOrPut']
+  SharedMutableState:
+    active: false
+    coroutineFunctions: ['kotlinx.coroutines', 'androidx.compose.runtime.LaunchedEffect']
+    guardingFunctions: ['withLock', 'synchronized']
+  ManualDelegation:
+    active: false
+    minForwarding: 2
+  ConstructionOutsideRoot:
+    active: false
+    wiringTypes:
+      - 'kotlinx.coroutines.CoroutineScope'
+      - 'kotlinx.coroutines.CoroutineDispatcher'
+      - 'app.sideline.radio.core.Clock'
+      - 'android.content.Context'
+      - 'java.io.File'
+    projectPackages: ['app.sideline']
+    allowedFiles:
+      - '**/SidelineApp.kt'
+      - '**/CoreWiring.kt'
+      - '**/*Entries.kt'
+      - '**/AppShell.kt'
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/testFixtures/**'
+    allowedArguments: ['viewModelScope', 'lifecycleScope']

@@ -14,7 +14,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.ui.components.LocalNotices
+import app.sideline.radio.data.api.ArgbColor
+import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.isLoadedIn
 import app.sideline.radio.ui.components.tuneIn
@@ -27,15 +28,16 @@ import kotlinx.serialization.Serializable
 
 /**
  * One school's page, or a national show's. Opened from Search, which already has the name, logo and color
- * (the page's wash) to show. A route saved before it had a color comes back with none.
+ * (the page's wash) to show. A route saved before it had a color comes back with none; its color is saved as an int,
+ * as it was before it was an [ArgbColor].
  */
 @Serializable
-data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: String?, val color: Int? = null) : NavKey
+data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: String?, val color: ArgbColor? = null) : NavKey
 
-fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator) {
+fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<TeamRoute> { route ->
         val model: TeamViewModel = viewModel(
-            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid) } },
+            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid, app.clock) } },
         )
         val page by model.state.collectAsStateWithLifecycle()
         // The rows follow the clock and the live scores only while they can be seen.
@@ -43,7 +45,6 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator)
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val notices = LocalNotices.current
         val links = LocalUriHandler.current
         TeamScreen(
             name = route.name,
@@ -55,7 +56,7 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator)
             rows = RowActions(
                 // As on Live: a first tap tunes in, or says when the broadcast starts; a tap on the game already tuned opens the player.
                 onOpen = { row ->
-                    if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices)
+                    if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
                 },
                 onStar = model::toggleRowStar,
                 onInfo = { row -> navigator.navigate(GameRoute(row.id)) },

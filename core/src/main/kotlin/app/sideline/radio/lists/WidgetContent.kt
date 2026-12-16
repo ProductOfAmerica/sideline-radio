@@ -48,15 +48,9 @@ enum class SavedOn { Never, Today, EarlierDay }
  * the others: null once the list is 12 hours old, and ending with the day it was fetched on, so a broadcast still to
  * come is always today's.
  */
-fun widgetContent(saved: List<BroadcastFacts>?, savedOn: SavedOn, shownAs: ShownAs, now: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): WidgetContent {
-    if (saved != null) {
-        val starred = shownAs.starred
-        // todayRows also sets replays apart; today's list holds live broadcasts only.
-        val made = saved.map { facts -> present(facts, now, zone, shownAs.board, shownAs.scores, shownAs.hold) }
-        val (mine, others) = made.linkedAsRows(starred).todayRows(starred, zone)
-        val rows = mine.onAir + mine.later + others.onAir + others.later + mine.finished + others.finished
-        if (rows.isNotEmpty()) return WidgetContent.Rows(rows)
-    }
+fun widgetContent(saved: List<BroadcastFacts>?, savedOn: SavedOn, shownAs: ShownAs, now: Instant, zone: TimeZone): WidgetContent {
+    val rows = saved?.let { todaysRows(it, shownAs, now, zone) }.orEmpty()
+    if (rows.isNotEmpty()) return WidgetContent.Rows(rows)
     return when (savedOn) {
         SavedOn.Never -> WidgetContent.NothingSaved
 
@@ -99,12 +93,12 @@ fun drawnAgainAt(content: WidgetContent, madeAt: Instant, drawnAt: Instant): Ins
 }
 
 /**
- * Whether the widget, showing the first [rows] rows of [drawn], must be drawn again to show [next]: one of those rows
+ * Whether the widget, showing the first [rowCount] rows of [drawn], must be drawn again to show [next]: one of those rows
  * reads otherwise, moved, or gave its place to another, or the widget says something else in their place. A change of
  * a game in no row, or in a row below them, draws nothing. A row is compared whole, a little more than its layout
  * draws: its crews' statuses and an as-of score's seconds are not drawn.
  */
-fun redraws(drawn: WidgetContent, next: WidgetContent, rows: Int): Boolean = drawn.shown(rows) != next.shown(rows)
+fun redraws(drawn: WidgetContent, next: WidgetContent, rowCount: Int): Boolean = drawn.shown(rowCount) != next.shown(rowCount)
 
 /**
  * The games of [rows] as this board holds them, by topic, for a process started again to draw until the feed has
@@ -137,7 +131,16 @@ fun Board.orKept(kept: Map<String, LastSeen>): Board = copy(
 fun List<Matchup>.nextGameTime(starred: Set<String>, now: Instant): Instant? = filter { row -> row.sourceUids.any(starred::contains) }
     .mapNotNull { row -> row.feedKey?.start?.takeIf { start -> start > now } }.minOrNull()
 
-private fun WidgetContent.shown(rows: Int): Any = when (this) {
+private fun WidgetContent.shown(rowCount: Int): Any = when (this) {
     WidgetContent.NothingSaved, WidgetContent.OutOfDate, WidgetContent.NothingOn -> this
-    is WidgetContent.Rows -> this.rows.take(rows)
+    is WidgetContent.Rows -> rows.take(rowCount)
+}
+
+/** The rows of [widgetContent] made from [saved], in the order it gives: none when [saved] lists nothing that shows. */
+private fun todaysRows(saved: List<BroadcastFacts>, shownAs: ShownAs, now: Instant, zone: TimeZone): List<Matchup> {
+    val starred = shownAs.starred
+    // todayRows also sets replays apart; today's list holds live broadcasts only.
+    val made = saved.map { facts -> present(facts, now, zone, shownAs.board, shownAs.scores, shownAs.hold) }
+    val (mine, others) = made.linkedAsRows(starred).todayRows(starred, zone)
+    return mine.onAir + mine.later + others.onAir + others.later + mine.finished + others.finished
 }

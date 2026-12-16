@@ -3,7 +3,7 @@ package app.sideline.radio.data.scores
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.CoreTurn
-import app.sideline.radio.core.Prefs
+import app.sideline.radio.core.ListenerChoices
 import app.sideline.radio.core.Switches
 import app.sideline.radio.core.boardTurn
 import app.sideline.radio.core.present
@@ -13,11 +13,11 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.api.GameResult
 import app.sideline.radio.data.rowsAt
 import app.sideline.radio.rules.LiveEdge
-import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -31,42 +31,42 @@ class HoldTest {
 
     @Test
     fun `a stream with a live window is live at its edge, held behind it from that moment, and released back at it`() {
-        val atEdge = playing(window = true).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3)))
+        val atEdge = playing(window = true).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3.seconds)))
         assertNull(atEdge.holdSince)
 
-        val behind = atEdge.through(ListenEvent.Edge(LiveEdge.Behind, at(60)))
-        assertEquals(at(60), behind.holdSince)
+        val behind = atEdge.through(ListenEvent.Edge(LiveEdge.Behind, at(60.seconds)))
+        assertEquals(at(60.seconds), behind.holdSince)
         // Behind and still read so: held from when it fell behind.
-        assertEquals(at(60), behind.through(ListenEvent.Edge(LiveEdge.Behind, at(90))).holdSince)
+        assertEquals(at(60.seconds), behind.through(ListenEvent.Edge(LiveEdge.Behind, at(90.seconds))).holdSince)
 
-        assertNull(behind.through(ListenEvent.Edge(LiveEdge.AtEdge, at(120))).holdSince)
+        assertNull(behind.through(ListenEvent.Edge(LiveEdge.AtEdge, at(120.seconds))).holdSince)
     }
 
     @Test
     fun `paused, buffering, reconnecting or failed, either kind of stream is held from that moment`() {
         for (window in listOf(true, false)) {
-            val live = playing(window).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3)))
-            val stopped = live.through(ListenEvent.Playing(playing = false, at(30)))
-            assertEquals("window $window", at(30), stopped.holdSince)
+            val live = playing(window).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3.seconds)))
+            val stopped = live.through(ListenEvent.Playing(playing = false, at(30.seconds)))
+            assertEquals("window $window", at(30.seconds), stopped.holdSince)
             // A second report of not playing does not move the moment.
-            assertEquals("window $window", at(30), stopped.through(ListenEvent.Playing(playing = false, at(40))).holdSince)
+            assertEquals("window $window", at(30.seconds), stopped.through(ListenEvent.Playing(playing = false, at(40.seconds))).holdSince)
         }
     }
 
     @Test
     fun `a stream with a live window resumed stays held until it reads at its edge`() {
-        val paused = playing(window = true).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3)), ListenEvent.Playing(playing = false, at(30)), ListenEvent.Edge(LiveEdge.Behind, at(45)))
-        val resumed = paused.through(ListenEvent.Playing(playing = true, at(90)))
-        assertEquals(at(30), resumed.holdSince)
+        val paused = playing(window = true).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3.seconds)), ListenEvent.Playing(playing = false, at(30.seconds)), ListenEvent.Edge(LiveEdge.Behind, at(45.seconds)))
+        val resumed = paused.through(ListenEvent.Playing(playing = true, at(90.seconds)))
+        assertEquals(at(30.seconds), resumed.holdSince)
 
-        assertNull(resumed.through(ListenEvent.Edge(LiveEdge.AtEdge, at(95))).holdSince)
+        assertNull(resumed.through(ListenEvent.Edge(LiveEdge.AtEdge, at(95.seconds))).holdSince)
     }
 
     @Test
     fun `a stream with a live window not read yet is as it was`() {
         // Just started, so held while it connected, and still not read once it plays.
-        assertEquals(at(0), playing(window = true).holdSince)
-        val live = playing(window = true).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3)), ListenEvent.Edge(LiveEdge.Unknown, at(4)))
+        assertEquals(at(0.seconds), playing(window = true).holdSince)
+        val live = playing(window = true).through(ListenEvent.Edge(LiveEdge.AtEdge, at(3.seconds)), ListenEvent.Edge(LiveEdge.Unknown, at(4.seconds)))
         assertNull(live.holdSince)
     }
 
@@ -77,28 +77,28 @@ class HoldTest {
 
         // Stalls of 6 s and 3.9 s: 9.9 s behind, live.
         val stalled = playing(window = false).through(
-            ListenEvent.Playing(playing = false, at(10)),
-            ListenEvent.Playing(playing = true, at(16)),
-            ListenEvent.Playing(playing = false, at(20)),
+            ListenEvent.Playing(playing = false, at(10.seconds)),
+            ListenEvent.Playing(playing = true, at(16.seconds)),
+            ListenEvent.Playing(playing = false, at(20.seconds)),
             ListenEvent.Playing(playing = true, Instant.parse("2026-12-12T20:00:23.900Z")),
         )
         assertNull(stalled.holdSince)
 
         // One more stall reaches 10 s: held from when it began, and still held playing again from buffered audio.
-        val behind = stalled.through(ListenEvent.Playing(playing = false, at(30)), ListenEvent.Playing(playing = true, at(31)))
-        assertEquals(at(30), behind.holdSince)
-        assertEquals(at(30), behind.through(ListenEvent.Playing(playing = false, at(40)), ListenEvent.Playing(playing = true, at(41))).holdSince)
+        val behind = stalled.through(ListenEvent.Playing(playing = false, at(30.seconds)), ListenEvent.Playing(playing = true, at(31.seconds)))
+        assertEquals(at(30.seconds), behind.holdSince)
+        assertEquals(at(30.seconds), behind.through(ListenEvent.Playing(playing = false, at(40.seconds)), ListenEvent.Playing(playing = true, at(41.seconds))).holdSince)
     }
 
     @Test
     fun `a radio stream connected afresh is released, held from that moment while it connects, and live once it plays`() {
-        val behind = playing(window = false).through(ListenEvent.Playing(playing = false, at(10)), ListenEvent.Playing(playing = true, at(25)))
-        assertEquals(at(10), behind.holdSince)
+        val behind = playing(window = false).through(ListenEvent.Playing(playing = false, at(10.seconds)), ListenEvent.Playing(playing = true, at(25.seconds)))
+        assertEquals(at(10.seconds), behind.holdSince)
 
         // The player sees a new connection as a new item.
-        val fresh = behind.through(ListenEvent.Item(game, window = false, at(60)))
-        assertEquals(at(60), fresh.holdSince)
-        assertNull(fresh.through(ListenEvent.Playing(playing = true, at(62))).holdSince)
+        val fresh = behind.through(ListenEvent.Item(game, window = false, at(60.seconds)))
+        assertEquals(at(60.seconds), fresh.holdSince)
+        assertNull(fresh.through(ListenEvent.Playing(playing = true, at(62.seconds))).holdSince)
     }
 
     @Test
@@ -106,14 +106,14 @@ class HoldTest {
         // Its buffer plays out offline at 30 s; the reconnector starts it afresh at 36 s, a new item to the player, and
         // the network is back only in time for it to play at 86 s.
         val back = playing(window = false).through(
-            ListenEvent.Playing(playing = false, at(30)),
-            ListenEvent.Item(game, window = false, at(36)),
-            ListenEvent.Playing(playing = true, at(86)),
+            ListenEvent.Playing(playing = false, at(30.seconds)),
+            ListenEvent.Item(game, window = false, at(36.seconds)),
+            ListenEvent.Playing(playing = true, at(86.seconds)),
         )
         assertNull(back.holdSince)
 
         // What it does not play after that still counts.
-        assertEquals(at(100), back.through(ListenEvent.Playing(playing = false, at(100)), ListenEvent.Playing(playing = true, at(111))).holdSince)
+        assertEquals(at(100.seconds), back.through(ListenEvent.Playing(playing = false, at(100.seconds)), ListenEvent.Playing(playing = true, at(111.seconds))).holdSince)
     }
 
     @Test
@@ -122,37 +122,37 @@ class HoldTest {
         // loader then opens the stream again from its start, fails while there is no network, and opens it again until
         // one connects; it plays at 71 s. No new item: the reconnector starts one only once the player fails.
         val back = playing(window = false).through(
-            ListenEvent.Playing(playing = false, at(60)),
-            ListenEvent.Connecting(at(60)),
-            ListenEvent.Connecting(at(61)),
-            ListenEvent.Connecting(at(63)),
-            ListenEvent.Connecting(at(66)),
-            ListenEvent.Playing(playing = true, at(71)),
+            ListenEvent.Playing(playing = false, at(60.seconds)),
+            ListenEvent.Connecting(at(60.seconds)),
+            ListenEvent.Connecting(at(61.seconds)),
+            ListenEvent.Connecting(at(63.seconds)),
+            ListenEvent.Connecting(at(66.seconds)),
+            ListenEvent.Playing(playing = true, at(71.seconds)),
         )
-        assertEquals(at(60), playing(window = false).through(ListenEvent.Playing(playing = false, at(60)), ListenEvent.Connecting(at(60))).holdSince)
+        assertEquals(at(60.seconds), playing(window = false).through(ListenEvent.Playing(playing = false, at(60.seconds)), ListenEvent.Connecting(at(60.seconds))).holdSince)
         assertNull(back.holdSince)
 
         // A stall that ends on the same connection still counts.
-        assertEquals(at(100), back.through(ListenEvent.Playing(playing = false, at(100)), ListenEvent.Playing(playing = true, at(111))).holdSince)
+        assertEquals(at(100.seconds), back.through(ListenEvent.Playing(playing = false, at(100.seconds)), ListenEvent.Playing(playing = true, at(111.seconds))).holdSince)
         // So does one behind live before the connection ended: what the new connection plays is live.
-        val behind = playing(window = false).through(ListenEvent.Playing(playing = false, at(10)), ListenEvent.Playing(playing = true, at(25)))
-        assertEquals(at(10), behind.holdSince)
-        assertNull(behind.through(ListenEvent.Playing(playing = false, at(60)), ListenEvent.Connecting(at(60)), ListenEvent.Playing(playing = true, at(62))).holdSince)
+        val behind = playing(window = false).through(ListenEvent.Playing(playing = false, at(10.seconds)), ListenEvent.Playing(playing = true, at(25.seconds)))
+        assertEquals(at(10.seconds), behind.holdSince)
+        assertNull(behind.through(ListenEvent.Playing(playing = false, at(60.seconds)), ListenEvent.Connecting(at(60.seconds)), ListenEvent.Playing(playing = true, at(62.seconds))).holdSince)
     }
 
     @Test
     fun `changed, stopped or ended, the hold is released, but a radio stream that ends is reconnecting`() {
-        val heldWindow = playing(window = true).through(ListenEvent.Edge(LiveEdge.Behind, at(30)))
-        val heldRadio = playing(window = false).through(ListenEvent.Playing(playing = false, at(30)))
+        val heldWindow = playing(window = true).through(ListenEvent.Edge(LiveEdge.Behind, at(30.seconds)))
+        val heldRadio = playing(window = false).through(ListenEvent.Playing(playing = false, at(30.seconds)))
 
-        assertNull(heldWindow.through(ListenEvent.Item(game = null, window = false, at(40))).holdSince)
-        assertNull(heldWindow.through(ListenEvent.Ended(at(40))).holdSince)
-        assertEquals(at(30), heldRadio.through(ListenEvent.Ended(at(40))).holdSince)
+        assertNull(heldWindow.through(ListenEvent.Item(game = null, window = false, at(40.seconds))).holdSince)
+        assertNull(heldWindow.through(ListenEvent.Ended(at(40.seconds))).holdSince)
+        assertEquals(at(30.seconds), heldRadio.through(ListenEvent.Ended(at(40.seconds))).holdSince)
     }
 
     @Test
     fun `an item with no game in the feed is never held`() {
-        val noGame = Listening().through(ListenEvent.Item(game = null, window = true, at(0)), ListenEvent.Playing(playing = false, at(5)), ListenEvent.Edge(LiveEdge.Behind, at(6)))
+        val noGame = Listening().through(ListenEvent.Item(game = null, window = true, at(0.seconds)), ListenEvent.Playing(playing = false, at(5.seconds)), ListenEvent.Edge(LiveEdge.Behind, at(6.seconds)))
         assertNull(noGame.holdSince)
     }
 
@@ -223,14 +223,14 @@ class HoldTest {
     fun `the core freezes the game as the topics have it as a hold begins, keeps it through later scores, and lets it go with the hold`() {
         val inPlay = okStateGame().copy(phase = Phase.In, shortDetail = "12:34 - 1st")
         val later = inPlay.copy(shortDetail = "10:00 - 1st")
-        val holds = CoreState(now = at(0), board = current(inPlay)).statesAfter(
+        val holds = CoreState(now = at(0.seconds), board = current(inPlay)).statesAfter(
             // Connecting: held.
-            heard(CoreEvent.Listened(ListenEvent.Item(game, window = false, at(0)))),
+            heard(CoreEvent.Listened(ListenEvent.Item(game, window = false, at(0.seconds)))),
             shows(current(later)),
             // A radio stream playing at once is live.
-            heard(CoreEvent.Listened(ListenEvent.Playing(playing = true, at(2)))),
+            heard(CoreEvent.Listened(ListenEvent.Playing(playing = true, at(2.seconds)))),
             // Paused: held again, as the topics have it now.
-            heard(CoreEvent.Listened(ListenEvent.Playing(playing = false, at(30)))),
+            heard(CoreEvent.Listened(ListenEvent.Playing(playing = false, at(30.seconds)))),
         ).map { state -> state.hold }
         assertEquals(listOf(HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), null, HeldGame("mbball", later)), holds)
     }
@@ -238,8 +238,8 @@ class HoldTest {
     @Test
     fun `a hold that begins before the topics have its game freezes it as they first have it`() {
         val inPlay = okStateGame().copy(phase = Phase.In, shortDetail = "12:34 - 1st")
-        val holds = CoreState(now = at(0)).statesAfter(
-            heard(CoreEvent.Listened(ListenEvent.Item(game, window = true, at(0)))),
+        val holds = CoreState(now = at(0.seconds)).statesAfter(
+            heard(CoreEvent.Listened(ListenEvent.Item(game, window = true, at(0.seconds)))),
             shows(current()),
             shows(current(inPlay)),
             shows(current(inPlay.copy(shortDetail = "10:00 - 1st"))),
@@ -250,33 +250,46 @@ class HoldTest {
     @Test
     fun `the core's rows show its hold, and the media service ending lets it go`() {
         val inPlay = okStateGame().copy(phase = Phase.In, shortDetail = "12:34 - 1st")
-        val start = CoreState(now = at(0), prefs = Prefs(stars = emptySet(), switches = Switches(scores = true, tipOffReminders = false)), board = current(inPlay))
+        val start = CoreState(now = at(0.seconds), choices = ListenerChoices(stars = emptySet(), switches = Switches(scores = true, tipOffReminders = false)), board = current(inPlay))
         val (held, scored, ended) = start.statesAfter(
-            heard(CoreEvent.Listened(ListenEvent.Item(game, window = false, at(0)))),
+            heard(CoreEvent.Listened(ListenEvent.Item(game, window = false, at(0.seconds)))),
             shows(current(inPlay.copy(shortDetail = "10:00 - 1st"))),
-            heard(CoreEvent.Listened(ListenEvent.Item(game = null, window = false, at(40)))),
+            heard(CoreEvent.Listened(ListenEvent.Item(game = null, window = false, at(40.seconds)))),
         )
-        fun shown(state: CoreState) = checkNotNull(state.shownAs).present(okStateFacts(), state, TimeZone.currentSystemDefault()).gameScore?.state
+        fun shown(state: CoreState) = checkNotNull(state.shownAs).present(okStateFacts(), state).gameScore?.state
         assertEquals(ScoreState.Held("12:34 - 1st"), shown(held))
         assertEquals(ScoreState.Held("12:34 - 1st"), shown(scored))
         assertEquals(ScoreState.Current("10:00 - 1st"), shown(ended))
     }
 
-    private fun at(seconds: Long) = t0.plus(seconds.seconds)
+    private fun at(offset: Duration) = t0.plus(offset)
 
     private fun Listening.through(vararg events: ListenEvent) = events.fold(this) { listening, event -> listening.after(event) }
 
     // A live item, connected and playing from t0 + 2 s.
-    private fun playing(window: Boolean) = Listening().through(ListenEvent.Item(game, window, at(0)), ListenEvent.Playing(playing = true, at(2)))
+    private fun playing(window: Boolean) = Listening().through(ListenEvent.Item(game, window, at(0.seconds)), ListenEvent.Playing(playing = true, at(2.seconds)))
 
-    /** The states [turns] leave, taken in order from this one, a second apart. */
-    private fun CoreState.statesAfter(vararg turns: (CoreState, Instant) -> CoreTurn): List<CoreState> = turns.toList().runningFold(this) { state, turn -> turn(state, state.now.plus(1.seconds)).state }.drop(1)
+    /** The states [moves] leave, taken in order from this one, a second apart. */
+    private fun CoreState.statesAfter(vararg moves: Move): List<CoreState> = moves.toList().runningFold(this) { state, move -> state.turnOf(move, state.now.plus(1.seconds)).state }.drop(1)
+
+    /** The turn of [move] at [at]. */
+    private fun CoreState.turnOf(move: Move, at: Instant): CoreTurn = when (move) {
+        is Move.Heard -> reduce(this, move.event, at)
+        is Move.Shows -> boardTurn(move.board, at)
+    }
 
     /** The turn of [event]. */
-    private fun heard(event: CoreEvent): (CoreState, Instant) -> CoreTurn = { state, at -> reduce(state, event, at) }
+    private fun heard(event: CoreEvent): Move = Move.Heard(event)
 
     /** The turn in which the live scores' socket comes to show [board]. */
-    private fun shows(board: Board): (CoreState, Instant) -> CoreTurn = { state, at -> state.boardTurn(board, at) }
+    private fun shows(board: Board): Move = Move.Shows(board)
 
     private fun current(vararg events: FeedEvent) = Board(mapOf(MENS to TopicState.Current(events.toList())))
+
+    /** What happens to the core in a step of [statesAfter]. */
+    private sealed interface Move {
+        data class Heard(val event: CoreEvent) : Move
+
+        data class Shows(val board: Board) : Move
+    }
 }

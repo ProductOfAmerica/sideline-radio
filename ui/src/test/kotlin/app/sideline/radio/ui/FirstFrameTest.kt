@@ -9,9 +9,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 // SystemClock.uptimeMillis when the activity was created.
-private const val STARTED = 52_000L
+private val STARTED = 52.seconds
 
 /** The gate that holds an activity's launch screen for its first frame: its phases, the cap, and the wait it leaves Live. */
 class FirstFrameTest {
@@ -60,10 +62,10 @@ class FirstFrameTest {
 
     @Test
     fun `the launch screen is never held past the cap, whatever the first screen waits for`() {
-        now = STARTED + MAX_HOLD_MS
+        now = STARTED + MAX_HOLD
         assertFalse(gate.mayDraw())
 
-        now = STARTED + MAX_HOLD_MS + 1
+        now = STARTED + MAX_HOLD + 1.milliseconds
 
         assertTrue(gate.mayDraw())
         assertEquals(FirstFrame.Waiting, gate.frame.value)
@@ -71,13 +73,13 @@ class FirstFrameTest {
 
     @Test
     fun `Live's rows wait for their images until a little before the cap, on the same clock`() {
-        assertEquals(MAX_HOLD_MS - ROWS_AFTER_LOGOS_MS, gate.rowsTimeLeft())
+        assertEquals(MAX_HOLD - ROWS_AFTER_LOGOS, gate.rowsTimeLeft())
 
-        now = STARTED + 600
+        now = STARTED + 600.milliseconds
 
-        assertEquals(MAX_HOLD_MS - ROWS_AFTER_LOGOS_MS - 600, gate.rowsTimeLeft())
-        now = STARTED + MAX_HOLD_MS
-        assertTrue(gate.rowsTimeLeft() < 0)
+        assertEquals(MAX_HOLD - ROWS_AFTER_LOGOS - 600.milliseconds, gate.rowsTimeLeft())
+        now = STARTED + MAX_HOLD
+        assertTrue(gate.rowsTimeLeft().isNegative())
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

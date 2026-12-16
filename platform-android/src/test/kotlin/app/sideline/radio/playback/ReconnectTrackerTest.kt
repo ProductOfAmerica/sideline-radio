@@ -8,15 +8,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
-/** Times in these tests are seconds; the tracker takes milliseconds. */
+/** Times in these tests are seconds after [origin]. */
 class ReconnectTrackerTest {
 
     private val tracker = ReconnectTracker()
+    private val origin = TestTimeSource().markNow()
 
     // Not on air yet
 
-    private val usualRules = listOf(0L, 2_000L, 4_000L, 8_000L, 15_000L).map(Decision::Retry)
+    private val usualRules = listOf(Duration.ZERO, 2.seconds, 4.seconds, 8.seconds, 15.seconds).map(Decision::Retry)
     private val game = Pick(mediaId = "game", uri = "https://example.invalid/game.m3u8", live = true)
     private val nextGame = Pick(mediaId = "next-game", uri = "https://example.invalid/next-game.m3u8", live = true)
 
@@ -27,28 +31,28 @@ class ReconnectTrackerTest {
 
     @Test
     fun `the first failure is retried at once`() {
-        assertEquals(Decision.Retry(0), drop(0))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(0))
     }
 
     @Test
     fun `with nothing answering it probes at a steady short interval`() {
         drop(0)
-        assertEquals(Decision.Retry(2_000), drop(5))
-        assertEquals(Decision.Retry(2_000), drop(50))
+        assertEquals(Decision.Retry(2.seconds), drop(5))
+        assertEquals(Decision.Retry(2.seconds), drop(50))
     }
 
     @Test
     fun `a server that answers with errors is retried more and more slowly`() {
         val delays = failEvery(step = 10, from = 0, until = 50, unreachable = false)
-        assertEquals(listOf(0L, 2_000L, 4_000L, 8_000L, 15_000L, 15_000L).map(Decision::Retry), delays)
+        assertEquals(listOf(Duration.ZERO, 2.seconds, 4.seconds, 8.seconds, 15.seconds, 15.seconds).map(Decision::Retry), delays)
     }
 
     @Test
     fun `failures while the buffer is still playing do not repeat at once`() {
         listening(Listening.Playing, 0)
-        assertEquals(Decision.Retry(0), drop(3600, unreachable = false))
-        assertEquals(Decision.Retry(2_000), drop(3601, unreachable = false))
-        assertEquals(Decision.Retry(2_000), drop(3603, unreachable = false))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(3600, unreachable = false))
+        assertEquals(Decision.Retry(2.seconds), drop(3601, unreachable = false))
+        assertEquals(Decision.Retry(2.seconds), drop(3603, unreachable = false))
     }
 
     // When it gives up
@@ -56,24 +60,24 @@ class ReconnectTrackerTest {
     @Test
     fun `retries stop ten minutes into the silence`() {
         failEvery(step = 30, from = 0, until = 570)
-        assertEquals(Decision.Retry(2_000), drop(597))
+        assertEquals(Decision.Retry(2.seconds), drop(597))
         assertEquals(Decision.GiveUp, drop(598))
     }
 
     @Test
     fun `a drop at or after the broadcast's scheduled end is still retried`() {
-        assertEquals(Decision.Retry(0), drop(10, endsIn = 0))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(10, endsIn = 0))
         tracker.reset()
-        assertEquals(Decision.Retry(0), drop(20, endsIn = -3600))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(20, endsIn = -3600))
     }
 
     @Test
     fun `a retry that would go out after the scheduled end is still sent`() {
-        assertEquals(Decision.Retry(0), drop(0, endsIn = 20, unreachable = false))
-        assertEquals(Decision.Retry(2_000), drop(10, endsIn = 10, unreachable = false))
-        assertEquals(Decision.Retry(4_000), drop(15, endsIn = 5, unreachable = false))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(0, endsIn = 20, unreachable = false))
+        assertEquals(Decision.Retry(2.seconds), drop(10, endsIn = 10, unreachable = false))
+        assertEquals(Decision.Retry(4.seconds), drop(15, endsIn = 5, unreachable = false))
         // The next wait is 8 seconds, with 4 left.
-        assertEquals(Decision.Retry(8_000), drop(16, endsIn = 4, unreachable = false))
+        assertEquals(Decision.Retry(8.seconds), drop(16, endsIn = 4, unreachable = false))
     }
 
     @Test
@@ -85,7 +89,7 @@ class ReconnectTrackerTest {
         listening(Listening.Waiting, 700)
         assertEquals(Decision.GiveUp, drop(701))
         tracker.reset()
-        assertEquals(Decision.Retry(0), drop(710))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(710))
     }
 
     // Past the scheduled end
@@ -94,15 +98,15 @@ class ReconnectTrackerTest {
     fun `a drop during steady audio fifteen minutes past the scheduled end is retried`() {
         // Scheduled to end at 100.
         listening(Listening.Playing, 0)
-        assertEquals(Decision.Retry(0), drop(1000, endsIn = -900))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(1000, endsIn = -900))
         listening(Listening.Waiting, 1000)
-        assertEquals(Decision.Retry(2_000), drop(1001, endsIn = -901))
+        assertEquals(Decision.Retry(2.seconds), drop(1001, endsIn = -901))
     }
 
     @Test
     fun `silence past the scheduled end is given up on at two minutes, and not before`() {
         failEvery(step = 10, from = 0, until = 110, endsAt = 0)
-        assertEquals(Decision.Retry(2_000), drop(117, endsIn = -117))
+        assertEquals(Decision.Retry(2.seconds), drop(117, endsIn = -117))
         assertEquals(Decision.GiveUp, drop(118, endsIn = -118))
     }
 
@@ -110,29 +114,29 @@ class ReconnectTrackerTest {
     fun `an outage running across the scheduled end gets two minutes from where its silence began`() {
         // The audio stops at 250; the broadcast is scheduled to end at 300.
         listening(Listening.Playing, 0)
-        assertEquals(Decision.Retry(0), drop(250, endsIn = 50))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(250, endsIn = 50))
         listening(Listening.Waiting, 250)
         failEvery(step = 10, from = 260, until = 290, endsAt = 300)
         // The first retry that would go out at the end or after it.
-        assertEquals(Decision.Retry(2_000), drop(298, endsIn = 2))
+        assertEquals(Decision.Retry(2.seconds), drop(298, endsIn = 2))
         failEvery(step = 10, from = 308, until = 358, endsAt = 300)
-        assertEquals(Decision.Retry(2_000), drop(367, endsIn = -67))
+        assertEquals(Decision.Retry(2.seconds), drop(367, endsIn = -67))
         assertEquals(Decision.GiveUp, drop(368, endsIn = -68))
     }
 
     @Test
     fun `an outage already longer than two minutes is given up on at its first retry past the scheduled end`() {
         failEvery(step = 30, from = 0, until = 270, endsAt = 300)
-        assertEquals(Decision.Retry(2_000), drop(297, endsIn = 3))
+        assertEquals(Decision.Retry(2.seconds), drop(297, endsIn = 3))
         assertEquals(Decision.GiveUp, drop(298, endsIn = 2))
     }
 
     @Test
     fun `a paused player past the scheduled end still gets its three tries`() {
         listening(Listening.Paused, 0)
-        assertEquals(Decision.Retry(0), drop(0, endsIn = -60))
-        assertEquals(Decision.Retry(2_000), drop(1, endsIn = -61))
-        assertEquals(Decision.Retry(2_000), drop(4, endsIn = -64))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(0, endsIn = -60))
+        assertEquals(Decision.Retry(2.seconds), drop(1, endsIn = -61))
+        assertEquals(Decision.Retry(2.seconds), drop(4, endsIn = -64))
         assertEquals(Decision.GiveUp, drop(7, endsIn = -67))
     }
 
@@ -142,7 +146,7 @@ class ReconnectTrackerTest {
     fun `a wait that starts late is judged again at the moment its retry now goes out`() {
         failEvery(step = 10, from = 0, until = 110, endsAt = 0)
         // Granted at 110 to go out at 112. Its wait starts at 117 or 118 instead.
-        assertEquals(Decision.Retry(2_000), waitStarted(117, delay = 2, endsIn = -117))
+        assertEquals(Decision.Retry(2.seconds), waitStarted(117, delay = 2, endsIn = -117))
         assertEquals(Decision.GiveUp, waitStarted(118, delay = 2, endsIn = -118))
         // Given up for good: an open outage would have healed here.
         listening(Listening.Playing, 120)
@@ -153,7 +157,7 @@ class ReconnectTrackerTest {
     @Test
     fun `a wait granted before the scheduled end that now goes out at it is held to two minutes`() {
         failEvery(step = 30, from = 0, until = 270, endsAt = 300)
-        assertEquals(Decision.Retry(2_000), drop(290, endsIn = 10))
+        assertEquals(Decision.Retry(2.seconds), drop(290, endsIn = 10))
         // Granted at 290 to go out at 292. Its wait starts at 298, so the retry goes out at the end.
         assertEquals(Decision.GiveUp, waitStarted(298, delay = 2, endsIn = 2))
     }
@@ -163,7 +167,7 @@ class ReconnectTrackerTest {
         drop(0)
         drop(10)
         tracker.reset()
-        assertEquals(Decision.Retry(2_000), waitStarted(700, delay = 2))
+        assertEquals(Decision.Retry(2.seconds), waitStarted(700, delay = 2))
     }
 
     @Test
@@ -171,13 +175,13 @@ class ReconnectTrackerTest {
         listening(Listening.Paused, 0)
         drop(0)
         drop(10)
-        assertEquals(Decision.Retry(2_000), waitStarted(700, delay = 2))
+        assertEquals(Decision.Retry(2.seconds), waitStarted(700, delay = 2))
     }
 
     @Test
     fun `with no scheduled end, a wait that starts late is held to the ten minutes`() {
         failEvery(step = 30, from = 0, until = 570)
-        assertEquals(Decision.Retry(2_000), waitStarted(597, delay = 2))
+        assertEquals(Decision.Retry(2.seconds), waitStarted(597, delay = 2))
         assertEquals(Decision.GiveUp, waitStarted(598, delay = 2))
     }
 
@@ -185,8 +189,8 @@ class ReconnectTrackerTest {
     fun `a wait that starts late counts no extra attempt`() {
         drop(0, unreachable = false)
         drop(10, unreachable = false)
-        assertEquals(Decision.Retry(2_000), waitStarted(13, delay = 2))
-        assertEquals(Decision.Retry(4_000), drop(20, unreachable = false))
+        assertEquals(Decision.Retry(2.seconds), waitStarted(13, delay = 2))
+        assertEquals(Decision.Retry(4.seconds), drop(20, unreachable = false))
     }
 
     // What counts as one outage
@@ -197,7 +201,7 @@ class ReconnectTrackerTest {
         drop(20, unreachable = false)
         listening(Listening.Playing, 30)
         listening(Listening.Waiting, 60)
-        assertEquals(Decision.Retry(0), drop(65, unreachable = false))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(65, unreachable = false))
     }
 
     @Test
@@ -206,19 +210,19 @@ class ReconnectTrackerTest {
         drop(20, unreachable = false)
         listening(Listening.Playing, 30)
         listening(Listening.Waiting, 59)
-        assertEquals(Decision.Retry(4_000), drop(60, unreachable = false))
+        assertEquals(Decision.Retry(4.seconds), drop(60, unreachable = false))
     }
 
     @Test
     fun `a stream that keeps dropping seconds after connecting is given up on after ten minutes`() {
-        assertEquals(Decision.Retry(0), drop(0, unreachable = false))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(0, unreachable = false))
         val answers = (20L..580L step 20).map { second ->
             listening(Listening.Playing, second - 5)
             listening(Listening.Waiting, second)
             drop(second, unreachable = false)
         }
-        assertEquals(Decision.Retry(2_000), answers.first())
-        assertEquals(Decision.Retry(15_000), answers.last())
+        assertEquals(Decision.Retry(2.seconds), answers.first())
+        assertEquals(Decision.Retry(15.seconds), answers.last())
         listening(Listening.Playing, 595)
         listening(Listening.Waiting, 600)
         assertEquals(Decision.GiveUp, drop(600, unreachable = false))
@@ -228,8 +232,8 @@ class ReconnectTrackerTest {
     fun `failures that heal while the audio never stops are never given up on`() {
         listening(Listening.Playing, 0)
         val answers = failEvery(step = 20, from = 100, until = 1300)
-        assertEquals(Decision.Retry(0), answers.first())
-        assertTrue(answers.drop(1).all { it == Decision.Retry(2_000) })
+        assertEquals(Decision.Retry(Duration.ZERO), answers.first())
+        assertTrue(answers.drop(1).all { it == Decision.Retry(2.seconds) })
     }
 
     @Test
@@ -238,9 +242,9 @@ class ReconnectTrackerTest {
         failEvery(step = 20, from = 100, until = 1300)
         listening(Listening.Waiting, 1305)
         // The last failure during audio was at 1300: the ten minutes count from there.
-        assertEquals(Decision.Retry(2_000), drop(1310))
+        assertEquals(Decision.Retry(2.seconds), drop(1310))
         failEvery(step = 30, from = 1340, until = 1880)
-        assertEquals(Decision.Retry(2_000), drop(1300 + 597))
+        assertEquals(Decision.Retry(2.seconds), drop(1300 + 597))
         assertEquals(Decision.GiveUp, drop(1300 + 598))
     }
 
@@ -248,24 +252,24 @@ class ReconnectTrackerTest {
     fun `a drop reported before the audio stops is not erased when the audio stops`() {
         // The order the player uses: the error first, then the end of the audio.
         listening(Listening.Playing, 0)
-        assertEquals(Decision.Retry(0), drop(100, unreachable = false))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(100, unreachable = false))
         listening(Listening.Waiting, 100)
-        assertEquals(Decision.Retry(2_000), drop(101, unreachable = false))
-        assertEquals(Decision.Retry(4_000), drop(104, unreachable = false))
+        assertEquals(Decision.Retry(2.seconds), drop(101, unreachable = false))
+        assertEquals(Decision.Retry(4.seconds), drop(104, unreachable = false))
     }
 
     @Test
     fun `a failure long after the last one starts a new outage, even with no audio in between`() {
         // A hiccup at the start of a twelve-minute phone call, then the stale connection fails after it.
-        assertEquals(Decision.Retry(0), drop(0))
-        assertEquals(Decision.Retry(0), drop(720))
-        assertEquals(Decision.Retry(2_000), drop(725))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(0))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(720))
+        assertEquals(Decision.Retry(2.seconds), drop(725))
     }
 
     @Test
     fun `a failure fifty-nine seconds after the last one is still the same outage`() {
         drop(0)
-        assertEquals(Decision.Retry(2_000), drop(59))
+        assertEquals(Decision.Retry(2.seconds), drop(59))
     }
 
     // Paused
@@ -273,9 +277,9 @@ class ReconnectTrackerTest {
     @Test
     fun `a paused player gets three tries and then leaves the network alone`() {
         listening(Listening.Paused, 0)
-        assertEquals(Decision.Retry(0), drop(0))
-        assertEquals(Decision.Retry(2_000), drop(1))
-        assertEquals(Decision.Retry(2_000), drop(4))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(0))
+        assertEquals(Decision.Retry(2.seconds), drop(1))
+        assertEquals(Decision.Retry(2.seconds), drop(4))
         assertEquals(Decision.GiveUp, drop(7))
     }
 
@@ -284,7 +288,7 @@ class ReconnectTrackerTest {
         drop(0, unreachable = false)
         drop(30, unreachable = false)
         tracker.reset()
-        assertEquals(Decision.Retry(0), drop(50, unreachable = false))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(50, unreachable = false))
     }
 
     @Test
@@ -293,14 +297,14 @@ class ReconnectTrackerTest {
         listening(Listening.Playing, 10)
         listening(Listening.Playing, 35)
         listening(Listening.Waiting, 41)
-        assertEquals(Decision.Retry(0), drop(42))
+        assertEquals(Decision.Retry(Duration.ZERO), drop(42))
     }
 
     @Test
     fun `a live broadcast answering 404 before any audio is not on air, said within ten seconds`() {
         tracker.onItemSet(game)
         val answers = listOf(0L, 0L, 2L, 6L).map { answered(it, 404) }
-        assertEquals(listOf(Decision.Retry(0), Decision.Retry(2_000), Decision.Retry(4_000), Decision.NotOnAir), answers)
+        assertEquals(listOf(Decision.Retry(Duration.ZERO), Decision.Retry(2.seconds), Decision.Retry(4.seconds), Decision.NotOnAir), answers)
         // It stays so until the listener acts.
         assertEquals(Decision.NotOnAir, answered(7, 404))
         assertEquals(Decision.NotOnAir, drop(8))
@@ -320,7 +324,7 @@ class ReconnectTrackerTest {
         listening(Listening.Waiting, 40)
         val answers = (40L..610L step 30).map { answered(it, 404) }
         assertEquals(usualRules.take(4), answers.take(4))
-        assertTrue(answers.drop(4).all { it == Decision.Retry(15_000) })
+        assertTrue(answers.drop(4).all { it == Decision.Retry(15.seconds) })
         assertEquals(Decision.GiveUp, answered(640, 404))
     }
 
@@ -339,8 +343,8 @@ class ReconnectTrackerTest {
     fun `with no network before any audio it keeps probing for the ten minutes`() {
         tracker.onItemSet(game)
         val answers = failEvery(step = 5, from = 0, until = 595)
-        assertEquals(Decision.Retry(0), answers.first())
-        assertTrue(answers.drop(1).all { it == Decision.Retry(2_000) })
+        assertEquals(Decision.Retry(Duration.ZERO), answers.first())
+        assertTrue(answers.drop(1).all { it == Decision.Retry(2.seconds) })
         assertEquals(Decision.GiveUp, drop(598))
     }
 
@@ -349,7 +353,7 @@ class ReconnectTrackerTest {
         tracker.onItemSet(game)
         failEvery(step = 5, from = 0, until = 30)
         val answers = listOf(32L, 32L, 34L, 38L).map { answered(it, 404) }
-        assertEquals(listOf(Decision.Retry(0), Decision.Retry(2_000), Decision.Retry(4_000), Decision.NotOnAir), answers)
+        assertEquals(listOf(Decision.Retry(Duration.ZERO), Decision.Retry(2.seconds), Decision.Retry(4.seconds), Decision.NotOnAir), answers)
     }
 
     @Test
@@ -388,7 +392,7 @@ class ReconnectTrackerTest {
         listOf(0L, 0L, 2L, 6L).forEach { answered(it, 404) }
         tracker.reset()
         val answers = listOf(300L, 300L, 302L, 306L).map { answered(it, 404) }
-        assertEquals(listOf(Decision.Retry(0), Decision.Retry(2_000), Decision.Retry(4_000), Decision.NotOnAir), answers)
+        assertEquals(listOf(Decision.Retry(Duration.ZERO), Decision.Retry(2.seconds), Decision.Retry(4.seconds), Decision.NotOnAir), answers)
     }
 
     @Test
@@ -424,7 +428,7 @@ class ReconnectTrackerTest {
         tracker.onItemSet(game)
         listening(Listening.Paused, 0)
         val answers = listOf(0L, 0L, 2L, 6L).map { answered(it, 404) }
-        assertEquals(listOf(Decision.Retry(0), Decision.Retry(2_000), Decision.Retry(4_000), Decision.GiveUp), answers)
+        assertEquals(listOf(Decision.Retry(Duration.ZERO), Decision.Retry(2.seconds), Decision.Retry(4.seconds), Decision.GiveUp), answers)
     }
 
     @Test
@@ -432,17 +436,19 @@ class ReconnectTrackerTest {
         tracker.onItemSet(game)
         listening(Listening.Paused, 0)
         val answers = listOf(drop(0), drop(1), answered(3, 404), answered(7, 404))
-        assertEquals(listOf(Decision.Retry(0), Decision.Retry(2_000), Decision.Retry(4_000), Decision.GiveUp), answers)
+        assertEquals(listOf(Decision.Retry(Duration.ZERO), Decision.Retry(2.seconds), Decision.Retry(4.seconds), Decision.GiveUp), answers)
     }
 
-    private fun drop(second: Long, endsIn: Long? = null, unreachable: Boolean = true) = tracker.onDropped(nowMs = second * 1000, endsInMs = endsIn?.times(1000), failure = if (unreachable) Failure.Unreachable else Failure.Other)
+    private fun drop(second: Long, endsIn: Long? = null, unreachable: Boolean = true) = tracker.onDropped(now = at(second), endsIn = endsIn?.seconds, failure = if (unreachable) Failure.Unreachable else Failure.Other)
 
     /** A server answered [status]. */
-    private fun answered(second: Long, status: Int) = tracker.onDropped(second * 1000, null, Failure.HttpStatus(status))
+    private fun answered(second: Long, status: Int) = tracker.onDropped(at(second), null, Failure.HttpStatus(status))
 
-    private fun listening(to: Listening, second: Long) = tracker.onListeningChanged(to, second * 1000)
+    private fun listening(to: Listening, second: Long) = tracker.onListeningChanged(to, at(second))
 
-    private fun waitStarted(second: Long, delay: Long, endsIn: Long? = null) = tracker.onWaitStarted(nowMs = second * 1000, endsInMs = endsIn?.times(1000), delayMs = delay * 1000)
+    private fun waitStarted(second: Long, delay: Long, endsIn: Long? = null) = tracker.onWaitStarted(now = at(second), endsIn = endsIn?.seconds, delay = delay.seconds)
+
+    private fun at(second: Long) = origin + second.seconds
 
     /**
      * Fails at every [step] seconds from [from] up to and including [until]; returns each answer.

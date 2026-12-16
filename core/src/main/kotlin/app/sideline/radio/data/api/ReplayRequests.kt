@@ -4,19 +4,19 @@ import app.sideline.radio.time.truncatedTo
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/**
- * The latest ten finished audio broadcasts that [filters] keeps, newest first. Tennessee's two basketball teams alone
- * made four in the week to 2026-12-04, so ten reaches back a week or two.
- */
+/** Tennessee's two basketball teams alone made four replays in the week to 2026-12-04, so ten reach back a week or two. */
+private const val LATEST_REPLAYS_TAKE = 10
+
+/** The latest [LATEST_REPLAYS_TAKE] finished audio broadcasts that [filters] keeps, newest first. */
 fun replaysRequest(now: Instant, filters: List<ContextFilter>): ContentRequest = content(
     "includeParentContent" to "1",
-    "type" to "av",
+    typeParameter(ContentType.Broadcast),
     "streamType" to "audio",
     "order" to "publishDate",
     "orderDirection" to "DESC",
     "isLive" to "false",
     "dateBefore" to hourAfter(now).toString(),
-    "take" to "10",
+    "take" to LATEST_REPLAYS_TAKE.toString(),
     "contexts" to encodeContexts(filters),
 )
 
@@ -30,7 +30,7 @@ fun latestReplaysRequest(now: Instant, filters: List<ContextFilter>): ContentReq
  */
 fun replaysBeforeRequest(before: Instant, filters: List<ContextFilter>): ContentRequest = content(
     "includeParentContent" to "1",
-    "type" to "av",
+    typeParameter(ContentType.Broadcast),
     "streamType" to "audio",
     "order" to "publishDate",
     "orderDirection" to "DESC",

@@ -29,9 +29,8 @@ import kotlinx.coroutines.withContext
  */
 val ROW_LOGO = 30.dp
 
-/** A team page's logo, inside its disc, and the teams' on Live's hero card: the first frame's gate waits for these at this size. */
+/** A team page's logo inside its disc, and the teams' on Live's hero card: the first frame's gate waits for it at this size, and Search's warm-up loads it. */
 val HERO_LOGO = 72.dp
-val SHOW_ART = 56.dp
 
 // Images in lists load in three steps, the usual way for a long list:
 // what is on screen first (a lazy list only asks for rows it shows), then the next few rows

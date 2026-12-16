@@ -17,7 +17,7 @@ private val NO_BOARD = Board()
  * the games listed.
  */
 fun gameTimeRuns(state: CoreState, surface: Int): Boolean? {
-    val switches = state.prefs.switches
+    val switches = state.choices.switches
     val listed = state.listed[surface] as? Listed.Widget
     return if (switches == null || listed == null) null else switches.scores && state.keepsGameTime()
 }
@@ -26,7 +26,7 @@ fun gameTimeRuns(state: CoreState, surface: Int): Boolean? {
  * Whether the game-time service would run now: a widget placed, the scores switch on, and [keepsGameTime] over the
  * widget's rows. Asked by the app on screen, which may start it.
  */
-fun gameTimeDue(state: CoreState): Boolean = state.widget.placed == true && state.prefs.switches?.scores == true && state.keepsGameTime()
+fun gameTimeDue(state: CoreState): Boolean = state.widget.placed == true && state.choices.switches?.scores == true && state.keepsGameTime()
 
 /** The widget's games: today's list as the widget lists it ([widgetShown]). */
 internal fun CoreState.widgetGames(): List<ContentItem> = catalog.todayListed(now).orEmpty()

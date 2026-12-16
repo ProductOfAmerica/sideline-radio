@@ -6,13 +6,13 @@ import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.char
 import kotlinx.datetime.format.optional
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.serializer
 import kotlin.time.Instant
 
 // ISO 8601 with a zone offset whose seconds may be left out, as java.time's OffsetDateTime.parse took it.
@@ -82,11 +82,11 @@ sealed interface EventsRead {
 fun feedOf(snapshot: String): FeedRead = try {
     val events = FASTCAST_JSON.parseToJsonElement(snapshot).jsonObject.getValue("events").jsonArray.map { it.jsonObject }
     FeedRead.Read(Feed(events.associateBy { it.getValue("uid").jsonPrimitive.content }))
-} catch (e: IllegalArgumentException) {
+} catch (exception: IllegalArgumentException) {
     // Not JSON, or not of this shape (SerializationException is one).
-    FeedRead.Unreadable("checkpoint: ${e.message}")
-} catch (e: NoSuchElementException) {
-    FeedRead.Unreadable("checkpoint without ${e.message}")
+    FeedRead.Unreadable("checkpoint: ${exception.message}")
+} catch (exception: NoSuchElementException) {
+    FeedRead.Unreadable("checkpoint without ${exception.message}")
 }
 
 /**
@@ -97,7 +97,7 @@ fun Feed.applied(ops: List<PatchOp>): FeedChange {
     // The events are copied once for all the ops, each op replacing only the event its path begins with: copying every
     // event for each op was most of what a scoreboard topic's message cost (on the JVM, over a recording of 2026-12-12).
     val changed = LinkedHashMap(events)
-    for (op in ops) if (!changed.change(op)) return FeedChange.Unappliable("${op.op} ${op.path}")
+    for (op in ops) if (!changed.applyOp(op)) return FeedChange.Unappliable("${op.op.wire} ${op.path}")
     return FeedChange.Changed(Feed(changed))
 }
 
@@ -118,38 +118,38 @@ fun Feed.read(before: Feed = Feed(emptyMap()), readBefore: List<FeedEvent> = emp
             known[uid]?.takeIf { before.events[uid] === event } ?: FASTCAST_JSON.decodeFromJsonElement<ScoreboardEventJson>(event).toEvent()
         },
     )
-} catch (e: UnreadableDate) {
-    EventsRead.Unreadable("event date: ${e.message}")
-} catch (e: IllegalArgumentException) {
+} catch (exception: UnreadableDate) {
+    EventsRead.Unreadable("event date: ${exception.message}")
+} catch (exception: IllegalArgumentException) {
     // SerializationException is one, as is a state not listed.
-    EventsRead.Unreadable("event: ${e.message}")
+    EventsRead.Unreadable("event: ${exception.message}")
 }
 
 /** [op] applied to these events, by uid; false when it cannot be, which leaves them part changed. */
-private fun MutableMap<String, JsonObject>.change(op: PatchOp): Boolean {
+private fun MutableMap<String, JsonObject>.applyOp(op: PatchOp): Boolean {
     val from = op.from?.split('/')
     val at = { path: List<String> -> JsonObject(this).at(path) }
     return when (op.op) {
         // RFC 6902, 4.5: an "add" of the value at "from".
-        "copy" -> from?.let(at)?.let { value -> changed("add", op.path.split('/'), value) } == true
+        PatchKind.Copy -> from?.let(at)?.let { value -> applyAt(PatchKind.Add, op.path.split('/'), value) } == true
 
         // RFC 6902, 4.4: a "remove" at "from", then an "add" of the value it removed.
-        "move" -> from?.let(at)?.let { value -> changed("remove", from, value) && changed("add", op.path.split('/'), value) } == true
+        PatchKind.Move -> from?.let(at)?.let { value -> applyAt(PatchKind.Remove, from, value) && applyAt(PatchKind.Add, op.path.split('/'), value) } == true
 
-        else -> changed(op.op, op.path.split('/'), op.value)
+        PatchKind.Add, PatchKind.Remove, PatchKind.Replace -> applyAt(op.op, op.path.split('/'), op.value)
     }
 }
 
 /** As [patched] on the events as one object, in place: [path]'s first step is an event's uid, and only that event changes. */
-private fun MutableMap<String, JsonObject>.changed(op: String, path: List<String>, value: JsonElement): Boolean {
+private fun MutableMap<String, JsonObject>.applyAt(op: PatchKind, path: List<String>, value: JsonElement): Boolean {
     val uid = path.first()
     val rest = path.drop(1)
-    if (rest.isEmpty() && op == "remove") return remove(uid) != null
+    if (rest.isEmpty() && op == PatchKind.Remove) return remove(uid) != null
     val event = when {
         rest.isNotEmpty() -> get(uid)?.patched(op, rest, value)
 
         // Adds the event, or replaces the one there.
-        op == "add" || (op == "replace" && uid in this) -> value
+        op == PatchKind.Add || (op == PatchKind.Replace && uid in this) -> value
 
         else -> null
     }
@@ -158,57 +158,9 @@ private fun MutableMap<String, JsonObject>.changed(op: String, path: List<String
     return event is JsonObject
 }
 
-/** The element at [path] inside this one, or null when there is none. */
-private fun JsonElement.at(path: List<String>): JsonElement? = path.fold<String, JsonElement?>(this) { element, step ->
-    when (element) {
-        is JsonObject -> element[step]
-        is JsonArray -> step.toIntOrNull()?.let(element::getOrNull)
-        else -> null
-    }
-}
-
-/** This element after [op] with [value] at [path], or null when [path] does not lead where [op] can act. */
-private fun JsonElement.patched(op: String, path: List<String>, value: JsonElement): JsonElement? {
-    val step = path.first()
-    val rest = path.drop(1)
-    return when (this) {
-        is JsonObject -> if (rest.isEmpty()) {
-            memberPatched(op, step, value)
-        } else {
-            get(step)?.patched(op, rest, value)?.let { changed -> JsonObject(this + (step to changed)) }
-        }
-
-        is JsonArray -> if (rest.isEmpty()) {
-            elementPatched(op, step, value)
-        } else {
-            step.toIntOrNull()?.takeIf { it in indices }?.let { index -> get(index).patched(op, rest, value)?.let { changed -> JsonArray(toMutableList().apply { set(index, changed) }) } }
-        }
-
-        // A primitive (null among them) holds nothing. Its subclasses are not all public, so this cannot name them.
-        else -> null
-    }
-}
-
-private fun JsonObject.memberPatched(op: String, key: String, value: JsonElement): JsonObject? = when {
-    // Adds the member, or replaces the one there.
-    op == "add" || (op == "replace" && key in this) -> JsonObject(this + (key to value))
-
-    op == "remove" && key in this -> JsonObject(this - key)
-
-    else -> null
-}
-
-private fun JsonArray.elementPatched(op: String, step: String, value: JsonElement): JsonArray? {
-    // "-" is past the last element, where "add" appends.
-    val index = if (step == "-") size else step.toIntOrNull()
-    return when {
-        index == null -> null
-        op == "add" && index in 0..size -> JsonArray(toMutableList().apply { add(index, value) })
-        op == "replace" && index in indices -> JsonArray(toMutableList().apply { set(index, value) })
-        op == "remove" && index in indices -> JsonArray(toMutableList().apply { removeAt(index) })
-        else -> null
-    }
-}
+/** As the socket writes it: "add", "copy". */
+// The reified call, not PatchKind.serializer(), for detekt's analysis: see SnapshotJson.kt.
+private val PatchKind.wire: String get() = serializer<PatchKind>().descriptor.getElementName(ordinal)
 
 /** An event's date that cannot be read, kept apart from the rest of what makes an event unreadable so that [read] names it. */
 private class UnreadableDate(message: String?, cause: Throwable) : IllegalArgumentException(message, cause)
@@ -231,8 +183,8 @@ private fun ScoreboardEventJson.toEvent(): FeedEvent? {
         // A scoreboard topic writes no seconds ("2026-12-12T17:00Z"), which Instant.parse does not take: see FeedDatesTest.
         start = try {
             SCOREBOARD_DATE.parse(date).toInstantUsingOffset()
-        } catch (e: IllegalArgumentException) {
-            throw UnreadableDate(e.message, e)
+        } catch (exception: IllegalArgumentException) {
+            throw UnreadableDate(exception.message, exception)
         },
         phase = phase,
         shortDetail = status.type.shortDetail,

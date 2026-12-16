@@ -24,13 +24,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.RoundIndication
+import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImage
 
@@ -44,16 +47,17 @@ private const val VIEWING_FLARE = 0.05f
 
 /**
  * The bar above the tabs while something is loaded. It reads what is playing itself, from [core], so
- * the shell around it does not recompose whenever playback changes. Its button acts through [connection].
+ * the shell around it does not recompose whenever playback changes. Its button acts through [connection]. A score's
+ * time is written in the zone [clock] gives.
  */
 @Composable
-fun MiniPlayer(core: Core, connection: PlayerConnection, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun MiniPlayer(core: Core, clock: Clock, connection: PlayerConnection, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val player by core.collectPlaying()
     when (player.status) {
         Status.Idle -> Unit
 
         Status.Loading, Status.Playing, Status.Pregame, Status.Postgame, Status.Paused, Status.Ended, Status.Failed, Status.NotOnAir, Status.NoLongerOnAir ->
-            MiniPlayerBar(player, onOpen, onMainAction = { connection.perform(player) }, modifier)
+            MiniPlayerBar(player, clock, onOpen, onMainAction = { connection.perform(player) }, modifier)
     }
 }
 
@@ -67,7 +71,7 @@ internal data class MiniPlayerPalette(
     val artworkBacking: Color,
 )
 
-internal fun miniPlayerPalette(teamColor: Int?): MiniPlayerPalette {
+internal fun miniPlayerPalette(teamColor: ArgbColor?): MiniPlayerPalette {
     val colors = Sideline.colors
     if (teamColor == null) {
         return MiniPlayerPalette(
@@ -79,11 +83,11 @@ internal fun miniPlayerPalette(teamColor: Int?): MiniPlayerPalette {
             artworkBacking = Color.Transparent,
         )
     }
-    val background = Color(teamColor).copy(alpha = 1f)
-    val lightBackground = contrastRatio(a = colors.onButton, b = background) > contrastRatio(a = colors.ink, b = background)
+    val background = Color(teamColor.argb).copy(alpha = 1f)
+    val lightBackground = contrastRatio(first = colors.onButton, second = background) > contrastRatio(first = colors.ink, second = background)
     val ink = if (lightBackground) colors.onButton else colors.ink
     val secondary = ink.copy(alpha = if (lightBackground) 0.72f else 0.76f)
-    val onAir = if (contrastRatio(a = colors.onAir, b = background) >= MIN_ON_AIR_CONTRAST) colors.onAir else ink
+    val onAir = if (contrastRatio(first = colors.onAir, second = background) >= MIN_ON_AIR_CONTRAST) colors.onAir else ink
     val button = ink.copy(alpha = if (lightBackground) 0.12f else 0.16f)
     val artworkBacking = when {
         lightBackground -> Color.Black.copy(alpha = 0.12f)
@@ -100,15 +104,15 @@ internal fun miniPlayerPalette(teamColor: Int?): MiniPlayerPalette {
     )
 }
 
-internal fun contrastRatio(a: Color, b: Color): Float {
-    val la = a.luminance()
-    val lb = b.luminance()
-    return (maxOf(la, lb) + VIEWING_FLARE) / (minOf(la, lb) + VIEWING_FLARE)
+internal fun contrastRatio(first: Color, second: Color): Float {
+    val firstLuminance = first.luminance()
+    val secondLuminance = second.luminance()
+    return (maxOf(firstLuminance, secondLuminance) + VIEWING_FLARE) / (minOf(firstLuminance, secondLuminance) + VIEWING_FLARE)
 }
 
 /** Borderless bar tinted with the tuned team's primary color, or the dark panel when none is sent. */
 @Composable
-private fun MiniPlayerBar(player: NowPlaying, onOpen: () -> Unit, onMainAction: () -> Unit, modifier: Modifier) {
+private fun MiniPlayerBar(player: NowPlaying, clock: Clock, onOpen: () -> Unit, onMainAction: () -> Unit, modifier: Modifier) {
     val palette = miniPlayerPalette(player.item?.color)
     val background by animateColorAsState(palette.background, tween(COLOR_TRANSITION_MS), label = "miniPlayerBackground")
     val ink by animateColorAsState(palette.ink, tween(COLOR_TRANSITION_MS), label = "miniPlayerInk")
@@ -143,7 +147,7 @@ private fun MiniPlayerBar(player: NowPlaying, onOpen: () -> Unit, onMainAction: 
         }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
             BasicText(player.scoredTitle().orEmpty(), style = Sideline.type.label.copy(color = ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            (player.scoredStatusLine() ?: player.item?.subtitle)?.let {
+            (player.scoredStatusLine(clock.zone()) ?: player.item?.subtitle)?.let {
                 BasicText(
                     it,
                     style = Sideline.type.caption.copy(color = if (player.isOnAir()) onAir else secondary),
@@ -156,7 +160,7 @@ private fun MiniPlayerBar(player: NowPlaying, onOpen: () -> Unit, onMainAction: 
         val action = player.mainAction()
         Box(
             Modifier
-                .size(48.dp)
+                .size(TOUCH_TARGET)
                 .drawBehind { drawCircle(button) }
                 .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onMainAction),
             contentAlignment = Alignment.Center,

@@ -30,7 +30,7 @@ data class GameRoute(val contentUid: String) : Sheet
 fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) {
     entry<GameRoute>(metadata = { SheetSceneStrategy.sheet(it, SheetHeight.Partial) }) { route ->
         val model: GameViewModel = viewModel(
-            factory = viewModelFactory { initializer { GameViewModel(app.contentApi, app.core, app.favorites, route.contentUid) } },
+            factory = viewModelFactory { initializer { GameViewModel(app.contentApi, app.core, app.favorites, route.contentUid, app.clock) } },
         )
         val game by model.state.collectAsStateWithLifecycle()
         // The row follows the clock and the live score only while it can be seen.
@@ -41,6 +41,7 @@ fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) 
         GameScreen(
             game = game,
             player = player,
+            clock = app.clock,
             onStar = model::toggleStar,
             onLink = links::openUri,
             // As a tap on a row: the broadcast already loaded opens the player, in this sheet's place;

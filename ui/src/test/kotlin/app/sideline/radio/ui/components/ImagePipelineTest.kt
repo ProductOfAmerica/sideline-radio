@@ -2,6 +2,7 @@ package app.sideline.radio.ui.components
 
 import android.content.Context
 import android.content.ContextWrapper
+import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Host
 import app.sideline.radio.core.Hosts
 import app.sideline.radio.core.remakesOldFiles
@@ -36,7 +37,7 @@ import java.util.concurrent.TimeUnit
 private const val LOGO = "https://example.com/logo.png"
 private val THUMBNAIL = Thumbnail(LOGO, 84, 84, crop = false)
 
-/** The rules of the image pipeline that the JVM can reach (ARCHITECTURE.md 5.10): one request for a list image, and what is kept. */
+/** The rules of the image pipeline that the JVM can reach: one request for a list image, and what is kept. */
 class ImagePipelineTest {
 
     // Enough of a context for a request and a fetcher, which only keep it here.
@@ -44,16 +45,19 @@ class ImagePipelineTest {
         override fun getApplicationContext(): Context = this
     }
 
-    private val dir: File = Files.createTempDirectory("thumbnails").toFile()
+    private val directory: File = Files.createTempDirectory("thumbnails").toFile()
 
     // Remakes wait for a first frame that never comes, so none runs in a test.
     private val background = CoroutineScope(Job())
-    private val files = CachedFiles(dir, background, refreshAfter = Job())
+
+    /** The device's time, which the files' modified times are in. */
+    private val clock = Clock { kotlin.time.Clock.System.now() }
+    private val files = CachedFiles(directory, background, refreshAfter = Job(), clock = clock)
 
     @After
     fun tearDown() {
         background.cancel()
-        dir.deleteRecursively()
+        directory.deleteRecursively()
     }
 
     @Test
@@ -116,7 +120,7 @@ class ImagePipelineTest {
     }
 
     /** The fetcher for [THUMBNAIL] as SidelineApp builds it, remakes allowed as [hosts] say, for a load with [memory]. */
-    private fun fetcher(hosts: Hosts, memory: CachePolicy) = ThumbnailFetcher.Factory(files, refreshes = { hosts.remakesOldFiles })
+    private fun fetcher(hosts: Hosts, memory: CachePolicy) = ThumbnailFetcher.Factory(files, clock, refreshes = { hosts.remakesOldFiles })
         .create(THUMBNAIL, Options(context, memoryCachePolicy = memory), ImageLoader.Builder(context).build())
 
     /** The file [fetcher] serves its image from. */
@@ -124,10 +128,10 @@ class ImagePipelineTest {
 
     /** The file [THUMBNAIL] is kept in, made [daysOld] days ago. */
     private fun thumbnailFile(daysOld: Long): File {
-        dir.listFiles()?.forEach(File::delete)
+        directory.listFiles()?.forEach(File::delete)
         // The name ThumbnailFetcher gives it: the address's SHA-256, then the size and the fit.
         val digest = java.security.MessageDigest.getInstance("SHA-256").digest(LOGO.toByteArray()).joinToString("") { "%02x".format(it) }
-        val file = File(dir, "$digest-84x84-fit")
+        val file = File(directory, "$digest-84x84-fit")
         file.writeBytes(byteArrayOf(1))
         file.setLastModified(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(daysOld))
         return file

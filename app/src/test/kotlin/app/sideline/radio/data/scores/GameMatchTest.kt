@@ -74,6 +74,17 @@ class GameMatchTest {
     }
 
     @Test
+    fun `a broadcast that names no school finds its game by its opponent alone, as an empty name did`() {
+        val kansas = FeedKey(sport = "mbball", start = Instant.parse("2026-12-13T01:00:00Z"), home = null, away = "Kansas")
+
+        val match = checkNotNull(kansas.matchIn(games))
+
+        assertEquals("s:40~l:41~e:401909792", match.event.uid)
+        assertEquals(listOf("UConn", "Kansas"), listOf(match.home.location, match.away.location))
+        assertEquals(match, kansas.copy(home = "").matchIn(games))
+    }
+
+    @Test
     fun `a rank or seed before a name, in each form Varsity Network writes, is not part of it`() {
         val okState = key(OK_STATE)
         val forms = listOf("#7 ", "#14/15 ", "#11/#12 ", "(15) ", "(RV) ", "(18/17) ", "(RV/NR) ", "15/15 ", "No 11/9 ", "No. 12/11 ", "No. 24/RV ", "5-seed ", "#24 (7) ")
@@ -223,15 +234,7 @@ class GameMatchTest {
         // Games at each key's moved starts, so that the edges are reached.
         val atEdges = boards.map { events -> events + keys.flatMap { key -> events.filter { event -> event.start == key.start }.map { event -> event.copy(start = event.start + START_WINDOW) } } }
 
-        var found = 0
-        for (events in boards + atEdges) {
-            val byStart = GamesByStart(events)
-            for (key in keys + moved) {
-                val match = key.matchIn(events)
-                assertEquals(match, key.matchIn(byStart))
-                if (match != null) found++
-            }
-        }
+        val found = (boards + atEdges).sumOf { events -> matchesFound(events, keys + moved) }
         assertTrue(found > 100)
     }
 
@@ -239,4 +242,14 @@ class GameMatchTest {
 
     // Minnesota's broadcast of its game at Michigan State on 2026-12-13 at 00:00Z.
     private fun minnesota(): FeedKey = checkNotNull(hockeyLiveList().rowsAt(Instant.parse("2026-12-13T01:56:33Z")).single { it.id == "minnesota:allaccess-Live-5965" }.feedKey)
+
+    /** How many of [keys] find a game in [events], each finding the same one read from all the games as from those near its start. */
+    private fun matchesFound(events: List<FeedEvent>, keys: List<FeedKey>): Int {
+        val byStart = GamesByStart(events)
+        return keys.count { key ->
+            val match = key.matchIn(events)
+            assertEquals(match, key.matchIn(byStart))
+            match != null
+        }
+    }
 }

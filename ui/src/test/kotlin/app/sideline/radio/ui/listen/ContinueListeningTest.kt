@@ -5,11 +5,13 @@ import app.sideline.radio.data.Listened
 import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.data.Progress
 import app.sideline.radio.data.Reset
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.time.EPOCH
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 /** Verifies [Opening] transitions for Continue listening rows, including yielding when the app starts audio elsewhere. */
 class ContinueListeningTest {
@@ -27,8 +29,8 @@ class ContinueListeningTest {
         // A failure stays shown on its row until the listener taps again, even if another item plays meanwhile.
         val failed = Opening.Idle
             .after(OpeningEvent.Tapped("ep-1"))
-            .after(OpeningEvent.FetchFailed("ep-1", Why.Unloadable))
-        assertEquals(Opening.Failed("ep-1", Why.Unloadable), failed)
+            .after(OpeningEvent.FetchFailed("ep-1", OpenFailure.Unloadable))
+        assertEquals(Opening.Failed("ep-1", OpenFailure.Unloadable), failed)
         assertEquals(failed, failed.after(OpeningEvent.Cancelled))
 
         // Normal completion returns to Idle; stale completion for another id is rejected.
@@ -39,9 +41,9 @@ class ContinueListeningTest {
 
     @Test
     fun `Listen is washed in the newest unfinished item's color, and not at all while reading, with none unfinished or when its record has no color`() {
-        fun row(color: Int?) = InProgress(Listened("id", ListenedItem.Episode(title = "T", show = "S", artworkUrl = null, color = color), Progress.Unfinished(1_000), 60_000, EPOCH), 1_000)
+        fun row(color: ArgbColor?) = InProgress(Listened("id", ListenedItem.Episode(title = "T", show = "S", artworkUrl = null, color = color), Progress.Unfinished(1_000), 60_000, EPOCH), 1.seconds)
         fun card(vararg rows: InProgress) = ContinueCard.Read(rows.toList(), Reset.None, Opening.Idle)
-        val red = 0xFFCC0000.toInt()
+        val red = ArgbColor(0xFFCC0000.toInt())
 
         assertNull(ContinueCard.Reading.resumeColor())
         assertNull(card().resumeColor())

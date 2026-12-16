@@ -24,7 +24,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -32,7 +31,7 @@ import kotlin.time.Instant
 class CatalogTest {
 
     // Two teams starred, out of order, with the reminders on: the starred teams' week asks about them, sorted.
-    private val start = CoreState(now = Instant.parse("2026-12-14T18:00:00Z"), prefs = Prefs(stars = setOf("oas-2", "oas-1"), switches = Switches(scores = true, tipOffReminders = true)))
+    private val start = CoreState(now = Instant.parse("2026-12-14T18:00:00Z"), choices = ListenerChoices(stars = setOf("oas-2", "oas-1"), switches = Switches(scores = true, tipOffReminders = true)))
     private val teams = listOf("oas-1", "oas-2")
     private val onScreen = start.after(Attached(Host.Screen)).state
 
@@ -97,7 +96,7 @@ class CatalogTest {
         for (order in listOf(listOf(newer, older), listOf(older, newer))) {
             val today = underWay.state.then(*order.toTypedArray()).catalog.today
             assertEquals("$order", Load.Loaded(listOf(untimed), LastRefresh.Ok), today.load)
-            assertEquals("$order", Asking(asked = 3, settled = 3), today.asking)
+            assertEquals("$order", Asking(asked = 3, settled = 3, revalidating = true), today.asking)
         }
         assertTrue("an earlier answer leaves the later request under way", underWay.state.then(older).catalog.today.asking.underWay)
     }
@@ -126,12 +125,12 @@ class CatalogTest {
 
     @Test
     fun `the starred teams' week of no team asks nothing, as it would be every team's`() {
-        val none = listOf(Prefs(stars = emptySet(), switches = Switches(scores = true, tipOffReminders = true)), Prefs(stars = setOf("oas-1"), switches = Switches(scores = true, tipOffReminders = false)), Prefs())
-        for (prefs in none) {
-            val unstarred = onScreen.copy(prefs = prefs)
-            assertEquals("$prefs", emptyList<CoreStep>(), unstarred.after(Needed(CatalogList.Starred)).steps)
-            assertEquals("$prefs", emptyList<CoreStep>(), unstarred.after(Refresh(CatalogList.Starred)).steps)
-            assertFalse("$prefs", unstarred.then(Needed(CatalogList.Starred)).catalog.starred.asking.waiting)
+        val none = listOf(ListenerChoices(stars = emptySet(), switches = Switches(scores = true, tipOffReminders = true)), ListenerChoices(stars = setOf("oas-1"), switches = Switches(scores = true, tipOffReminders = false)), ListenerChoices())
+        for (choices in none) {
+            val unstarred = onScreen.copy(choices = choices)
+            assertEquals("$choices", emptyList<CoreStep>(), unstarred.after(Needed(CatalogList.Starred)).steps)
+            assertEquals("$choices", emptyList<CoreStep>(), unstarred.after(Refresh(CatalogList.Starred)).steps)
+            assertFalse("$choices", unstarred.then(Needed(CatalogList.Starred)).catalog.starred.asking.waiting)
         }
     }
 
@@ -183,9 +182,9 @@ class CatalogTest {
         val answered = onScreen.then(Needed(CatalogList.Today), TodayFetched(1, LoadEvent.Arrived(listOf(ended, onAir, untimed)))).catalog
         val at = checkNotNull(answered.today.asOf)
         assertEquals(listOf(onAir, untimed), answered.todayListed(at))
-        assertEquals(listOf(untimed), answered.todayListed(at.plus(TODAY_KEPT_FOR_HOURS.toLong().hours)))
-        assertNull(answered.todayListed(at.plus(TODAY_KEPT_FOR_HOURS.toLong().hours).plus(1.milliseconds)))
-        val savedAt = start.now.minus(TODAY_KEPT_FOR_HOURS.toLong().hours)
+        assertEquals(listOf(untimed), answered.todayListed(at.plus(TODAY_KEPT_FOR)))
+        assertNull(answered.todayListed(at.plus(TODAY_KEPT_FOR).plus(1.milliseconds)))
+        val savedAt = start.now.minus(TODAY_KEPT_FOR)
         assertEquals(listOf(onAir), start.after(SnapshotRead(Snapshot(KeptToday(listOf(onAir), savedAt))), later = Duration.ZERO).state.catalog.todayListed(start.now))
         assertNull(onScreen.then(Needed(CatalogList.Today), fetched(CatalogList.Today, 1, failed)).catalog.todayListed(start.now))
     }
