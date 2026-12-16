@@ -1,11 +1,25 @@
 # AGENTS.md
 
+## Architecture
+
+Sideline Radio (`app.sideline.radio`), an Android app for college sports radio. Each module depends only on those below it, and detekt's `ForbiddenPackage` (`config/detekt/detekt.yml`) holds the boundaries:
+
+- `:app`: `SidelineApp` and `MainActivity`, plus the debug-only receivers in `src/debug`.
+- `:ui`: the Compose screens and the home screen widget; no media stack or DataStore.
+- `:platform-android`: HTTP, playback, storage, alarms, the score socket and the `AppGraph` interface; no UI.
+- `:core`: plain Kotlin (state, rules, the API and the score feed); no Android, OkHttp or Coil.
+
+`:detekt-rules` holds the project's `sideline` detekt rules.
+
+All wiring is in the composition root: `SidelineApp` (which implements `AppGraph`; the libraries reach it as `application as AppGraph`), `CoreWiring` in `:core` (tests build it with fakes at its edges), and `:ui`'s `AppShell.kt` and `*Entries.kt` files. Outside these files and the tests, detekt's `ConstructionOutsideRoot` reports building a project class that takes a scope, dispatcher, clock, `Context` or file.
+
 ## Versioning & Releases
 
 - **Single source of truth:** Annotated `vX.Y.Z` Git tags drive versioning via `GitDescribeValueSource` in `app/build.gradle.kts`. Do **not** create `version.properties` or version-bump commits.
 - **Computed values:**
   - `versionCode` = `major * 1_000_000 + minor * 1_000 + patch` (`minor` and `patch` must stay in `0..999`; e.g., `v0.2.4` -> `2004`).
   - `versionName` = `"X.Y.Z"` on a clean exact `vX.Y.Z` tag; `"X.Y.Z-<ahead>-g<sha>[-dirty]"` (or `"X.Y.Z-dirty"`) on untagged/dirty dev builds.
+  - With no `vX.Y.Z` tag in reach (a shallow clone, a source download): `versionName` = `"0.0.0-dev"`, `versionCode` = `1`.
 - **Build types & signing:**
   - `debug`: debug-signed, includes `src/debug` test receivers.
   - `release`: compiled release build **signed with the debug key** so `:app:installRelease` upgrades over `debug` installs on the owner's phone without wiping data.
@@ -28,9 +42,8 @@
 Kotlin is checked by ktlint (`intellij_idea` style, set in `.editorconfig`) and detekt (`config/detekt/detekt.yml`, which also configures the project's own `sideline` rules from the `detekt-rules` module).
 
 - **Commands:** check with `./gradlew ktlintCheck` and `./gradlew --no-daemon :app:detektDebug :app:detektDebugUnitTest :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest`; fix formatting with `./gradlew ktlintFormat`; test the rules with `./gradlew :detekt-rules:test`; the unit tests are `./gradlew :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test`.
-- **Hook:** install once per clone with `git config core.hooksPath .githooks` (this clone has it). A commit runs no check. `pre-push` runs ktlint on every file and detekt on every module as a whole when the commits pushed add, change or delete Kotlin or a Gradle build script, or change `.editorconfig`, `gradle/libs.versions.toml`, or detekt's configuration or rules. A push of a tag, or one that deletes a branch, runs nothing.
+- **Hook:** install once per clone with `git config core.hooksPath .githooks` (this clone has it). A commit runs no check, so a branch that is never pushed is never checked. `pre-push` runs ktlint on every file and detekt on every module as a whole when the commits pushed add, change or delete Kotlin or a Gradle build script, or change `.editorconfig`, `gradle/libs.versions.toml`, or detekt's configuration or rules. A push of a tag, or one that deletes a branch, runs nothing.
 - **What the checks read:** the files on disk, untracked `.kt` files included, which the hook lists. So a push that needs the checks is refused before they run unless the commit pushed is the one checked out and no tracked file has an uncommitted change: commit or stash, or check the branch out, and push again.
-- **Between pushes:** nothing checks a commit, so a branch that is never pushed is never checked. `release.ps1` pushes the branch along with the tag, so the hook checks a release like any other push.
 - **During a push's checks:** run no other Gradle build, and do not commit or edit tracked files in the same worktree; the hook removes ktlint's last findings before its own run and stops the push if the commit checked out or a tracked file changes.
 - **Push timeout:** a push that runs the checks takes about 70 s, and up to 100 s from a clean build (the same Gradle run, timed at a commit on 2026-12-08). Give `git push` a timeout of at least 300000 ms.
 - **`--no-daemon` for detekt:** detekt keeps the jars it analyzed open until its JVM exits, and on Windows an open `classes.jar` stops the next build from rewriting it. A daemon can also keep running an older build of the `sideline` rules (see https://detekt.dev/docs/introduction/extensions/, "Pitfalls").
@@ -62,3 +75,6 @@ detekt enforces what a rule can check (`config/detekt/detekt.yml`). The rest is 
 ## Testing on a device
 
 - Test on the phone attached over `adb`, not on an emulator. It is strictly for development: install, replace, clear data or uninstall on it freely.
+- Install a debug build with `./gradlew :app:installDebug`.
+- Debug builds add broadcast receivers that only adb can reach (`app/src/debug`); each one's KDoc gives its `adb shell am broadcast` command and logcat tag. The Python scripts in `tools/` serve test streams and capture live data (scores, Fastcast, ad breaks, the app's store files); each docstring gives its usage.
+- The phone reaches a server on the development PC at `http://localhost:<port>` after `adb reverse tcp:<port> tcp:<port>`. Debug builds allow plain HTTP only to `localhost` and the emulator's `10.0.2.2`, which `DebugPlayReceiver`'s example uses.
