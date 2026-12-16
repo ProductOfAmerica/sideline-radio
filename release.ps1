@@ -102,7 +102,7 @@ try {
         throw "Git tag $newTag already exists."
     }
 
-    # The branch goes up with the tag so the pre-push hook checks the release's commits. A detached HEAD pushes only the tag.
+    # The branch is pushed before the tag so the pre-push hook checks the release's commits. A detached HEAD pushes only the tag.
     $branch   = git symbolic-ref --short -q HEAD
     $pushRefs = @(@($branch, $newTag) | Where-Object { $_ })
 
@@ -129,11 +129,13 @@ try {
             throw "Gradle build failed with exit code $LASTEXITCODE."
         }
 
-        # --atomic: the branch and the tag both go up, or neither does.
-        Write-Host "Pushing $($pushRefs -join ' and ') to origin..." -ForegroundColor Cyan
-        git push --atomic origin $pushRefs
-        if ($LASTEXITCODE -ne 0) {
-            throw "git push failed with exit code $LASTEXITCODE."
+        # One push per ref: pushed in the same push as the branch, the tag started no workflow run (2026-12-15).
+        foreach ($ref in $pushRefs) {
+            Write-Host "Pushing $ref to origin..." -ForegroundColor Cyan
+            git push origin $ref
+            if ($LASTEXITCODE -ne 0) {
+                throw "git push of $ref failed with exit code $LASTEXITCODE."
+            }
         }
     } catch {
         Write-Warning "Release stopped; deleting tag $newTag."
