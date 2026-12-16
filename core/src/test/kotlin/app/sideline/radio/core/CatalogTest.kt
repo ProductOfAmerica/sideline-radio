@@ -68,7 +68,7 @@ class CatalogTest {
     @Test
     fun `an answer is fresh for a minute, and a need inside it asks nothing`() {
         for (list in CatalogList.entries) {
-            val answered = onScreen.then(Needed(list), arrived(list, 1))
+            val answered = onScreen.then(Needed(list), arrived(list))
             assertEquals(list.name, emptyList<CoreStep>(), answered.after(Needed(list), later = FRESH_FOR.minus(1.milliseconds)).steps)
             assertEquals(list.name, fetch(list, 2), answered.after(Needed(list), later = FRESH_FOR).steps)
         }
@@ -78,7 +78,7 @@ class CatalogTest {
     fun `a list that failed, or whose refresh failed, is not fresh`() {
         for (list in CatalogList.entries) {
             assertEquals(list.name, fetch(list, 2), onScreen.then(Needed(list), fetched(list, 1, failed)).after(Needed(list)).steps)
-            val refreshFailed = onScreen.then(Needed(list), arrived(list, 1), Refresh(list), fetched(list, 2, failed))
+            val refreshFailed = onScreen.then(Needed(list), arrived(list), Refresh(list), fetched(list, 2, failed))
             assertEquals(LastRefresh.Failed, (refreshFailed.catalog[list].load as Load.Loaded).lastRefresh)
             assertEquals(list.name, fetch(list, 3), refreshFailed.after(Needed(list)).steps)
         }
@@ -86,7 +86,7 @@ class CatalogTest {
 
     @Test
     fun `a refresh asks the server again whatever the catalog holds, and a later request's answer wins over an earlier one`() {
-        val answered = onScreen.then(Needed(CatalogList.Today), arrived(CatalogList.Today, 1))
+        val answered = onScreen.then(Needed(CatalogList.Today), arrived(CatalogList.Today))
         val refreshing = answered.after(Refresh(CatalogList.Today))
         assertEquals(fetch(CatalogList.Today, 2, revalidate = true), refreshing.steps)
         val underWay = refreshing.state.after(Refresh(CatalogList.Today))
@@ -136,7 +136,7 @@ class CatalogTest {
 
     @Test
     fun `the starred teams' week is asked again once the teams change, though the last answer is fresh or a request is under way`() {
-        val answered = onScreen.then(Needed(CatalogList.Starred), arrived(CatalogList.Starred, 1))
+        val answered = onScreen.then(Needed(CatalogList.Starred), arrived(CatalogList.Starred))
         assertEquals("fresh, for the same teams", emptyList<CoreStep>(), answered.after(Needed(CatalogList.Starred)).steps)
         val third = listOf("oas-1", "oas-2", "oas-3")
         val moreStars = answered.then(StarsRead(setOf("oas-3", "oas-1", "oas-2")))
@@ -147,7 +147,7 @@ class CatalogTest {
         assertEquals("the same teams again", emptyList<CoreStep>(), switchedOff.after(Needed(CatalogList.Starred)).steps)
         val replaced = underWay.then(StarsRead(setOf("oas-1"))).after(Needed(CatalogList.Starred))
         assertEquals(fetch(CatalogList.Starred, 2, of = listOf("oas-1")), replaced.steps)
-        assertEquals("the older request's answer is not taken", Load.Loading, replaced.state.then(arrived(CatalogList.Starred, 1)).catalog.starred.load)
+        assertEquals("the older request's answer is not taken", Load.Loading, replaced.state.then(arrived(CatalogList.Starred)).catalog.starred.load)
     }
 
     @Test
@@ -207,10 +207,10 @@ class CatalogTest {
         CatalogList.Starred -> StarredFetched(request, result)
     }
 
-    private fun arrived(list: CatalogList, request: Long): CatalogEvent = when (list) {
-        CatalogList.Today -> TodayFetched(request, LoadEvent.Arrived(listOf(onAir)))
-        CatalogList.Week -> WeekFetched(request, LoadEvent.Arrived(Scheduled(listOf(onAir), listedUntil = null)))
-        CatalogList.Schools -> SchoolsFetched(request, LoadEvent.Arrived(listOf(Source(sourceUid = "oas-1320", name = "Dartmouth"))))
-        CatalogList.Starred -> StarredFetched(request, LoadEvent.Arrived(week()))
+    private fun arrived(list: CatalogList): CatalogEvent = when (list) {
+        CatalogList.Today -> TodayFetched(1, LoadEvent.Arrived(listOf(onAir)))
+        CatalogList.Week -> WeekFetched(1, LoadEvent.Arrived(Scheduled(listOf(onAir), listedUntil = null)))
+        CatalogList.Schools -> SchoolsFetched(1, LoadEvent.Arrived(listOf(Source(sourceUid = "oas-1320", name = "Dartmouth"))))
+        CatalogList.Starred -> StarredFetched(1, LoadEvent.Arrived(week()))
     }
 }

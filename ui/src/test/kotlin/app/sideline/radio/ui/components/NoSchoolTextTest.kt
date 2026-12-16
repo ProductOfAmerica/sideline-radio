@@ -23,7 +23,7 @@ class NoSchoolTextTest {
     private val beforeTipOff = Instant.parse("2026-12-05T18:40:00Z")
 
     // Oklahoma's call of its game with Michigan, with neither a source nor the game's school.
-    private val oklahoma = items("content-live-linked.json")[3]
+    private val oklahoma = linkedItems()[3]
     private val noSchool = oklahoma.copy(sources = emptyList(), game = oklahoma.game?.copy(school = null))
     private val player = NowPlaying(loaded(oklahoma.contentUid, isLive = true))
 
@@ -51,5 +51,5 @@ class NoSchoolTextTest {
         assertNull(playerSubtitle(player, PlayerDetails.Broadcast(row)))
     }
 
-    private fun items(name: String): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/$name")).readText())
+    private fun linkedItems(): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/content-live-linked.json")).readText())
 }

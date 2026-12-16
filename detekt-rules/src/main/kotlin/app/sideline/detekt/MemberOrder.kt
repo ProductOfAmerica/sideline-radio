@@ -6,7 +6,6 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtAnonymousInitializer
@@ -190,7 +189,6 @@ private fun KtDeclaration.asNestedType(): KtNamedDeclaration? = when {
 
 private fun KtDeclaration.isBefore(other: KtDeclaration): Boolean = textRange.startOffset < other.textRange.startOffset
 
-@OptIn(KaExperimentalApi::class)
 private fun KtNamedDeclaration.isReferencedInside(owner: KtClassOrObject): Boolean = analyze(this) {
     val target = symbol
     owner.collectDescendantsOfType<KtNameReferenceExpression> { reference ->

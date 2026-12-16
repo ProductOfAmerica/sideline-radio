@@ -114,14 +114,6 @@ class NavigationState internal constructor(val startRoute: NavKey, topLevelRoute
             entryProvider = entryProvider,
         )
     }
-
-    @Composable
-    fun toDecoratedEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> {
-        val decorated = toDecoratedEntriesByTab(entryProvider)
-        // Back from any other tab lands on the start tab before leaving the app.
-        val inUse = if (topLevelRoute == startRoute) listOf(startRoute) else listOf(startRoute, topLevelRoute)
-        return inUse.flatMap { decorated.getValue(it) }
-    }
 }
 
 class Navigator(private val state: NavigationState) {

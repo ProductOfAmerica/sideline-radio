@@ -27,7 +27,7 @@ class PlayerCrewsTest {
 
     // Oklahoma's window opened at 18:30Z; Michigan's and Oklahoma's Spanish call open at 18:45Z; the game is at 19:00Z.
     // Each lists itself first in its alternates: Oklahoma's are Oklahoma, the Spanish call, Michigan.
-    private val linked = items("content-live-linked.json")
+    private val linked = linkedItems()
     private val oklahomaId = linked[3].contentUid
     private val michiganId = linked[4].contentUid
     private val spanishId = linked[5].contentUid
@@ -176,5 +176,5 @@ class PlayerCrewsTest {
         assertFalse(embedCrewsInHero(emptyList()))
     }
 
-    private fun items(name: String): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/$name")).readText())
+    private fun linkedItems(): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/content-live-linked.json")).readText())
 }

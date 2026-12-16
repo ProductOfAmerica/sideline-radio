@@ -79,7 +79,7 @@ class ScoreSocketTest {
 
     @Test
     fun `a missed message turns the topic stale as of its last message, and its own H and replay bring it back`() {
-        val following = currentAt(read = READ)
+        val following = current()
         // The second change after the replay; the first is applied.
         val missing = live.filter { it.frame is Frame.Patch }[1]
         val before = live.takeWhile { it != missing }
@@ -120,7 +120,7 @@ class ScoreSocketTest {
 
     @Test
     fun `a topic that loses its place after following for STEADY asks for its H again at once`() {
-        val following = currentAt(read = READ)
+        val following = current()
         val missing = live.indices.first { index -> live[index].frame is Frame.Patch && (live[index].at - READ) >= STEADY && live[index + 1].frame is Frame.Numbered }
 
         val lost = following.through(live.take(missing)).socket.after(live[missing + 1])
@@ -130,7 +130,7 @@ class ScoreSocketTest {
 
     @Test
     fun `a change that cannot be applied, or a payload that cannot be read, loses the place as a missed message does`() {
-        val following = currentAt(read = READ)
+        val following = current()
         val next = (live.first().frame as Frame.Patch).mid
         val at = live.first().at
         val unappliable = SocketEvent.Arrived(Frame.Patch(TOPIC, next, decodePatches("""{"ts":1,"~c":0,"pl":[{"op":"replace","path":"s:40~l:41~e:1~c:1/fullStatus/clock","value":1}]}""", JavaZlibInflater)), at)
@@ -174,7 +174,7 @@ class ScoreSocketTest {
 
         // Current from its first checkpoint, it loses its place each time under STEADY while its checkpoints read: 2 s,
         // then 4, 8 and 15 s.
-        val losses = generateSequence(currentAt(read = READ).after(gap)) { lost -> readAgain(lost.socket).after(gap) }.take(5).toList()
+        val losses = generateSequence(current().after(gap)) { lost -> readAgain(lost.socket).after(gap) }.take(5).toList()
         assertEquals(listOf(2L, 4L, 8L, 15L, 15L).map { it.seconds }, losses.map(::resyncWait))
 
         // Its checkpoints then not reading wait ever longer, as a topic's that was never current.
@@ -219,7 +219,7 @@ class ScoreSocketTest {
 
     @Test
     fun `a connection that ends is tried again, at once after a steady one, then after 2, 4, 8 and 15 s`() {
-        val steadyEnd = currentAt(read = READ).after(SocketEvent.Ended("closed by the server: 1001", OPENED + STEADY))
+        val steadyEnd = current().after(SocketEvent.Ended("closed by the server: 1001", OPENED + STEADY))
         assertEquals(Duration.ZERO, (steadyEnd.steps.single() as SocketStep.Drop).retryAfter)
 
         val waits = failingConnects(6).map { turn -> (turn.steps.single() as SocketStep.Drop).retryAfter }
@@ -241,7 +241,7 @@ class ScoreSocketTest {
 
     @Test
     fun `a topic stale since the connection ended is current again once the next connection reads its checkpoint`() {
-        val ended = currentAt(read = READ).after(SocketEvent.Ended("SocketException: Software caused connection abort", OPENED + STEADY)).socket
+        val ended = current().after(SocketEvent.Ended("SocketException: Software caused connection abort", OPENED + STEADY)).socket
         assertTrue(ended.board().topics[TOPIC] is TopicState.Stale)
 
         val back = ended.through(listOf(SocketEvent.RetryDue, SocketEvent.Opened(OPENED + STEADY)) + untilH + replay)
@@ -253,7 +253,7 @@ class ScoreSocketTest {
 
     @Test
     fun `topics share the connection, each subscribed and let go on it, and one losing its place leaves the other current`() {
-        val following = currentAt(read = READ)
+        val following = current()
 
         val both = following.after(SocketEvent.Wanted(setOf(TOPIC, WOMEN)))
         assertEquals(listOf(SocketStep.Send("""{"op":"S","sid":"$sid","tc":"$WOMEN"}""")), both.steps)
@@ -291,7 +291,7 @@ class ScoreSocketTest {
     fun `with nothing wanted the connection is closed and nothing retried, and wanting a topic again starts afresh`() {
         val failing = failingConnects(3).last().socket
 
-        val closed = currentAt(read = READ).after(SocketEvent.Wanted(emptySet()))
+        val closed = current().after(SocketEvent.Wanted(emptySet()))
         assertEquals(listOf(SocketStep.Drop("no topic wanted", retryAfter = null)), closed.steps)
         // Never current, so nothing kept.
         assertEquals(SocketTurn(ScoreSocket()), failing.after(SocketEvent.Wanted(emptySet())).copy(steps = emptyList()))
@@ -307,7 +307,7 @@ class ScoreSocketTest {
 
     @Test
     fun `a topic let go shows what it held as of the connection's last message, stale, until it is wanted again and current`() {
-        val following = currentAt(read = READ).through(live).socket
+        val following = current().through(live).socket
         val events = (following.topics.getValue(TOPIC) as TopicPhase.Following).events
         val lastHeard = live.last().at
 
@@ -359,15 +359,15 @@ class ScoreSocketTest {
 
     @Test
     fun `the network coming back changes nothing with no connection wanted or one open`() {
-        val open = currentAt(read = READ)
+        val open = current()
 
         for (socket in listOf(ScoreSocket(), open)) {
             assertEquals(SocketTurn(socket), socket.after(SocketEvent.NetworkReturned))
         }
     }
 
-    /** The topic followed from the recorded checkpoint, read at [read], its replay applied. */
-    private fun currentAt(read: Instant): ScoreSocket = ScoreSocket().through(start + untilH + replay).socket.after(SocketEvent.CheckpointRead(checkpoint, scoreboardCheckpoint(), read)).socket
+    /** The topic followed from the recorded checkpoint, read at [READ], its replay applied. */
+    private fun current(): ScoreSocket = ScoreSocket().through(start + untilH + replay).socket.after(SocketEvent.CheckpointRead(checkpoint, scoreboardCheckpoint(), READ)).socket
 
     /** The hockey topic followed from its recorded checkpoint, read the moment its H came. */
     private fun hockeyCurrent(): ScoreSocket {

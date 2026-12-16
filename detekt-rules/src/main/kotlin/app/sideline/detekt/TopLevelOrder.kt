@@ -6,7 +6,6 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtClassOrObject
@@ -131,7 +130,6 @@ class TopLevelOrder(config: Config) :
             members.all { member -> member is KtProperty && !member.isVar && !member.isComputedGetter() && member.annotationEntries.isEmpty() }
     }
 
-    @OptIn(KaExperimentalApi::class)
     private fun KtObjectDeclaration.referencesEnclosingInternals(enclosing: KtClassOrObject): Boolean = analyze(this) {
         collectDescendantsOfType<KtNameReferenceExpression>().any { reference ->
             val targetPsi = symbolOf(reference)?.psi ?: return@any false

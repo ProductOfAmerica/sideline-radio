@@ -51,8 +51,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.session)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
@@ -62,12 +60,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.work.runtime)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(testFixtures(project(":platform-android")))
+    testImplementation(libs.androidx.arch.core.runtime)
+    testImplementation(libs.media3.common)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 

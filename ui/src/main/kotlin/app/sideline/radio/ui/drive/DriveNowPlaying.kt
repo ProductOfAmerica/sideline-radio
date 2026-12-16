@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -98,7 +97,7 @@ private fun NothingPlaying() {
 @Composable
 private fun RetryControls(action: MainAction, onMain: () -> Unit, onStop: () -> Unit) {
     BigButton(action.label, onMain, Modifier.padding(top = 22.dp), main = true)
-    Pill(onStop, Modifier.padding(top = 13.dp)) { PillLabel(Icons.Stop, "Stop") }
+    Pill(onStop, Modifier.padding(top = 13.dp)) { StopLabel() }
 }
 
 @Composable
@@ -120,7 +119,7 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
             Transport.Unseekable -> Unit
             is Transport.LiveWindow, is Transport.OnDemand -> Pill(onSeekBack) { BackFifteen() }
         }
-        Pill(onStop) { PillLabel(Icons.Stop, "Stop") }
+        Pill(onStop) { StopLabel() }
     }
     when (transport) {
         is Transport.LiveWindow -> if (player.isBehindLive()) BigButton("Jump to live", onGoToLive, Modifier.padding(top = 13.dp))
@@ -146,9 +145,9 @@ private fun Pill(onClick: () -> Unit, modifier: Modifier = Modifier, content: @C
 }
 
 @Composable
-private fun PillLabel(icon: ImageVector, text: String) {
-    Icon(icon, Sideline.colors.ink, Modifier.size(20.dp))
-    PillText(text)
+private fun StopLabel() {
+    Icon(Icons.Stop, Sideline.colors.ink, Modifier.size(20.dp))
+    PillText("Stop")
 }
 
 @Composable
