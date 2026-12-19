@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +29,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.exactAlarmsAllowed
 import app.sideline.radio.ui.components.LocalBottomChrome
-import app.sideline.radio.ui.components.PillButton
+import app.sideline.radio.ui.components.OutlineButton
+import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.Sheet
@@ -98,9 +100,10 @@ private fun ExactAlarmsOffer(onAllow: () -> Unit, onDecline: () -> Unit) {
             style = Sideline.type.small.copy(color = colors.secondary),
             modifier = Modifier.padding(top = 8.dp),
         )
-        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton("Not now", onDecline, Modifier.weight(1f))
-            PillButton("Allow", onAllow, Modifier.weight(1f))
+        // Allow is the primary action, so the one filled.
+        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlineButton("Not now", onDecline, Modifier.weight(1f), wide = true)
+            PrimaryPill("Allow", onAllow, Modifier.weight(1f), wide = true)
         }
     }
 }

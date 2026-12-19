@@ -35,9 +35,10 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
 import app.sideline.radio.ui.components.MatchupHeroCard
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.rememberNow
+import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.game.Details
 import app.sideline.radio.ui.game.hasShownDetails
@@ -84,14 +85,16 @@ fun PlayerScreen(
 ) {
     val colors = Sideline.colors
     val field = colors.field
-    val top = washColor(player.item?.color)
-    val wash by animateColorAsState(top, tween(WASH_TRANSITION_MS), label = "playerWash")
+    val target = player.item?.color?.let(::schoolWash)
+    // The wash's strong edge, which the hero's card is also tinted with, and its faint one.
+    val wash by animateColorAsState(target?.left ?: field, tween(WASH_TRANSITION_MS), label = "playerWash")
+    val farWash by animateColorAsState(target?.right ?: field, tween(WASH_TRANSITION_MS), label = "playerFarWash")
     val sheetWash = LocalSheetWash.current
     if (sheetWash != null) {
         // The sheet reads the wash as it draws, as standaloneWash does, so its band follows each frame of a fade without
         // a copy. Handed up in this effect's body, which runs before the sheet's first frame.
         DisposableEffect(sheetWash) {
-            sheetWash.value = { wash }
+            sheetWash.value = { Wash.Edges(left = wash, right = farWash) }
             onDispose { sheetWash.value = null }
         }
     }
@@ -112,8 +115,8 @@ fun PlayerScreen(
     // The wash behind a player page shown on its own, where no sheet draws it. It is read where it is drawn, so its
     // animation redraws without composing this again. Remembered as the compiler remembers a lambda written inline: a
     // new one each composition would redraw the page.
-    val standaloneWash = remember(field) { Modifier.wash(top = { wash }, field = field) }
-    CompositionLocalProvider(LocalMutedInk provides if (top != field) colors.mutedOnWash else colors.secondary) {
+    val standaloneWash = remember(field) { Modifier.wash { Wash.Edges(left = wash, right = farWash) } }
+    CompositionLocalProvider(LocalMutedInk provides if (target != null) colors.mutedOnWash else colors.secondary) {
         Column(Modifier.fillMaxSize().then(if (sheetWash == null) standaloneWash else Modifier)) {
             TopBar(player, onClose, onDrive)
             PlayerStage(
@@ -303,7 +306,6 @@ private fun PlayerHero(player: NowPlaying, shown: PlayerPageState.Loaded?, wash:
             isLive = player.isLive,
             fullBleed = shown?.details is PlayerDetails.Episode,
             heroSize = budget.artworkSize,
-            wash = wash,
         )
     }
 }

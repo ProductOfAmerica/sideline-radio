@@ -22,6 +22,7 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.FirstFrameEvent
 import app.sideline.radio.ui.FirstFrameGate
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.isLoadedIn
 import app.sideline.radio.ui.components.perform
 import app.sideline.radio.ui.components.tuneIn
@@ -52,13 +53,15 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
+        val schoolColors by model.knownSchoolColors.collectAsStateWithLifecycle()
         LiveScreen(
             state = state,
             playingId = playingId,
             loadedId = loadedId,
+            schoolColors = schoolColors,
             onDay = model::show,
             onChip = model::choose,
-            onTap = { row, tap ->
+            rows = RowActions(app.clock) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
             // A first tap tunes in, or says when the game starts; a tap on the game already tuned opens the player.

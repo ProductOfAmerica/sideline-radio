@@ -1,6 +1,5 @@
 package app.sideline.radio.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,13 +25,17 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.ui.theme.Sideline
 
-private val SEGMENT_COUNTS = 2..3
-private val TRACK_CORNER = 14.dp
-private val SEGMENT_CORNER = 11.dp
-private val SEGMENT_INSET = 4.dp
+internal val SEGMENT_TRACK_CORNER = 14.dp
+internal val SEGMENT_CORNER = 11.dp
+internal val SEGMENT_INSET = 4.dp
 
 /** kit.css's .seg span: 10 dp over and under a 17.55 dp line. */
-private val SEGMENT_HEIGHT = 37.5.dp
+internal val SEGMENT_HEIGHT = 37.5.dp
+
+/** A segment's press shade, in its corners. */
+internal val SegmentIndication = CornerIndication(SEGMENT_CORNER)
+
+private val SEGMENT_COUNTS = 2..3
 
 /** kit.css's .chips span: 9 dp over and under a 17.55 dp line. */
 private val CHIP_HEIGHT = 35.5.dp
@@ -48,7 +50,7 @@ fun <T> SegmentedControl(options: List<T>, selected: T, label: (T) -> String, on
     Row(
         modifier
             .fillMaxWidth()
-            .drawBehind { drawRoundRect(colors.segment, cornerRadius = CornerRadius(TRACK_CORNER.toPx())) }
+            .drawBehind { drawRoundRect(colors.segment, cornerRadius = CornerRadius(SEGMENT_TRACK_CORNER.toPx())) }
             .padding(SEGMENT_INSET)
             .selectableGroup(),
     ) {
@@ -75,7 +77,7 @@ fun ChipRow(chips: List<Chip>, selected: Chip?, onSelect: (Chip?) -> Unit, modif
 /** "Showing Football", under a [ChipRow] whose chip [chip] is chosen, and an outline "Clear filter" back to All. */
 @Composable
 fun ChipFilterLine(chip: Chip, onClear: () -> Unit, modifier: Modifier = Modifier) {
-    QuietActionLine("Showing ${chip.label}", "Clear filter", onClear, modifier)
+    QuietActionLine(text = "Showing ${chip.label}", action = "Clear filter", onAction = onClear, modifier)
 }
 
 /** A quiet line of [text] and, at its end, a small outline [action] that calls [onAction]: kit.css's .showing. */
@@ -90,25 +92,6 @@ fun QuietActionLine(text: String, action: String, onAction: () -> Unit, modifier
             modifier = Modifier.weight(1f),
         )
         OutlineButton(action, onAction, size = OutlineSize.Small)
-    }
-}
-
-/**
- * A text button on a ringed pill, as the spec draws Edit and Clear filter. A pill that sits on a panel
- * is filled with the inner card colour, as the reset notice's Dismiss. One not [enabled] is dimmed, as an
- * unchoosable crew is.
- */
-@Composable
-fun PillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Color = Sideline.colors.panel, enabled: Boolean = true) {
-    Box(
-        modifier
-            .height(TOUCH_TARGET)
-            .ringed(fill)
-            .clickable(enabled = enabled, interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(text, style = Sideline.type.label.copy(color = if (enabled) Sideline.colors.ink else Sideline.colors.secondary), maxLines = 1)
     }
 }
 
@@ -156,5 +139,3 @@ private fun RowScope.Segment(text: String, on: Boolean, onClick: () -> Unit) {
         )
     }
 }
-
-private val SegmentIndication = CornerIndication(SEGMENT_CORNER)

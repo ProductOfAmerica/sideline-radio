@@ -77,6 +77,7 @@ import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.drive.DriveSwitchOver
 import app.sideline.radio.ui.drive.driveEntries
@@ -157,7 +158,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
         CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip) {
             VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
         }
-        NoticesAndBar(app, navigation, navigator, notices, bottomChrome, showBar, onChromeHeight = { chromeHeight = it })
+        NoticesAndBar(app, navigation, navigator, notices, showBar, onChromeHeight = { chromeHeight = it })
     }
 }
 
@@ -190,23 +191,18 @@ private fun VisitedTabScreens(
     }
 }
 
-/** The notice line over the bottom chrome, and the mini player and bar, or the bare navigation-bar ground where [showBar] is off. */
+/** The notice at the top, and the mini player and bar, or the bare navigation-bar ground where [showBar] is off. */
 @Composable
 private fun BoxScope.NoticesAndBar(
     app: AppGraph,
     navigation: NavigationState,
     navigator: Navigator,
     notices: Notices,
-    bottomChrome: Dp,
     showBar: Boolean,
     onChromeHeight: (Dp) -> Unit,
 ) {
-    // Just above the mini player and the bar, as wide as the mini player, as the spec stacks the
-    // three; or above the system bar when they are hidden. A sheet's window would hide it, so the
-    // sheet on top shows it instead.
-    if (navigation.current !is Sheet) {
-        NoticeLine(notices, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottomChrome + 8.dp).fillMaxWidth())
-    }
+    // Just under the status bar. A sheet's window would hide it, so the sheet on top shows it instead.
+    if (navigation.current !is Sheet) NoticeLine(notices, noticePlace())
     if (showBar) {
         MiniPlayerAndBar(app, navigation, navigator, onHeight = onChromeHeight)
     } else {

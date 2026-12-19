@@ -13,15 +13,15 @@ import app.sideline.radio.data.shownStart
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.dayAndTime
 import app.sideline.radio.rules.dayAndUntimed
+import app.sideline.radio.rules.dayName
 import app.sideline.radio.rules.replayDate
 import app.sideline.radio.rules.scoreClock
-import app.sideline.radio.rules.startDay
 import app.sideline.radio.rules.startTime
-import app.sideline.radio.rules.untimedDay
 import app.sideline.radio.rules.untimedLabel
 import app.sideline.radio.rules.withoutLiveMark
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 private const val NO_BREAK_SPACE = '\u00A0'
@@ -38,7 +38,7 @@ fun rowNames(row: Matchup, unbreakable: Boolean = false): AnnotatedString {
     val homeScore = home.score
     val awayScore = away?.score
     val asOf = row.gameScore?.state is ScoreState.AsOf
-    fun side(text: String) = if (unbreakable) text.replace(' ', NO_BREAK_SPACE) else text
+    fun side(text: String) = if (unbreakable) text.replace(oldChar = ' ', newChar = NO_BREAK_SPACE) else text
     return when {
         away == null -> AnnotatedString(row.title)
 
@@ -107,10 +107,10 @@ fun rowEnd(row: Matchup, listening: Boolean, withDay: Boolean, today: ListenerDa
     // Kept while its postgame is listened to, as a pregame row keeps its start.
     is BroadcastStatus.Final -> RowEnd.Final
 
-    is BroadcastStatus.NotStarted -> start(shownStart(status), pregame = status is BroadcastStatus.Pregame, day = if (withDay) startDay(shownStart(status), today.date, today.zone) else null, zone = today.zone)
+    is BroadcastStatus.NotStarted -> start(shownStart(status), pregame = status is BroadcastStatus.Pregame, day = if (withDay) dayName(day = shownStart(status).toLocalDateTime(today.zone).date, today = today.date) else null, zone = today.zone)
 
     // Open or not, listened to or not: nobody knows whether its game has started.
-    is BroadcastStatus.Untimed -> RowEnd.Untimed(day = if (withDay) untimedDay(status, today.date) else null, word = untimedLabel(status.kind))
+    is BroadcastStatus.Untimed -> RowEnd.Untimed(day = if (withDay) dayName(day = status.day, today = today.date) else null, word = untimedLabel(status.kind))
 
     is BroadcastStatus.Replay -> RowEnd.Replay(playing = listening)
 }

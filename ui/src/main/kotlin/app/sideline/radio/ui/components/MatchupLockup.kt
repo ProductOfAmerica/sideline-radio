@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -25,15 +26,16 @@ import app.sideline.radio.data.isShownAtFullStrength
 import app.sideline.radio.data.scores.ScoreState
 import app.sideline.radio.data.shownStart
 import app.sideline.radio.lists.ListenerDay
+import app.sideline.radio.rules.dayName
 import app.sideline.radio.rules.replayDate
 import app.sideline.radio.rules.scoreClock
-import app.sideline.radio.rules.startDay
 import app.sideline.radio.rules.startTime
-import app.sideline.radio.rules.untimedDay
 import app.sideline.radio.rules.untimedLabel
 import app.sideline.radio.rules.withoutLiveMark
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.toLocalDateTime
+
+private const val TODAY = "Today"
 
 /** kit.css's .mid: never narrower than this, so a short score does not let the teams' names crowd it. */
 private val MIDDLE_MIN_WIDTH = 112.dp
@@ -74,19 +76,10 @@ fun lockupMiddle(row: Matchup, today: ListenerDay): LockupMiddle {
 
         is BroadcastStatus.Final -> LockupMiddle(LockupLine("Final"), score ?: LockupCenter.Versus, under = null)
 
-        is BroadcastStatus.NotStarted -> {
-            val time = shownStart(status)
-            val written = startTime(time, today.zone)
-            val day = if (time.toLocalDateTime(today.zone).date == today.date) TODAY else startDay(time, today.date, today.zone)
-            LockupMiddle(
-                over = LockupLine(day),
-                center = LockupCenter.Start(written.substringBeforeLast(' '), written.substringAfterLast(' ')),
-                under = if (status is BroadcastStatus.Pregame) LockupLine("Pregame", onAir = true) else null,
-            )
-        }
+        is BroadcastStatus.NotStarted -> startMiddle(status, today)
 
         is BroadcastStatus.Untimed -> LockupMiddle(
-            over = LockupLine(if (status.day == today.date) TODAY else untimedDay(status, today.date)),
+            over = LockupLine(if (status.day == today.date) TODAY else dayName(day = status.day, today = today.date)),
             center = LockupCenter.Word(untimedLabel(status.kind)),
             under = null,
         )
@@ -125,7 +118,8 @@ fun MatchupLockup(
         context?.let {
             BasicText(
                 it,
-                style = Sideline.type.context.copy(color = LocalMutedInk.current, textAlign = TextAlign.Center),
+                // Balanced, so a second line is not one orphaned word.
+                style = Sideline.type.context.copy(color = LocalMutedInk.current, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 14.dp),
@@ -134,7 +128,17 @@ fun MatchupLockup(
     }
 }
 
-private const val TODAY = "Today"
+/** A game not started's middle: the day it starts over its start time, and Pregame under once its window opens. */
+private fun startMiddle(status: BroadcastStatus.NotStarted, today: ListenerDay): LockupMiddle {
+    val time = shownStart(status)
+    val written = startTime(time, today.zone)
+    val day = time.toLocalDateTime(today.zone).date
+    return LockupMiddle(
+        over = LockupLine(if (day == today.date) TODAY else dayName(day, today.date)),
+        center = LockupCenter.Start(time = written.substringBeforeLast(' '), marker = written.substringAfterLast(' ')),
+        under = if (status is BroadcastStatus.Pregame) LockupLine("Pregame", onAir = true) else null,
+    )
+}
 
 /** The row's scores as its lockup shows them, or null until both sides have one. */
 private fun scoreOf(row: Matchup): LockupCenter.Score? {

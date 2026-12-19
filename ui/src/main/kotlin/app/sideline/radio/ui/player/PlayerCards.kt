@@ -36,7 +36,7 @@ import app.sideline.radio.ui.components.CrewSwitch
 import app.sideline.radio.ui.components.Hairline
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
 
@@ -67,7 +67,7 @@ internal fun ShowCard(show: Load<PodcastShow>, onShow: (String) -> Unit, onRetry
     when (show) {
         Load.Loading -> Unit
         is Load.Loaded -> LoadedShowCard(show.value, onShow)
-        is Load.Failed -> RetryCard(show.reason, onRetry, Modifier.padding(top = 12.dp))
+        is Load.Failed -> RetryLine(show.reason, onRetry, Modifier.padding(top = 12.dp))
     }
 }
 
@@ -88,7 +88,7 @@ private fun PairedCrewCard(options: List<CrewOption>, selected: String?, onChoos
             .background(colors.panel)
             .padding(6.dp),
     ) {
-        CrewSwitch(options, selected = selected, onChoose = onChoose, track = colors.field)
+        CrewSwitch(options, selected = selected, onChoose = onChoose)
     }
 }
 

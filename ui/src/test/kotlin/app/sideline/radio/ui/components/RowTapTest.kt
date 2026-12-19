@@ -10,60 +10,74 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlin.time.Instant
 
-/** What a tap on a broadcast row does: what can play now plays, any other game or show opens its sheet. */
+private const val STREAM = "https://example.com/stream"
+
+/** What a tap on a broadcast row does: the loaded one opens the player, what can play now plays, the rest open their sheets. */
 class RowTapTest {
 
     private val start = Instant.parse("2026-12-12T19:00:00Z")
     private val end = Instant.parse("2026-12-12T21:30:00Z")
+    private val opens = Instant.parse("2026-12-12T17:30:00Z")
+    private val beforeOpening = Instant.parse("2026-12-12T17:00:00Z")
+    private val day = LocalDate(year = 2026, month = 12, day = 12)
     private val onAir = BroadcastStatus.OnAir(end)
 
     @Test
     fun `a broadcast on air plays, and opens the player once it is the one loaded, by its id or a crew's`() {
-        assertEquals(RowTap.Play, rowTap(game(onAir), loadedId = null))
-        assertEquals(RowTap.Play, rowTap(game(onAir), loadedId = "another"))
-        assertEquals(RowTap.OpenPlayer, rowTap(game(onAir), loadedId = "row"))
-        assertEquals(RowTap.OpenPlayer, rowTap(game(onAir), loadedId = "crew"))
-        assertEquals(RowTap.Play, rowTap(show(onAir), loadedId = null))
+        assertEquals(RowTap.Play, rowTap(game(onAir), loadedId = null, now = start))
+        assertEquals(RowTap.Play, rowTap(game(onAir), loadedId = "another", now = start))
+        assertEquals(RowTap.OpenPlayer, rowTap(game(onAir), loadedId = "row", now = start))
+        assertEquals(RowTap.OpenPlayer, rowTap(game(onAir), loadedId = "crew", now = start))
+        assertEquals(RowTap.Play, rowTap(show(onAir), loadedId = null, now = start))
+        assertEquals(RowTap.Play, rowTap(game(BroadcastStatus.Pregame(time = start, endsAt = end)), loadedId = null, now = opens))
     }
 
     @Test
-    fun `an open pregame plays as a broadcast on air does`() {
-        val pregame = BroadcastStatus.Pregame(start, end)
-
-        assertEquals(RowTap.Play, rowTap(game(pregame), loadedId = null))
-        assertEquals(RowTap.OpenPlayer, rowTap(game(pregame), loadedId = "row"))
-    }
-
-    @Test
-    fun `a game or show not started, finished or with no clock time opens its sheet, loaded or not`() {
-        val notStarted = BroadcastStatus.StartsAt(start, opens = start, endsAt = end)
-        val final = BroadcastStatus.Final(end)
-        val day = LocalDate(2026, 12, 12)
-        val untimed = listOf(
-            BroadcastStatus.UntimedNotOpen(day, BroadcastStatus.Untimed.Kind.TimeTbd, opens = start, endsAt = end),
+    fun `the loaded broadcast opens the player whatever its status`() {
+        val statuses = listOf(
+            BroadcastStatus.Final(end),
             BroadcastStatus.UntimedOpen(day, BroadcastStatus.Untimed.Kind.AllDay, endsAt = end),
+            BroadcastStatus.UntimedNotOpen(day, BroadcastStatus.Untimed.Kind.TimeTbd, opens = opens, endsAt = end),
+            BroadcastStatus.StartsAt(start, opens = opens, endsAt = end),
+            BroadcastStatus.Replay(start),
         )
 
-        (listOf(notStarted, final) + untimed).forEach { status ->
-            assertEquals("$status", RowTap.GameDetails, rowTap(game(status), loadedId = null))
-            assertEquals("$status", RowTap.GameDetails, rowTap(game(status), loadedId = "row"))
-            assertEquals("$status", RowTap.ShowDetails, rowTap(show(status), loadedId = null))
-        }
+        statuses.forEach { status -> assertEquals("$status", RowTap.OpenPlayer, rowTap(game(status), loadedId = "row", now = beforeOpening)) }
     }
 
     @Test
-    fun `a broadcast on air with nothing to play opens its sheet`() {
-        assertEquals(RowTap.GameDetails, rowTap(game(onAir, streamUrl = null), loadedId = null))
-        assertEquals(RowTap.ShowDetails, rowTap(show(onAir, streamUrl = null), loadedId = null))
+    fun `a finished or untimed broadcast that can play now plays, as before`() {
+        assertEquals(RowTap.Play, rowTap(game(BroadcastStatus.Final(end)), loadedId = null, now = end))
+        assertEquals(RowTap.Play, rowTap(show(BroadcastStatus.Final(end)), loadedId = null, now = end))
+        assertEquals(RowTap.Play, rowTap(game(BroadcastStatus.UntimedOpen(day, BroadcastStatus.Untimed.Kind.TimeTbd, endsAt = end)), loadedId = null, now = start))
+        // Drawn once its window has opened, an untimed row plays.
+        val notOpen = BroadcastStatus.UntimedNotOpen(day, BroadcastStatus.Untimed.Kind.AllDay, opens = opens, endsAt = end)
+        assertEquals(RowTap.Play, rowTap(game(notOpen), loadedId = null, now = start))
+    }
+
+    @Test
+    fun `a broadcast that cannot play now opens its sheet`() {
+        val notStarted = BroadcastStatus.StartsAt(start, opens = opens, endsAt = end)
+        val notOpen = BroadcastStatus.UntimedNotOpen(day, BroadcastStatus.Untimed.Kind.TimeTbd, opens = opens, endsAt = end)
+
+        listOf(notStarted, notOpen).forEach { status ->
+            assertEquals("$status", RowTap.GameDetails, rowTap(game(status), loadedId = null, now = beforeOpening))
+            assertEquals("$status", RowTap.ShowDetails, rowTap(show(status), loadedId = "another", now = beforeOpening))
+        }
+        // Nothing to play: on air, or finished, with no stream.
+        listOf(onAir, BroadcastStatus.Final(end)).forEach { status ->
+            assertEquals("$status", RowTap.GameDetails, rowTap(game(status, streamUrl = null), loadedId = null, now = start))
+            assertEquals("$status", RowTap.ShowDetails, rowTap(show(status, streamUrl = null), loadedId = null, now = start))
+        }
     }
 
     @Test
     fun `a replay plays, or opens the player once loaded, and with nothing to play is no tap`() {
         val replay = BroadcastStatus.Replay(start)
 
-        assertEquals(RowTap.Play, rowTap(game(replay), loadedId = null))
-        assertEquals(RowTap.OpenPlayer, rowTap(game(replay), loadedId = "row"))
-        assertNull(rowTap(game(replay, streamUrl = null), loadedId = null))
+        assertEquals(RowTap.Play, rowTap(game(replay), loadedId = null, now = end))
+        assertEquals(RowTap.OpenPlayer, rowTap(game(replay), loadedId = "row", now = end))
+        assertNull(rowTap(game(replay, streamUrl = null), loadedId = null, now = end))
     }
 
     @Test
@@ -97,8 +111,4 @@ class RowTapTest {
         feedKey = null,
         gameScore = null,
     )
-
-    private companion object {
-        const val STREAM = "https://example.com/stream"
-    }
 }

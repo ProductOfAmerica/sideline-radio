@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -34,12 +35,11 @@ import app.sideline.radio.ui.components.ListImage
 import app.sideline.radio.ui.components.LogoDisc
 import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.ResetNotice
-import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.theme.Sideline
 
 private val ROW_NAME_STYLE = Sideline.type.label.copy(color = Sideline.colors.ink)
@@ -65,7 +65,7 @@ internal fun LazyListScope.browseRows(page: SearchPage.Browse, favoritesReset: R
 
         is Load.Failed -> {
             message(key = "teams-failed", text = "Could not load teams")
-            item(key = "teams-failure", contentType = FAILURE) { RetryCard(loadedDirectory.reason, actions.onRetrySchools, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)) }
+            item(key = "teams-failure", contentType = FAILURE) { RetryLine(loadedDirectory.reason, actions.onRetrySchools, Modifier.padding(top = 16.dp)) }
         }
 
         is Load.Loaded -> directoryRows(loadedDirectory.value, actions)
@@ -87,7 +87,7 @@ internal fun LazyListScope.resultsRows(page: SearchPage.Results, state: SearchSt
 private fun LazyListScope.directoryRows(directory: Directory, actions: SearchActions) {
     if (directory.nationalShows.isNotEmpty()) {
         sectionLabel("National Shows")
-        panelRows(directory.nationalShows, key = { "national-${it.id}" }, contentType = { "show-row" }) { ShowRow(it, actions.onOpenSchool) }
+        items(directory.nationalShows, key = { "national-${it.id}" }, contentType = { "show-row" }) { ShowRow(it, actions.onOpenSchool) }
     }
     // Each section prefixes its keys, so a starred tile leaves one section and enters the other
     // instead of moving: the list keeps its place rather than following the tile to the top.
@@ -107,13 +107,13 @@ private fun LazyListScope.schools(schools: Load<List<School>>, query: String, st
     when (schools) {
         Load.Loading -> message(key = "schools-loading", text = "Loading schools")
 
-        is Load.Failed -> item(key = "schools-failure", contentType = FAILURE) { RetryCard(schools.reason, actions.onRetrySchools, Modifier.padding(horizontal = 12.dp)) }
+        is Load.Failed -> item(key = "schools-failure", contentType = FAILURE) { RetryLine(schools.reason, actions.onRetrySchools) }
 
         is Load.Loaded ->
             if (schools.value.isEmpty()) {
                 message(key = "schools-empty", text = "No school matches “$query”")
             } else {
-                panelRows(schools.value, key = { "school-${it.id}" }, contentType = { "school-row" }) { SchoolRow(it, starred = it.id in starred, actions) }
+                items(schools.value, key = { "school-${it.id}" }, contentType = { "school-row" }) { SchoolRow(it, starred = it.id in starred, actions) }
             }
     }
 }
@@ -131,7 +131,7 @@ private fun LazyListScope.games(games: Load<List<Matchup>>, query: String, playi
 
         is Load.Failed -> {
             sectionLabel(label)
-            item(key = "games-failure", contentType = FAILURE) { RetryCard(games.reason, actions.onRetryBroadcasts, Modifier.padding(horizontal = 12.dp)) }
+            item(key = "games-failure", contentType = FAILURE) { RetryLine(games.reason, actions.onRetryBroadcasts) }
         }
 
         is Load.Loaded ->
@@ -151,13 +151,13 @@ private fun LazyListScope.episodes(episodes: Load<List<LatestEpisode>>, query: S
     when (episodes) {
         Load.Loading -> message(key = "episodes-loading", text = SEARCHING)
 
-        is Load.Failed -> item(key = "episodes-failure", contentType = FAILURE) { RetryCard(episodes.reason, actions.onRetryEpisodes, Modifier.padding(horizontal = 12.dp)) }
+        is Load.Failed -> item(key = "episodes-failure", contentType = FAILURE) { RetryLine(episodes.reason, actions.onRetryEpisodes) }
 
         is Load.Loaded ->
             if (episodes.value.isEmpty()) {
                 message(key = "episodes-empty", text = "No episode has “$query” in its title or its school's name")
             } else {
-                panelRows(episodes.value, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found -> EpisodeRow(found.episode, found.show, onPlay = { actions.onPlayEpisode(found) }, today = today) }
+                items(episodes.value, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found -> EpisodeRow(found.episode, found.show, onPlay = { actions.onPlayEpisode(found) }, today = today) }
             }
     }
 }

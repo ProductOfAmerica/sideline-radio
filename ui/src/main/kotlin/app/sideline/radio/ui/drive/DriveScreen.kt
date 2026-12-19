@@ -50,11 +50,12 @@ import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.REFRESH_FAILED
 import app.sideline.radio.ui.components.REFRESH_FAILED_KEY
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.rememberLogoGround
 import app.sideline.radio.ui.components.ringed
+import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.player.mainAction
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
@@ -97,12 +98,12 @@ fun DriveScreen(
 ) {
     val colors = Sideline.colors
     // Nothing playing, no wash.
-    val top = washColor(player.item?.color)
-    val washed = top != colors.field
+    val screenWash = player.item?.color?.let(::schoolWash) ?: Wash.None
+    val washed = screenWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the list.
-    val readTop = remember(top) { { top } }
-    val wash = remember(readTop) { Modifier.wash(top = readTop, field = colors.field) }
-    if (washed) PublishStatusStrip(readTop)
+    val readWash = remember(screenWash) { { screenWash } }
+    val wash = remember(readWash) { Modifier.wash(wash = readWash) }
+    if (washed) PublishStatusStrip(readWash)
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {

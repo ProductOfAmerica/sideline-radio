@@ -25,7 +25,15 @@ import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
 
+private const val MY_TEAMS = "My teams"
+
+/** The key broadcastRows gives the label it writes, which the prompt and the Edit link stand in for. */
+private const val MY_TEAMS_KEY = "label-$MY_TEAMS"
+
 private const val LOADING_KEY = "loading"
+
+/** The content type broadcastRows gives its labels, so the lazy list can reuse one label for another. */
+private const val LABEL_TYPE = "label"
 
 /** kit.js's chips(): 22 dp under the hero, 16 under the day switch. */
 private val CHIPS_UNDER_HERO = 22.dp
@@ -70,7 +78,7 @@ private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotCon
     val nothingListed = value.hero == null && value.mine.isEmpty() && value.onAir.isEmpty() && value.later.isEmpty() && value.finished.isEmpty()
     if (nothingListed) message(key = "empty", text = "Nothing on air right now")
     // Teams are starred on Search, which Edit opens.
-    if (value.mine.isNotEmpty()) item(key = "label-My teams", contentType = "label") { SectionLabel("My teams", starred = true, link = "Edit", onLink = actions.onEdit) }
+    if (value.mine.isNotEmpty()) item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true, link = "Edit", onLink = actions.onEdit) }
     broadcastRows(null, value.mine, playingId, loadedId, rows, value.today)
     broadcastRows("On air", value.onAir, playingId, loadedId, rows, value.today)
     broadcastRows("Later today", value.later, playingId, loadedId, rows, value.today)
@@ -88,14 +96,14 @@ private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, listen
     value.listedUntil?.let { message(key = "listed-until", text = "Listed until ${dayAndTime(it, today.date, today.zone)}") }
     if (value.mine.isEmpty() && value.days.isEmpty()) message(key = "empty", text = "Nothing scheduled in the next 7 days")
     // Over seven days a start time alone does not say when.
-    broadcastRows("My teams", value.mine, playingId, loadedId, rows, today, mine = true, withDay = true)
+    broadcastRows(MY_TEAMS, value.mine, playingId, loadedId, rows, today, mine = true, withDay = true)
     value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, playingId, loadedId, rows, today) }
 }
 
 /** Where "My teams" will be, while the listener has none: Find teams opens Search, as Edit does once there are some. */
 private fun LazyListScope.starPrompt(onFindTeams: () -> Unit) {
-    item(key = "label-My teams", contentType = "label") { SectionLabel("My teams", starred = true) }
-    item(key = "star-prompt", contentType = "prompt") { QuietActionLine("Star your teams to see them first", "Find teams", onFindTeams, Modifier.padding(top = 6.dp)) }
+    item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true) }
+    item(key = "star-prompt", contentType = "prompt") { QuietActionLine(text = "Star your teams to see them first", action = "Find teams", onAction = onFindTeams, Modifier.padding(top = 6.dp)) }
 }
 
 /** The chips of a [list], [top] under what is over them, and the line saying what the chosen one keeps. */
@@ -133,5 +141,5 @@ private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir,
 }
 
 private fun LazyListScope.episodesLabel() {
-    item(key = "label-Latest episodes", contentType = "label") { SectionLabel("Latest episodes") }
+    item(key = "label-Latest episodes", contentType = LABEL_TYPE) { SectionLabel("Latest episodes") }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,13 +53,13 @@ import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.SectionLabel
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.listen.loadOlder
 import app.sideline.radio.ui.theme.Sideline
 
@@ -88,12 +88,12 @@ fun PodcastShowScreen(
     onRefresh: suspend () -> Unit,
 ) {
     val colors = Sideline.colors
-    val top = washColor((state as? Load.Loaded)?.value?.show?.color ?: color)
-    val washed = top != colors.field
+    val screenWash = ((state as? Load.Loaded)?.value?.show?.color ?: color)?.let(::schoolWash) ?: Wash.None
+    val washed = screenWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the page.
-    val readTop = remember(top) { { top } }
-    val wash = remember(readTop) { Modifier.wash(top = readTop, field = colors.field) }
-    if (washed) PublishStatusStrip(readTop)
+    val readWash = remember(screenWash) { { screenWash } }
+    val wash = remember(readWash) { Modifier.wash(wash = readWash) }
+    if (washed) PublishStatusStrip(readWash)
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {
@@ -105,7 +105,7 @@ fun PodcastShowScreen(
                     when (state) {
                         Load.Loading -> message(key = "loading", text = "Loading the show")
                         is Load.Failed -> failure(what = "Could not load this show", reason = state.reason, onRetry = onRetry)
-                        is Load.Loaded -> show(state.value, state.lastRefresh, top, loadedId, ShowActions(onPlay, onLink, onOlder))
+                        is Load.Loaded -> show(state.value, state.lastRefresh, loadedId, ShowActions(onPlay, onLink, onOlder))
                     }
                 }
             }
@@ -116,26 +116,26 @@ fun PodcastShowScreen(
 /** What a tap on the show page does: play an episode, open a link, load older episodes. */
 private data class ShowActions(val onPlay: (PodcastShow, PodcastEpisode) -> Unit, val onLink: (String) -> Unit, val onOlder: () -> Unit)
 
-private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, wash: Color, loadedId: String?, actions: ShowActions) {
+private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedId: String?, actions: ShowActions) {
     val episodes = page.episodes.items.map(ContentItem::toPodcastEpisode)
     // What a tap on the newest episode's row does, so the disc is offered when that row plays.
     val newest = episodes.firstOrNull()?.takeIf { it.streamUrl != null }
-    item(key = "hero", contentType = "hero") { ShowHero(page.show, newest, wash, loadedId, onPlay = { episode -> actions.onPlay(page.show, episode) }) }
+    item(key = "hero", contentType = "hero") { ShowHero(page.show, newest, loadedId, onPlay = { episode -> actions.onPlay(page.show, episode) }) }
     val links = listOfNotNull(page.show.appleLink?.let { url -> LabeledLink(label = "Apple Podcasts", url = url) }, page.show.spotifyLink?.let { url -> LabeledLink(label = "Spotify", url = url) })
     if (links.isNotEmpty() || page.description != null) item(key = "about", contentType = "show-panel") { About(links, page.description, actions.onLink) }
     refreshNotice(lastRefresh)
     item(key = "label", contentType = "label") { SectionLabel(if (episodes.isEmpty()) "No episodes right now" else "Latest episodes") }
     if (episodes.isEmpty()) return
-    panelRows(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode -> EpisodeRow(episode, page.show, onPlay = { actions.onPlay(page.show, episode) }, today = page.today) }
+    items(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode -> EpisodeRow(episode, page.show, onPlay = { actions.onPlay(page.show, episode) }, today = page.today) }
     loadOlder(page.episodes.older, page.episodes.refreshing, "Could not load older episodes", actions.onOlder)
 }
 
 /** The show's artwork card, its title, school and number of episodes, and the disc that plays [newest] ([onPlay]), or opens the player when [loadedId] is it. */
 @Composable
-private fun ShowHero(show: PodcastShow, newest: PodcastEpisode?, wash: Color, loadedId: String?, onPlay: (PodcastEpisode) -> Unit) {
+private fun ShowHero(show: PodcastShow, newest: PodcastEpisode?, loadedId: String?, onPlay: (PodcastEpisode) -> Unit) {
     val colors = Sideline.colors
     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).height(IntrinsicSize.Min)) {
-        ArtworkHeroCard(show.artworkUrl, isLive = false, fullBleed = true, heroSize = HERO_ART, wash = wash)
+        ArtworkHeroCard(show.artworkUrl, isLive = false, fullBleed = true, heroSize = HERO_ART)
         Column(Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
                 BasicText(

@@ -8,9 +8,10 @@ import kotlin.time.Instant
 
 /**
  * One team's half of a game row. [name] is null for the home side of a broadcast that names no school, which the
- * screens leave blank (" v Yale").
+ * screens leave blank (" v Yale"). [schoolId] is its school's id, as a source's [app.sideline.radio.data.api.Source.globalSchoolId]
+ * names it, or null when the API gives none.
  */
-data class Side(val name: String?, val logoUrl: String?, val score: String?)
+data class Side(val name: String?, val logoUrl: String?, val score: String?, val schoolId: Int? = null)
 
 /**
  * What [StatusFacts.at] gives: a [Replay] for a broadcast that is not live, an [Untimed] one for a game with no clock
@@ -149,7 +150,7 @@ data class Crew(
  */
 fun Matchup.withoutScores(): Matchup = copy(home = home.withoutScore(), away = away?.withoutScore(), game = game?.withoutResult(status), gameScore = null)
 
-fun Side.withoutScore(): Side = Side(name, logoUrl, score = null)
+fun Side.withoutScore(): Side = copy(score = null)
 
 /** With scores off, a finished game's box score and live stats are withheld too: either gives its result away. */
 internal fun GameDetails.withoutResult(status: BroadcastStatus): GameDetails = when (status) {
