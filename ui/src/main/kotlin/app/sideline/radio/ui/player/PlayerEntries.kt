@@ -53,6 +53,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
         factory = viewModelFactory { initializer { PlayerViewModel(app.contentApi, app.core.playing.map { playing -> playing.id }, app.settings.liveScores, app.shownBoard, app.clock) } },
     )
     val page by model.state.collectAsStateWithLifecycle()
+    val schoolColors by model.knownSchoolColors.collectAsStateWithLifecycle()
     // Stop unloads the item while the sheet is still sliding away: keep drawing the item it showed.
     val player by remember { app.core.playing.filter { playing -> playing.id != null } }
         .collectAsStateWithLifecycle(initialValue = app.core.playingNow)
@@ -74,6 +75,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
     PlayerScreen(
         player = player,
         page = page,
+        schoolColors = schoolColors,
         clock = app.clock,
         position = position.value ?: Duration.ZERO,
         starred = starred,

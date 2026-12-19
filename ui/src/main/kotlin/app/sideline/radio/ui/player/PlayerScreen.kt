@@ -2,16 +2,15 @@ package app.sideline.radio.ui.player
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,51 +19,85 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
-import app.sideline.radio.rules.Load
+import app.sideline.radio.data.Side
+import app.sideline.radio.data.api.ArgbColor
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Playable
-import app.sideline.radio.ui.components.ArtworkHeroCard
+import app.sideline.radio.ui.components.Artwork
 import app.sideline.radio.ui.components.CrewOption
+import app.sideline.radio.ui.components.Icon
+import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
-import app.sideline.radio.ui.components.MatchupHeroCard
+import app.sideline.radio.ui.components.LockupMiddle
+import app.sideline.radio.ui.components.MatchupLockup
+import app.sideline.radio.ui.components.ShowLogo
+import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.lockupMiddle
+import app.sideline.radio.ui.components.matchupWash
+import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.rememberNow
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.game.Details
-import app.sideline.radio.ui.game.hasShownDetails
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
 
-private val HORIZONTAL_PAD = 18.dp
-private val TOP_PAD = 6.dp
-private val BOTTOM_PAD = 18.dp
-private val PEEK_STRIP_HEIGHT = 54.dp
-private val CONTROLS_BUDGET = 216.dp
-private val CONTROLS_BUDGET_WITH_UTILITY = 274.dp
-private val HERO_VERTICAL_CUSHION = 20.dp
-private val MIN_HERO_SIZE = 168.dp
-private val HERO_MIN_HEIGHT = 224.dp
+/** The team discs of the player's hero: kit.js's player frames draw them at 100. */
+private val HERO_DISC = 100.dp
+
+/** kit.css's .hero: its sides. */
+private val HERO_SIDES = 20.dp
+
+/** How much of what lies under the controls shows before a scroll, at most: kit.js's player() peek. */
+private val PEEK = 188.dp
+
+/** What is kept clear under the controls when nothing lies under them: kit.js's player() with no peek. */
+private val NO_PEEK = 48.dp
+
+// kit.css's .cover: the mockup's 276 on its 400 dp phone at most, smaller to fit the room the controls leave.
+private val COVER_MAX = 276.dp
+private val COVER_MIN = 120.dp
+private val COVER_MARGIN = 24.dp
+private val COVER_CORNER = 18.dp
+private val CoverShape = RoundedCornerShape(COVER_CORNER)
+
+/** kit.css's .cover shadow: 0 22px 48px rgba(0, 0, 0, .5). */
+private val CoverShadow = Shadow(radius = 48.dp, color = Color.Black, offset = DpOffset(x = 0.dp, y = 22.dp), alpha = 0.5f)
+
+// kit.css's .coverless: a ring with the radio, for what has no artwork.
+private val COVERLESS = 120.dp
+private val COVERLESS_ICON = 52.dp
+
 private const val WASH_TRANSITION_MS = 220
 
 /**
- * The Now Playing page for [player]: the playing game or episode as a hero card, its crews, title, seek bar and
- * transport, with the game's or the show's details peeking below. Its top takes a wash of the playing team's colour.
- * [page] is what has loaded about the item.
+ * The Now Playing page for [player]: a top bar with the status, the hero centered in the room the crew switch, the title,
+ * the timeline and the transport leave under it, and what lies below (other crews, the game's or the show's details)
+ * peeking in at the bottom. A game washes its top with its two teams' colors, the away side's from [schoolColors] (by
+ * school id) where no crew of its school gives it; anything else with its school's. [page] is what has loaded about it.
  */
 @Composable
 fun PlayerScreen(
     player: NowPlaying,
     page: PlayerPageState,
+    schoolColors: Map<Int, ArgbColor>,
     clock: Clock,
     position: Duration,
     starred: Set<String>,
@@ -85,184 +118,191 @@ fun PlayerScreen(
 ) {
     val colors = Sideline.colors
     val field = colors.field
-    val target = player.item?.color?.let(::schoolWash)
-    // The wash's strong edge, which the hero's card is also tinted with, and its faint one.
-    val wash by animateColorAsState(target?.left ?: field, tween(WASH_TRANSITION_MS), label = "playerWash")
-    val farWash by animateColorAsState(target?.right ?: field, tween(WASH_TRANSITION_MS), label = "playerFarWash")
+    val shown = page.shownFor(player.id)
+    val target = playerWash(player, shown, schoolColors)
+    // Each edge fades to its next color as another item, or its record, comes.
+    val left by animateColorAsState((target as? Wash.Edges)?.left ?: field, tween(WASH_TRANSITION_MS), label = "playerWashLeft")
+    val right by animateColorAsState((target as? Wash.Edges)?.right ?: field, tween(WASH_TRANSITION_MS), label = "playerWashRight")
     val sheetWash = LocalSheetWash.current
     if (sheetWash != null) {
         // The sheet reads the wash as it draws, as standaloneWash does, so its band follows each frame of a fade without
         // a copy. Handed up in this effect's body, which runs before the sheet's first frame.
         DisposableEffect(sheetWash) {
-            sheetWash.value = { Wash.Edges(left = wash, right = farWash) }
+            sheetWash.value = { Wash.Edges(left = left, right = right) }
             onDispose { sheetWash.value = null }
         }
     }
 
-    val shown = page.shownFor(player.id)
-    val broadcastRow = (shown?.details as? PlayerDetails.Broadcast)?.row
-    val crewOptions = if (broadcastRow != null && shown.crewOrder.isNotEmpty()) {
-        rememberCrewOptions(broadcastRow, shown.crewOrder, clock)
-    } else {
-        emptyList()
-    }
+    val row = (shown?.details as? PlayerDetails.Broadcast)?.row
+    val crewOptions = if (row != null && shown.crewOrder.isNotEmpty()) rememberCrewOptions(row, shown.crewOrder, clock) else emptyList()
     val chooseCrew: (String) -> Unit = { id ->
-        if (broadcastRow != null && id != player.id) {
-            crewPlayable(broadcastRow, id, clock.now())?.let(onPlayCrew)
-        }
+        if (row != null && id != player.id) crewPlayable(row, id, clock.now())?.let(onPlayCrew)
     }
 
     // The wash behind a player page shown on its own, where no sheet draws it. It is read where it is drawn, so its
     // animation redraws without composing this again. Remembered as the compiler remembers a lambda written inline: a
     // new one each composition would redraw the page.
-    val standaloneWash = remember(field) { Modifier.wash { Wash.Edges(left = wash, right = farWash) } }
-    CompositionLocalProvider(LocalMutedInk provides if (target != null) colors.mutedOnWash else colors.secondary) {
+    val standaloneWash = remember(field) { Modifier.wash { Wash.Edges(left = left, right = right) } }
+    CompositionLocalProvider(LocalMutedInk provides if (target is Wash.Edges) colors.mutedOnWash else colors.secondary) {
         Column(Modifier.fillMaxSize().then(if (sheetWash == null) standaloneWash else Modifier)) {
             TopBar(player, onClose, onDrive)
-            PlayerStage(
-                player = player,
-                shown = shown,
-                clock = clock,
-                crewOptions = crewOptions,
-                onChooseCrew = chooseCrew,
-                wash = { wash },
-                position = position,
-                starred = starred,
-                onStar = onStar,
-                onStop = onStop,
-                onPlayPause = onPlayPause,
-                onRetry = onRetry,
-                onSeekBack = onSeekBack,
-                onSeekForward = onSeekForward,
-                onSeek = onSeek,
-                onGoToLive = onGoToLive,
-                onLink = onLink,
-                onShow = onShow,
-                onRetryShow = onRetryShow,
-            )
-        }
-    }
-}
-
-/** The scrolling stage under the top bar: the first fold, then the crews and details cards that peek below it. */
-@Composable
-private fun ColumnScope.PlayerStage(
-    player: NowPlaying,
-    shown: PlayerPageState.Loaded?,
-    clock: Clock,
-    crewOptions: List<CrewOption>,
-    onChooseCrew: (String) -> Unit,
-    wash: () -> Color,
-    position: Duration,
-    starred: Set<String>,
-    onStar: (School) -> Unit,
-    onStop: () -> Unit,
-    onPlayPause: () -> Unit,
-    onRetry: () -> Unit,
-    onSeekBack: () -> Unit,
-    onSeekForward: () -> Unit,
-    onSeek: (Duration) -> Unit,
-    onGoToLive: () -> Unit,
-    onLink: (String) -> Unit,
-    onShow: (String) -> Unit,
-    onRetryShow: () -> Unit,
-) {
-    val crews = stageCrews(crewOptions)
-    val hasBelowFold = crews.overflow.isNotEmpty() || shown.hasDetailsCard()
-    val bottomChrome = LocalBottomChrome.current
-
-    val action = player.mainAction()
-    val loadedShow = ((shown?.details as? PlayerDetails.Episode)?.show?.show as? Load.Loaded)?.value
-    val offer = when {
-        player.isBehindLive() && action != MainAction.Retry -> UtilityOffer.JumpToLive
-        loadedShow != null -> UtilityOffer.ShowLink(loadedShow)
-        else -> null
-    }
-
-    // Ends above the navigation bar: the scroll clips to its own bounds, so the stage never scrolls under the bar's buttons.
-    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(bottom = bottomChrome)) {
-        val budget = stageBudget(maxWidth = maxWidth, maxHeight = maxHeight, hasBelowFold = hasBelowFold, hasUtilityRow = offer != null)
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = HORIZONTAL_PAD,
-                    end = HORIZONTAL_PAD,
-                    top = TOP_PAD,
-                    bottom = BOTTOM_PAD,
-                ),
-        ) {
-            FirstFold(player, shown, budget, wash(), clock, embeddedCrews = crews.embedded, onChooseCrew = onChooseCrew) {
-                PlayerControls(
-                    player = player,
-                    shown = shown,
-                    action = action,
-                    offer = offer,
-                    position = position,
-                    starred = starred,
-                    onStar = onStar,
-                    onStop = onStop,
-                    onPlayPause = onPlayPause,
-                    onRetry = onRetry,
-                    onSeekBack = onSeekBack,
-                    onSeekForward = onSeekForward,
-                    onSeek = onSeek,
-                    onGoToLive = onGoToLive,
-                    onShow = onShow,
+            // Ends above the navigation bar: the scroll clips to its own bounds, so nothing scrolls under the bar's buttons.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(bottom = LocalBottomChrome.current)) {
+                Stage(
+                    viewport = maxHeight,
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    hero = { room -> Hero(player, shown, room, clock, starred, onStar) },
+                    controls = {
+                        PlayerControls(
+                            player = player,
+                            shown = shown,
+                            crews = crewOptions,
+                            onChooseCrew = chooseCrew,
+                            position = position,
+                            starred = starred,
+                            onStar = onStar,
+                            onStop = onStop,
+                            onPlayPause = onPlayPause,
+                            onRetry = onRetry,
+                            onSeekBack = onSeekBack,
+                            onSeekForward = onSeekForward,
+                            onSeek = onSeek,
+                            onGoToLive = onGoToLive,
+                            onShow = onShow,
+                        )
+                    },
+                    below = { Below(crewOptions, player.id, chooseCrew, shown, onLink, onShow, onRetryShow) },
                 )
             }
-
-            BelowFold(
-                overflowCrews = crews.overflow,
-                selected = player.id,
-                onChooseCrew = onChooseCrew,
-                shown = shown,
-                onLink = onLink,
-                onShow = onShow,
-                onRetryShow = onRetryShow,
-            )
         }
     }
 }
 
-/** What the stage shows first, over at least [StageBudget.firstFoldMinHeight]: the hero, and [controls] at the bottom. */
+/**
+ * The page's wash: a game's split between its teams' colors (the away side's from [schoolColors] where no crew of its
+ * school gives it), else the color of the school [player] plays; none for an item with no color.
+ */
+internal fun playerWash(player: NowPlaying, shown: PlayerPageState.Loaded?, schoolColors: Map<Int, ArgbColor>): Wash {
+    val row = (shown?.details as? PlayerDetails.Broadcast)?.row
+    return if (row?.away != null) matchupWash(row, schoolColors) else player.item?.color?.let(::schoolWash) ?: Wash.None
+}
+
+/**
+ * [row]'s lockup middle on the player, its days and times written from [today], without what the top bar already
+ * says: "On air" over a game on air, and "Pregame" under one about to start.
+ */
+internal fun playerMiddle(row: Matchup, today: ListenerDay): LockupMiddle {
+    val middle = lockupMiddle(row, today)
+    return when (row.status) {
+        is BroadcastStatus.OnAir -> middle.copy(over = null)
+        is BroadcastStatus.Pregame -> middle.copy(under = null)
+        is BroadcastStatus.StartsAt, is BroadcastStatus.UntimedNotOpen, is BroadcastStatus.UntimedOpen, is BroadcastStatus.Final, is BroadcastStatus.Replay -> middle
+    }
+}
+
+/** The line under the hero's teams: the sport and the tournament. The crew switch names the crews. */
+internal fun heroContext(row: Matchup): String? = listOfNotNull(row.genderedSport?.label, row.game?.tournament).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+/** The parts [Stage] lays out. */
+private enum class StagePart { Hero, Controls, Below }
+
+/**
+ * The page under the top bar, [viewport] tall before it scrolls: [hero] centered in the room [controls] leave above
+ * them, and [below] under them, up to [PEEK] of it showing, or [NO_PEEK] kept clear when it is empty. [hero] is told
+ * its room. On a screen too short for the hero and the controls, the page grows and scrolls rather than squeezing them.
+ */
 @Composable
-private fun FirstFold(
-    player: NowPlaying,
-    shown: PlayerPageState.Loaded?,
-    budget: StageBudget,
-    wash: Color,
-    clock: Clock,
-    embeddedCrews: List<CrewOption>,
-    onChooseCrew: (String) -> Unit,
+private fun Stage(
+    viewport: Dp,
+    modifier: Modifier,
+    hero: @Composable (room: DpSize) -> Unit,
     controls: @Composable () -> Unit,
+    below: @Composable () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = budget.firstFoldMinHeight),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        // Upper stage: Hero centered vertically in its responsive budget.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = budget.heroBudget),
-            contentAlignment = Alignment.Center,
-        ) {
-            PlayerHero(player, shown, wash, budget, clock, embeddedCrews = embeddedCrews, onChooseCrew = onChooseCrew)
+    SubcomposeLayout(modifier) { constraints ->
+        val width = constraints.maxWidth
+        val free = Constraints(maxWidth = width)
+        val belowParts = subcompose(StagePart.Below, below).map { it.measure(free) }
+        val controlParts = subcompose(StagePart.Controls, controls).map { it.measure(free) }
+        val belowHeight = belowParts.sumOf { it.height }
+        val controlsHeight = controlParts.sumOf { it.height }
+        val under = if (belowHeight == 0) NO_PEEK.roundToPx() else minOf(PEEK.roundToPx(), belowHeight)
+        val room = (viewport.roundToPx() - controlsHeight - under).coerceAtLeast(0)
+        val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width.toDp(), room.toDp())) }.map { it.measure(free) }
+        val stage = heroParts.fold(room) { tallest, part -> maxOf(tallest, part.height) }
+        val height = stage + controlsHeight + maxOf(belowHeight, under)
+        layout(width, maxOf(height, constraints.minHeight)) {
+            heroParts.forEach { part -> part.place((width - part.width) / 2, (stage - part.height) / 2) }
+            var top = stage
+            (controlParts + belowParts).forEach { part ->
+                part.place(0, top)
+                top += part.height
+            }
         }
-
-        // Lower stage: Metadata + Timeline + 5-Icon Transport + Utility Sub-Row anchored cleanly near the bottom.
-        controls()
     }
 }
 
-/** What peeks below the first fold: the crews the hero has no room for, then the game's or the show's card. */
+/** What heads the page: a game's two teams, each with its star, else the artwork, sized to its [room]. */
 @Composable
-private fun BelowFold(
-    overflowCrews: List<CrewOption>,
+private fun Hero(player: NowPlaying, shown: PlayerPageState.Loaded?, room: DpSize, clock: Clock, starred: Set<String>, onStar: (School) -> Unit) {
+    val row = (shown?.details as? PlayerDetails.Broadcast)?.row
+    val away = row?.away
+    if (row != null && away != null) {
+        GameHero(row, away, clock, starred, onStar)
+    } else {
+        ArtworkHero(player.item?.artworkUrl, isLive = player.isLive, cover = shown?.details is PlayerDetails.Episode, side = coverSide(room))
+    }
+}
+
+/** [row]'s teams, a star beside each whose school one of its broadcasts names, its days and times in the zone [clock] gives. */
+@Composable
+private fun GameHero(row: Matchup, away: Side, clock: Clock, starred: Set<String>, onStar: (School) -> Unit) {
+    val middle = remember(row, clock) { playerMiddle(row, ListenerDay(clock.now(), clock.zone())) }
+    MatchupLockup(
+        home = row.home,
+        away = away,
+        middle = middle,
+        disc = HERO_DISC,
+        modifier = Modifier.padding(horizontal = HERO_SIDES),
+        context = heroContext(row),
+        homeTrailing = starBeside(schoolOf(row, row.home), starred, onStar),
+        awayTrailing = starBeside(schoolOf(row, away), starred, onStar),
+    )
+}
+
+/** The star beside a team's name, for its [school]; none for a side whose school is not known. */
+private fun starBeside(school: School?, starred: Set<String>, onStar: (School) -> Unit): (@Composable () -> Unit)? = school?.let { known ->
+    { StarButton(starred = known.id in starred, name = known.name, onClick = { onStar(known) }) }
+}
+
+/**
+ * The artwork that heads what has no teams to show, with no card behind it: an episode's [cover] of [side], cropped and
+ * shadowed; a show's school crest on its white square; a ring with the radio (or headphones, for what is not live) when
+ * there is none.
+ */
+@Composable
+private fun ArtworkHero(url: String?, isLive: Boolean, cover: Boolean, side: Dp) {
+    when {
+        url == null -> Box(Modifier.size(COVERLESS).outline(), contentAlignment = Alignment.Center) {
+            Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(COVERLESS_ICON))
+        }
+
+        cover -> Box(Modifier.dropShadow(CoverShape, CoverShadow)) { Artwork(url, side, COVER_CORNER) }
+
+        else -> ShowLogo(url, side)
+    }
+}
+
+/** The artwork's side in [room]: the mockup's at most, smaller to keep [COVER_MARGIN] clear around it, never under [COVER_MIN]. */
+private fun coverSide(room: DpSize): Dp = minOf(COVER_MAX, room.width - COVER_MARGIN * 2, room.height - COVER_MARGIN * 2).coerceAtLeast(COVER_MIN)
+
+/**
+ * What lies under the controls: the crews when there are more than the switch holds, then the game's details or the
+ * episode's show. Nothing while none of them has anything to show.
+ */
+@Composable
+private fun Below(
+    crews: List<CrewOption>,
     selected: String?,
     onChooseCrew: (String) -> Unit,
     shown: PlayerPageState.Loaded?,
@@ -270,110 +310,19 @@ private fun BelowFold(
     onShow: (String) -> Unit,
     onRetryShow: () -> Unit,
 ) {
-    // Overflow crew selector, for 3+ crews or any "Starts at..." unavailable crew.
-    if (overflowCrews.isNotEmpty()) {
-        OverflowCrewCard(
-            options = overflowCrews,
-            selected = selected,
-            onChoose = onChooseCrew,
-        )
-    }
+    Column(Modifier.fillMaxWidth()) {
+        if (crews.isNotEmpty() && !crewsInSwitch(crews)) OverflowCrewCard(crews, selected, onChooseCrew)
+        when (val details = shown?.details) {
+            is PlayerDetails.Broadcast -> details.row.game?.let { game -> Details(game = game, onLink = onLink, modifier = Modifier.padding(top = 14.dp), heading = "Game details") }
 
-    // Peeking bottom details card ("Game details" or "About the show").
-    BottomCard(shown, onLink = onLink, onShow = onShow, onRetryShow = onRetryShow)
-}
+            is PlayerDetails.Episode -> details.show?.let { lookup -> ShowCard(show = lookup.show, onShow = onShow, onRetry = onRetryShow) }
 
-/** The matchup card for a game of two teams, its score's time in the zone [clock] gives, else the artwork. */
-@Composable
-private fun PlayerHero(player: NowPlaying, shown: PlayerPageState.Loaded?, wash: Color, budget: StageBudget, clock: Clock, embeddedCrews: List<CrewOption>, onChooseCrew: (String) -> Unit) {
-    val broadcastRow = (shown?.details as? PlayerDetails.Broadcast)?.row?.withFeedScore()
-    val away = broadcastRow?.away
-    if (broadcastRow != null && away != null) {
-        MatchupHeroCard(
-            row = broadcastRow,
-            away = away,
-            badge = player.heroBadge(broadcastRow),
-            wash = wash,
-            minHeight = budget.matchupMinHeight,
-            embeddedCrews = embeddedCrews,
-            selectedCrew = player.id,
-            onChooseCrew = onChooseCrew,
-            zone = clock.zone(),
-        )
-    } else {
-        ArtworkHeroCard(
-            artworkUrl = player.item?.artworkUrl,
-            isLive = player.isLive,
-            fullBleed = shown?.details is PlayerDetails.Episode,
-            heroSize = budget.artworkSize,
-        )
-    }
-}
-
-@Composable
-private fun BottomCard(shown: PlayerPageState.Loaded?, onLink: (String) -> Unit, onShow: (String) -> Unit, onRetryShow: () -> Unit) {
-    when (val details = shown?.details) {
-        is PlayerDetails.Broadcast -> details.row.game?.let { game ->
-            Details(
-                game = game,
-                onLink = onLink,
-                modifier = Modifier.padding(top = 14.dp),
-                withEvent = true,
-                heading = "Game details",
-            )
+            null -> Unit
         }
-
-        is PlayerDetails.Episode -> details.show?.let { lookup ->
-            ShowCard(
-                show = lookup.show,
-                onShow = onShow,
-                onRetry = onRetryShow,
-            )
-        }
-
-        null -> Unit
     }
 }
 
-private fun PlayerPageState.Loaded?.hasDetailsCard(): Boolean = when (val details = this?.details) {
-    is PlayerDetails.Broadcast -> details.row.game?.hasShownDetails(withEvent = true) == true
-    is PlayerDetails.Episode -> details.show != null && details.show.show !is Load.Loading
-    null -> false
-}
-
-/** Where the stage shows the crews: in the hero ([embedded]) when it has room for them, else in a card below ([overflow]). */
-private data class StageCrews(val embedded: List<CrewOption>, val overflow: List<CrewOption>)
-
-/** How the stage's height is shared between the hero and the controls. */
-private data class StageBudget(val firstFoldMinHeight: Dp, val heroBudget: Dp, val artworkSize: Dp, val matchupMinHeight: Dp)
-
-private fun stageCrews(options: List<CrewOption>): StageCrews = if (embedCrewsInHero(options)) StageCrews(embedded = options, overflow = emptyList()) else StageCrews(embedded = emptyList(), overflow = options)
-
-/** The budget of a stage [maxHeight] tall, which ends above the navigation bar. */
-private fun stageBudget(maxWidth: Dp, maxHeight: Dp, hasBelowFold: Boolean, hasUtilityRow: Boolean): StageBudget {
-    val contentWidth = (maxWidth - HORIZONTAL_PAD * 2).coerceAtLeast(160.dp)
-    // Fill the full viewport height when there is no bottom card; when a card exists below,
-    // reserve a Spotify-style peek strip at the bottom so its header peeks into view.
-    val firstFoldMinHeight = if (hasBelowFold) {
-        (maxHeight - TOP_PAD - PEEK_STRIP_HEIGHT).coerceAtLeast(0.dp)
-    } else {
-        // 1.dp guard avoids sub-pixel rounding turning on a 1px scroll range when no card is below.
-        (maxHeight - TOP_PAD - BOTTOM_PAD - 1.dp).coerceAtLeast(0.dp)
-    }
-    val controlsBudget = if (hasUtilityRow) CONTROLS_BUDGET_WITH_UTILITY else CONTROLS_BUDGET
-    val heroBudget = (firstFoldMinHeight - controlsBudget).coerceAtLeast(MIN_HERO_SIZE)
-    return StageBudget(
-        firstFoldMinHeight = firstFoldMinHeight,
-        heroBudget = heroBudget,
-        artworkSize = minOf(contentWidth, (heroBudget - HERO_VERTICAL_CUSHION).coerceAtLeast(MIN_HERO_SIZE)),
-        matchupMinHeight = minOf(contentWidth, (heroBudget - HERO_VERTICAL_CUSHION).coerceAtLeast(HERO_MIN_HEIGHT)),
-    )
-}
-
-/**
- * Re-evaluates [crewOptions] when the earliest closed crew window opens so the switch unlocks live
- * without closing and reopening the player sheet.
- */
+/** [rememberNow] for [row]'s crews: read again when the first closed one opens, so the switch offers it without a reopen. */
 @Composable
 private fun rememberCrewOptions(row: Matchup, order: List<String>, clock: Clock): List<CrewOption> {
     val now = rememberNow(row, clock) { at -> nextOpening(row, at) }

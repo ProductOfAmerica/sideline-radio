@@ -21,7 +21,7 @@ class PlayerPageTest {
     private val show = PodcastShow(id = showId, title = "Longhorn Network", school = "University of Texas", artworkUrl = null, episodeCount = 211, appleLink = null, spotifyLink = null)
 
     private val fetched = PlayerPageState.Loading.on(
-        PlayerPageEvent.Fetched(episodeId, PlayerDetails.Episode(published, ShowLookup(showId, Load.Loading), ListenerDay(published, TimeZone.UTC))),
+        PlayerPageEvent.Fetched(episodeId, PlayerDetails.Episode(published, ShowLookup(showId, Load.Loading), ListenerDay(published, TimeZone.UTC), school = null)),
     )
 
     @Test

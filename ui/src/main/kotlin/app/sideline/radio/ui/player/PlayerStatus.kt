@@ -3,12 +3,9 @@ package app.sideline.radio.ui.player
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
-import app.sideline.radio.data.BroadcastStatus
-import app.sideline.radio.data.Matchup
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.withoutLiveMark
-import app.sideline.radio.ui.components.HeroBadge
 import app.sideline.radio.ui.components.Icons
 import kotlin.time.Duration
 
@@ -55,20 +52,6 @@ internal fun NowPlaying.isOnAir(): Boolean = when (status) {
     Status.Playing -> isLive && !isBehindLive() && !withoutLiveMark(score?.state)
     Status.Pregame -> true
     Status.Idle, Status.Loading, Status.Postgame, Status.Paused, Status.Ended, Status.Failed, Status.NotOnAir, Status.NoLongerOnAir -> false
-}
-
-/** The matchup card's badge for [row] as this plays it, or null for none. */
-internal fun NowPlaying.heroBadge(row: Matchup): HeroBadge? {
-    val onAir = isOnAir()
-    val label = when {
-        status == Status.Pregame -> "PREGAME"
-        onAir -> "LIVE"
-        isBehindLive() -> "DVR"
-        !isLive -> "REPLAY"
-        row.status is BroadcastStatus.Final || status == Status.Postgame -> "FINAL"
-        else -> null
-    } ?: return null
-    return HeroBadge(label, onAir)
 }
 
 /** Behind its live edge a broadcast is not heard as it happens: the player page offers "Jump to live". */

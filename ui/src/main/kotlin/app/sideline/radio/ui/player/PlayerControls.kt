@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -19,11 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.School
 import app.sideline.radio.data.withoutScores
+import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.replayDate
+import app.sideline.radio.ui.components.CrewOption
+import app.sideline.radio.ui.components.CrewSwitch
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
@@ -45,12 +47,16 @@ internal sealed interface UtilityOffer {
     data class ShowLink(val show: PodcastShow) : UtilityOffer
 }
 
+/**
+ * What sits under the stage: the switch between [crews] when it holds them, an episode's or a show's title with its
+ * star (a game's teams are in the hero), the timeline and the transport.
+ */
 @Composable
 internal fun PlayerControls(
     player: NowPlaying,
     shown: PlayerPageState.Loaded?,
-    action: MainAction,
-    offer: UtilityOffer?,
+    crews: List<CrewOption>,
+    onChooseCrew: (String) -> Unit,
     position: Duration,
     starred: Set<String>,
     onStar: (School) -> Unit,
@@ -63,14 +69,24 @@ internal fun PlayerControls(
     onGoToLive: () -> Unit,
     onShow: (String) -> Unit,
 ) {
+    val action = player.mainAction()
+    val loadedShow = ((shown?.details as? PlayerDetails.Episode)?.show?.show as? Load.Loaded)?.value
+    val offer = when {
+        player.isBehindLive() && action != MainAction.Retry -> UtilityOffer.JumpToLive
+        loadedShow != null -> UtilityOffer.ShowLink(loadedShow)
+        else -> null
+    }
     Column(Modifier.fillMaxWidth()) {
-        MetadataRow(
-            title = playerTitle(player, shown?.details),
-            subtitle = playerSubtitle(player, shown?.details),
-            school = activeSchool(shown?.details, player.id),
-            starred = starred,
-            onStar = onStar,
-        )
+        if (crewsInSwitch(crews)) CrewSwitch(crews, selected = player.id, onChoose = onChooseCrew, modifier = Modifier.padding(horizontal = 16.dp))
+        if (!shown.isGame()) {
+            MetadataRow(
+                title = playerTitle(player, shown?.details),
+                subtitle = playerSubtitle(player, shown?.details),
+                school = activeSchool(shown?.details, player.id),
+                starred = starred,
+                onStar = onStar,
+            )
+        }
 
         TimelineSlot(
             player = player,
@@ -96,18 +112,19 @@ internal fun PlayerControls(
     }
 }
 
+/** kit.css's .pbar: the close chevron, the status centered (in on-air green while on air), and drive mode. */
 @Composable
 internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit) {
     val colors = Sideline.colors
     Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(Icons.ChevronDown, "Close", onClose)
+        IconButton(Icons.ChevronDown, "Close", onClose, size = 24.dp)
         // Empty while a replay or an episode simply plays; the buttons keep the bar's height.
         BasicText(
             player.statusLine().orEmpty(),
-            style = Sideline.type.label.copy(
+            style = Sideline.type.status.copy(
                 color = if (player.isOnAir()) colors.onAir else LocalMutedInk.current,
                 textAlign = TextAlign.Center,
             ),
@@ -115,7 +132,7 @@ internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
         )
-        IconButton(Icons.Car, "Drive mode", onDrive)
+        IconButton(Icons.Car, "Drive mode", onDrive, size = 24.dp)
     }
 }
 
@@ -139,6 +156,10 @@ internal fun playerSubtitle(player: NowPlaying, details: PlayerDetails?): String
     null -> player.item?.subtitle
 }
 
+/** Whether the page shows a game of two teams, whose hero names them. */
+private fun PlayerPageState.Loaded?.isGame(): Boolean = (this?.details as? PlayerDetails.Broadcast)?.row?.away != null
+
+/** kit.css's .meta: an episode's or a show's [title] over its [subtitle], and the star of its [school] at the end. */
 @Composable
 private fun MetadataRow(
     title: String?,
@@ -148,15 +169,17 @@ private fun MetadataRow(
     onStar: (School) -> Unit,
 ) {
     val colors = Sideline.colors
+    // The star's 48 dp target reaches 14 dp past its icon, so its icon lines up with the timeline's end.
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp, top = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             title?.let {
                 BasicText(
                     it,
-                    style = Sideline.type.heading.copy(color = colors.ink),
+                    style = Sideline.type.heading.copy(color = colors.ink, letterSpacing = (-0.2).sp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -164,21 +187,14 @@ private fun MetadataRow(
             subtitle?.takeIf { it.isNotEmpty() }?.let {
                 BasicText(
                     it,
-                    style = Sideline.type.label.copy(color = LocalMutedInk.current),
+                    style = Sideline.type.small.copy(color = LocalMutedInk.current, fontSize = 13.sp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 3.dp),
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
         }
-        if (school != null) {
-            Spacer(Modifier.width(6.dp))
-            StarButton(
-                starred = school.id in starred,
-                name = school.name,
-                onClick = { onStar(school) },
-            )
-        }
+        if (school != null) StarButton(starred = school.id in starred, name = school.name, onClick = { onStar(school) })
     }
 }
 

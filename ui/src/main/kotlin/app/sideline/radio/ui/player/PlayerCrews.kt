@@ -4,12 +4,16 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
+import app.sideline.radio.data.Side
 import app.sideline.radio.data.playableAt
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.notStartedNotice
 import app.sideline.radio.ui.components.CrewOption
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
+
+/** The most crews the switch over the timeline holds, side by side. */
+private const val SWITCH_CREWS = 2
 
 // The player's crew switch: the broadcasts linked to the loaded one as the same game ([Matchup.crews]).
 
@@ -52,25 +56,24 @@ internal fun nextOpening(row: Matchup, now: Instant): Instant? = (listOf(row.sta
     .minOrNull()
 
 /**
- * The school of whichever broadcast of [details] is currently loaded ([mediaId]), for the player's
- * star button: [Matchup.school] when playing the record's own broadcast, the matching [Crew.school]
- * when switched to a linked crew, and null for podcasts, unresolved items, or crews without a school.
+ * The school whose star the title row carries: an episode's, or for a show, the school of whichever of its broadcasts
+ * is loaded ([mediaId]), [Matchup.school] for its own and [Crew.school] for a linked crew's. Null for unresolved items,
+ * and for a crew or an episode with no school.
  */
-internal fun activeSchool(details: PlayerDetails?, mediaId: String?): School? {
-    val row = (details as? PlayerDetails.Broadcast)?.row
-    return when {
-        row == null -> null
-        mediaId == null || mediaId == row.id -> row.school
-        else -> row.crews.firstOrNull { it.id == mediaId }?.school
-    }
+internal fun activeSchool(details: PlayerDetails?, mediaId: String?): School? = when (details) {
+    is PlayerDetails.Episode -> details.school
+    is PlayerDetails.Broadcast -> if (mediaId == null || mediaId == details.row.id) details.row.school else details.row.crews.firstOrNull { it.id == mediaId }?.school
+    null -> null
 }
 
 /**
- * Whether [options] fit cleanly inside the bottom of the matchup hero card: exactly two crews, both
- * open and choosable (no second "Starts at..." line). Three or more crews, or any unavailable crew
- * with a start note, render below the transport row instead.
+ * The school of [side], a team of [row], for the star beside its name: the school of [row]'s own broadcast or of one of
+ * its crews by the same name, as the game sheet lists them. Null when none of its broadcasts is that school's.
  */
-internal fun embedCrewsInHero(options: List<CrewOption>): Boolean = options.size == 2 && options.all { it is CrewOption.Choosable }
+internal fun schoolOf(row: Matchup, side: Side): School? = (listOfNotNull(row.school) + row.crews.mapNotNull(Crew::school)).firstOrNull { it.name == side.name }
+
+/** Whether the switch over the timeline holds [options]: two side by side. More become a list under the transport. */
+internal fun crewsInSwitch(options: List<CrewOption>): Boolean = options.size == SWITCH_CREWS
 
 /** Null for [row]'s own broadcast. Any other [id] must be one of its crews. */
 private fun crewOf(row: Matchup, id: String): Crew? = if (id == row.id) null else row.crews.single { it.id == id }
