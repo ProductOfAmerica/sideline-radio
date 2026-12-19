@@ -24,6 +24,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.playback.PlayerConnection
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
@@ -53,7 +54,6 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
         factory = viewModelFactory { initializer { PlayerViewModel(app.contentApi, app.core.playing.map { playing -> playing.id }, app.settings.liveScores, app.shownBoard, app.clock) } },
     )
     val page by model.state.collectAsStateWithLifecycle()
-    val schoolColors by model.knownSchoolColors.collectAsStateWithLifecycle()
     // Stop unloads the item while the sheet is still sliding away: keep drawing the item it showed.
     val player by remember { app.core.playing.filter { playing -> playing.id != null } }
         .collectAsStateWithLifecycle(initialValue = app.core.playingNow)
@@ -75,7 +75,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
     PlayerScreen(
         player = player,
         page = page,
-        schoolColors = schoolColors,
+        schoolColors = LocalSchoolColors.current,
         clock = app.clock,
         position = position.value ?: Duration.ZERO,
         starred = starred,

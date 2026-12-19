@@ -111,7 +111,6 @@ data class SidelineColors(
 data class SidelineType(
     /** A tab's title: Live, Search, Listen. */
     val title: TextStyle = dmSans(FontWeight.Bold, 27.sp).copy(letterSpacing = (-0.3).sp),
-    val score: TextStyle = dmSans(FontWeight.Bold, 24.sp).copy(letterSpacing = (-0.2).sp),
     val status: TextStyle = dmSans(FontWeight.Bold, 12.5.sp),
     val label: TextStyle = dmSans(FontWeight.Medium, 12.5.sp),
     val caption: TextStyle = dmSans(FontWeight.Normal, 10.5.sp),

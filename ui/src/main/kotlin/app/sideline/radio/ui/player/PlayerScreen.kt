@@ -45,9 +45,10 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
 import app.sideline.radio.ui.components.LockupMiddle
+import app.sideline.radio.ui.components.LockupSize
 import app.sideline.radio.ui.components.MatchupLockup
 import app.sideline.radio.ui.components.ShowLogo
-import app.sideline.radio.ui.components.StarButton
+import app.sideline.radio.ui.components.TeamStar
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
@@ -265,12 +266,13 @@ private fun GameHero(row: Matchup, away: Side, clock: Clock, starred: Set<String
         context = heroContext(row),
         homeTrailing = starBeside(schoolOf(row, row.home), starred, onStar),
         awayTrailing = starBeside(schoolOf(row, away), starred, onStar),
+        size = LockupSize.Player,
     )
 }
 
 /** The star beside a team's name, for its [school]; none for a side whose school is not known. */
 private fun starBeside(school: School?, starred: Set<String>, onStar: (School) -> Unit): (@Composable () -> Unit)? = school?.let { known ->
-    { StarButton(starred = known.id in starred, name = known.name, onClick = { onStar(known) }) }
+    { TeamStar(starred = known.id in starred, name = known.name, onClick = { onStar(known) }) }
 }
 
 /**

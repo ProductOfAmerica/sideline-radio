@@ -7,48 +7,21 @@ import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
 
 // The round shapes the launch's first frame draws many of (a row's logo discs, the chips, the hero's pill) are
 // drawn with fills only: no clipping layer, and one stroked kind, Buttons.kt's outline. The emulator compiles a
 // GPU program for each kind of draw on every launch, and a stroked or clipped round shape is a kind of
 // its own: Live's first frames compiled 12 against Tonight's 8, and 7 drawn this way (2026-12-06),
 // each taking 3 to 860 ms by how busy the emulator's graphics were.
-
-/**
- * [color], which must be opaque, in a stadium (a circle when the box is square), or with [corner] corners
- * when given, with the spec's 1 dp hairline ring: an outer fill in the ring's colour laid over [color], and
- * [color] inside it. The ring is as wide as a 1 dp border draws it, rounded up to whole pixels.
- */
-fun Modifier.ringed(color: Color, corner: Dp? = null): Modifier = ringed({ color }, corner)
-
-/** [ringed] in the [color] read as it is drawn, so that a change of it draws the shape again without composing anew. */
-fun Modifier.ringed(color: () -> Color, corner: Dp? = null): Modifier = drawWithCache {
-    val ring = ceil(1.dp.toPx())
-    val radius = corner?.toPx() ?: (size.minDimension / 2)
-    val outer = CornerRadius(radius)
-    val inner = CornerRadius(radius - ring)
-    onDrawBehind {
-        val fill = color()
-        drawRoundRect(Sideline.colors.hairline.compositeOver(fill), cornerRadius = outer)
-        drawRoundRect(fill, topLeft = Offset(ring, ring), size = Size(size.width - 2 * ring, size.height - 2 * ring), cornerRadius = inner)
-    }
-}
 
 /**
  * Foundation's default press feedback (DefaultDebugIndication: black at 30 percent while pressed, 10

@@ -83,7 +83,7 @@ private fun LiveWindowTimeline(player: NowPlaying, position: Duration, duration:
         if (behind) {
             BasicText(
                 "Jump to live",
-                style = times.copy(color = colors.onAir, fontWeight = FontWeight.Bold),
+                style = times.copy(color = colors.onAir, fontWeight = FontWeight.Bold, fontFeatureSettings = null),
                 modifier = Modifier
                     .clickable(interactionSource = null, indication = LinkIndication, role = Role.Button, onClick = onGoToLive)
                     .padding(horizontal = 4.dp, vertical = 2.dp),
@@ -101,7 +101,8 @@ private fun UnseekableTimeline(player: NowPlaying) {
     StaticTrack(full = player.isLive)
     Ends {
         if (player.isLive) {
-            BasicText("Live radio stream", style = times)
+            // Without tabular figures: DM Sans has a tabular space too (space.tf), which spreads words apart.
+            BasicText("Live radio stream", style = times.copy(fontFeatureSettings = null))
         } else {
             // On demand, buffering before the player has its length: never "Live".
             BasicText(NO_TIME, style = times, modifier = Modifier.weight(1f))

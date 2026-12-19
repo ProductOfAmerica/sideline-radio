@@ -46,12 +46,9 @@ import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.schoolColors
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.rules.Load
-import app.sideline.radio.ui.components.Artwork
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
-import app.sideline.radio.ui.components.LogoPair
 import app.sideline.radio.ui.components.RoundIndication
-import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.washTone
 import app.sideline.radio.ui.theme.Sideline
@@ -68,10 +65,7 @@ private val BarIndication = CornerIndication(CORNER)
 private val BarShadow = Shadow(radius = 24.dp, color = Color.Black, spread = (-6).dp, offset = DpOffset(x = 0.dp, y = (-8).dp), alpha = 0.55f)
 private val RING = Color(0x17FFFFFF)
 
-// kit.css's .mini parts: a game's logos at 30 dp, other art at 34, and the play or pause control's 44 dp target.
-private val PAIR_LOGO = 30.dp
-private val ART = 34.dp
-private val ART_CORNER = 7.dp
+// kit.css's .mini parts: the play or pause control's 44 dp target (the art's are MiniArt.kt's).
 private val CONTROL = 44.dp
 private val CONTROL_ICON = 22.dp
 
@@ -192,7 +186,7 @@ private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onO
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MiniArt(player, game)
+        MiniArt(miniArtwork(player, game))
         Column(Modifier.weight(1f)) {
             BasicText(player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             miniLine(player, clock.zone(), onAir)?.let { line ->
@@ -208,17 +202,6 @@ private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onO
         ) {
             Icon(action.icon, ink, Modifier.size(CONTROL_ICON), contentDescription = action.label)
         }
-    }
-}
-
-/** A game's two logos, else a live show's crest on its white square, else an episode's or a replay's cover. */
-@Composable
-private fun MiniArt(player: NowPlaying, game: MiniGame?) {
-    val url = player.item?.artworkUrl
-    when {
-        game != null -> LogoPair(home = game.homeLogo, away = game.awayLogo, size = PAIR_LOGO)
-        player.isLive -> ShowLogo(url, ART)
-        else -> Artwork(url = url, size = ART, corner = ART_CORNER)
     }
 }
 

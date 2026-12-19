@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
 import app.sideline.radio.data.BroadcastFacts
-import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.ContentType
@@ -12,7 +11,6 @@ import app.sideline.radio.data.api.item
 import app.sideline.radio.data.api.savedPodcastShows
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.present
-import app.sideline.radio.data.schoolColors
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.toPodcastShow
 import app.sideline.radio.data.toSchool
@@ -20,8 +18,6 @@ import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.ShownBoard
 import app.sideline.radio.ui.components.load
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,8 +27,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,8 +44,6 @@ class PlayerViewModel(
     boards: Flow<ShownBoard>,
     /** What a fetched broadcast's row is read at. */
     private val clock: Clock,
-    /** Where the school list is read into colors, off the main thread. */
-    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private val fetched = MutableStateFlow<PlayerPageState>(PlayerPageState.Loading)
@@ -66,11 +58,6 @@ class PlayerViewModel(
     val state: StateFlow<PlayerPageState> =
         combine(fetched, fetchedBroadcast, liveScores, boards) { page, broadcast, scoresOn, board -> page.presented(broadcast, board, scoresOn) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, PlayerPageState.Loading)
-
-    /** Each school's color by its school id, as the school list this process has gives them: a game's away side's in its wash. */
-    val knownSchoolColors: StateFlow<Map<Int, ArgbColor>> = api.schoolList.map { sources -> sources?.let(::schoolColors).orEmpty() }
-        .flowOn(defaultDispatcher)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
 
     /** A second look for the episode's show, after a failed one. */
     private var showRetry: Job? = null

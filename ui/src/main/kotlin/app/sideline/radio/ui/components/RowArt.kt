@@ -17,13 +17,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImagePainter
-import kotlin.math.hypot
 
 /** The width of a team's badge on the widget's rows. */
 internal val BADGE = 24.dp
@@ -105,17 +102,6 @@ internal fun Badges(home: String?, away: String?) {
 @Composable
 internal fun Art(url: String?) {
     Box(Modifier.width(BADGE * 2 - BADGE_OVERLAP)) { ShowLogo(url, 36.dp) }
-}
-
-/**
- * Scales an image so that its whole rectangle fits in the circle its box holds: its diagonal is the
- * box's shorter side. A square logo is drawn at about 0.7 of the circle, a wide one wider than that.
- */
-internal object InsideCircle : ContentScale {
-    override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor {
-        val scale = minOf(dstSize.width, dstSize.height) / hypot(srcSize.width, srcSize.height)
-        return ScaleFactor(scale, scale)
-    }
 }
 
 /**
