@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.components
 
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
@@ -131,9 +132,27 @@ class SheetState internal constructor(up: Boolean) {
     /** How far a back gesture has gone, 0 to 1. The sheet follows it down by up to [BACK_SHARE] of its height. */
     internal val back = Animatable(0f)
 
-    /** Slides the sheet off the screen. */
+    /**
+     * Whether the sheet is on its way off the screen: from [hide] until it is gone, or until its removal is called off,
+     * as when its route is opened again while it slides away.
+     */
+    internal var leaving by mutableStateOf(false)
+        private set
+
+    /** Whether the sheet, let go, is settling down by itself ([LandingFling]). */
+    internal var landing by mutableStateOf(false)
+
+    /** Slides the sheet off the screen. Cancelled, the sheet is no longer [leaving] and comes back up. */
     suspend fun hide() {
-        slide(SheetPlace.Down)
+        leaving = true
+        try {
+            // One let go on its way down lands by itself: taking over would start its slide again from rest.
+            snapshotFlow { landing }.first { !it }
+            slide(SheetPlace.Down)
+        } catch (cancellation: CancellationException) {
+            leaving = false
+            throw cancellation
+        }
     }
 
     /**
@@ -142,6 +161,8 @@ class SheetState internal constructor(up: Boolean) {
      * its route still on top. A touch starts a drag at once while the sheet moves.
      */
     internal suspend fun slide(to: SheetPlace) {
+        // A sheet dragged down is there already, and a slide of no distance would still hold its window up for its time.
+        if (place.offset == place.anchors.positionOf(to)) return
         place.anchoredDrag(to, MutatePriority.PreventUserInput) { anchors, target ->
             animate(initialValue = place.requireOffset(), targetValue = anchors.positionOf(target), animationSpec = SLIDE) { value, velocity -> dragTo(newOffset = value, lastKnownVelocity = velocity) }
         }
@@ -162,7 +183,9 @@ class SheetState internal constructor(up: Boolean) {
 fun rememberSheetState(): SheetState {
     var shown by rememberSaveable { mutableStateOf(false) }
     val state = remember { SheetState(up = shown) }
-    LaunchedEffect(state) {
+    // Again once a removal is called off, which would else leave the sheet where its slide away stopped.
+    LaunchedEffect(state, state.leaving) {
+        if (state.leaving) return@LaunchedEffect
         // Its place is known once it has been measured: sliding sooner would put it up at once.
         snapshotFlow { state.place.anchors.size }.first { it > 0 }
         state.slide(SheetPlace.Up)
@@ -182,7 +205,7 @@ fun rememberSheetState(): SheetState {
 fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, notices: Notices, onClose: () -> Unit, content: @Composable () -> Unit) {
     val close by rememberUpdatedState(onClose)
     Dialog(onDismissRequest = { close() }, properties = WINDOW) {
-        SheetWindow()
+        SheetWindow(touchable = !state.leaving)
         SheetClosing(state, close = { close() })
         Box(Modifier.fillMaxSize()) {
             Scrim(state, onClose = { close() })
@@ -196,13 +219,16 @@ fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, notices: Notic
     }
 }
 
-/** Asks to [close] once the sheet is dragged down and let go there, or a back gesture completes. A cancelled one slides it back. */
+/**
+ * Asks to [close] once the sheet is dragged and let go on its way down, or a back gesture completes. A cancelled one
+ * slides it back.
+ */
 @Composable
 private fun SheetClosing(state: SheetState, close: () -> Unit) {
     val scope = rememberCoroutineScope()
-    // Dragged down and let go there.
+    // As it starts to land, so the screen under it need not wait for it to arrive; or let go where it is already down.
     LaunchedEffect(state) {
-        snapshotFlow { state.place.settledValue }.dropWhile { it == SheetPlace.Down }.filter { it == SheetPlace.Down }.collect { close() }
+        snapshotFlow { state.landing || state.place.settledValue == SheetPlace.Down }.dropWhile { it }.filter { it }.collect { close() }
     }
     PredictiveBackHandler { progress ->
         try {
@@ -218,7 +244,8 @@ private fun SheetClosing(state: SheetState, close: () -> Unit) {
 /** The sheet itself, at the bottom of the window: dragged while it is on top, [content] under its handle. */
 @Composable
 private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: Boolean, content: @Composable () -> Unit) {
-    val fling = AnchoredDraggableDefaults.flingBehavior(state.place, animationSpec = SLIDE)
+    val settle = AnchoredDraggableDefaults.flingBehavior(state.place, animationSpec = SLIDE)
+    val fling = remember(state, settle) { LandingFling(settle, state) }
     val connection = remember(state, fling) { SheetScroll(state.place, fling) }
     val look = when (height) {
         SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), RectangleShape, Sideline.colors.field, belowStatusBar = true, washHeight = WASH_HEIGHT)
@@ -252,9 +279,12 @@ private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: B
 /** What a [SheetHeight] sets about the panel: its [size], [shape] and [fill], and whether it reaches behind the status bar. */
 private data class SheetLook(val size: Modifier, val shape: Shape, val fill: Color, val belowStatusBar: Boolean, val washHeight: Dp)
 
-/** The dialog window's own settings that [DialogProperties] does not reach. */
+/**
+ * The dialog window's own settings that [DialogProperties] does not reach. A window that is not [touchable] is only
+ * drawn: touches reach the screen under it.
+ */
 @Composable
-private fun SheetWindow() {
+private fun SheetWindow(touchable: Boolean) {
     val window = checkNotNull(LocalWindow.current) { "A dialog has a window" }
     val view = LocalView.current
     SideEffect {
@@ -266,6 +296,8 @@ private fun SheetWindow() {
             isAppearanceLightNavigationBars = false
         }
     }
+    // The window covers the screen, so the screen under a sheet sliding away would else take no touch until it is gone.
+    SideEffect { if (touchable) window.clearFlags(FLAG_NOT_TOUCHABLE) else window.addFlags(FLAG_NOT_TOUCHABLE) }
 }
 
 /** Darkens the screen under the sheet as the sheet comes up. A tap on it closes the sheet. */
@@ -337,6 +369,27 @@ private class SheetScroll(private val place: AnchoredDraggableState<SheetPlace>,
         if (available.y == 0f && place.offset == place.anchors.positionOf(place.currentValue)) return Velocity.Zero
         place.fling(fling, available.y)
         return available
+    }
+}
+
+/**
+ * [settle], the fling that takes a sheet let go to a place, marking the sheet [SheetState.landing] from its first step
+ * down: [SLIDE] only moves toward the place it ends in, and the only place below is down.
+ */
+private class LandingFling(private val settle: FlingBehavior, private val state: SheetState) : FlingBehavior {
+    override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
+        val steps = this
+        val watched = object : ScrollScope {
+            override fun scrollBy(pixels: Float): Float {
+                if (pixels > 0f) state.landing = true
+                return steps.scrollBy(pixels)
+            }
+        }
+        try {
+            return with(settle) { watched.performFling(initialVelocity) }
+        } finally {
+            state.landing = false
+        }
     }
 }
 
