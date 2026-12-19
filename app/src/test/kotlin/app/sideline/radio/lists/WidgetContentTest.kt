@@ -292,6 +292,22 @@ class WidgetContentTest {
     }
 
     @Test
+    fun `the row marked as playing is the one of the broadcast playing or of a crew linked to it, among the rows shown`() {
+        val content = widgetContent(linked.facts(), savedOn = SavedOn.Today, ShownAs(emptySet(), scores = true, Board()), beforeMichiganOpens, chicago)
+        val shown = rows(content).size
+        // Michigan's crew is linked to the second row's game, which another broadcast stands for.
+        assertEquals(linked[3].contentUid, rows(content)[1].id)
+        assertEquals(listOf(1), playingRows(content, linked[4].contentUid, rowCount = shown))
+        assertEquals(listOf(1), playingRows(content, linked[3].contentUid, rowCount = shown))
+
+        // Below the rows shown, in no row, or nothing playing.
+        assertEquals(emptyList<Int>(), playingRows(content, linked[4].contentUid, rowCount = 1))
+        assertEquals(emptyList<Int>(), playingRows(content, "an-episode", rowCount = shown))
+        assertEquals(emptyList<Int>(), playingRows(content, null, rowCount = shown))
+        assertEquals(emptyList<Int>(), playingRows(WidgetContent.NothingOn, linked[4].contentUid, rowCount = shown))
+    }
+
+    @Test
     fun `a process started again draws the games the widget drew last as of, until the board has their topic`() {
         val at = Instant.parse("2026-12-12T19:45:00Z")
         val playing = Board(mapOf(MENS to TopicState.Current(listOf(inPlay))))
