@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
@@ -225,7 +226,8 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
 @Composable
 private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, size: LockupSize, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(size.nameGap)) {
-        LogoDisc(side.logoUrl, disc, image = HERO_LOGO)
+        // As kit.css's .disc (flex: none): a wide score narrows a team's column, and the disc reaches past it, still round.
+        LogoDisc(side.logoUrl, disc, Modifier.requiredSize(disc), image = HERO_LOGO)
         val style = Sideline.type.team.copy(color = Sideline.colors.ink, fontSize = size.team, lineHeight = size.team * TEAM_LINE_HEIGHT, textAlign = TextAlign.Center)
         NameAndTrailing(side.name.orEmpty(), style, trailing)
     }
