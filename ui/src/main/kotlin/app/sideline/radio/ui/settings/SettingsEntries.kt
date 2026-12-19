@@ -25,10 +25,11 @@ data object SettingsRoute : NavKey
 
 fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigator) {
     entry<SettingsRoute> {
-        val model: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(app.settings, app.core.state, app.listeningHistory, app.reminderStore, app.car, app.clock) } })
+        val model: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(app.settings, app.core.state, app.listeningHistory, app.reminderStore, app.car, app.bluetoothOutputs, app.clock) } })
         val page by model.state.collectAsStateWithLifecycle()
         val historyRow by model.historyRow.collectAsStateWithLifecycle()
         val resets by model.resets.collectAsStateWithLifecycle()
+        val cars by model.cars.collectAsStateWithLifecycle()
         val notifications = rememberNotifications(app.reminderStore, offer = { navigator.navigate(ExactAlarmsRoute) })
         val exactAlarms = rememberExactAlarms()
         SettingsScreen(
@@ -49,6 +50,8 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             onDriveMode = { navigator.navigate(DriveRoute) },
             historyRow = historyRow,
             onClearHistory = model::clearHistory,
+            cars = cars,
+            onToggleCar = model::toggleCar,
         )
     }
 }

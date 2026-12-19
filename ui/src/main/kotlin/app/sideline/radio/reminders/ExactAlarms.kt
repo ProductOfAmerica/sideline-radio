@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.EntryProviderScope
@@ -93,17 +95,17 @@ fun EntryProviderScope<NavKey>.exactAlarmsEntries(navigator: Navigator) {
 @Composable
 private fun ExactAlarmsOffer(onAllow: () -> Unit, onDecline: () -> Unit) {
     val colors = Sideline.colors
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = LocalBottomChrome.current + 16.dp)) {
-        BasicText("Get reminders on time", style = Sideline.type.heading.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = LocalBottomChrome.current + 16.dp)) {
+        BasicText("Get reminders on time", style = Sideline.type.bigHead.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
         BasicText(
             "Android can hold reminders back unless Sideline is allowed Alarms & reminders. You can allow it on Android's page.",
-            style = Sideline.type.small.copy(color = colors.secondary),
-            modifier = Modifier.padding(top = 8.dp),
+            style = Sideline.type.body.copy(color = colors.secondary, fontSize = 14.sp),
+            modifier = Modifier.padding(top = 10.dp),
         )
-        // Allow is the primary action, so the one filled.
-        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlineButton("Not now", onDecline, Modifier.weight(1f), wide = true)
-            PrimaryPill("Allow", onAllow, Modifier.weight(1f), wide = true)
+        // Allow is the primary action, so the one filled; both buttons are 48 dp tall.
+        Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlineButton("Not now", onDecline, Modifier.weight(1f).height(48.dp), wide = true)
+            PrimaryPill("Allow", onAllow, Modifier.weight(1f).height(48.dp), wide = true)
         }
     }
 }

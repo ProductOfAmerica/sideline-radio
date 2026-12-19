@@ -8,5 +8,4 @@ internal data class CarRow(val name: String, val isCar: Boolean)
  * other connected Bluetooth output, off, by name so a reconnect does not reorder them. Empty when nothing is marked
  * and nothing is connected, where the page says how to get a row instead.
  */
-internal fun carRows(car: String?, connected: Set<String>): List<CarRow> =
-    listOfNotNull(car?.let { CarRow(it, isCar = true) }) + (connected - setOfNotNull(car)).sorted().map { CarRow(it, isCar = false) }
+internal fun carRows(car: String?, connected: Set<String>): List<CarRow> = listOfNotNull(car?.let { CarRow(it, isCar = true) }) + (connected - setOfNotNull(car)).sorted().map { CarRow(it, isCar = false) }

@@ -107,7 +107,7 @@ class SettingsViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SettingsPage.Reading)
 
     /** The rows under "Drive mode" ([carRows]); null until the marked car and the outputs are read. */
-    internal val carRows: StateFlow<List<CarRow>?> =
+    internal val cars: StateFlow<List<CarRow>?> =
         combine(car.name, outputs) { marked, connected -> carRows(marked, connected) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
