@@ -20,10 +20,8 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.FactsMemo
 import app.sideline.radio.data.Matchup
-import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContentItem
-import app.sideline.radio.data.schoolColors
 import app.sideline.radio.data.statusAt
 import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.LatestEpisodes
@@ -148,14 +146,6 @@ class LiveViewModel(
             .filterNotNull()
             .flowOn(defaultDispatcher)
             .stateIn(viewModelScope, SharingStarted.Eagerly, LiveState(LiveDay.Today, Load.Loading, Load.Loading, scoresCannotConnect = false))
-
-    /**
-     * Each school's color by its school id, for the away side of the hero's wash: from the school list as this process
-     * holds it ([ContentApi.schoolList], the HTTP cache's copy or one fetched since), which sends no request of its own.
-     */
-    val knownSchoolColors: StateFlow<Map<Int, ArgbColor>> = api.schoolList.map { sources -> sources?.let(::schoolColors).orEmpty() }
-        .flowOn(defaultDispatcher)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
 
     private var weekNeeded = false
 

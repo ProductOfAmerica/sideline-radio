@@ -93,7 +93,7 @@ class WashTest {
         val row = game(home, awaySchoolId = 7)
 
         assertEquals(gameWash(home = home, away = blue), matchupWash(row, schoolColors = mapOf(7 to blue)))
-        assertEquals(schoolWash(home), matchupWash(row))
+        assertEquals(schoolWash(home), matchupWash(row, schoolColors = emptyMap()))
         val called = row.copy(crews = listOf(Crew("crew", label = null, school = School(id = "oas-9", name = "Tulane", fullName = "Tulane University", logoUrl = null, color = green), BroadcastStatus.OnAir(null), null)))
         assertEquals(gameWash(home = home, away = green), matchupWash(called, schoolColors = mapOf(7 to blue)))
     }

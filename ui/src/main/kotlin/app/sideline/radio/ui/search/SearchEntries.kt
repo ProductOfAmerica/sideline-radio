@@ -38,6 +38,7 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
         val favoritesReset by app.favorites.reset.collectAsStateWithLifecycle(initialValue = Reset.None)
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
+        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
         SearchScreen(
             state = state,
             search = model.search,
@@ -49,15 +50,14 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
                 onOpenSchool = { school -> navigator.navigate(TeamRoute(sourceUid = school.id, name = school.name, logoUrl = school.logoUrl, color = school.color)) },
                 onStar = model::toggleStar,
                 // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
-                rows = RowActions(app.clock) { row, tap ->
+                rows = RowActions(app.clock, onPause = pause) { row, tap ->
                     tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
                 },
                 // As Live's latest episodes: a first tap plays the episode, a tap on the one already loaded opens the player.
                 onPlayEpisode = { result ->
                     if (result.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else result.toPlayable()?.let(app.core::playTapped)
                 },
-                // As Live's hero.
-                onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
+                onPause = pause,
                 onRetrySchools = model::retrySchools,
                 onRetryBroadcasts = model::retryBroadcasts,
                 onRetryEpisodes = model::retryEpisodes,

@@ -86,14 +86,17 @@ fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, below:
 @Composable
 fun StarButton(starred: Boolean, name: String, onClick: () -> Unit, ink: Color? = null) {
     Box(Modifier.size(TOUCH_TARGET).roundClickable(onClick), contentAlignment = Alignment.Center) {
-        Icon(
-            if (starred) Icons.Star else Icons.StarOutline,
-            ink ?: if (starred) Sideline.colors.ink else Sideline.colors.secondary,
-            Modifier.size(20.dp),
-            // Named, as a list holds many: "Add Georgia to my teams".
-            contentDescription = if (starred) "Remove $name from my teams" else "Add $name to my teams",
-        )
+        StarIcon(starred, name, ink, Modifier.size(20.dp))
     }
+}
+
+/**
+ * The favorite toggle of the school [name] at the size of the name it follows, kit.css's .tn star: for a [MatchupLockup]'s
+ * trailing slot. Laid out at 16 dp only; Compose still takes a touch near it within 48 dp as its own.
+ */
+@Composable
+fun TeamStar(starred: Boolean, name: String, onClick: () -> Unit) {
+    StarIcon(starred, name, ink = null, Modifier.size(16.dp).roundClickable(onClick))
 }
 
 /** How far into its item a listener is, [fraction] from 0 to 1, under a row's texts: kit.css's .bar. */
@@ -149,4 +152,15 @@ fun KeyValueRow(name: String, value: String, modifier: Modifier = Modifier, firs
             BasicText(value, style = style.copy(color = colors.ink, textAlign = TextAlign.End), modifier = Modifier.weight(1f))
         }
     }
+}
+
+@Composable
+private fun StarIcon(starred: Boolean, name: String, ink: Color?, modifier: Modifier) {
+    Icon(
+        if (starred) Icons.Star else Icons.StarOutline,
+        ink ?: if (starred) Sideline.colors.ink else Sideline.colors.secondary,
+        modifier,
+        // Named, as a list holds many: "Add Georgia to my teams".
+        contentDescription = if (starred) "Remove $name from my teams" else "Add $name to my teams",
+    )
 }

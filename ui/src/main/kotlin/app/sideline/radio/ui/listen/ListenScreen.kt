@@ -21,6 +21,7 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.ChevronRow
 import app.sideline.radio.ui.components.ChipFilterLine
 import app.sideline.radio.ui.components.ChipRow
+import app.sideline.radio.ui.components.EpisodeRow
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
@@ -29,6 +30,7 @@ import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
@@ -137,7 +139,7 @@ private fun LazyListScope.shownReplays(shown: Load.Loaded<ReplayRows>, playingId
     refreshNotice(shown.lastRefresh)
     val rows = shown.value.rows
     if (rows.isEmpty()) message(key = EMPTY_KEY, text = "No replays right now") else item(key = "replays-gap", contentType = "gap") { Spacer(Modifier.height(CHIPS_BELOW)) }
-    replayRows(rows, playingId, loadedId, actions.rows, actions.onPause, today)
+    broadcastRows(label = null, rows = rows, playingId = playingId, loadedId = loadedId, actions = actions.rows, today = today)
     loadOlder(shown.value.older, shown.value.refreshing, "Could not load older replays", actions.onOlder)
 }
 

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -73,11 +74,13 @@ import app.sideline.radio.ui.components.ControlIndication
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.noticePlace
+import app.sideline.radio.ui.components.schoolColorsOf
 import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.drive.DriveSwitchOver
 import app.sideline.radio.ui.drive.driveEntries
@@ -148,6 +151,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
     val underStatusBar = remember(statusBar, strip) { Modifier.statusStrip(statusBar, strip) }
+    // Read once here for every screen's washes, the sheets' too.
+    val schoolColors by remember(app) { schoolColorsOf(app.contentApi.schoolList) }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
     Box(
         Modifier
@@ -155,7 +160,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
             .background(Sideline.colors.field)
             .then(underStatusBar),
     ) {
-        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip) {
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip, LocalSchoolColors provides schoolColors) {
             VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
         }
         NoticesAndBar(app, navigation, navigator, notices, showBar, onChromeHeight = { chromeHeight = it })

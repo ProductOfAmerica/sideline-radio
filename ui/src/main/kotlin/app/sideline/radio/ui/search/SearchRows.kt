@@ -20,9 +20,8 @@ import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.SchoolRow
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.ShowLogo
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.teams.PauseRing
-import app.sideline.radio.ui.teams.pausableRows
 
 // Content types of Search's list items, one lane for each kind of row.
 private const val LABEL = "label"
@@ -121,7 +120,7 @@ private fun LazyListScope.games(games: Load<List<Matchup>>, query: String, playi
                 message(key = "games-empty", text = "No game or replay has “$query” in its title or its school's name")
             } else {
                 // Results reach three weeks ahead, so a start says its day.
-                pausableRows(label, games.value, playingId, loadedId, actions.rows, today, actions.onPause, withDay = true)
+                broadcastRows(label, games.value, playingId, loadedId, actions.rows, today, withDay = true)
             }
     }
 }
@@ -140,8 +139,7 @@ private fun LazyListScope.foundEpisodes(episodes: List<LatestEpisode>, query: St
         message(key = "episodes-empty", text = "No episode has “$query” in its title or its school's name")
     } else {
         items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found ->
-            val playing = found.episode.id == playingId
-            PauseRing(playing, actions.onPause) { EpisodeRow(found.episode, found.show, onPlay = { actions.onPlayEpisode(found) }, today = today, playing = playing) }
+            EpisodeRow(found.episode, found.show, today, playing = found.episode.id == playingId, onPlay = { actions.onPlayEpisode(found) }, onPause = actions.onPause)
         }
     }
 }

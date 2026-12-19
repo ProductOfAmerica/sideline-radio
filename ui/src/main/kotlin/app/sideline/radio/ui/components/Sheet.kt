@@ -97,6 +97,9 @@ private val SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 /** What shows at least of the screen under a sheet as tall as its content, below the status bar. */
 private val TOP_GAP = 12.dp
 
+/** kit.js's game sheets: wash(a, b, 340), shorter than a screen's, so it has faded into the sheet above its last rows. */
+private val PARTIAL_WASH_HEIGHT = 340.dp
+
 private const val BACK_SHARE = 0.25f
 
 private val SLIDE = tween<Float>(durationMillis = 280)
@@ -218,12 +221,12 @@ private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: B
     val fling = AnchoredDraggableDefaults.flingBehavior(state.place, animationSpec = SLIDE)
     val connection = remember(state, fling) { SheetScroll(state.place, fling) }
     val look = when (height) {
-        SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), RectangleShape, Sideline.colors.field, belowStatusBar = true)
-        SheetHeight.Partial -> SheetLook(Modifier.fillMaxWidth(), SHAPE, Sideline.colors.sheet, belowStatusBar = false)
+        SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), RectangleShape, Sideline.colors.field, belowStatusBar = true, washHeight = WASH_HEIGHT)
+        SheetHeight.Partial -> SheetLook(Modifier.fillMaxWidth(), SHAPE, Sideline.colors.sheet, belowStatusBar = false, washHeight = PARTIAL_WASH_HEIGHT)
     }
     val handedUp = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the sheet.
-    val washed = remember(handedUp, look.fill) { Modifier.wash(ground = look.fill) { handedUp.value?.invoke() ?: Wash.None } }
+    val washed = remember(handedUp, look.fill, look.washHeight) { Modifier.wash(height = look.washHeight, ground = look.fill) { handedUp.value?.invoke() ?: Wash.None } }
     Column(
         Modifier
             .align(Alignment.BottomCenter)
@@ -247,7 +250,7 @@ private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: B
 }
 
 /** What a [SheetHeight] sets about the panel: its [size], [shape] and [fill], and whether it reaches behind the status bar. */
-private data class SheetLook(val size: Modifier, val shape: Shape, val fill: Color, val belowStatusBar: Boolean)
+private data class SheetLook(val size: Modifier, val shape: Shape, val fill: Color, val belowStatusBar: Boolean, val washHeight: Dp)
 
 /** The dialog window's own settings that [DialogProperties] does not reach. */
 @Composable

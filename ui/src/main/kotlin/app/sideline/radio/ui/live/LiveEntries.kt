@@ -53,22 +53,21 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val schoolColors by model.knownSchoolColors.collectAsStateWithLifecycle()
+        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
         LiveScreen(
             state = state,
             playingId = playingId,
             loadedId = loadedId,
-            schoolColors = schoolColors,
             onDay = model::show,
             onChip = model::choose,
-            rows = RowActions(app.clock) { row, tap ->
+            rows = RowActions(app.clock, onPause = pause) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
             // A first tap tunes in, or says when the game starts; a tap on the game already tuned opens the player.
             onListen = { row ->
                 if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
             },
-            onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
+            onPause = pause,
             // Teams are starred on Search.
             onEdit = { navigator.navigate(SearchRoute) },
             // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.

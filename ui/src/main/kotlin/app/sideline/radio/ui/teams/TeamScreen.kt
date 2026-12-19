@@ -37,6 +37,7 @@ import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.message
@@ -147,9 +148,9 @@ private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolT
 
 /** Today's lists, the featured game left out of them ([withoutFeatured]). */
 private fun LazyListScope.broadcastLists(lists: ByStatus, day: ListenerDay, part: TodayPart) {
-    pausableRows(label = "On air", rows = lists.onAir, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day, onPause = part.onPause)
-    pausableRows(label = "Later today", rows = lists.later, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day, onPause = part.onPause)
-    pausableRows(label = "Finished", rows = lists.finished, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day, onPause = part.onPause)
+    broadcastRows(label = "On air", rows = lists.onAir, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day)
+    broadcastRows(label = "Later today", rows = lists.later, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day)
+    broadcastRows(label = "Finished", rows = lists.finished, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day)
 }
 
 /** [page]'s replays, dated from its day. */
@@ -166,7 +167,7 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, part: TodayPart) {
             if (replays.value.isEmpty()) {
                 item(key = "no-replays", contentType = "label") { SectionLabel("No replays yet") }
             } else {
-                pausableRows(label = "Replays", rows = replays.value, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = page.day, onPause = part.onPause)
+                broadcastRows(label = "Replays", rows = replays.value, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = page.day)
             }
     }
 }

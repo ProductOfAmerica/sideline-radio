@@ -46,6 +46,7 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
+        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
         val links = LocalUriHandler.current
         TeamScreen(
             name = route.name,
@@ -55,14 +56,14 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
             playingId = playingId,
             loadedId = loadedId,
             // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
-            rows = RowActions(app.clock) { row, tap ->
+            rows = RowActions(app.clock, onPause = pause) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
             // As Live's hero: a first tap tunes in, or says when the broadcast starts; a tap on the one already tuned opens the player.
             onListen = { row ->
                 if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
             },
-            onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
+            onPause = pause,
             // close, not goBack: a second tap while the page slides away must not go back again.
             onBack = { navigator.close(route) },
             onStar = model::toggleStar,

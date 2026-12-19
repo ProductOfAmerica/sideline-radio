@@ -28,6 +28,7 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.MatchupLockup
 import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PrimaryPill
@@ -50,15 +51,13 @@ import app.sideline.radio.ui.theme.Sideline
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
  * list on a wash of its teams' colors. [playingId] is the broadcast playing, [loadedId] the one the player has loaded,
- * playing or not: the rows' taps and the hero's pill depend on them. [schoolColors], each school's color by its school id,
- * gives the hero's away side its color where no crew of its school does.
+ * playing or not: the rows' taps and the hero's pill depend on them.
  */
 @Composable
 fun LiveScreen(
     state: LiveState,
     playingId: String?,
     loadedId: String?,
-    schoolColors: Map<Int, ArgbColor>,
     onDay: (LiveDay) -> Unit,
     onChip: (Chip?) -> Unit,
     rows: RowActions,
@@ -80,6 +79,7 @@ fun LiveScreen(
         LiveDay.Upcoming -> null
     }
     val hero = todayShown?.hero
+    val schoolColors = LocalSchoolColors.current
     val heroWash = remember(hero, schoolColors) { hero?.let { matchupWash(it, schoolColors) } ?: Wash.None }
     val washed = heroWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the list.

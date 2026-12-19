@@ -33,6 +33,7 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
         val continueCard by continueModel.state.collectAsStateWithLifecycle()
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val loadedId by app.core.collectPlaying(NowPlaying::id)
+        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
         ListenScreen(
             state = state,
             continueCard = continueCard,
@@ -42,12 +43,12 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
                 onList = model::show,
                 onChip = model::choose,
                 // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
-                rows = RowActions(app.clock) { row, tap ->
+                rows = RowActions(app.clock, onPause = pause) { row, tap ->
                     tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
                 },
                 // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.
                 onResume = { entry -> if (entry.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else continueModel.open(entry) },
-                onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
+                onPause = pause,
                 onDismissReset = continueModel::acknowledgeReset,
                 onOlder = model::loadOlder,
                 // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.

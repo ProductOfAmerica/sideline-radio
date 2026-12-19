@@ -35,7 +35,7 @@ val LocalMutedInk = staticCompositionLocalOf { Sideline.colors.secondary }
 internal val LocalStatusStrip = staticCompositionLocalOf<MutableState<(() -> Wash)?>?> { null }
 
 /** How far down a wash fades into the field, from the top of the screen. */
-private val WASH_HEIGHT = 420.dp
+internal val WASH_HEIGHT = 420.dp
 
 // kit.css's .wash: each side's color runs in from its edge along a line slightly down from level (100 and 260 degrees),
 // gone 58 and 52 percent of the way across, and the whole fades into the field from 30 percent of its height down.
@@ -79,9 +79,9 @@ fun gameWash(home: ArgbColor?, away: ArgbColor?): Wash.Edges = if (home == null 
 /**
  * [row]'s wash: a game's split between its teams' colors ([gameWash]), a show's its school's ([schoolWash]). The row's
  * school is its home side. The away team's color is a crew's of the same name calling the game, else its school's in
- * [schoolColors] (by [app.sideline.radio.data.Side.schoolId]), the school list's when the screen holds it.
+ * [schoolColors] (by [app.sideline.radio.data.Side.schoolId]): a screen passes [LocalSchoolColors].
  */
-fun matchupWash(row: Matchup, schoolColors: Map<Int, ArgbColor> = emptyMap()): Wash.Edges {
+fun matchupWash(row: Matchup, schoolColors: Map<Int, ArgbColor>): Wash.Edges {
     val away = row.away ?: return schoolWash(row.school?.color)
     val awayColor = row.crews.firstOrNull { crew -> crew.school?.name == away.name }?.school?.color ?: away.schoolId?.let(schoolColors::get)
     return gameWash(home = row.school?.color, away = awayColor)

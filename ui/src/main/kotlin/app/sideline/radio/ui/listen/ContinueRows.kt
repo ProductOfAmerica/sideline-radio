@@ -6,8 +6,11 @@ import app.sideline.radio.data.InProgress
 import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.ui.components.Artwork
 import app.sideline.radio.ui.components.LogoPair
+import app.sideline.radio.ui.components.PlayRow
 import app.sideline.radio.ui.components.ProgressLine
 import app.sideline.radio.ui.components.ROW_ART
+import app.sideline.radio.ui.components.ROW_ART_CORNER
+import app.sideline.radio.ui.components.ROW_LOGO_DISC
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ShowLogo
 import kotlin.math.ceil
@@ -61,10 +64,10 @@ private fun ContinueArt(item: ListenedItem) {
     when (item) {
         is ListenedItem.Replay -> {
             val away = item.away
-            if (away != null) LogoPair(home = item.home.logoUrl, away = away.logoUrl, size = PAIR_LOGO) else ShowLogo(item.home.logoUrl, ROW_ART)
+            if (away != null) LogoPair(home = item.home.logoUrl, away = away.logoUrl, size = ROW_LOGO_DISC) else ShowLogo(item.home.logoUrl, ROW_ART)
         }
 
-        is ListenedItem.Episode -> Artwork(item.artworkUrl, size = ROW_ART, corner = ART_CORNER)
+        is ListenedItem.Episode -> Artwork(item.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER)
     }
 }
 

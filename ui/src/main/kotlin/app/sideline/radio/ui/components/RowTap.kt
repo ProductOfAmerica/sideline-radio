@@ -37,8 +37,11 @@ fun rowTap(row: Matchup, loadedId: String?, now: Instant): RowTap? = when {
     else -> RowTap.ShowDetails
 }
 
-/** What a tap on a broadcast row does with the [RowTap] its row was drawn with, and the [clock] it is decided by. */
-data class RowActions(val clock: Clock, val onTap: (Matchup, RowTap) -> Unit)
+/**
+ * What a tap on a broadcast row does with the [RowTap] its row was drawn with ([onTap]), and the [clock] it is decided
+ * by. [onPause] answers a tap on the ring of the replay that plays.
+ */
+data class RowActions(val clock: Clock, val onPause: () -> Unit, val onTap: (Matchup, RowTap) -> Unit)
 
 /**
  * Does this tap on [row]: plays it at the time [clock] gives, or [openPlayer], or [openSheet] (its game's or show's).

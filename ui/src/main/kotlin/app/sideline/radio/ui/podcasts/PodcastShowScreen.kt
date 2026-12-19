@@ -35,6 +35,7 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.components.ArtworkHeroCard
 import app.sideline.radio.ui.components.BackHeader
+import app.sideline.radio.ui.components.EpisodeRow
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LabeledLink
 import app.sideline.radio.ui.components.LinkButtons
@@ -51,7 +52,6 @@ import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.listen.EpisodeRow
 import app.sideline.radio.ui.listen.loadOlder
 import app.sideline.radio.ui.theme.Sideline
 

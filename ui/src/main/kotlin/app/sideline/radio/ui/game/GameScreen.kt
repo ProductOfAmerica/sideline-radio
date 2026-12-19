@@ -26,12 +26,13 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.CrewSwitch
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalSheetWash
 import app.sideline.radio.ui.components.MatchupLockup
 import app.sideline.radio.ui.components.MessageLine
 import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.SchoolRow
-import app.sideline.radio.ui.components.StarButton
+import app.sideline.radio.ui.components.TeamStar
 import app.sideline.radio.ui.components.TitleHeroCard
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.isPlaying
@@ -89,7 +90,8 @@ private fun Game(
     val row = detail.row
     var chosen by rememberSaveable { mutableStateOf(row.id) }
     val bottom = rememberBottom(row, row.crews.firstOrNull { it.id == chosen }, detail.today, clock)
-    val wash = remember(row) { matchupWash(row) }
+    val schoolColors = LocalSchoolColors.current
+    val wash = remember(row, schoolColors) { matchupWash(row, schoolColors) }
     HandUpWash(wash)
     CompositionLocalProvider(LocalMutedInk provides Sideline.colors.mutedOnWash) {
         Column(Modifier.fillMaxWidth()) {
@@ -156,7 +158,7 @@ private fun Hero(row: Matchup, playingId: String?, detail: GameDetail, onStar: (
 
 @Composable
 private fun Star(school: School, starred: Set<String>, onStar: (School) -> Unit) {
-    StarButton(school.id in starred, school.name, onClick = { onStar(school) })
+    TeamStar(school.id in starred, school.name, onClick = { onStar(school) })
 }
 
 /** A show's schools, its own and its linked crews', each with its star. */

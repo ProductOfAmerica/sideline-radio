@@ -1,0 +1,82 @@
+package app.sideline.radio.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import app.sideline.radio.data.PodcastEpisode
+import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.lists.ListenerDay
+import app.sideline.radio.rules.replayDate
+
+// Rows that end in the ring play button. Only the ring of the item that plays is a button of its own, which pauses it;
+// any other ring is drawn only, so a tap on it is a tap on its row.
+
+/** The corner of an episode's artwork in a row: kit.js's art(file, 40). */
+internal val ROW_ART_CORNER = 8.dp
+
+/**
+ * A flat row ending in the ring play button: [lead], [title] over [line], and [below] under them. A tap on the row calls
+ * [onTap] (none: the row is not a tap target), said to screen readers as [clickLabel]. While the row's item is [playing]
+ * the ring shows pause in green and a tap on it calls [onPause]. [ring] false leaves the end empty, for an item with
+ * nothing to play.
+ */
+@Composable
+fun PlayRow(
+    title: AnnotatedString?,
+    line: String?,
+    playing: Boolean,
+    onTap: (() -> Unit)?,
+    onPause: () -> Unit,
+    modifier: Modifier = Modifier,
+    lead: (@Composable () -> Unit)? = null,
+    clickLabel: String? = null,
+    ring: Boolean = true,
+    below: @Composable () -> Unit = {},
+) {
+    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = { if (ring) PlayRing(playing, onPause) }) {
+        RowTexts(title, line, below = below)
+    }
+}
+
+/**
+ * An episode as kit.js's episode() draws one: its artwork (else its [show]'s) when [withArt], title, show and date written
+ * from [today], and the ring, which pauses it while it is [playing] ([onPause]). A tap on the row calls [onPlay]; an
+ * episode with no stream is not a tap target and has no ring. [show] is null when the list of shows does not have it, or
+ * on the show's own page, which passes [withArt] false as its artwork is above. [progress] (0 to 1) draws how far into it
+ * the listener is.
+ */
+@Composable
+fun EpisodeRow(
+    episode: PodcastEpisode,
+    show: PodcastShow?,
+    today: ListenerDay,
+    playing: Boolean,
+    onPlay: () -> Unit,
+    onPause: () -> Unit,
+    withArt: Boolean = true,
+    progress: Float? = null,
+) {
+    val playable = episode.streamUrl != null
+    val line = remember(show?.title, episode.publishedAt, today) {
+        listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
+    }
+    PlayRow(
+        title = episode.title?.let(::AnnotatedString),
+        line = line,
+        playing = playing,
+        onTap = if (playable) onPlay else null,
+        onPause = onPause,
+        lead = if (withArt) ({ Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER) }) else null,
+        clickLabel = RowTap.Play.label,
+        ring = playable,
+        below = { progress?.let { ProgressLine(it) } },
+    )
+}
+
+/** A row's ring: while its item is [playing], a button that calls [onPause]; otherwise drawn only, as its row's. */
+@Composable
+internal fun PlayRing(playing: Boolean, onPause: () -> Unit) {
+    if (playing) RingPlayButton(playing = true, onClick = onPause) else RingPlay(playing = false)
+}

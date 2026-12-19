@@ -13,10 +13,12 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.BroadcastStatus
@@ -34,8 +36,13 @@ import app.sideline.radio.rules.untimedLabel
 import app.sideline.radio.rules.withoutLiveMark
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.max
+import kotlin.math.min
 
 private const val TODAY = "Today"
+
+/** kit.css's .tn: the gap between a team's name and its star. */
+private val TRAILING_GAP = 6.dp
 
 /** kit.css's .mid: never narrower than this, so a short score does not let the teams' names crowd it. */
 private val MIDDLE_MIN_WIDTH = 112.dp
@@ -95,7 +102,8 @@ fun lockupMiddle(row: Matchup, today: ListenerDay): LockupMiddle {
 /**
  * A game as a hero: [home]'s and [away]'s logos on white discs of [disc] with their names under them, [middle] between
  * them, and the [context] line under it all. No ground of its own: it sits on the screen's wash. [homeTrailing] and
- * [awayTrailing] follow a team's name, such as its star.
+ * [awayTrailing] follow a team's name, such as its [TeamStar], without moving the name off the middle of its disc unless
+ * they would not fit.
  */
 @Composable
 fun MatchupLockup(
@@ -161,18 +169,42 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
 private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         LogoDisc(side.logoUrl, disc, image = HERO_LOGO)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BasicText(
-                side.name.orEmpty(),
-                style = Sideline.type.team.copy(color = Sideline.colors.ink, textAlign = TextAlign.Center),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
+        NameAndTrailing(side.name.orEmpty(), trailing)
+    }
+}
+
+/**
+ * [name] centered under its disc, up to two lines in the width [trailing] leaves, with [trailing] just after it. Only the
+ * name is centered, as kit.css's .tn centers the name with its 16 px star beside; the two move left together only as
+ * far as [trailing] needs to stay inside.
+ */
+@Composable
+private fun NameAndTrailing(name: String, trailing: (@Composable () -> Unit)?) {
+    Layout(
+        content = {
+            BasicText(name, style = Sideline.type.team.copy(color = Sideline.colors.ink, textAlign = TextAlign.Center), maxLines = 2, overflow = TextOverflow.Ellipsis)
             trailing?.invoke()
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val after = measurables.getOrNull(1)?.measure(Constraints())
+        val reserved = after?.let { it.width + TRAILING_GAP.roundToPx() } ?: 0
+        val text = measurables.first().measure(Constraints(maxWidth = (constraints.maxWidth - reserved).coerceAtLeast(0)))
+        val width = constraints.maxWidth
+        val height = max(text.height, after?.height ?: 0)
+        layout(width, height) {
+            val x = nameStart(width = width, name = text.width, trailing = reserved)
+            text.place(x, (height - text.height) / 2)
+            after?.place(x + text.width + reserved - after.width, (height - after.height) / 2)
         }
     }
 }
+
+/**
+ * Where a team's name of width [name] starts across [width]: centered, else as far left as [trailing] (what follows the
+ * name, with its gap) needs to fit after it.
+ */
+internal fun nameStart(width: Int, name: Int, trailing: Int): Int = min((width - name) / 2, width - name - trailing)
 
 /** kit.css's .mid: as tall as a disc, its lines centred on the discs' middle however far they reach past it. */
 @Composable

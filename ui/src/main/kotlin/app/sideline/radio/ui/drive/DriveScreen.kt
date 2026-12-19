@@ -47,6 +47,7 @@ import app.sideline.radio.rules.untimedLabel
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LogoPair
 import app.sideline.radio.ui.components.OutlineButton
 import app.sideline.radio.ui.components.OutlineSize
@@ -98,7 +99,8 @@ fun DriveScreen(
     val loaded = (onAir as? Load.Loaded)?.value
     val playing = loaded?.playing(player)
     // The playing game's two teams split the wash, a show's or episode's school fills it, nothing playing leaves it plain.
-    val screenWash = remember(playing, player.item?.color) { playing?.let { matchupWash(it.row) } ?: player.item?.color?.let(::schoolWash) ?: Wash.None }
+    val schoolColors = LocalSchoolColors.current
+    val screenWash = remember(playing, player.item?.color, schoolColors) { playing?.let { matchupWash(it.row, schoolColors) } ?: player.item?.color?.let(::schoolWash) ?: Wash.None }
     val washed = screenWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the list.
     val readWash = remember(screenWash) { { screenWash } }
@@ -178,7 +180,8 @@ private fun GroupLabel(text: String, starred: Boolean) {
 private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     val colors = Sideline.colors
     val type = Sideline.type
-    val title = remember(row) { rowNames(row.row) }
+    // Each side kept whole on its line, as Live's rows keep it.
+    val title = remember(row) { rowNames(row.row, unbreakable = true) }
     val line = remember(row) { driveLine(row, colors.onAir) }
     Row(
         Modifier

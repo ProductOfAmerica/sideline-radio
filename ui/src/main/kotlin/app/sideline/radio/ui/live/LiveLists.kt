@@ -83,7 +83,7 @@ private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotCon
     broadcastRows("On air", value.onAir, playingId, loadedId, rows, value.today)
     broadcastRows("Later today", value.later, playingId, loadedId, rows, value.today)
     broadcastRows("Finished", value.finished, playingId, loadedId, rows, value.today)
-    latestEpisodes(value.latest, playingId, actions.onPlayEpisode, actions.onRetryEpisodes)
+    latestEpisodes(value.latest, playingId, rows, actions)
 }
 
 private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, listening: Listening, rows: RowActions, onChip: (Chip?) -> Unit) {
@@ -113,28 +113,28 @@ private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, 
     chosen?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 14.dp)) } }
 }
 
-/** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap. */
-private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, playingId: String?, onPlay: (LatestEpisode) -> Unit, onRetry: () -> Unit) {
+/** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap, the one playing pausing on its ring. */
+private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, playingId: String?, rows: RowActions, actions: TodayActions) {
     when (latest) {
         LatestEpisodes.SomethingOnAir -> Unit
-        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, playingId, onPlay, onRetry)
+        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, playingId, rows, actions)
     }
 }
 
-private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, playingId: String?, onPlay: (LatestEpisode) -> Unit, onRetry: () -> Unit) {
+private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, playingId: String?, rows: RowActions, actions: TodayActions) {
     when (val episodes = latest.episodes) {
         // Asked for once today's own answer is in; nothing shows until they arrive.
         Load.Loading -> Unit
 
         is Load.Failed -> {
             episodesLabel()
-            item(key = "episodes-failure", contentType = "failure") { RetryLine(episodes.reason, onRetry) }
+            item(key = "episodes-failure", contentType = "failure") { RetryLine(episodes.reason, actions.onRetryEpisodes) }
         }
 
         is Load.Loaded -> if (episodes.value.isNotEmpty()) {
             episodesLabel()
             items(episodes.value, key = { it.episode.id }, contentType = { "episode-row" }) { newest ->
-                EpisodeRow(newest.episode, newest.show, onPlay = { onPlay(newest) }, today = latest.today, playing = newest.episode.id == playingId)
+                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == playingId, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
             }
         }
     }
