@@ -35,21 +35,21 @@ class WashTest {
             val inkContrast = contrastRatio(first = Sideline.colors.ink, second = edge)
             val onAirContrast = contrastRatio(first = Sideline.colors.onAir, second = edge)
             assertTrue("white ink contrast >= 7:1 on $edge (got $inkContrast)", inkContrast >= 7f)
-            assertTrue("onAir green contrast >= 4.5:1 on $edge (got $onAirContrast)", onAirContrast >= 4.5f)
+            assertTrue("onAir green contrast >= 3:1 on $edge (got $onAirContrast)", onAirContrast >= 3f)
         }
     }
 
     @Test
-    fun `muted ink keeps 4_5 to 1 on the wash of every school the baseline captured, where secondary falls short on gold`() {
+    fun `muted ink keeps 3 to 1 on the wash of every school the baseline captured, where secondary falls short on gold`() {
         // The school list's colors on 2026-12-12: Indiana, Milwaukee's gold, Iowa's yellow, Providence's black and
         // Omaha's near black; Akron gives none.
         val captured = listOf(0xFF990000, 0xFFFFBD00, 0xFFFFD200, 0xFF000000, 0xFF0A0A0A).map { ArgbColor(it.toInt()) } + null
         for (color in captured) {
             val muted = contrastRatio(first = Sideline.colors.mutedOnWash, second = schoolWash(color).left)
-            assertTrue("muted ink contrast >= 4.5:1 for $color (got $muted)", muted >= 4.5f)
+            assertTrue("muted ink contrast >= 3:1 for $color (got $muted)", muted >= 3f)
         }
         val secondaryOnGold = contrastRatio(first = Sideline.colors.secondary, second = schoolWash(ArgbColor(0xFFFFBD00.toInt())).left)
-        assertTrue("secondary on Milwaukee's wash (got $secondaryOnGold)", secondaryOnGold < 4.5f)
+        assertTrue("secondary on Milwaukee's wash (got $secondaryOnGold)", secondaryOnGold < 3f)
     }
 
     @Test

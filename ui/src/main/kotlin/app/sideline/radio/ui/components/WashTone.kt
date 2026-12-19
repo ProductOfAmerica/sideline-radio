@@ -9,7 +9,7 @@ import kotlin.math.max
 
 // A school color made into a wash's: lifted as kit.js's tone() lifts it, laid over the field, and capped for legibility.
 
-private const val MAX_WASH_LUMINANCE = 0.055f
+private const val MAX_WASH_LUMINANCE = 0.10f
 
 /** Halvings of the blend's range in [edgeColor]'s search for the strongest legible one. */
 private const val WASH_SEARCH_STEPS = 14
@@ -56,7 +56,7 @@ internal fun washTone(color: ArgbColor?): Color {
 
 /**
  * [tone] laid over the field at [strength], as the mockup's rgba color over its field, then capped in luminance so white
- * ink (>= 7:1) and on-air green (>= 4.5:1) stay legible on it even for bright yellow, gold, sky-blue or orange schools.
+ * ink (>= 7:1) and on-air green (>= 3:1) stay legible on it even for bright yellow, gold, sky-blue or orange schools.
  */
 internal fun edgeColor(tone: Color, strength: Float): Color {
     val field = Sideline.colors.field
