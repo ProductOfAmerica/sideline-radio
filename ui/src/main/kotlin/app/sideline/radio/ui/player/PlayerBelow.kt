@@ -57,7 +57,8 @@ internal fun Below(
     val game = (details as? PlayerDetails.Broadcast)?.row?.game?.takeIf { it.hasShownDetails(withEvent = false) }
     // Nothing until the lookup answers: only this part of the page waits on it.
     val show = (details as? PlayerDetails.Episode)?.show?.show?.takeIf { it !is Load.Loading }
-    if (!listed && game == null && show == null) return
+    val hasDetails = game != null || show != null
+    if (!listed && !hasDetails) return
     Column(Modifier.fillMaxWidth().padding(bottom = BELOW_END)) {
         if (listed) CrewList(crews, selected = player.id, playingId = player.listeningId, onChooseCrew)
         game?.let { GameDetailsSection(it, onLink) }
@@ -122,7 +123,7 @@ private fun ShowRow(show: PodcastShow, onShow: (String) -> Unit) {
     ListRow(
         onClick = { onShow(show.id) },
         slim = true,
-        lead = { Artwork(show.artworkUrl, ROW_ART, SHOW_ART_CORNER) },
+        lead = { Artwork(url = show.artworkUrl, size = ROW_ART, corner = SHOW_ART_CORNER) },
         end = { Icon(Icons.ChevronRight, Sideline.colors.secondary, Modifier.size(20.dp)) },
     ) {
         RowTexts(title = show.title?.let(::AnnotatedString), line = show.showLine(), titleLines = 1)

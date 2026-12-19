@@ -61,16 +61,9 @@ internal fun TransportRow(
     Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.width(OUTER_SLOT))
-            Box(Modifier.width(SKIP_SLOT), contentAlignment = Alignment.Center) {
-                if (seekable) SkipButton(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekBack(), onSeekBack)
-            }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                val retry = action == MainAction.Retry
-                PrimaryDisc(if (retry) Icons.Retry else action.icon, action.label, if (retry) onRetry else onPlayPause, MAIN_DISC)
-            }
-            Box(Modifier.width(SKIP_SLOT), contentAlignment = Alignment.Center) {
-                if (seekable) SkipButton(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekForward(), onSeekForward)
-            }
+            SkipSlot(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekBack(), onSeekBack)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MainDisc(action, onPlayPause, onRetry) }
+            SkipSlot(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekForward(), onSeekForward)
             IconButton(Icons.Stop, "Stop", onStop, size = 24.dp)
         }
         // The disc says it to a screen reader already.
@@ -84,7 +77,26 @@ internal fun TransportRow(
     }
 }
 
-/** A skip of [SKIP]: its [arrow] with the seconds inside, said as [description]. One not [enabled] is dimmed and says nothing. */
+/** The white disc, which tries again after [MainAction.Retry] and otherwise plays or pauses. */
+@Composable
+private fun MainDisc(action: MainAction, onPlayPause: () -> Unit, onRetry: () -> Unit) {
+    when (action) {
+        MainAction.Retry -> PrimaryDisc(Icons.Retry, action.label, onRetry, MAIN_DISC)
+        MainAction.Play, MainAction.Pause -> PrimaryDisc(action.icon, action.label, onPlayPause, MAIN_DISC)
+    }
+}
+
+/**
+ * A skip's slot, empty unless [shown]: a skip of [SKIP], its [arrow] with the seconds inside, said as [description].
+ * One not [enabled] is dimmed and says nothing.
+ */
+@Composable
+private fun SkipSlot(arrow: ImageVector, description: String, shown: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(Modifier.width(SKIP_SLOT), contentAlignment = Alignment.Center) {
+        if (shown) SkipButton(arrow, description, enabled, onClick)
+    }
+}
+
 @Composable
 private fun SkipButton(arrow: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     val ink = Sideline.colors.ink

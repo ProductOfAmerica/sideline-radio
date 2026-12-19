@@ -220,20 +220,20 @@ private fun Stage(
     SubcomposeLayout(modifier) { constraints ->
         val width = constraints.maxWidth
         val free = Constraints(maxWidth = width)
-        val belowParts = subcompose(StagePart.Below, below).map { it.measure(free) }
-        val controlParts = subcompose(StagePart.Controls, controls).map { it.measure(free) }
-        val belowHeight = belowParts.sumOf { it.height }
-        val controlsHeight = controlParts.sumOf { it.height }
+        val belowParts = subcompose(StagePart.Below, below).map { part -> part.measure(free) }
+        val controlParts = subcompose(StagePart.Controls, controls).map { part -> part.measure(free) }
+        val belowHeight = belowParts.sumOf { part -> part.height }
+        val controlsHeight = controlParts.sumOf { part -> part.height }
         val under = if (belowHeight == 0) NO_PEEK.roundToPx() else minOf(PEEK.roundToPx(), belowHeight)
         val room = (viewport.roundToPx() - controlsHeight - under).coerceAtLeast(0)
-        val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width.toDp(), room.toDp())) }.map { it.measure(free) }
+        val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width = width.toDp(), height = room.toDp())) }.map { part -> part.measure(free) }
         val stage = heroParts.fold(room) { tallest, part -> maxOf(tallest, part.height) }
         val height = stage + controlsHeight + maxOf(belowHeight, under)
         layout(width, maxOf(height, constraints.minHeight)) {
-            heroParts.forEach { part -> part.place((width - part.width) / 2, (stage - part.height) / 2) }
+            heroParts.forEach { part -> part.place(x = (width - part.width) / 2, y = (stage - part.height) / 2) }
             var top = stage
             (controlParts + belowParts).forEach { part ->
-                part.place(0, top)
+                part.place(x = 0, y = top)
                 top += part.height
             }
         }
@@ -285,7 +285,7 @@ private fun ArtworkHero(url: String?, isLive: Boolean, cover: Boolean, side: Dp)
             Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(COVERLESS_ICON))
         }
 
-        cover -> Box(Modifier.dropShadow(CoverShape, CoverShadow)) { Artwork(url, side, COVER_CORNER) }
+        cover -> Box(Modifier.dropShadow(CoverShape, CoverShadow)) { Artwork(url = url, size = side, corner = COVER_CORNER) }
 
         else -> ShowLogo(url, side)
     }

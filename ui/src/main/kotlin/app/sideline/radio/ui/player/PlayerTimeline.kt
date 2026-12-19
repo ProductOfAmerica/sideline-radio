@@ -125,7 +125,7 @@ private fun timeStyle(): TextStyle = Sideline.type.small.copy(color = LocalMuted
 private fun Modifier.pullUp(by: Dp): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     val shift = by.roundToPx()
-    layout(placeable.width, (placeable.height - shift).coerceAtLeast(0)) { placeable.place(0, -shift) }
+    layout(width = placeable.width, height = (placeable.height - shift).coerceAtLeast(0)) { placeable.place(x = 0, y = -shift) }
 }
 
 private fun formatTime(time: Duration): String = time.toComponents { hours, minutes, seconds, _ ->
