@@ -1,15 +1,8 @@
 package app.sideline.radio.ui.listen
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,10 +28,8 @@ import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.toPodcastEpisode
 import app.sideline.radio.rules.Playable
-import app.sideline.radio.ui.components.CardShape
 import app.sideline.radio.ui.components.ResetNotice
 import app.sideline.radio.ui.components.SectionLabel
-import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,21 +43,23 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
+/** Under the label, 14 dp below the title: kit.js's sec with padding-top 14. */
+private val LABEL_TOP = 14.dp
+
 /**
- * Continue listening, as the spec's frame 4 draws it, restyled: the three replays and episodes left unfinished
- * on this device that were played last, the most recently played first, each with how much is left
- * ([inProgress]). The first is the resume card, on a tint of its color with a disc that resumes it; the others are rows
- * under it. A first tap on any fetches the item again (its stream address expires) and plays it where
- * the listener stopped; a tap on the item already loaded ([loadedId]) opens the player ([onOpen]). Draws nothing when nothing
- * is unfinished.
+ * Continue listening, as kit.js draws it: the replays and episodes left unfinished on this device that were played
+ * last, the most recently played first, each a plain row with how much is left ([inProgress]). A first tap on a row
+ * fetches the item again (its stream address expires) and plays it where the listener stopped; a tap on the item already
+ * loaded opens the player, which [onOpen] decides. The ring of the item that plays ([playingId]) pauses it ([onPause]).
+ * Draws nothing when nothing is unfinished.
  *
  * One item of Listen's list; [ContinueListeningViewModel] makes [card].
  */
 @Composable
-fun ContinueListening(card: ContinueCard, loadedId: String?, onOpen: (Listened) -> Unit, onDismissReset: () -> Unit) {
+fun ContinueListening(card: ContinueCard, playingId: String?, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {
     when (card) {
         ContinueCard.Reading -> Unit
-        is ContinueCard.Read -> ReadCard(card, loadedId, onOpen, onDismissReset)
+        is ContinueCard.Read -> ReadCard(card, playingId, onOpen, onPause, onDismissReset)
     }
 }
 
@@ -75,6 +68,9 @@ internal fun ContinueCard.resumeColor(): ArgbColor? = when (this) {
     ContinueCard.Reading -> null
     is ContinueCard.Read -> rows.firstOrNull()?.entry?.item?.color
 }
+
+/** Whether the card draws any rows, which the switch under it is spaced for. */
+internal fun ContinueCard.hasRows(): Boolean = this is ContinueCard.Read && rows.isNotEmpty()
 
 /** What the card shows. */
 sealed interface ContinueCard {
@@ -226,13 +222,16 @@ class ContinueListeningViewModel(
 private fun Opening.invalid(event: OpeningEvent): Nothing = error("Continue listening: $event is not valid in $this")
 
 @Composable
-private fun ReadCard(card: ContinueCard.Read, loadedId: String?, onOpen: (Listened) -> Unit, onDismissReset: () -> Unit) {
+private fun ReadCard(card: ContinueCard.Read, playingId: String?, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {
     Column {
         ResetBanner(card.reset, onDismissReset)
-        val first = card.rows.firstOrNull() ?: return@Column
-        SectionLabel("Continue listening")
-        ResumeCard(first, card.opening, loadedId, onOpen = { onOpen(first.entry) })
-        ContinueRowsPanel(card.rows.drop(1), card.opening, onOpen)
+        if (card.rows.isEmpty()) return@Column
+        SectionLabel("Continue listening", top = LABEL_TOP)
+        card.rows.forEach { row ->
+            key(row.entry.id) {
+                ContinueRow(row, card.opening, playing = row.entry.id == playingId, onOpen = { onOpen(row.entry) }, onPause = onPause)
+            }
+        }
     }
 }
 
@@ -241,21 +240,6 @@ private fun ResetBanner(reset: Reset, onDismiss: () -> Unit) {
     when (reset) {
         Reset.None -> Unit
         Reset.Unacknowledged -> ResetNotice("Your listening history could not be read and was cleared.", onDismiss)
-    }
-}
-
-/** The rows under the resume card, in one panel, inside the single item of Listen's list. */
-@Composable
-private fun ContinueRowsPanel(rows: List<InProgress>, opening: Opening, onOpen: (Listened) -> Unit) {
-    if (rows.isEmpty()) return
-    // One panel, as panelRows draws one.
-    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).clip(CardShape).background(Sideline.colors.panel)) {
-        rows.forEachIndexed { index, row ->
-            key(row.entry.id) {
-                if (index > 0) Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
-                ContinueRow(row, opening, onOpen = { onOpen(row.entry) })
-            }
-        }
     }
 }
 
