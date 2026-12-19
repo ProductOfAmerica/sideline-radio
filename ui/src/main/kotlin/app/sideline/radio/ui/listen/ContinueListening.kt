@@ -43,6 +43,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
+/** Under the label, 14 dp below the title: kit.js's sec with padding-top 14. */
+private val LABEL_TOP = 14.dp
+
 /**
  * Continue listening, as kit.js draws it: the replays and episodes left unfinished on this device that were played
  * last, the most recently played first, each a plain row with how much is left ([inProgress]). A first tap on a row
@@ -217,9 +220,6 @@ class ContinueListeningViewModel(
 }
 
 private fun Opening.invalid(event: OpeningEvent): Nothing = error("Continue listening: $event is not valid in $this")
-
-/** Under the label, 14 dp below the title: kit.js's sec with padding-top 14. */
-private val LABEL_TOP = 14.dp
 
 @Composable
 private fun ReadCard(card: ContinueCard.Read, playingId: String?, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {

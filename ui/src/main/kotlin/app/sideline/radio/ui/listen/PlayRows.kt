@@ -67,15 +67,6 @@ internal fun PlayRow(
     }
 }
 
-@Composable
-private fun PlayRing(playing: Boolean, onTap: (() -> Unit)?, onPause: () -> Unit) {
-    when {
-        playing -> RingPlayButton(playing = true, onClick = onPause)
-        onTap != null -> RingPlayButton(playing = false, onClick = onTap)
-        else -> RingPlay(playing = false)
-    }
-}
-
 /**
  * An episode as kit.js's episode() draws it: its artwork (else its [show]'s) when [withArt], title, its show and date
  * written from [today], and a ring. A show's page passes [withArt] false and no [show], as its artwork is above. A tap on the
@@ -124,6 +115,15 @@ internal fun LazyListScope.replayRows(rows: List<Matchup>, playingId: String?, l
         } else {
             BroadcastRow(row, listening = playing, withDay = false, today = today, tap = tap, onTap = onTap ?: {})
         }
+    }
+}
+
+@Composable
+private fun PlayRing(playing: Boolean, onTap: (() -> Unit)?, onPause: () -> Unit) {
+    when {
+        playing -> RingPlayButton(playing = true, onClick = onPause)
+        onTap != null -> RingPlayButton(playing = false, onClick = onTap)
+        else -> RingPlay(playing = false)
     }
 }
 

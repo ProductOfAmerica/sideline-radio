@@ -80,7 +80,7 @@ fun ListenScreen(
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") {
-                        ContinueListening(continueCard, playingId, actions.onResume, actions.onPause, actions.onDismissReset)
+                        ContinueListening(card = continueCard, playingId = playingId, onOpen = actions.onResume, onPause = actions.onPause, onDismissReset = actions.onDismissReset)
                     }
                     item(key = "lists", contentType = "segment") {
                         val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
@@ -100,7 +100,7 @@ fun ListenScreen(
  * What a tap on Listen does: switch lists, choose a chip, tap a replay row ([rows]), resume an unfinished item, pause what
  * plays, dismiss the reset notice, load older replays, play an episode, open All shows, try again, refresh, open Settings.
  */
-class ListenActions(
+data class ListenActions(
     val onList: (ListenList) -> Unit,
     val onChip: (Chip?) -> Unit,
     val rows: RowActions,
