@@ -181,7 +181,7 @@ private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onO
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MiniArt(miniArtwork(player, game))
+        MiniArt(playingArt(player, game?.let(::teamsOf)))
         Column(Modifier.weight(1f)) {
             BasicText(player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             miniLine(player, clock.zone(), onAir)?.let { line ->

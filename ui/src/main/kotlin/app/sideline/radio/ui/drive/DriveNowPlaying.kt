@@ -23,8 +23,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.ui.components.Artwork
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.LogoDisc
 import app.sideline.radio.ui.components.LogoPair
 import app.sideline.radio.ui.components.OutlineButton
 import app.sideline.radio.ui.components.OutlineInk
@@ -34,17 +36,23 @@ import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.player.MainAction
+import app.sideline.radio.ui.player.PlayingArt
 import app.sideline.radio.ui.player.Transport
 import app.sideline.radio.ui.player.isBehindLive
 import app.sideline.radio.ui.player.isOnAir
 import app.sideline.radio.ui.player.mainAction
+import app.sideline.radio.ui.player.playingArt
 import app.sideline.radio.ui.player.scoredStatusLine
 import app.sideline.radio.ui.player.scoredTitle
+import app.sideline.radio.ui.player.teamsOf
 import app.sideline.radio.ui.player.transport
 import app.sideline.radio.ui.theme.Sideline
 
 // kit.css's .now and .duo, at arm's length.
 private val ART_SIZE = 72.dp
+
+/** The mini player's cover corner, 7 dp at 34, at [ART_SIZE]. */
+private val ART_CORNER = 15.dp
 private val MAIN_SIZE = 116.dp
 private val DUO_BUTTON = 60.dp
 private val DUO_MIN_WIDTH = 150.dp
@@ -56,7 +64,7 @@ private val STATUS_SIZE = 22.sp
  * The now-playing block on the playing game's wash: its logos, the title and status in the player's words, and the
  * player's controls for that status as the player page offers them: one white disc to play or pause, "Back 10" and
  * "Stop" under it, and "Jump to live" while behind the live edge; after a failure "Try again" takes the disc's place.
- * [playing] is the playing game's row when today's list holds it, for its logos. A score's time is written in the zone
+ * [playing] is the playing game's row when today's list holds it, for its logos ([playingArt]). A score's time is written in the zone
  * [clock] gives.
  */
 @Composable
@@ -66,7 +74,7 @@ internal fun DriveNowPlaying(player: NowPlaying, playing: DriveRow?, clock: Cloc
         return
     }
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        NowArt(player, playing)
+        NowArt(playingArt(player, playing?.row?.let(::teamsOf)))
         NowTitle(player)
         // A line tall even when empty, so the controls stay put as "Paused" comes and goes.
         NowStatus(player, clock)
@@ -86,14 +94,14 @@ private fun NothingPlaying() {
     )
 }
 
-/** A game's two logos, or a show's or episode's single one. */
+/** [artwork] at arm's length, as the mini player draws it ([playingArt]). */
 @Composable
-private fun NowArt(player: NowPlaying, playing: DriveRow?) {
-    val away = playing?.row?.away
-    if (playing != null && away != null) {
-        LogoPair(home = playing.row.home.logoUrl, away = away.logoUrl, size = ART_SIZE, image = ART_SIZE)
-    } else {
-        (playing?.row?.home?.logoUrl ?: player.item?.artworkUrl)?.let { url -> ShowLogo(url, ART_SIZE) }
+private fun NowArt(artwork: PlayingArt) {
+    when (artwork) {
+        is PlayingArt.Teams -> LogoPair(home = artwork.home, away = artwork.away, size = ART_SIZE, image = ART_SIZE)
+        is PlayingArt.Team -> LogoDisc(artwork.logo, ART_SIZE, image = ART_SIZE)
+        is PlayingArt.Crest -> ShowLogo(artwork.url, ART_SIZE)
+        is PlayingArt.Cover -> Artwork(url = artwork.url, size = ART_SIZE, corner = ART_CORNER)
     }
 }
 
