@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The widget's pause button on the row that is playing (kit.css, .ringplay.on): a 36 dp outline 1.5 dp wide around the
+    spec's pause icon at 15 dp, both in Theme.kt's on-air green.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <path
+        android:pathData="M0.75,18a17.25,17.25 0 1,0 34.5,0a17.25,17.25 0 1,0 -34.5,0z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF3CCF73" />
+    <group
+        android:scaleX="0.625"
+        android:scaleY="0.625"
+        android:translateX="10.5"
+        android:translateY="10.5">
+        <path
+            android:fillColor="#FF3CCF73"
+            android:pathData="M7.7 5h1.6a1.2 1.2 0 0 1 1.2 1.2v11.6a1.2 1.2 0 0 1-1.2 1.2H7.7a1.2 1.2 0 0 1-1.2-1.2V6.2A1.2 1.2 0 0 1 7.7 5zM14.7 5h1.6a1.2 1.2 0 0 1 1.2 1.2v11.6a1.2 1.2 0 0 1-1.2 1.2h-1.6a1.2 1.2 0 0 1-1.2-1.2V6.2a1.2 1.2 0 0 1 1.2-1.2z" />
+    </group>
+</vector>
