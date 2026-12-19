@@ -83,17 +83,18 @@ private fun LazyListScope.schools(schools: Load<List<School>>, query: String, st
     sectionLabel("Schools")
     when (schools) {
         Load.Loading -> message(key = "schools-loading", text = "Loading schools")
-
         is Load.Failed -> item(key = "schools-failure", contentType = FAILURE) { RetryLine(schools.reason, actions.onRetrySchools) }
+        is Load.Loaded -> foundSchools(schools.value, query, starred, actions)
+    }
+}
 
-        is Load.Loaded ->
-            if (schools.value.isEmpty()) {
-                message(key = "schools-empty", text = "No school matches “$query”")
-            } else {
-                items(schools.value, key = { "school-${it.id}" }, contentType = { "school-row" }) { school ->
-                    SchoolRow(school, starred = school.id in starred, onStar = { actions.onStar(school) }, onClick = { actions.onOpenSchool(school) })
-                }
-            }
+private fun LazyListScope.foundSchools(schools: List<School>, query: String, starred: Set<String>, actions: SearchActions) {
+    if (schools.isEmpty()) {
+        message(key = "schools-empty", text = "No school matches “$query”")
+    } else {
+        items(schools, key = { "school-${it.id}" }, contentType = { "school-row" }) { school ->
+            SchoolRow(school, starred = school.id in starred, onStar = { actions.onStar(school) }, onClick = { actions.onOpenSchool(school) })
+        }
     }
 }
 
@@ -129,18 +130,19 @@ private fun LazyListScope.episodes(episodes: Load<List<LatestEpisode>>, query: S
     sectionLabel("Episodes")
     when (episodes) {
         Load.Loading -> message(key = "episodes-loading", text = SEARCHING)
-
         is Load.Failed -> item(key = "episodes-failure", contentType = FAILURE) { RetryLine(episodes.reason, actions.onRetryEpisodes) }
+        is Load.Loaded -> foundEpisodes(episodes.value, query, playingId, actions, today)
+    }
+}
 
-        is Load.Loaded ->
-            if (episodes.value.isEmpty()) {
-                message(key = "episodes-empty", text = "No episode has “$query” in its title or its school's name")
-            } else {
-                items(episodes.value, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found ->
-                    val playing = found.episode.id == playingId
-                    PauseRing(playing, actions.onPause) { EpisodeRow(found.episode, found.show, onPlay = { actions.onPlayEpisode(found) }, today = today, playing = playing) }
-                }
-            }
+private fun LazyListScope.foundEpisodes(episodes: List<LatestEpisode>, query: String, playingId: String?, actions: SearchActions, today: ListenerDay) {
+    if (episodes.isEmpty()) {
+        message(key = "episodes-empty", text = "No episode has “$query” in its title or its school's name")
+    } else {
+        items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found ->
+            val playing = found.episode.id == playingId
+            PauseRing(playing, actions.onPause) { EpisodeRow(found.episode, found.show, onPlay = { actions.onPlayEpisode(found) }, today = today, playing = playing) }
+        }
     }
 }
 
