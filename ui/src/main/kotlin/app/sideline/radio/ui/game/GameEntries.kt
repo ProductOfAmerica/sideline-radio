@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
+import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.nav.Navigator
@@ -20,9 +21,10 @@ import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playingNow
 import kotlinx.serialization.Serializable
 
-/** A game's details, opened by a row's details button. Only the id: the sheet finds the row again, or loads it. */
+/** A game's details, opened by a tap on a row that cannot play now. Only the id: the sheet finds the row again, or loads it. */
 @Serializable
 data class GameRoute(val contentUid: String) : Sheet
 
@@ -36,24 +38,26 @@ fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) 
         // The row follows the clock and the live score only while it can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
-        val player by app.core.collectPlaying()
+        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
         val links = LocalUriHandler.current
         GameScreen(
             game = game,
-            player = player,
+            playingId = playingId,
             clock = app.clock,
             onStar = model::toggleStar,
             onLink = links::openUri,
             // As a tap on a row: the broadcast already loaded opens the player, in this sheet's place;
             // any other plays, and the sheet goes.
             onListen = { listen ->
-                if (player.id == listen.playable.id) {
+                if (app.core.playingNow.id == listen.playable.id) {
                     navigator.navigate(PlayerRoute)
                 } else {
                     app.core.playTapped(listen.playable)
                     navigator.close(route)
                 }
             },
+            // As Live's hero pauses.
+            onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
             onRetry = model::retry,
         )
     }

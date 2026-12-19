@@ -1,23 +1,8 @@
 package app.sideline.radio.ui.game
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
@@ -25,21 +10,19 @@ import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.playableAt
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.notStartedNotice
-import app.sideline.radio.ui.components.CardShape
-import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
-import app.sideline.radio.ui.components.roundClickable
-import app.sideline.radio.ui.theme.Sideline
+import app.sideline.radio.ui.components.PillSize
+import app.sideline.radio.ui.components.PrimaryPill
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
-/** What the bottom of a game's sheet offers for the broadcast its crew switch has chosen (spec frames 12 and 13). */
+/** What the bottom of a game's sheet offers for the broadcast its crew switch has chosen. */
 sealed interface GameBottom {
     /** "Listen · Georgia crew", which plays [playable]. [crew] is null for a crew with no name ([Crew.label]). */
     data class Listen(val crew: String?, val playable: Playable) : GameBottom
 
-    /** Not open yet: [line] says when it starts, in the words a tap on its row shows, until [opens]. */
+    /** Not open yet: [line] says when it starts, in the words a tap on its row shows, until [opens]. The sheet draws no button for it: its hero says when the game starts. */
     data class NotOpen(val line: String, val opens: Instant) : GameBottom
 
     /** Open, but the API lists no stream for it: nothing to play, and nothing a row would say either. */
@@ -65,56 +48,26 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
     }
 }
 
-/** [bottom] kept at the bottom of the sheet, above the system bar. */
+/**
+ * [bottom] kept at the bottom of the sheet, above the system bar: a white pill for Listen, [GameBottom.Listen] saying
+ * Pause while its broadcast is [playing]. A broadcast not open yet or with no stream has no button: the hero says when it starts.
+ */
 @Composable
-internal fun PinnedBottom(bottom: GameBottom, onListen: (GameBottom.Listen) -> Unit) {
-    val pinned = Modifier
-        .padding(bottom = LocalBottomChrome.current)
-        .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 16.dp)
-    when (bottom) {
-        is GameBottom.Listen -> ListenButton(bottom, onListen, pinned)
-        is GameBottom.NotOpen -> StartsLine(bottom.line, pinned)
-        GameBottom.NoStream -> Unit
-    }
+internal fun PinnedBottom(bottom: GameBottom, playing: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
+    if (bottom !is GameBottom.Listen) return
+    val pinned = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = LocalBottomChrome.current + 16.dp)
+    PrimaryPill(
+        text = bottom.label(playing),
+        onClick = if (playing) onPause else ({ onListen(bottom) }),
+        modifier = pinned,
+        icon = if (playing) Icons.Pause else Icons.Play,
+        size = PillSize.Tall,
+        wide = true,
+    )
 }
 
-/** What its button says: "Listen · Georgia crew", or "Listen" alone for a crew with no name. */
-internal fun GameBottom.Listen.label(): String = listOfNotNull("Listen", crew).joinToString(" · ")
+/** What its pill says: "Listen · Georgia crew", or "Listen" alone for a crew with no name; "Pause" for the same when [playing]. */
+internal fun GameBottom.Listen.label(playing: Boolean = false): String = listOfNotNull(if (playing) "Pause" else "Listen", crew).joinToString(" · ")
 
 /** The tap line of a row with [status], in [zone], or nothing once [opens] has passed with no stream to play. */
 private fun Matchup.notOpen(status: BroadcastStatus, opens: Instant, now: Instant, zone: TimeZone): GameBottom = notStartedNotice(copy(status = status), now, zone)?.let { GameBottom.NotOpen(it, opens) } ?: GameBottom.NoStream
-
-/** The sheet's one primary action: a white pill across its width, as the player's play disc is white. */
-@Composable
-private fun ListenButton(listen: GameBottom.Listen, onListen: (GameBottom.Listen) -> Unit, modifier: Modifier) {
-    val colors = Sideline.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .background(colors.button, CircleShape)
-            .roundClickable(onClick = { onListen(listen) })
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Play, colors.onButton, Modifier.size(14.dp))
-        Spacer(Modifier.width(8.dp))
-        BasicText(listen.label(), style = Sideline.type.status.copy(color = colors.onButton), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** In Listen's place while the broadcast has not opened, as frame 13 draws it. */
-@Composable
-private fun StartsLine(line: String, modifier: Modifier) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 50.dp)
-            .background(Sideline.colors.panel, CardShape)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(line, style = Sideline.type.label.copy(color = Sideline.colors.ink, textAlign = TextAlign.Center))
-    }
-}
