@@ -20,20 +20,16 @@ import app.sideline.radio.ui.player.perform
 
 fun EntryProviderScope<NavKey>.driveEntries(app: AppGraph, navigator: Navigator) {
     entry<DriveRoute> {
-        val model: DriveViewModel = viewModel(factory = viewModelFactory { initializer { DriveViewModel(app.core, app.car) } })
+        val model: DriveViewModel = viewModel(factory = viewModelFactory { initializer { DriveViewModel(app.core) } })
         val onAir by model.state.collectAsStateWithLifecycle()
         // The tiles follow the clock and the live scores only while they can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying()
-        val outputs by app.bluetoothOutputs.collectAsStateWithLifecycle(initialValue = emptySet())
-        val car by app.car.name.collectAsStateWithLifecycle(initialValue = null)
         DriveScreen(
             onAir = onAir,
             player = player,
             clock = app.clock,
-            outputs = outputs,
-            car = car,
             onMain = { app.player.perform(player) },
             onStop = app.player::stop,
             onSeekBack = app.player::seekBack,
@@ -41,7 +37,6 @@ fun EntryProviderScope<NavKey>.driveEntries(app: AppGraph, navigator: Navigator)
             onPlay = app.core::playTapped,
             onRetry = model::retry,
             onRefresh = model::refresh,
-            onToggleCar = model::toggleCar,
             // The page takes taps while it animates out; close() does nothing once it is no longer on top.
             onExit = { navigator.close(DriveRoute) },
         )

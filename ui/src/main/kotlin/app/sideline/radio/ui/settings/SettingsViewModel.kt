@@ -83,12 +83,16 @@ internal fun HistoryRow.after(event: HistoryRowEvent): HistoryRow = when (this) 
     HistoryRow.Cleared -> invalid(event)
 }
 
+// Each is a store the page reads or writes, or the clock it is read by; settingsEntries is the one place they come together.
+@Suppress("LongParameterList")
 class SettingsViewModel(
     private val settings: Settings,
     core: StateFlow<CoreState>,
     private val history: ListeningHistory,
     private val reminders: ReminderStore,
     private val car: Car,
+    /** The Bluetooth audio outputs connected now, by product name. */
+    outputs: Flow<Set<String>>,
     clock: Clock,
 ) : ViewModel() {
 
@@ -103,6 +107,11 @@ class SettingsViewModel(
             // Started again each time the page comes back on screen: a wait for the clock does not
             // count the time the phone slept, so a page left open overnight would show yesterday's list.
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SettingsPage.Reading)
+
+    /** The rows under "Drive mode" ([carRows]); null until the marked car and the outputs are read. */
+    internal val cars: StateFlow<List<CarRow>?> =
+        combine(car.name, outputs) { marked, connected -> carRows(marked, connected) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     /** The stores the page tells of having been reset, in the order it shows them. */
     val resets: StateFlow<List<ResetStore>> =
@@ -136,6 +145,11 @@ class SettingsViewModel(
                 ResetStore.Car -> car.acknowledgeReset()
             }
         }
+    }
+
+    /** Marks the output [name] as the car in place of any other, or unmarks it if it is the car. */
+    fun toggleCar(name: String) {
+        viewModelScope.launch { car.toggle(name) }
     }
 
     fun setLiveScores(on: Boolean) {

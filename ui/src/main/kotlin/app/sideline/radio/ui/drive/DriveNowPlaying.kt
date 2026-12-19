@@ -1,35 +1,38 @@
 package app.sideline.radio.ui.drive
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
-import app.sideline.radio.ui.components.RoundIndication
-import app.sideline.radio.ui.components.ringed
+import app.sideline.radio.ui.components.LogoPair
+import app.sideline.radio.ui.components.OutlineButton
+import app.sideline.radio.ui.components.OutlineInk
+import app.sideline.radio.ui.components.OutlineSize
+import app.sideline.radio.ui.components.PillSize
+import app.sideline.radio.ui.components.PrimaryDisc
+import app.sideline.radio.ui.components.PrimaryPill
+import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.player.MainAction
 import app.sideline.radio.ui.player.Transport
 import app.sideline.radio.ui.player.isBehindLive
@@ -40,46 +43,35 @@ import app.sideline.radio.ui.player.scoredTitle
 import app.sideline.radio.ui.player.transport
 import app.sideline.radio.ui.theme.Sideline
 
-private val MAIN_SIZE = 136.dp
-private val MAIN_ICON_SIZE = 50.dp
-private val PILL_MIN_WIDTH = 132.dp
+// kit.css's .now and .duo, at arm's length.
+private val ART_SIZE = 72.dp
+private val MAIN_SIZE = 116.dp
+private val DUO_BUTTON = 60.dp
+private val DUO_MIN_WIDTH = 150.dp
 private val TITLE_SIZE = 28.5.sp
+private val TITLE_LINE = 32.sp
 private val STATUS_SIZE = 22.sp
 
 /**
- * The title and status in the player's words, and the player's controls for that status as the
- * player page offers them: try again after a failure, otherwise play or pause, with back 15 and
- * "Jump to live" for a stream that can be seeked. A score's time is written in the zone [clock] gives.
+ * The now-playing block on the playing game's wash: its logos, the title and status in the player's words, and the
+ * player's controls for that status as the player page offers them: one white disc to play or pause, "Back 10" and
+ * "Stop" under it, and "Jump to live" while behind the live edge; after a failure "Try again" takes the disc's place.
+ * [playing] is the playing game's row when today's list holds it, for its logos. A score's time is written in the zone
+ * [clock] gives.
  */
 @Composable
-internal fun DriveNowPlaying(player: NowPlaying, clock: Clock, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
+internal fun DriveNowPlaying(player: NowPlaying, playing: DriveRow?, clock: Clock, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
     if (player.id == null) {
         NothingPlaying()
         return
     }
-    val colors = Sideline.colors
-    Column(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        BasicText(
-            player.scoredTitle().orEmpty(),
-            style = Sideline.type.title.copy(color = colors.ink, fontSize = TITLE_SIZE, textAlign = TextAlign.Center),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 22.dp),
-        )
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        NowArt(player, playing)
+        NowTitle(player)
         // A line tall even when empty, so the controls stay put as "Paused" comes and goes.
-        BasicText(
-            player.scoredStatusLine(clock.zone()).orEmpty(),
-            style = Sideline.type.status.copy(
-                color = if (player.isOnAir()) colors.onAir else LocalMutedInk.current,
-                fontSize = STATUS_SIZE,
-                textAlign = TextAlign.Center,
-            ),
-            modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 6.dp),
-        )
-        // The player page's transport, without its seek bar and forward 30: back 15 for a stream that can be
-        // seeked and, on a live window behind its edge, "Jump to live".
+        NowStatus(player, clock)
         when (val action = player.mainAction()) {
-            MainAction.Retry -> RetryControls(action, onMain, onStop)
+            MainAction.Retry -> RetryControls(onMain, onStop)
             MainAction.Play, MainAction.Pause -> PlayPauseControls(action, player, onMain, onStop, onSeekBack, onGoToLive)
         }
     }
@@ -89,83 +81,96 @@ internal fun DriveNowPlaying(player: NowPlaying, clock: Clock, onMain: () -> Uni
 private fun NothingPlaying() {
     BasicText(
         "Nothing playing",
-        style = Sideline.type.title.copy(color = Sideline.colors.secondary, fontSize = TITLE_SIZE, textAlign = TextAlign.Center),
-        modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp),
+        style = Sideline.type.bigHead.copy(color = LocalMutedInk.current, fontSize = TITLE_SIZE, lineHeight = TITLE_LINE, textAlign = TextAlign.Center),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp),
+    )
+}
+
+/** A game's two logos, or a show's or episode's single one. */
+@Composable
+private fun NowArt(player: NowPlaying, playing: DriveRow?) {
+    val away = playing?.row?.away
+    if (playing != null && away != null) {
+        LogoPair(home = playing.row.home.logoUrl, away = away.logoUrl, size = ART_SIZE, image = ART_SIZE)
+    } else {
+        (playing?.row?.home?.logoUrl ?: player.item?.artworkUrl)?.let { url -> ShowLogo(url, ART_SIZE) }
+    }
+}
+
+@Composable
+private fun NowTitle(player: NowPlaying) {
+    val muted = LocalMutedInk.current
+    val parts = splitScoredTitle(player.scoredTitle() ?: return, scored = player.score != null)
+    val title = buildAnnotatedString {
+        append(parts.lead)
+        parts.trail?.let { trail -> withStyle(SpanStyle(color = muted)) { append(trail) } }
+    }
+    BasicText(
+        title,
+        style = Sideline.type.bigHead.copy(color = Sideline.colors.ink, fontSize = TITLE_SIZE, lineHeight = TITLE_LINE, letterSpacing = (-0.6).sp, textAlign = TextAlign.Center),
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 14.dp),
+    )
+}
+
+/** The status line; while on air its first word is green and bold, the clock after it quiet. */
+@Composable
+private fun NowStatus(player: NowPlaying, clock: Clock) {
+    val colors = Sideline.colors
+    val muted = LocalMutedInk.current
+    val line = player.scoredStatusLine(clock.zone()).orEmpty()
+    val onAir = player.isOnAir()
+    val text = remember(line, onAir, muted) {
+        val state = line.substringBefore(" · ")
+        buildAnnotatedString {
+            if (onAir) {
+                withStyle(SpanStyle(color = colors.onAir, fontWeight = FontWeight.Bold)) { append(state) }
+                append(line.removePrefix(state))
+            } else {
+                append(line)
+            }
+        }
+    }
+    BasicText(
+        text,
+        style = Sideline.type.status.copy(color = muted, fontSize = STATUS_SIZE, textAlign = TextAlign.Center),
+        modifier = Modifier.padding(top = 8.dp),
     )
 }
 
 @Composable
-private fun RetryControls(action: MainAction, onMain: () -> Unit, onStop: () -> Unit) {
-    BigButton(action.label, onMain, Modifier.padding(top = 22.dp), main = true)
-    Pill(onStop, Modifier.padding(top = 13.dp)) { StopLabel() }
+private fun RetryControls(onMain: () -> Unit, onStop: () -> Unit) {
+    // The one white button, in the disc's place.
+    PrimaryPill(MainAction.Retry.label, onMain, Modifier.padding(top = 22.dp), icon = Icons.Retry, size = PillSize.Big, wide = true)
+    OutlineButton("Stop", onStop, Modifier.padding(top = 12.dp), size = OutlineSize.Big, icon = Icons.Stop, wide = true)
 }
 
 @Composable
 private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
-    val colors = Sideline.colors
     val transport = player.transport()
-    Box(
-        Modifier
-            .padding(top = 18.dp)
-            .size(MAIN_SIZE)
-            .background(colors.button, CircleShape)
-            .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onMain),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(action.icon, colors.onButton, Modifier.size(MAIN_ICON_SIZE), contentDescription = action.label)
+    Column(Modifier.padding(top = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        PrimaryDisc(action.icon, action.label, onMain, size = MAIN_SIZE)
     }
-    Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+    // The player page's transport without its seek bar and forward 30: back 10 for a stream that can be seeked and,
+    // on a live window behind its edge, "Jump to live".
+    Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         when (transport) {
             Transport.Unseekable -> Unit
-            is Transport.LiveWindow, is Transport.OnDemand -> Pill(onSeekBack) { BackFifteen() }
+            is Transport.LiveWindow, is Transport.OnDemand -> DuoButton("Back 10", Icons.SeekBack, onSeekBack)
         }
-        Pill(onStop) { StopLabel() }
+        DuoButton("Stop", Icons.Stop, onStop)
     }
     when (transport) {
-        is Transport.LiveWindow -> if (player.isBehindLive()) BigButton("Jump to live", onGoToLive, Modifier.padding(top = 13.dp))
+        is Transport.LiveWindow -> if (player.isBehindLive()) {
+            OutlineButton("Jump to live", onGoToLive, Modifier.padding(top = 12.dp), size = OutlineSize.Big, wide = true, ink = OutlineInk.OnAir)
+        }
+
         Transport.Unseekable, is Transport.OnDemand -> Unit
     }
 }
 
-/** A round-ended button at least [TARGET] tall, on the panel colour with the hairline ring. */
 @Composable
-private fun Pill(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Row(
-        modifier
-            .heightIn(min = TARGET)
-            .widthIn(min = PILL_MIN_WIDTH)
-            .ringed(Sideline.colors.panel)
-            .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 22.dp),
-        horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun StopLabel() {
-    Icon(Icons.Stop, Sideline.colors.ink, Modifier.size(20.dp))
-    PillText("Stop")
-}
-
-@Composable
-private fun PillText(text: String) {
-    BasicText(text, style = Sideline.type.body.copy(color = Sideline.colors.ink, fontSize = TEXT_SIZE))
-}
-
-/** The back arrow with its seconds set inside it, as the player page draws it, then "Back 15". */
-@Composable
-private fun BackFifteen() {
-    Box(contentAlignment = Alignment.Center) {
-        Icon(Icons.SeekBack, Sideline.colors.ink, Modifier.size(30.dp))
-        // Sized in dp so they scale with the arrow, not the font setting.
-        BasicText(
-            "15",
-            style = Sideline.type.status.copy(color = Sideline.colors.ink, fontSize = with(LocalDensity.current) { 9.dp.toSp() }),
-            modifier = Modifier.padding(top = 1.dp).clearAndSetSemantics {},
-        )
-    }
-    PillText("Back 15")
+private fun DuoButton(text: String, icon: ImageVector, onClick: () -> Unit) {
+    OutlineButton(text, onClick, Modifier.widthIn(min = DUO_MIN_WIDTH).height(DUO_BUTTON), size = OutlineSize.Big, icon = icon)
 }

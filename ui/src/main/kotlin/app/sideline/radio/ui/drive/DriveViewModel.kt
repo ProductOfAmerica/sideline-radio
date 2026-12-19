@@ -15,7 +15,6 @@ import app.sideline.radio.core.shown
 import app.sideline.radio.core.shownAs
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.ByStatus
-import app.sideline.radio.data.Car
 import app.sideline.radio.data.FactsMemo
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.linkedAsRows
@@ -34,7 +33,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 
 /** What drive mode offers: broadcasts that can be played now and have a stream, one per game, split as Live splits them. */
@@ -51,7 +49,6 @@ enum class Airing { Pregame, OnAir, Final, TimeTbd, AllDay }
 
 class DriveViewModel(
     private val core: Core,
-    private val car: Car,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
@@ -88,10 +85,6 @@ class DriveViewModel(
     suspend fun refresh() {
         core.refresh(CatalogList.Today)
     }
-
-    fun toggleCar(name: String) {
-        viewModelScope.launch { car.toggle(name) }
-    }
 }
 
 /**
@@ -119,6 +112,9 @@ internal fun onAir(rows: List<Matchup>, starred: Set<String>, zone: TimeZone): O
 
 /** [this] without the game [player] has loaded, whichever of its crews: the big button stands for it. */
 internal fun OnAir.without(player: NowPlaying): OnAir = OnAir(mine = mine.filterNot { it.row.isLoadedIn(player) }, others = others.filterNot { it.row.isLoadedIn(player) })
+
+/** The row of the game [player] has loaded, whichever of its crews, or null when today's list holds none such. */
+internal fun OnAir.playing(player: NowPlaying): DriveRow? = (mine + others).firstOrNull { it.row.isLoadedIn(player) }
 
 /** Null for a broadcast that cannot be played now, or that lists no stream. */
 private fun Matchup.toDriveRow(): DriveRow? {

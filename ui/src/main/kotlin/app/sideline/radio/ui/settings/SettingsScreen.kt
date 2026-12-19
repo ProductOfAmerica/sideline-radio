@@ -1,13 +1,17 @@
 package app.sideline.radio.ui.settings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -16,9 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.Clock
 import app.sideline.radio.reminders.Reminder
 import app.sideline.radio.rules.startTime
@@ -26,16 +30,28 @@ import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.InfoLine
+import app.sideline.radio.ui.components.ListRow
+import app.sideline.radio.ui.components.MessageLine
 import app.sideline.radio.ui.components.ResetNotice
+import app.sideline.radio.ui.components.RowTexts
 import app.sideline.radio.ui.components.SectionLabel
+import app.sideline.radio.ui.components.SettingText
 import app.sideline.radio.ui.components.SwitchRow
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.theme.Sideline
 
 private const val CLEAR_HISTORY = "Clear listening history"
 
+// kit.css's .set.icon: a 24 dp icon, then the title 16 dp on; the car rows start under that title.
+private val SET_ICON = 24.dp
+private val SET_GAP = 16.dp
+
+/**
+ * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, what is
+ * scheduled today, and "Clear listening history". [cars] are the car rows, null until read.
+ */
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     page: SettingsPage,
     /** Gives the zone the reminders' times are written in. */
     clock: Clock,
@@ -53,14 +69,16 @@ fun SettingsScreen(
     onDriveMode: () -> Unit,
     historyRow: HistoryRow,
     onClearHistory: () -> Unit,
+    cars: List<CarRow>?,
+    onToggleCar: (String) -> Unit,
 ) {
-    val actions = SettingsActions(onAllowExactAlarms, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory)
+    val actions = SettingsActions(onAllowExactAlarms, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
             SettingsPage.Reading -> Unit
-            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow), clock, actions)
+            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty()), clock, actions)
         }
     }
 }
@@ -72,10 +90,17 @@ private data class SettingsActions(
     val onTipOffReminders: (Boolean) -> Unit,
     val onDriveMode: () -> Unit,
     val onClearHistory: () -> Unit,
+    val onToggleCar: (String) -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the and the history row. */
-private data class SettingsFacts(val notificationsShown: Boolean, val exactAlarmsAllowed: Boolean, val historyRow: HistoryRow)
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows and whether reset notices already head the list. */
+private data class SettingsFacts(
+    val notificationsShown: Boolean,
+    val exactAlarmsAllowed: Boolean,
+    val historyRow: HistoryRow,
+    val cars: List<CarRow>?,
+    val noticesAbove: Boolean,
+)
 
 private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
     // As the sheet that offers them: a late reminder matters only where one would be seen.
@@ -83,31 +108,24 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     if (reminderMayComeLate) {
         item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
     }
-    items(SettingsRow.entries, key = SettingsRow::name) { row ->
-        when (row) {
-            SettingsRow.Scores -> SettingRow(label = "Scores", explanation = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores)
-            SettingsRow.TipOffReminders -> TipOffRemindersRow(on = page.tipOffReminders, notificationsShown = facts.notificationsShown, onChange = actions.onTipOffReminders)
-            SettingsRow.DriveMode -> DriveModeRow(actions.onDriveMode)
-        }
+    // The header and the first row are 8 dp apart, unless notices come between them.
+    if (!reminderMayComeLate && !facts.noticesAbove) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
+    item(key = "scores") { SettingsSwitch(title = "Scores", line = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores) }
+    item(key = "tip-off") { SettingsSwitch(title = "Tip-off reminders", line = "A notification before your teams go on air", on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
+    // Switched on, yet nothing would appear. Switching it on again asks for notifications.
+    if (page.tipOffReminders && !facts.notificationsShown) {
+        item(key = "notifications-off") { InfoLine("Notifications are off, so no reminder can appear.") }
     }
+    item(key = "drive-mode") { DriveModeRow(actions.onDriveMode) }
+    carRowItems(facts.cars, actions.onToggleCar)
     scheduledGroup(page.scheduledToday, clock)
-    item(key = "history-label") { SectionLabel("Listening history") }
-    items(listOf(facts.historyRow), key = { "clear-history" }) { ClearHistoryRow(it, actions.onClearHistory) }
+    item(key = "clear-history") { ClearHistoryRow(facts.historyRow, actions.onClearHistory) }
 }
 
 @Composable
-private fun TipOffRemindersRow(on: Boolean, notificationsShown: Boolean, onChange: (Boolean) -> Unit) {
-    SettingRow(
-        label = "Tip-off reminders",
-        explanation = "A notification before your teams go on air",
-        on = on,
-        onChange = onChange,
-        // Switched on, yet nothing would appear. Switching it on again asks for notifications.
-        notice = "Notifications are off, so no reminder can appear.".takeIf { on && !notificationsShown },
-    )
+private fun SettingsSwitch(title: String, line: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    SwitchRow(on, onChange, Modifier.fillMaxWidth()) { SettingText(title, line) }
 }
-
-private enum class SettingsRow { Scores, TipOffReminders, DriveMode }
 
 private val ResetStore.notice: String
     get() = when (this) {
@@ -116,102 +134,114 @@ private val ResetStore.notice: String
         ResetStore.Car -> "The car you marked for drive mode could not be read and was cleared."
     }
 
-@Composable
-private fun SettingRow(
-    label: String,
-    explanation: String,
-    on: Boolean,
-    onChange: (Boolean) -> Unit,
-    /** What keeps the setting from working, when something does. */
-    notice: String? = null,
-) {
-    SwitchRow(on, onChange, Modifier.fillMaxWidth()) {
-        Column {
-            BasicText(label, style = Sideline.type.label.copy(color = Sideline.colors.ink))
-            BasicText(explanation, style = Sideline.type.caption.copy(color = Sideline.colors.secondary), modifier = Modifier.padding(top = 3.dp))
-            notice?.let {
-                BasicText(it, style = Sideline.type.caption.copy(color = Sideline.colors.ink), modifier = Modifier.padding(top = 3.dp))
-            }
-        }
-    }
-}
-
+/** kit.css's .set.icon: a page's row with an icon before its [title] and the chevron after; the whole row is the button. */
 @Composable
 private fun DriveModeRow(onClick: () -> Unit) {
     val colors = Sideline.colors
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(start = 16.dp, end = 4.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Car, colors.ink, Modifier.size(18.dp))
-        BasicText("Drive mode", style = Sideline.type.label.copy(color = colors.ink), modifier = Modifier.weight(1f).padding(start = 10.dp))
-        // Where the spec draws a 48 dp chevron button. The whole row is the button, so it is as tall.
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.ChevronRight, colors.ink, Modifier.size(16.dp))
+        Icon(Icons.Car, colors.ink, Modifier.size(SET_ICON))
+        SettingText("Drive mode", line = null, Modifier.weight(1f))
+        Icon(Icons.ChevronRight, colors.secondary, Modifier.size(20.dp))
+    }
+}
+
+/**
+ * [cars] under the "Drive mode" row, in line with its title: a switch each, or the way to get one when there are none.
+ * Nothing until they are read, so the hint does not flash before a car's row.
+ */
+private fun LazyListScope.carRowItems(cars: List<CarRow>?, onToggle: (String) -> Unit) {
+    when {
+        cars == null -> Unit
+
+        cars.isEmpty() -> item(key = "car-hint") {
+            BasicText(
+                "Connect to your car's Bluetooth to have drive mode open by itself.",
+                style = Sideline.type.message.copy(color = Sideline.colors.secondary, fontSize = 13.sp),
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp + SET_ICON + SET_GAP, end = 20.dp, bottom = 10.dp),
+            )
+        }
+
+        else -> items(cars, key = { "car-${it.name}" }) { car -> CarSwitchRow(car, onToggle) }
+    }
+}
+
+@Composable
+private fun CarSwitchRow(car: CarRow, onToggle: (String) -> Unit) {
+    // The mockup's row has 4 dp above its text, not the 13 of a switch row; its height stays 62, so only its content moves.
+    SwitchRow(car.isCar, { onToggle(car.name) }, Modifier.fillMaxWidth().offset(y = (-4.5).dp)) {
+        Row {
+            Spacer(Modifier.width(SET_ICON + SET_GAP))
+            SettingText("Open drive mode when connected to ${car.name}", line = null)
         }
     }
 }
 
 /**
- * Frame 8's row, laid out as the Drive mode row. It clears at once, as the frame draws no
- * confirmation, and then says so in place of its button.
+ * "Clear listening history" as its row stands: it clears at once, with no confirmation, and says what came of it under
+ * itself. Only a row that [HistoryRow.Offered] or [HistoryRow.Failed] takes a tap.
  */
 @Composable
 private fun ClearHistoryRow(row: HistoryRow, onClear: () -> Unit) {
+    val colors = Sideline.colors
+    val tappable = when (row) {
+        HistoryRow.Offered, HistoryRow.Failed -> true
+        HistoryRow.Clearing, HistoryRow.Cleared -> false
+    }
+    Spacer(Modifier.height(18.dp))
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = tappable, role = Role.Button, onClick = onClear).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingText(CLEAR_HISTORY, line = null, Modifier.weight(1f))
+        if (row != HistoryRow.Clearing) Icon(Icons.ChevronRight, colors.secondary, Modifier.size(20.dp))
+    }
     when (row) {
-        HistoryRow.Offered -> HistoryLine(CLEAR_HISTORY, note = null, offered = true, onClear)
-        HistoryRow.Failed -> HistoryLine(CLEAR_HISTORY, note = "It could not be cleared.", offered = true, onClear)
-        HistoryRow.Clearing -> HistoryLine(CLEAR_HISTORY, note = null, offered = false, onClear)
-        HistoryRow.Cleared -> HistoryLine("Listening history cleared", note = null, offered = false, onClear)
+        HistoryRow.Failed -> ResultLine("It could not be cleared.")
+        HistoryRow.Cleared -> ResultLine("Listening history cleared")
+        HistoryRow.Offered, HistoryRow.Clearing -> Unit
     }
 }
 
-/** The history row as [ClearHistoryRow] lays it out: [label], [note] under it, and the chevron, which only an [offered] row (one a tap clears) has. */
+/** A quiet line under a row that says what came of it: kit's msg with no top padding, at 13 px. */
 @Composable
-private fun HistoryLine(label: String, note: String?, offered: Boolean, onClear: () -> Unit) {
-    val colors = Sideline.colors
-    Row(
-        Modifier.fillMaxWidth().clickable(enabled = offered, role = Role.Button, onClick = onClear).padding(start = 16.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-            BasicText(label, style = Sideline.type.label.copy(color = colors.ink))
-            note?.let { BasicText(it, style = Sideline.type.caption.copy(color = colors.ink), modifier = Modifier.padding(top = 3.dp)) }
-        }
-        // As tall as the chevron button the spec draws, whether or not it shows.
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            if (offered) Icon(Icons.ChevronRight, colors.ink, Modifier.size(16.dp))
-        }
-    }
+private fun ResultLine(text: String) {
+    BasicText(text, style = Sideline.type.message.copy(color = Sideline.colors.secondary, fontSize = 13.sp), modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp))
 }
 
 /** Read only: each reminder still to go off today, and when, in the zone [clock] gives. */
 private fun LazyListScope.scheduledGroup(today: Today, clock: Clock) {
+    item(key = "scheduled-label") { SectionLabel("Scheduled today") }
     when (today) {
-        Today.Unreadable -> item(key = "scheduled-unreadable") { SectionLabel("Today's reminders could not be read") }
+        Today.Unreadable -> item(key = "scheduled-unreadable") { MessageLine("Today's reminders could not be read") }
 
         is Today.Listed -> if (today.reminders.isEmpty()) {
-            item(key = "scheduled-none") { SectionLabel("Nothing scheduled today") }
+            item(key = "scheduled-none") { MessageLine("Nothing scheduled today") }
         } else {
-            item(key = "scheduled-label") { SectionLabel("Scheduled today") }
             items(today.reminders, key = Reminder::contentUid) { ScheduledRow(it, clock) }
         }
     }
 }
 
+/** One reminder: its title and, at the end, its time as a row's start is drawn ("9:00" and a small "pm"). */
 @Composable
 private fun ScheduledRow(reminder: Reminder, clock: Clock) {
-    Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val colors = Sideline.colors
+    val type = Sideline.type
+    val written = startTime(reminder.at, clock.zone())
+    ListRow(
+        slim = true,
+        end = {
+            Row {
+                BasicText(written.substringBeforeLast(' '), style = type.time.copy(color = colors.ink), maxLines = 1, modifier = Modifier.alignByBaseline())
+                BasicText(written.substringAfterLast(' '), style = type.timeMarker.copy(color = colors.secondary), maxLines = 1, modifier = Modifier.alignByBaseline().padding(start = 2.dp))
+            }
+        },
     ) {
-        BasicText(
-            reminder.title,
-            style = Sideline.type.label.copy(color = Sideline.colors.ink),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        BasicText(startTime(reminder.at, clock.zone()), style = Sideline.type.small.copy(color = Sideline.colors.secondary), modifier = Modifier.padding(start = 12.dp))
+        RowTexts(AnnotatedString(reminder.title), line = null, titleLines = 2)
     }
 }
