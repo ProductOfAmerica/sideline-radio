@@ -27,10 +27,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.PodcastEpisode
@@ -44,14 +46,14 @@ import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.components.ArtworkHeroCard
 import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.CardShape
-import app.sideline.radio.ui.components.EpisodeRow
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LabeledLink
 import app.sideline.radio.ui.components.LinkButtons
 import app.sideline.radio.ui.components.LocalMutedInk
-import app.sideline.radio.ui.components.PrimaryDisc
+import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
+import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.failure
@@ -60,28 +62,32 @@ import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
+import app.sideline.radio.ui.listen.EpisodeRow
 import app.sideline.radio.ui.listen.loadOlder
 import app.sideline.radio.ui.theme.Sideline
 
 /** How many lines of the description show while it is folded. */
 private const val FOLDED_LINES = 4
 
-/** The artwork card's size, the hero. */
-private val HERO_ART = 168.dp
+/** kit.js's show cover: 156 dp. */
+private val COVER = 156.dp
 
 /**
- * One show, spec frame 15, on a wash of the show's color: its artwork card with the title, the school and the
- * disc that plays the newest episode, its links and description, and its episodes, newest first, 50 at a time.
- * [color] (none, no wash) is the one the page was opened with, until the show itself says. [loadedId] is
- * the item the player has loaded, which a tap on an episode, or on the disc for the newest, opens the player for.
+ * One show on a wash of the show's color: its artwork and title on the wash with no card, the white pill that plays (or
+ * pauses) the newest episode, its links and description, and its episodes, newest first, 50 at a time.
+ * [color] (none, no wash) is the one the page was opened with, until the show itself says. [loadedId] is the item the
+ * player has loaded, which a tap on an episode, or on the pill for the newest, opens the player for. [playingId] is the
+ * item that plays: its ring, or the pill, pauses it ([onPause]).
  */
 @Composable
 fun PodcastShowScreen(
     state: Load<ShowPage>,
     color: ArgbColor?,
     loadedId: String?,
+    playingId: String?,
     onBack: () -> Unit,
     onPlay: (PodcastShow, PodcastEpisode) -> Unit,
+    onPause: () -> Unit,
     onLink: (String) -> Unit,
     onOlder: () -> Unit,
     onRetry: () -> Unit,
@@ -97,15 +103,15 @@ fun PodcastShowScreen(
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {
-            // Below the status bar, where the shell paints the wash's top color.
-            Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
+            // From the top of the screen, as the shell paints the same behind the status bar.
+            Spacer(Modifier.fillMaxSize().then(wash))
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { BackHeader(title = null, onBack) }
                     when (state) {
                         Load.Loading -> message(key = "loading", text = "Loading the show")
                         is Load.Failed -> failure(what = "Could not load this show", reason = state.reason, onRetry = onRetry)
-                        is Load.Loaded -> show(state.value, state.lastRefresh, loadedId, ShowActions(onPlay, onLink, onOlder))
+                        is Load.Loaded -> show(state.value, state.lastRefresh, loadedId, playingId, ShowActions(onPlay, onPause, onLink, onOlder))
                     }
                 }
             }
@@ -113,64 +119,70 @@ fun PodcastShowScreen(
     }
 }
 
-/** What a tap on the show page does: play an episode, open a link, load older episodes. */
-private data class ShowActions(val onPlay: (PodcastShow, PodcastEpisode) -> Unit, val onLink: (String) -> Unit, val onOlder: () -> Unit)
+/** What a tap on the show page does: play an episode, pause what plays, open a link, load older episodes. */
+private data class ShowActions(val onPlay: (PodcastShow, PodcastEpisode) -> Unit, val onPause: () -> Unit, val onLink: (String) -> Unit, val onOlder: () -> Unit)
 
-private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedId: String?, actions: ShowActions) {
+private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedId: String?, playingId: String?, actions: ShowActions) {
     val episodes = page.episodes.items.map(ContentItem::toPodcastEpisode)
-    // What a tap on the newest episode's row does, so the disc is offered when that row plays.
+    // What a tap on the newest episode's row does, so the pill is offered when that row plays.
     val newest = episodes.firstOrNull()?.takeIf { it.streamUrl != null }
-    item(key = "hero", contentType = "hero") { ShowHero(page.show, newest, loadedId, onPlay = { episode -> actions.onPlay(page.show, episode) }) }
     val links = listOfNotNull(page.show.appleLink?.let { url -> LabeledLink(label = "Apple Podcasts", url = url) }, page.show.spotifyLink?.let { url -> LabeledLink(label = "Spotify", url = url) })
-    if (links.isNotEmpty() || page.description != null) item(key = "about", contentType = "show-panel") { About(links, page.description, actions.onLink) }
+    item(key = "hero", contentType = "hero") {
+        ShowHero(page.show, newest, loadedId, playingId, links, actions.onLink, onPlay = { episode -> actions.onPlay(page.show, episode) }, onPause = actions.onPause)
+    }
+    page.description?.let { description -> item(key = "about", contentType = "show-description") { Description(description) } }
     refreshNotice(lastRefresh)
     item(key = "label", contentType = "label") { SectionLabel(if (episodes.isEmpty()) "No episodes right now" else "Latest episodes") }
     if (episodes.isEmpty()) return
-    items(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode -> EpisodeRow(episode, page.show, onPlay = { actions.onPlay(page.show, episode) }, today = page.today) }
+    items(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode ->
+        // No thumbnail, nor the show's name: the artwork and title above say both.
+        EpisodeRow(episode, show = null, today = page.today, playing = episode.id == playingId, onPlay = { actions.onPlay(page.show, episode) }, onPause = actions.onPause, withArt = false)
+    }
     loadOlder(page.episodes.older, page.episodes.refreshing, "Could not load older episodes", actions.onOlder)
 }
 
-/** The show's artwork card, its title, school and number of episodes, and the disc that plays [newest] ([onPlay]), or opens the player when [loadedId] is it. */
+/**
+ * kit.css's .show: the show's artwork, its title, school and number of episodes, centred on the wash, the white pill that
+ * pauses [newest] while it is [playingId] and otherwise plays it ([onPlay]) or opens the player when [loadedId] is it, and
+ * the show's [links] as outline pills.
+ */
+// What the page's centre holds, each from its own source: the show, its newest, what plays and loads, and the two taps.
+@Suppress("LongParameterList")
 @Composable
-private fun ShowHero(show: PodcastShow, newest: PodcastEpisode?, loadedId: String?, onPlay: (PodcastEpisode) -> Unit) {
+private fun ShowHero(
+    show: PodcastShow,
+    newest: PodcastEpisode?,
+    loadedId: String?,
+    playingId: String?,
+    links: List<LabeledLink>,
+    onLink: (String) -> Unit,
+    onPlay: (PodcastEpisode) -> Unit,
+    onPause: () -> Unit,
+) {
     val colors = Sideline.colors
-    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).height(IntrinsicSize.Min)) {
-        ArtworkHeroCard(show.artworkUrl, isLive = false, fullBleed = true, heroSize = HERO_ART)
-        Column(Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Column {
-                BasicText(
-                    show.title.orEmpty(),
-                    style = Sideline.type.heading.copy(color = colors.ink),
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
-                )
-                listOfNotNull(show.school, show.episodeCount?.let(::episodes)).takeIf { it.isNotEmpty() }?.let {
-                    BasicText(it.joinToString(" · "), style = Sideline.type.small.copy(color = LocalMutedInk.current), modifier = Modifier.padding(top = 4.dp))
-                }
-            }
-            newest?.let { episode ->
-                val label = if (episode.id == loadedId) "Open the player for the newest episode" else "Play the newest episode"
-                PrimaryDisc(Icons.Play, label, onClick = { onPlay(episode) })
-            }
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        ArtworkHeroCard(show.artworkUrl, isLive = false, fullBleed = true, heroSize = COVER)
+        BasicText(
+            show.title.orEmpty(),
+            style = Sideline.type.bigHead.copy(color = colors.ink, textAlign = TextAlign.Center),
+            modifier = Modifier.padding(top = 18.dp).semantics { heading() },
+        )
+        listOfNotNull(show.school, show.episodeCount?.let(::episodes)).takeIf { it.isNotEmpty() }?.let {
+            BasicText(it.joinToString(" · "), style = Sideline.type.notice.copy(color = LocalMutedInk.current, textAlign = TextAlign.Center), modifier = Modifier.padding(top = 4.dp))
         }
+        newest?.let { episode -> NewestPill(episode, playing = episode.id == playingId, loaded = episode.id == loadedId, onPlay, onPause) }
+        if (links.isNotEmpty()) LinkButtons(links, onLink, Modifier.padding(top = 12.dp))
     }
 }
 
-/** The show's Apple Podcasts and Spotify pages where it has them, and its description, on a card. */
+/** The page's white pill: Pause while the newest episode plays, else Play newest, which opens the player when it is [loaded]. */
 @Composable
-private fun About(links: List<LabeledLink>, description: String?, onLink: (String) -> Unit) {
-    Column(
-        Modifier
-            .padding(start = 12.dp, end = 12.dp, top = 16.dp)
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(Sideline.colors.panel)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (links.isNotEmpty()) LinkButtons(links, onLink)
-        description?.let { Description(it) }
+private fun NewestPill(episode: PodcastEpisode, playing: Boolean, loaded: Boolean, onPlay: (PodcastEpisode) -> Unit, onPause: () -> Unit) {
+    val pill = Modifier.padding(top = 16.dp)
+    if (playing) {
+        PrimaryPill("Pause", onPause, pill, icon = Icons.Pause)
+    } else {
+        PrimaryPill("Play newest", { onPlay(episode) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
     }
 }
 
@@ -183,14 +195,14 @@ private fun Description(text: String) {
     var fold by rememberSaveable { mutableStateOf(Fold.Fits) }
     BasicText(
         text,
-        style = Sideline.type.small.copy(color = Sideline.colors.secondary),
+        style = Sideline.type.notice.copy(color = LocalMutedInk.current, textAlign = TextAlign.Center),
         maxLines = when (fold) {
             Fold.Fits, Fold.Folded -> FOLDED_LINES
             Fold.Unfolded -> Int.MAX_VALUE
         },
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { fold = fold.next(FoldEvent.LaidOut(cut = it.hasVisualOverflow)) },
-        modifier = Modifier.clickable(
+        modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 16.dp).clickable(
             interactionSource = null,
             indication = null,
             enabled = when (fold) {

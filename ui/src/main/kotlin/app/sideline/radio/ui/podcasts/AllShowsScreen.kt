@@ -20,7 +20,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.ui.components.Artwork
+import app.sideline.radio.ui.components.ArtworkHeroCard
 import app.sideline.radio.ui.components.BackHeader
+import app.sideline.radio.ui.components.ChevronRow
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.PreloadImages
@@ -31,13 +33,16 @@ import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.theme.Sideline
 
-/** The spec's 40 px show art, in dp. Preloaded at the size it is drawn, so a row finds it decoded. */
+/** kit.js's 44 px show art, in dp. Preloaded at the size it is drawn, so a row finds it decoded. */
 private val SHOW_ROW_ART = 44.dp
+
+/** A fifth of the art, as kit.css rounds .art. */
+private val ART_CORNER = SHOW_ROW_ART * 0.2f
 
 // Show artwork runs to about 200 KB a piece, so only preload the first few screens.
 private const val SHOWS_PRELOAD = 20
 
-/** Every show, the most recently updated first, spec frame 16; a tap opens its page. */
+/** Every show, the most recently updated first, as a flat list of chevron rows; a tap opens its page. */
 @Composable
 fun AllShowsScreen(
     state: AllShowsState,
@@ -76,21 +81,14 @@ private fun LazyListScope.shows(state: AllShowsState.Loaded, onOpen: (PodcastSho
     }
 }
 
-/** Its artwork, title and school, and a chevron that says the whole row opens the show. */
+/** kit.js's chevRow for a show: its artwork (kit.css's .artnone when it has none), title and school, and a chevron. */
 @Composable
 private fun ShowRow(show: PodcastShow, onOpen: () -> Unit) {
-    val colors = Sideline.colors
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 11.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Artwork(show.artworkUrl, size = SHOW_ROW_ART, corner = 7.dp)
-        Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            BasicText(show.title.orEmpty(), style = Sideline.type.label.copy(color = colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            show.school?.let {
-                BasicText(it, style = Sideline.type.caption.copy(color = colors.secondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.ChevronRight, colors.ink, Modifier.size(16.dp)) }
-    }
+    ChevronRow(show.title.orEmpty(), onOpen, line = show.school, slim = false, lead = { ShowArt(show.artworkUrl) })
+}
+
+/** [url] at the size [PreloadImages] asked for, or without any, kit.css's .artnone: an outline square with headphones. */
+@Composable
+private fun ShowArt(url: String?) {
+    if (url == null) ArtworkHeroCard(artworkUrl = null, isLive = false, fullBleed = true, heroSize = SHOW_ROW_ART) else Artwork(url, size = SHOW_ROW_ART, corner = ART_CORNER)
 }
