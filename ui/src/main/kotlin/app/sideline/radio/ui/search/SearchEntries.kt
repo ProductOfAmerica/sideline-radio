@@ -56,6 +56,8 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
                 onPlayEpisode = { result ->
                     if (result.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else result.toPlayable()?.let(app.core::playTapped)
                 },
+                // As Live's hero.
+                onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
                 onRetrySchools = model::retrySchools,
                 onRetryBroadcasts = model::retryBroadcasts,
                 onRetryEpisodes = model::retryEpisodes,
