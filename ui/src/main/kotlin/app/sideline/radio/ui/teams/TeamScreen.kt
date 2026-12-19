@@ -41,20 +41,22 @@ import app.sideline.radio.ui.components.ListImage
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.MatchupHeroCard
-import app.sideline.radio.ui.components.PillButton
+import app.sideline.radio.ui.components.OutlineButton
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
-import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.StatusLine
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.ringed
+import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.components.washColor
@@ -87,12 +89,12 @@ fun TeamScreen(
     onRefresh: suspend () -> Unit,
 ) {
     val colors = Sideline.colors
-    val top = washColor(color)
-    val washed = top != colors.field
+    val screenWash = color?.let(::schoolWash) ?: Wash.None
+    val washed = screenWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the page.
-    val readTop = remember(top) { { top } }
-    val wash = remember(readTop) { Modifier.wash(top = readTop, field = colors.field) }
-    if (washed) PublishStatusStrip(readTop)
+    val readWash = remember(screenWash) { { screenWash } }
+    val wash = remember(readWash) { Modifier.wash(wash = readWash) }
+    if (washed) PublishStatusStrip(readWash)
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -107,7 +109,7 @@ fun TeamScreen(
                     item(key = "hero", contentType = "hero") { Hero(name, logoUrl, logoDisc, page) }
                     when (page) {
                         SchoolPage.Reading -> Unit
-                        is SchoolPage.Shown -> todayRows(page, TodayPart(loadedId, playingId, top, rows, onListen, onWebsite, onChip, onRetry))
+                        is SchoolPage.Shown -> todayRows(page, TodayPart(loadedId, playingId, washColor(color), rows, onListen, onWebsite, onChip, onRetry))
                     }
                 }
             }
@@ -133,7 +135,7 @@ private fun LazyListScope.todayRows(page: SchoolPage.Shown, part: TodayPart) {
         Load.Loading -> Unit
 
         is Load.Failed -> item(key = "failure", contentType = FAILURE) {
-            RetryCard(today.reason, part.onRetry, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp))
+            RetryLine(today.reason, part.onRetry, Modifier.padding(top = 16.dp))
         }
 
         is Load.Loaded -> loadedTodayRows(page, today.value, part)
@@ -148,10 +150,10 @@ private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolT
     if (value.chips.isNotEmpty()) item(key = "chips", contentType = "chips") { ChipRow(value.chips, page.chip, part.onChip, Modifier.padding(top = 10.dp)) }
     page.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { part.onChip(null) }, Modifier.padding(top = 8.dp)) } }
     refreshNotice(page.lastRefresh)
-    broadcastRows("On air", value.lists.onAir, part.playingId, part.loadedId, part.rows, page.day)
-    broadcastRows("Later today", value.lists.later, part.playingId, part.loadedId, part.rows, page.day)
-    broadcastRows("Finished", value.lists.finished, part.playingId, part.loadedId, part.rows, page.day)
-    replays(page, part.playingId, part.loadedId, part.rows, part.onRetry)
+    broadcastRows("On air", value.lists.onAir, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = page.day)
+    broadcastRows("Later today", value.lists.later, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = page.day)
+    broadcastRows("Finished", value.lists.finished, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = page.day)
+    replays(page, playingId = part.playingId, loadedId = part.loadedId, rows = part.rows, onRetry = part.onRetry)
 }
 
 /** [page]'s replays, dated from its day. */
@@ -161,7 +163,7 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, playingId: String?, lo
 
         is Load.Failed -> {
             item(key = "label-Replays", contentType = "label") { SectionLabel("Replays") }
-            item(key = "replays-failure", contentType = FAILURE) { RetryCard(replays.reason, onRetry, Modifier.padding(horizontal = 12.dp)) }
+            item(key = "replays-failure", contentType = FAILURE) { RetryLine(replays.reason, onRetry) }
         }
 
         is Load.Loaded ->
@@ -210,7 +212,7 @@ private fun Hero(name: String, logoUrl: String?, logoDisc: Dp, page: SchoolPage)
 private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wash: Color, zone: TimeZone, onListen: (Matchup) -> Unit, onWebsite: (String) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            website?.let { site -> PillButton(site.host, onClick = { onWebsite(site.toString()) }) }
+            website?.let { site -> OutlineButton(site.host, onClick = { onWebsite(site.toString()) }) }
             Spacer(Modifier.weight(1f))
             // Plays the featured broadcast (or says when it starts), or opens the player when it is the one loaded, and is
             // named for it. isPlaying matches an id against the row and its crews, as isLoadedIn does.

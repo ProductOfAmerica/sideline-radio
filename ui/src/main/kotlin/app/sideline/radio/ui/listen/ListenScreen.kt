@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,7 +25,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Listened
-import app.sideline.radio.data.Matchup
 import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
@@ -37,18 +37,17 @@ import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
-import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
 
@@ -70,7 +69,7 @@ fun ListenScreen(
     loadedId: String?,
     onList: (ListenList) -> Unit,
     onChip: (Chip?) -> Unit,
-    onTap: (Matchup, RowTap) -> Unit,
+    rows: RowActions,
     onResume: (Listened) -> Unit,
     onDismissReset: () -> Unit,
     onOlder: () -> Unit,
@@ -81,12 +80,12 @@ fun ListenScreen(
     onSettings: () -> Unit,
 ) {
     val colors = Sideline.colors
-    val top = washColor(continueCard.resumeColor())
-    val washed = top != colors.field
+    val screenWash = continueCard.resumeColor()?.let(::schoolWash) ?: Wash.None
+    val washed = screenWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the page.
-    val readTop = remember(top) { { top } }
-    val wash = remember(readTop) { Modifier.wash(top = readTop, field = colors.field) }
-    if (washed) PublishStatusStrip(readTop)
+    val readWash = remember(screenWash) { { screenWash } }
+    val wash = remember(readWash) { Modifier.wash(wash = readWash) }
+    if (washed) PublishStatusStrip(readWash)
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {
@@ -100,7 +99,7 @@ fun ListenScreen(
                         SegmentedControl(ListenList.entries, state.list, ::listName, onList, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp))
                     }
                     when (state.list) {
-                        ListenList.Replays -> replays(state.replays, playingId, loadedId, ReplayActions(onChip, RowActions(onTap), onOlder, onRetry), state.today)
+                        ListenList.Replays -> replays(state.replays, playingId, loadedId, ReplayActions(onChip, rows, onOlder, onRetry), state.today)
                         ListenList.Podcasts -> podcasts(state.podcasts, onPlayEpisode, onAllShows, onRetry, state.today)
                     }
                 }
@@ -156,7 +155,7 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, onPlay: 
 private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, onPlay: (LatestEpisode) -> Unit, onAllShows: () -> Unit, today: ListenerDay) {
     if (episodes.isEmpty()) message(key = EMPTY_KEY, text = "No episodes right now") else item(key = "label", contentType = "label") { SectionLabel("Latest episodes") }
     // All shows closes the episodes' panel, as frame 5 draws it.
-    panelRows(
+    items(
         episodes.map(PodcastsRow::Episode) + PodcastsRow.AllShows,
         key = PodcastsRow::key,
         contentType = ::podcastsRowType,

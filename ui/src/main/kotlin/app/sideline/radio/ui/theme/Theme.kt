@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.ui.R
@@ -33,8 +34,11 @@ private val Colors = SidelineColors(
     onSegmentOn = Color(0xFF111111),
     placeholder = Color(0xFF2C2C2C),
     separator = Color(0xD1121212),
-    scrim = Color(0xC7080808),
-    switchOn = Color(0xFF5E5E5E),
+    scrim = Color(0x9E000000),
+    progressTrack = Color(0x24FFFFFF),
+    handle = Color(0x47FFFFFF),
+    switchOff = Color(0x4DFFFFFF),
+    toast = Color(0xFF262626),
 )
 
 // DM Sans, under the SIL Open Font License (docs/licenses/DMSans-OFL.txt): the static instances at
@@ -50,8 +54,6 @@ private val DmSans = FontFamily(
  * (Trim.Both) drops that space above a first line and below a last one, so a single line is only its font's own height.
  */
 private val LINE_BOX = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
-
-private fun dmSans(weight: FontWeight, size: Float): TextStyle = TextStyle(fontFamily = DmSans, fontWeight = weight, fontSize = size.sp)
 
 // The approved "Matchday" look, in its dark form only: design/mockups/app/kit.css holds every metric, one CSS px a dp.
 
@@ -79,7 +81,7 @@ data class SidelineColors(
     /** A screen's primary action, the white disc or pill, and the chosen state: a chip, a switch that is on. */
     val button: Color,
     val onButton: Color,
-    /** The unplayed part of a progress bar, the sheet's handle and an off switch's track. */
+    /** The unplayed part of the player's seek bar and the resume card's progress bar. */
     val track: Color,
     /** The played part of a progress bar, on [track]. Also the player's seek line while on air. */
     val listened: Color,
@@ -95,69 +97,89 @@ data class SidelineColors(
     val separator: Color,
     /** Over the screen under a sheet. */
     val scrim: Color,
-    /** The track of a switch that is on. */
-    val switchOn: Color,
+    /** The unplayed part of a row's progress line, kit.css's .bar. */
+    val progressTrack: Color,
+    /** The bar at the top of a sheet. */
+    val handle: Color,
+    /** The ring of a switch that is off. */
+    val switchOff: Color,
+    /** A notice dropping in at the top of the screen. */
+    val toast: Color,
 )
 
 @Immutable
 data class SidelineType(
     /** A tab's title: Live, Search, Listen. */
-    val title: TextStyle = dmSans(FontWeight.Bold, 27f).copy(letterSpacing = (-0.3).sp),
-    val score: TextStyle = dmSans(FontWeight.Bold, 24f).copy(letterSpacing = (-0.2).sp),
-    val status: TextStyle = dmSans(FontWeight.Bold, 12.5f),
-    val label: TextStyle = dmSans(FontWeight.Medium, 12.5f),
-    val caption: TextStyle = dmSans(FontWeight.Normal, 10.5f),
+    val title: TextStyle = dmSans(FontWeight.Bold, 27.sp).copy(letterSpacing = (-0.3).sp),
+    val score: TextStyle = dmSans(FontWeight.Bold, 24.sp).copy(letterSpacing = (-0.2).sp),
+    val status: TextStyle = dmSans(FontWeight.Bold, 12.5.sp),
+    val label: TextStyle = dmSans(FontWeight.Medium, 12.5.sp),
+    val caption: TextStyle = dmSans(FontWeight.Normal, 10.5.sp),
     /** Text with no other style: a message where a list would be, a primary pill's label. */
-    val body: TextStyle = dmSans(FontWeight.Medium, 14.5f),
+    val body: TextStyle = dmSans(FontWeight.Medium, 14.5.sp),
     /** A title: of a screen, a card, a show or an episode. */
-    val heading: TextStyle = dmSans(FontWeight.Bold, 19f),
+    val heading: TextStyle = dmSans(FontWeight.Bold, 19.sp),
     /** A line under a title, such as a row's second line. */
-    val small: TextStyle = dmSans(FontWeight.Normal, 12f),
+    val small: TextStyle = dmSans(FontWeight.Normal, 12.sp),
     /** A list row's title, up to two lines. */
-    val rowTitle: TextStyle = dmSans(FontWeight.Bold, 14.5f).copy(lineHeight = 18.125.sp, lineHeightStyle = LINE_BOX),
+    val rowTitle: TextStyle = dmSans(FontWeight.Bold, 14.5.sp).copy(lineHeight = 18.125.sp, lineHeightStyle = LINE_BOX),
     /** A list row's second line. */
-    val rowLine: TextStyle = dmSans(FontWeight.Normal, 12f).copy(lineHeight = 15.6.sp, lineHeightStyle = LINE_BOX),
+    val rowLine: TextStyle = dmSans(FontWeight.Normal, 12.sp).copy(lineHeight = 15.6.sp, lineHeightStyle = LINE_BOX),
     /** A section's label, written in capitals: "MY TEAMS". */
-    val section: TextStyle = dmSans(FontWeight.Bold, 12f).copy(letterSpacing = 0.09.em),
+    val section: TextStyle = dmSans(FontWeight.Bold, 12.sp).copy(letterSpacing = 0.09.em),
     /** A start time at a row's end: "9:00". */
-    val time: TextStyle = dmSans(FontWeight.Bold, 15f).copy(lineHeight = 17.25.sp, lineHeightStyle = LINE_BOX),
+    val time: TextStyle = dmSans(FontWeight.Bold, 15.sp).copy(lineHeight = 17.25.sp, lineHeightStyle = LINE_BOX),
     /** "pm" after a start time. */
-    val timeMarker: TextStyle = dmSans(FontWeight.Medium, 11f),
+    val timeMarker: TextStyle = dmSans(FontWeight.Medium, 11.sp),
     /** A small capital word over or under a row's time: the weekday, the game clock, PREGAME. */
-    val tag: TextStyle = dmSans(FontWeight.Bold, 10.5f).copy(letterSpacing = 0.08.em, lineHeight = 12.075.sp, lineHeightStyle = LINE_BOX),
+    val tag: TextStyle = dmSans(FontWeight.Bold, 10.5.sp).copy(letterSpacing = 0.08.em, lineHeight = 12.075.sp, lineHeightStyle = LINE_BOX),
     /** A row's state in capitals: ON AIR, LISTENING, FINAL. */
-    val state: TextStyle = dmSans(FontWeight.Bold, 11f).copy(letterSpacing = 0.1.em, lineHeight = 12.65.sp, lineHeightStyle = LINE_BOX),
+    val state: TextStyle = dmSans(FontWeight.Bold, 11.sp).copy(letterSpacing = 0.1.em, lineHeight = 12.65.sp, lineHeightStyle = LINE_BOX),
     /** An outline button's label. */
-    val button: TextStyle = dmSans(FontWeight.Medium, 13.5f),
+    val button: TextStyle = dmSans(FontWeight.Medium, 13.5.sp),
     /** A small outline button's label. */
-    val smallButton: TextStyle = dmSans(FontWeight.Bold, 12.5f),
+    val smallButton: TextStyle = dmSans(FontWeight.Bold, 12.5.sp),
     /** A primary pill's label. */
-    val pill: TextStyle = dmSans(FontWeight.Bold, 14.5f),
+    val pill: TextStyle = dmSans(FontWeight.Bold, 14.5.sp),
     /** A filter chip's or a segment's label; the chosen one is bold. */
-    val choice: TextStyle = dmSans(FontWeight.Medium, 13.5f),
+    val choice: TextStyle = dmSans(FontWeight.Medium, 13.5.sp),
     /** A notice line, and the line saying what a chip keeps. */
-    val notice: TextStyle = dmSans(FontWeight.Normal, 13f).copy(lineHeight = 18.2.sp),
+    val notice: TextStyle = dmSans(FontWeight.Normal, 13.sp).copy(lineHeight = 18.2.sp),
     /** A message where a list would be. */
-    val message: TextStyle = dmSans(FontWeight.Medium, 14.5f).copy(lineHeight = 21.sp),
+    val message: TextStyle = dmSans(FontWeight.Medium, 14.5.sp).copy(lineHeight = 21.sp),
     /** A team's name under its logo in a matchup. */
-    val team: TextStyle = dmSans(FontWeight.Bold, 15f).copy(lineHeight = 18.sp, lineHeightStyle = LINE_BOX),
+    val team: TextStyle = dmSans(FontWeight.Bold, 15.sp).copy(lineHeight = 18.sp, lineHeightStyle = LINE_BOX),
     /** The small capital line over a matchup's score or time: ON AIR, TODAY, FINAL. */
-    val over: TextStyle = dmSans(FontWeight.Bold, 10.5f).copy(letterSpacing = 0.16.em),
+    val over: TextStyle = dmSans(FontWeight.Bold, 10.5.sp).copy(letterSpacing = 0.16.em),
     /** A matchup's score. */
-    val bigScore: TextStyle = dmSans(FontWeight.Bold, 38f).copy(letterSpacing = (-1.2).sp, lineHeight = 38.sp, lineHeightStyle = LINE_BOX),
+    val bigScore: TextStyle = dmSans(FontWeight.Bold, 38.sp).copy(letterSpacing = (-1.2).sp, lineHeight = 38.sp, lineHeightStyle = LINE_BOX),
     /** A matchup's start time, in place of its score. */
-    val clock: TextStyle = dmSans(FontWeight.Bold, 34f).copy(letterSpacing = (-1).sp, lineHeight = 34.sp, lineHeightStyle = LINE_BOX),
+    val clock: TextStyle = dmSans(FontWeight.Bold, 34.sp).copy(letterSpacing = (-1).sp, lineHeight = 34.sp, lineHeightStyle = LINE_BOX),
     /** "pm" after a matchup's start time. */
-    val clockMarker: TextStyle = dmSans(FontWeight.Medium, 14f),
+    val clockMarker: TextStyle = dmSans(FontWeight.Medium, 14.sp),
     /** The line under a matchup's score: the game clock. */
-    val under: TextStyle = dmSans(FontWeight.Medium, 12f),
+    val under: TextStyle = dmSans(FontWeight.Medium, 12.sp),
     /** The line under a matchup: its sport and whose call it is. */
-    val context: TextStyle = dmSans(FontWeight.Normal, 12.5f),
+    val context: TextStyle = dmSans(FontWeight.Normal, 12.5.sp),
     /** A bottom bar tab's label. */
-    val tab: TextStyle = dmSans(FontWeight.Bold, 11f),
+    val tab: TextStyle = dmSans(FontWeight.Bold, 11.sp),
+    /** A page's title beside the way back: Settings, a show. */
+    val pageTitle: TextStyle = dmSans(FontWeight.Bold, 21.sp).copy(letterSpacing = (-0.2).sp),
+    /** A show's title heading a sheet, where a game has its matchup. */
+    val bigHead: TextStyle = dmSans(FontWeight.Bold, 23.sp).copy(letterSpacing = (-0.5).sp, lineHeight = 26.45.sp, lineHeightStyle = LINE_BOX),
+    /** A detail's name and value: "TV", "ESPN". */
+    val detail: TextStyle = dmSans(FontWeight.Medium, 13.5.sp),
+    /** A setting's title. */
+    val settingTitle: TextStyle = dmSans(FontWeight.Bold, 15.5.sp).copy(lineHeight = 20.15.sp, lineHeightStyle = LINE_BOX),
+    /** The line under a setting's title. */
+    val settingLine: TextStyle = dmSans(FontWeight.Normal, 12.5.sp).copy(lineHeight = 17.5.sp, lineHeightStyle = LINE_BOX),
+    /** A notice's words. */
+    val toast: TextStyle = dmSans(FontWeight.Bold, 13.5.sp),
 )
 
 object Sideline {
     val colors: SidelineColors = Colors
     val type: SidelineType = SidelineType()
 }
+
+private fun dmSans(weight: FontWeight, size: TextUnit): TextStyle = TextStyle(fontFamily = DmSans, fontWeight = weight, fontSize = size)

@@ -25,9 +25,9 @@ import app.sideline.radio.data.School
 import app.sideline.radio.data.withoutScores
 import app.sideline.radio.rules.replayDate
 import app.sideline.radio.ui.components.Icon
+import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
-import app.sideline.radio.ui.components.RoundButton
 import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.components.ringed
@@ -103,7 +103,7 @@ internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoundButton(Icons.ChevronDown, "Close", onClose)
+        IconButton(Icons.ChevronDown, "Close", onClose)
         // Empty while a replay or an episode simply plays; the buttons keep the bar's height.
         BasicText(
             player.statusLine().orEmpty(),
@@ -115,7 +115,7 @@ internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
         )
-        RoundButton(Icons.Car, "Drive mode", onDrive)
+        IconButton(Icons.Car, "Drive mode", onDrive)
     }
 }
 

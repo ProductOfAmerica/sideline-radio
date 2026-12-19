@@ -25,11 +25,10 @@ import app.sideline.radio.rules.startTime
 import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.PanelNotice
+import app.sideline.radio.ui.components.InfoLine
 import app.sideline.radio.ui.components.ResetNotice
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SwitchRow
-import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.theme.Sideline
 
@@ -82,9 +81,9 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     // As the sheet that offers them: a late reminder matters only where one would be seen.
     val reminderMayComeLate = page.tipOffReminders && facts.notificationsShown && !facts.exactAlarmsAllowed
     if (reminderMayComeLate) {
-        item(key = "exact-alarms") { PanelNotice(text = "Alarms & reminders is off for Sideline, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
+        item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
     }
-    panelRows(SettingsRow.entries, key = SettingsRow::name) { row ->
+    items(SettingsRow.entries, key = SettingsRow::name) { row ->
         when (row) {
             SettingsRow.Scores -> SettingRow(label = "Scores", explanation = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores)
             SettingsRow.TipOffReminders -> TipOffRemindersRow(on = page.tipOffReminders, notificationsShown = facts.notificationsShown, onChange = actions.onTipOffReminders)
@@ -93,7 +92,7 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     }
     scheduledGroup(page.scheduledToday, clock)
     item(key = "history-label") { SectionLabel("Listening history") }
-    panelRows(listOf(facts.historyRow), key = { "clear-history" }) { ClearHistoryRow(it, actions.onClearHistory) }
+    items(listOf(facts.historyRow), key = { "clear-history" }) { ClearHistoryRow(it, actions.onClearHistory) }
 }
 
 @Composable
@@ -195,7 +194,7 @@ private fun LazyListScope.scheduledGroup(today: Today, clock: Clock) {
             item(key = "scheduled-none") { SectionLabel("Nothing scheduled today") }
         } else {
             item(key = "scheduled-label") { SectionLabel("Scheduled today") }
-            panelRows(today.reminders, key = Reminder::contentUid) { ScheduledRow(it, clock) }
+            items(today.reminders, key = Reminder::contentUid) { ScheduledRow(it, clock) }
         }
     }
 }

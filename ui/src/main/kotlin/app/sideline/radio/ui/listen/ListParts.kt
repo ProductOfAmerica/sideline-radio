@@ -1,6 +1,5 @@
 package app.sideline.radio.ui.listen
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
@@ -8,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.lists.Older
 import app.sideline.radio.lists.Paged
-import app.sideline.radio.ui.components.PillButton
-import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.OutlineButton
+import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.message
 
 private const val OLDER_KEY = "older"
@@ -33,15 +32,15 @@ internal fun LazyListScope.loadOlder(older: Older, refreshing: Boolean, failed: 
             item(key = OLDER_KEY) { OlderButton("Load older", onOlder, enabled = false) }
         } else {
             message(key = "older-what", text = failed)
-            item(key = "older-failure") { RetryCard(older.reason, onOlder, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)) }
+            item(key = "older-failure") { RetryLine(older.reason, onOlder, Modifier.padding(top = 16.dp)) }
         }
 
         Older.Ended -> Unit
     }
 }
 
-/** The spec's wide quiet button: a ringed pill across the list, 10 dp under its panel as the spec spaces panels. */
+/** A wide outline button across the list, kit.css's .ghost.wide. */
 @Composable
 private fun OlderButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
-    PillButton(text, onClick, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).fillMaxWidth(), enabled = enabled)
+    OutlineButton(text, onClick, Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), wide = true, enabled = enabled)
 }

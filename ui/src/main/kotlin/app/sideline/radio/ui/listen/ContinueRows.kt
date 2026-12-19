@@ -31,8 +31,8 @@ import app.sideline.radio.ui.components.Badges
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LogoDisc
-import app.sideline.radio.ui.components.PlayButton
 import app.sideline.radio.ui.components.PrimaryDisc
+import app.sideline.radio.ui.components.RingPlayButton
 import app.sideline.radio.ui.components.washColor
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.math.ceil
@@ -123,7 +123,7 @@ internal fun ContinueRow(row: InProgress, opening: Opening, onOpen: () -> Unit) 
             )
             entry.length?.let { length -> ProgressBar((row.position / length).toFloat(), Modifier.padding(top = 6.dp)) }
         }
-        PlayButton(onOpen)
+        RingPlayButton(playing = false, onClick = onOpen)
     }
 }
 

@@ -1,8 +1,6 @@
 package app.sideline.radio.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -15,9 +13,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Matchup
@@ -34,30 +33,23 @@ sealed interface CrewOption {
     data class Unavailable(override val id: String, override val label: String?, val note: String?) : CrewOption
 }
 
-/**
- * The game sheet's switch (spec frame 12): every crew of [row], its own first, each choosable. Choosing plays
- * nothing. As the frame draws it, in a panel on a field-coloured track: a panel-coloured track alone would
- * barely show on the sheet.
- */
+/** The game sheet's switch: every crew of [row], its own first, each choosable, as kit.js's seg() sits under a hero. Choosing plays nothing. */
 @Composable
 fun CrewSwitch(row: Matchup, chosen: String, onChoose: (String) -> Unit) {
     val options = listOf(CrewOption.Choosable(id = row.id, label = row.crew)) + row.crews.map { CrewOption.Choosable(id = it.id, label = it.label) }
-    Box(Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(CardShape).background(Sideline.colors.panel).padding(6.dp)) {
-        CrewSwitch(options, chosen, onChoose, track = Sideline.colors.field)
-    }
+    CrewSwitch(options, chosen, onChoose, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
 }
 
-/** The broadcasts of one game side by side on [track], [selected] marked (none when it is null or not among them). */
+/** The broadcasts of one game side by side on kit.css's .seg track, [selected] on the lighter segment (none when it is null or not among them). */
 @Composable
-fun CrewSwitch(options: List<CrewOption>, selected: String?, onChoose: (String) -> Unit, track: Color, modifier: Modifier = Modifier) {
+fun CrewSwitch(options: List<CrewOption>, selected: String?, onChoose: (String) -> Unit, modifier: Modifier = Modifier) {
+    val colors = Sideline.colors
     Row(
         modifier
             .fillMaxWidth()
-            .clip(ControlShape)
-            .background(track)
-            .padding(3.dp)
+            .drawBehind { drawRoundRect(colors.segment, cornerRadius = CornerRadius(SEGMENT_TRACK_CORNER.toPx())) }
+            .padding(SEGMENT_INSET)
             .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         options.forEach { option -> CrewSegment(option, on = option.id == selected, onChoose) }
     }
@@ -66,17 +58,16 @@ fun CrewSwitch(options: List<CrewOption>, selected: String?, onChoose: (String) 
 @Composable
 private fun RowScope.CrewSegment(option: CrewOption, on: Boolean, onChoose: (String) -> Unit) {
     val colors = Sideline.colors
-    val textColor = if (on) colors.onSegmentOn else colors.secondary
+    val style = Sideline.type.choice
     Column(
         Modifier
             .weight(1f)
-            .heightIn(min = TOUCH_TARGET)
-            .clip(ControlShape)
-            .background(if (on) colors.segmentOn else Color.Transparent)
+            .heightIn(min = SEGMENT_HEIGHT)
+            .then(if (on) Modifier.drawBehind { drawRoundRect(colors.segmentChosen, cornerRadius = CornerRadius(SEGMENT_CORNER.toPx())) } else Modifier)
             .selectable(
                 selected = on,
                 interactionSource = null,
-                indication = ControlIndication,
+                indication = SegmentIndication,
                 enabled = when (option) {
                     is CrewOption.Choosable -> true
                     is CrewOption.Unavailable -> false
@@ -88,10 +79,15 @@ private fun RowScope.CrewSegment(option: CrewOption, on: Boolean, onChoose: (Str
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BasicText(option.label.orEmpty(), style = Sideline.type.label.copy(color = textColor), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BasicText(
+            option.label.orEmpty(),
+            style = if (on) style.copy(color = colors.ink, fontWeight = FontWeight.Bold) else style.copy(color = colors.mutedOnWash),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (option is CrewOption.Unavailable) {
             option.note?.let { note ->
-                BasicText(note, style = Sideline.type.caption.copy(color = textColor), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                BasicText(note, style = Sideline.type.caption.copy(color = colors.secondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

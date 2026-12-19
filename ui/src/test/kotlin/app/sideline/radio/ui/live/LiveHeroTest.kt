@@ -59,12 +59,12 @@ class LiveHeroTest {
 
     @Test
     fun `the team discs keep their size with room and give way on a short screen, down to a floor`() {
-        assertDp(70.dp, heroTeamDisc(600.dp, fontScale = 1f))
-        assertDp(70.dp, heroTeamDisc(600.dp, fontScale = 1.3f))
+        assertDp(expected = 70.dp, actual = heroTeamDisc(600.dp, fontScale = 1f))
+        assertDp(expected = 70.dp, actual = heroTeamDisc(600.dp, fontScale = 1.3f))
         // Between: what the rest leaves (327 dp, 49.85 of text and the first row's 24), less as the text grows.
-        assertDp(59.15.dp, heroTeamDisc(460.dp, fontScale = 1f))
-        assertDp(49.3.dp, heroTeamDisc(500.dp, fontScale = 2f))
-        assertDp(36.dp, heroTeamDisc(300.dp, fontScale = 1f))
+        assertDp(expected = 59.15.dp, actual = heroTeamDisc(460.dp, fontScale = 1f))
+        assertDp(expected = 49.3.dp, actual = heroTeamDisc(500.dp, fontScale = 2f))
+        assertDp(expected = 36.dp, actual = heroTeamDisc(300.dp, fontScale = 1f))
     }
 
     private fun assertDp(expected: Dp, actual: Dp) = assertEquals(expected.value, actual.value, 0.001f)

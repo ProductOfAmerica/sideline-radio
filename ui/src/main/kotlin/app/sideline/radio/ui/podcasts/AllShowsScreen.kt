@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,7 +27,6 @@ import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.theme.Sideline
@@ -71,7 +71,7 @@ fun AllShowsScreen(
 private fun LazyListScope.shows(state: AllShowsState.Loaded, onOpen: (PodcastShow) -> Unit) {
     refreshNotice(state.lastRefresh)
     if (state.shows.isEmpty()) message(key = "empty", text = "No shows right now")
-    panelRows(state.shows, key = PodcastShow::id, contentType = { "show-row" }) { show ->
+    items(state.shows, key = PodcastShow::id, contentType = { "show-row" }) { show ->
         ShowRow(show, onOpen = { onOpen(show) })
     }
 }

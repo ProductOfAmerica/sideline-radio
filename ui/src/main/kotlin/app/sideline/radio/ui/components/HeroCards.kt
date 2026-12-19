@@ -40,11 +40,8 @@ import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImage
 import kotlinx.datetime.TimeZone
 
-/** A logo's padding in the hero, as a share of the hero's size. */
-internal const val LOGO_INSET = 0.16f
-
 private val HERO_CORNER = 20.dp
-internal val HERO_SHAPE = RoundedCornerShape(HERO_CORNER)
+private val HERO_SHAPE = RoundedCornerShape(HERO_CORNER)
 
 /** How much of the wash tints a matchup or title card's top. */
 private const val CARD_TINT = 0.38f
@@ -113,7 +110,6 @@ internal fun MatchupHeroCard(
                 options = embeddedCrews,
                 selected = selectedCrew,
                 onChoose = onChooseCrew,
-                track = colors.field,
             )
         } else {
             Spacer(Modifier.height(2.dp))
@@ -121,14 +117,18 @@ internal fun MatchupHeroCard(
     }
 }
 
-/** A broadcast with no opponent as the hero, as the game sheet heads a show: its [title], [context] and [status]. */
+/**
+ * A broadcast with no opponent as the hero, as the game sheet heads a show, in plain text on the wash: its [context] in
+ * small capitals over its [title], and its [status] under them (kit's "A show" sheet).
+ */
 @Composable
-internal fun TitleHeroCard(title: String, context: String?, status: AnnotatedString, wash: Color) {
-    val colors = Sideline.colors
-    Column(Modifier.fillMaxWidth().heroGround(wash).padding(16.dp)) {
-        BasicText(title, style = Sideline.type.heading.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
-        context?.let { BasicText(it, style = Sideline.type.small.copy(color = colors.secondary), modifier = Modifier.padding(top = 2.dp)) }
-        BasicText(status, style = Sideline.type.caption.copy(color = colors.ink), modifier = Modifier.padding(top = 4.dp))
+internal fun TitleHeroCard(title: String, context: String?, status: AnnotatedString) {
+    val type = Sideline.type
+    val muted = LocalMutedInk.current
+    Column(Modifier.fillMaxWidth()) {
+        context?.let { BasicText(it.uppercase(), style = type.over.copy(color = muted), modifier = Modifier.padding(bottom = 6.dp)) }
+        BasicText(title, style = type.bigHead.copy(color = Sideline.colors.ink), modifier = Modifier.semantics { heading() })
+        BasicText(status, style = type.under.copy(color = muted), modifier = Modifier.padding(top = 10.dp))
     }
 }
 

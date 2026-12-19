@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
@@ -49,16 +50,18 @@ import app.sideline.radio.ui.theme.Sideline
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
  * list on a wash of its teams' colors. [playingId] is the broadcast playing, [loadedId] the one the player has loaded,
- * playing or not: the rows' taps and the hero's pill depend on them.
+ * playing or not: the rows' taps and the hero's pill depend on them. [schoolColors], each school's color by its school id,
+ * gives the hero's away side its color where no crew of its school does.
  */
 @Composable
 fun LiveScreen(
     state: LiveState,
     playingId: String?,
     loadedId: String?,
+    schoolColors: Map<Int, ArgbColor>,
     onDay: (LiveDay) -> Unit,
     onChip: (Chip?) -> Unit,
-    onTap: (Matchup, RowTap) -> Unit,
+    rows: RowActions,
     onListen: (Matchup) -> Unit,
     onPause: () -> Unit,
     onEdit: () -> Unit,
@@ -70,7 +73,6 @@ fun LiveScreen(
 ) {
     // Past the first screen, the rest of today's logos load quietly so a scroll finds them ready.
     (state.today as? Load.Loaded)?.value?.let { PreloadImages(it.logos, ROW_LOGO, ROW_LOGO) }
-    val rows = remember(onTap) { RowActions(onTap) }
     val colors = Sideline.colors
     // Today's list while Today is chosen: its hero heads it.
     val todayShown = when (state.day) {
@@ -78,11 +80,11 @@ fun LiveScreen(
         LiveDay.Upcoming -> null
     }
     val hero = todayShown?.hero
-    val heroWash = remember(hero) { hero?.let(::matchupWash) ?: Wash.None }
+    val heroWash = remember(hero, schoolColors) { hero?.let { matchupWash(it, schoolColors) } ?: Wash.None }
     val washed = heroWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the list.
     val readWash = remember(heroWash) { { heroWash } }
-    val wash = remember(readWash) { Modifier.wash(readWash) }
+    val wash = remember(readWash) { Modifier.wash(wash = readWash) }
     if (washed) PublishStatusStrip(readWash)
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
@@ -125,14 +127,18 @@ private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolea
     // kit.css's .hero.lead.
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         MatchupLockup(row.home, away, middle, teamDisc, context = context)
-        if (row.streamUrl != null) {
-            val pill = Modifier.padding(top = 16.dp)
-            if (playing) {
-                PrimaryPill("Pause", onPause, pill, icon = Icons.Pause)
-            } else {
-                PrimaryPill("Listen", { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
-            }
-        }
+        if (row.streamUrl != null) HeroPill(row, playing, loaded, onListen, onPause)
+    }
+}
+
+/** The hero's white pill: Pause while it [playing], else Listen, said as what it does when the player has it [loaded]. */
+@Composable
+private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
+    val pill = Modifier.padding(top = 16.dp)
+    if (playing) {
+        PrimaryPill("Pause", onPause, pill, icon = Icons.Pause)
+    } else {
+        PrimaryPill("Listen", { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
     }
 }
 

@@ -11,11 +11,12 @@ import app.sideline.radio.rules.replayDate
 
 /**
  * An episode as kit.js's episode() draws one: its artwork (else its [show]'s), title, show and date, and the ring play
- * button, in its playing form while it [playing]. A tap on the row calls [onPlay]. [show] is null when the list of shows
- * does not have it. The date is written from [today].
+ * button, in its playing form while it [playing], and how far into it the listener is ([progress], 0 to 1) when given.
+ * A tap on the row calls [onPlay]. [show] is null when the list of shows does not have it. The date is written from
+ * [today].
  */
 @Composable
-fun EpisodeRow(episode: PodcastEpisode, show: PodcastShow?, onPlay: () -> Unit, today: ListenerDay, playing: Boolean = false) {
+fun EpisodeRow(episode: PodcastEpisode, show: PodcastShow?, onPlay: () -> Unit, today: ListenerDay, playing: Boolean = false, progress: Float? = null) {
     val playable = episode.streamUrl != null
     val subtitle = remember(show?.title, episode.publishedAt, today) {
         listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
@@ -26,6 +27,6 @@ fun EpisodeRow(episode: PodcastEpisode, show: PodcastShow?, onPlay: () -> Unit, 
         lead = { Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = 8.dp) },
         end = { if (playable) RingPlay(playing) },
     ) {
-        RowTexts(AnnotatedString(episode.title.orEmpty()), subtitle)
+        RowTexts(episode.title?.let(::AnnotatedString), subtitle, below = { progress?.let { ProgressLine(it) } })
     }
 }

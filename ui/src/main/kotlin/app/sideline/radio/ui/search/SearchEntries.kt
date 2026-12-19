@@ -49,7 +49,7 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
                 onOpenSchool = { school -> navigator.navigate(TeamRoute(sourceUid = school.id, name = school.name, logoUrl = school.logoUrl, color = school.color)) },
                 onStar = model::toggleStar,
                 // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
-                rows = RowActions { row, tap ->
+                rows = RowActions(app.clock) { row, tap ->
                     tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
                 },
                 // As Live's latest episodes: a first tap plays the episode, a tap on the one already loaded opens the player.

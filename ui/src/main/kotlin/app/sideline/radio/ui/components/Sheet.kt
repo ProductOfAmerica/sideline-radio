@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -18,6 +17,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -50,6 +51,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -75,11 +78,11 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 
-/** Where the content of a [SheetHeight.Full] sheet (such as the Spotify-style player) puts a reader of the colour for its top gradient. */
-internal val LocalSheetWash = staticCompositionLocalOf<MutableState<(() -> Color)?>?> { null }
-
-/** Where a sheet's content says how far above the system bar the notice line goes, to keep clear of what it pins there (the game sheet's Listen). */
-internal val LocalSheetNoticeLift = staticCompositionLocalOf<MutableState<Dp>?> { null }
+/**
+ * Where a sheet's content puts a reader of its subject's wash, which the sheet draws from its top: the player's, the
+ * game sheet's. Read as the sheet draws, so a wash that animates draws each frame without composing anew.
+ */
+internal val LocalSheetWash = staticCompositionLocalOf<MutableState<(() -> Wash)?>?> { null }
 
 private val WINDOW = DialogProperties(
     dismissOnClickOutside = false,
@@ -91,20 +94,23 @@ private val WINDOW = DialogProperties(
 
 private val SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
-/** What shows of the screen under a full sheet, below the status bar. */
+/** What shows at least of the screen under a sheet as tall as its content, below the status bar. */
 private val TOP_GAP = 12.dp
 
 private const val BACK_SHARE = 0.25f
 
 private val SLIDE = tween<Float>(durationMillis = 280)
 
-// A sheet over the screen it opened on (spec frames 9 and 12): a handle, rounded top corners, and a
-// dark scrim that follows the sheet as it is dragged. It is a window of its own, so it covers the
-// tab bar, the mini player and the notice line. ui/nav/SheetScene.kt shows routes in one.
+// A sheet over the screen it opened on (kit.css's .sheet, .scrim and .handle): a handle, rounded top
+// corners, and a dark scrim that follows the sheet as it is dragged. It is a window of its own, so it
+// covers the tab bar, the mini player and the notice line. ui/nav/SheetSceneStrategy.kt shows routes in one.
 
 /** How tall a sheet is. */
 enum class SheetHeight {
-    /** All of the screen below the status bar, whatever its content: its content can keep a part pinned to the bottom. */
+    /**
+     * All of the screen, behind the status bar too, square, on the field (kit.css's .sheet.full, the player): its content
+     * starts below the status bar and can keep a part pinned to the bottom.
+     */
     Full,
 
     /** As tall as its content, up to [Full]'s height. */
@@ -165,25 +171,24 @@ fun rememberSheetState(): SheetState {
 /**
  * [content] on a sheet of [height] in a window of its own. [onClose] is asked for when the listener
  * taps the scrim, goes back or drags the sheet down; whoever removes the sheet then calls
- * [SheetState.hide]. [onTop] says this sheet is the one on top, which shows the app's [notices]: the
- * shell's notice line is behind the sheet's window. Inside, [LocalBottomChrome] is the system bar.
+ * [SheetState.hide]. [onTop] says this sheet is the one on top, which shows the app's [notices] over
+ * itself: the shell's notice is behind the sheet's window. Inside, [LocalBottomChrome] is the system bar,
+ * and the content hands up its wash through [LocalSheetWash].
  */
 @Composable
 fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, notices: Notices, onClose: () -> Unit, content: @Composable () -> Unit) {
     val close by rememberUpdatedState(onClose)
-    val noticeLift = remember { mutableStateOf(0.dp) }
     Dialog(onDismissRequest = { close() }, properties = WINDOW) {
         SheetWindow()
         SheetClosing(state, close = { close() })
         Box(Modifier.fillMaxSize()) {
             Scrim(state, onClose = { close() })
-            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(top = TOP_GAP)) {
-                CompositionLocalProvider(LocalSheetNoticeLift provides noticeLift) { SheetPanel(state, height, onTop, content) }
+            val room = when (height) {
+                SheetHeight.Full -> Modifier
+                SheetHeight.Partial -> Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = TOP_GAP)
             }
-            if (onTop) {
-                val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                NoticeLine(notices, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = bottom + 8.dp + noticeLift.value))
-            }
+            Box(Modifier.fillMaxSize().then(room)) { SheetPanel(state, height, onTop, content) }
+            if (onTop) NoticeLine(notices, noticePlace())
         }
     }
 }
@@ -212,15 +217,13 @@ private fun SheetClosing(state: SheetState, close: () -> Unit) {
 private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: Boolean, content: @Composable () -> Unit) {
     val fling = AnchoredDraggableDefaults.flingBehavior(state.place, animationSpec = SLIDE)
     val connection = remember(state, fling) { SheetScroll(state.place, fling) }
-    val field = Sideline.colors.field
-    val topWash = remember { mutableStateOf<(() -> Color)?>(null) }
-    // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the sheet.
-    // The colour comes from the reader the content hands up through LocalSheetWash.
-    val washed = remember(topWash, field) { Modifier.wash(top = { topWash.value?.invoke() ?: field }, field = field) }
     val look = when (height) {
-        SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), field, washed, topWash, boundsContent = true)
-        SheetHeight.Partial -> SheetLook(Modifier.fillMaxWidth(), Sideline.colors.sheet, Modifier, null, boundsContent = false)
+        SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), RectangleShape, Sideline.colors.field, belowStatusBar = true)
+        SheetHeight.Partial -> SheetLook(Modifier.fillMaxWidth(), SHAPE, Sideline.colors.sheet, belowStatusBar = false)
     }
+    val handedUp = remember { mutableStateOf<(() -> Wash)?>(null) }
+    // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the sheet.
+    val washed = remember(handedUp, look.fill) { Modifier.wash(ground = look.fill) { handedUp.value?.invoke() ?: Wash.None } }
     Column(
         Modifier
             .align(Alignment.BottomCenter)
@@ -229,22 +232,22 @@ private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: B
             // A sheet on its way out takes no drags.
             .then(if (onTop) Modifier.nestedScroll(connection) else Modifier)
             .anchoredDraggable(state.place, Orientation.Vertical, enabled = onTop, flingBehavior = fling)
-            .clip(SHAPE)
-            .background(look.fill, SHAPE)
-            .then(look.wash)
-            .border(1.dp, Sideline.colors.hairline, SHAPE),
+            .clip(look.shape)
+            .background(look.fill, look.shape)
+            .then(washed),
     ) {
-        Handle()
+        if (look.belowStatusBar) Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+        Handle(top = if (look.belowStatusBar) 0.dp else 8.dp)
         val bottomChrome = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalSheetWash provides look.washState) {
-            // Bounded, so the content can fill it and pin a part to its bottom.
-            if (look.boundsContent) Box(Modifier.weight(1f)) { content() } else content()
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalSheetWash provides handedUp) {
+            // A full sheet is bounded, so the content can fill it and pin a part to its bottom.
+            if (height == SheetHeight.Full) Box(Modifier.weight(1f)) { content() } else content()
         }
     }
 }
 
-/** What a [SheetHeight] sets about the panel: its [size], its [fill], the [wash] over it and the state the content hands its wash up through ([washState]). */
-private data class SheetLook(val size: Modifier, val fill: Color, val wash: Modifier, val washState: MutableState<(() -> Color)?>?, val boundsContent: Boolean)
+/** What a [SheetHeight] sets about the panel: its [size], [shape] and [fill], and whether it reaches behind the status bar. */
+private data class SheetLook(val size: Modifier, val shape: Shape, val fill: Color, val belowStatusBar: Boolean)
 
 /** The dialog window's own settings that [DialogProperties] does not reach. */
 @Composable
@@ -282,11 +285,11 @@ private fun Scrim(state: SheetState, onClose: () -> Unit) {
     )
 }
 
-/** The bar at the top of a sheet, as spec frames 9 and 12 draw it. */
+/** The bar at the top of a sheet, kit.css's .handle, [top] below the sheet's top. */
 @Composable
-private fun Handle() {
-    Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(width = 36.dp, height = 4.dp).background(Sideline.colors.track, CircleShape))
+private fun Handle(top: Dp) {
+    Box(Modifier.fillMaxWidth().padding(top = top), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 36.dp, height = 4.dp).background(Sideline.colors.handle, CircleShape))
     }
 }
 

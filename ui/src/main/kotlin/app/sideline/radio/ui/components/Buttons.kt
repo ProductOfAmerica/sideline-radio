@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -39,6 +41,15 @@ private val RING_PLAY_ICON = 15.dp
 
 /** The on-air green's ring around an outline button that takes the listener to live: kit.css's .ghost.go. */
 private const val ON_AIR_RING_ALPHA = 0.55f
+
+/** kit.css's .disc svg: the icon at 44 percent of the disc. */
+private const val DISC_ICON_SHARE = 0.44f
+
+/** Drive mode's big pill's text against a pill's: 20 px to 14.5. */
+private const val BIG_PILL_TEXT = 20f / 14.5f
+
+/** Drive mode's big outline's text against a pill's: 18 px to 14.5. */
+private const val BIG_OUTLINE_TEXT = 18f / 14.5f
 
 /**
  * A ring of [width] in [color] just inside this box's edge, a stadium (a circle when the box is square), or with
@@ -197,14 +208,14 @@ fun RingPlay(playing: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-/** kit.css's .disc svg: the icon at 44 percent of the disc. */
-private const val DISC_ICON_SHARE = 0.44f
-
-/** Drive mode's big pill's text against a pill's: 20 px to 14.5. */
-private const val BIG_PILL_TEXT = 20f / 14.5f
-
-/** Drive mode's big outline's text against a pill's: 18 px to 14.5. */
-private const val BIG_OUTLINE_TEXT = 18f / 14.5f
+/**
+ * [RingPlay] as a button of its own, for a row whose tap does something else: [onClick] plays its item, or pauses it
+ * while it [playing].
+ */
+@Composable
+fun RingPlayButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    RingPlay(playing, modifier.roundClickable(onClick).semantics { contentDescription = if (playing) "Pause" else "Play" })
+}
 
 private fun outlineStyle(size: OutlineSize, ink: OutlineInk): TextStyle {
     val type = Sideline.type

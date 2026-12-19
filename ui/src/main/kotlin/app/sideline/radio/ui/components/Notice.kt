@@ -1,6 +1,13 @@
 package app.sideline.radio.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,12 +15,18 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.theme.Sideline
@@ -23,9 +36,14 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private val NOTICE_SHOWN_FOR: Duration = 4.seconds
-private val NOTICE_CORNER = 15.dp
 
-/** A short line over the bottom of the screen that goes by itself after a few seconds. */
+// kit.css's toast keyframes: in from 96 px up over the first 9 percent of 4.4 s, out again over 10 percent.
+private val DROP = 96.dp
+private const val DROP_IN_MS = 400
+private const val SLIDE_OUT_MS = 440
+private val TOAST_EASING = CubicBezierEasing(a = 0.2f, b = 0.8f, c = 0.2f, d = 1f)
+
+/** A short line at the top of the screen that goes by itself after a few seconds. */
 sealed interface Notice {
     data object Hidden : Notice
 
@@ -64,8 +82,9 @@ class Notices {
 }
 
 /**
- * Shows [notices]' line while there is one, and lets accessibility services announce it. Placed
- * over the screen by the shell, so it moves nothing; it takes no touches, which reach what is under it.
+ * Shows [notices]' line while there is one, as kit.css's toast: it drops in, holds, and slides back up. Accessibility
+ * services announce it. Placed over the screen by the shell and the sheet on top, so it moves nothing; it takes no
+ * touches, which reach what is under it.
  */
 @Composable
 fun NoticeLine(notices: Notices, modifier: Modifier = Modifier) {
@@ -75,26 +94,39 @@ fun NoticeLine(notices: Notices, modifier: Modifier = Modifier) {
     }
 }
 
-/** [notice]'s line, with the notice line's fill: the inner card colour with a 1 px edge and 14 px (15 dp) corners, no shadow. */
+/** Where a [NoticeLine] goes in a box the size of the screen: centred just under the status bar, as kit.css puts its toast. */
+@Composable
+fun BoxScope.noticePlace(): Modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(start = 12.dp, end = 12.dp, top = 6.dp)
+
+/** [notice]'s line on a ringed pill, which drops in, holds while the notice is shown, and slides out before it ends. */
 @Composable
 private fun ShownNotice(notices: Notices, notice: Notice.Showing, modifier: Modifier) {
     // Longer for a listener who asked Android for more time to read.
     val timeout = checkNotNull(LocalAccessibilityManager.current) { "Compose on Android provides one" }
         .calculateRecommendedTimeoutMillis(NOTICE_SHOWN_FOR.inWholeMilliseconds, containsText = true)
         .milliseconds
-    LaunchedEffect(notice) {
-        delay(timeout)
-        notices.expire(notice.serial)
-    }
-    // A new node for each notice, so one that replaces another is announced too.
+    // A new node for each notice, so one that replaces another is announced too, and drops in again.
     key(notice.serial) {
+        val shown = remember { Animatable(0f) }
+        LaunchedEffect(notice) {
+            shown.animateTo(1f, tween(DROP_IN_MS, easing = TOAST_EASING))
+            delay(timeout)
+            shown.animateTo(0f, tween(SLIDE_OUT_MS, easing = TOAST_EASING))
+            notices.expire(notice.serial)
+        }
+        val colors = Sideline.colors
         BasicText(
             notice.text,
-            style = Sideline.type.label.copy(color = Sideline.colors.ink),
+            style = Sideline.type.toast.copy(color = colors.ink, textAlign = TextAlign.Center),
             modifier = modifier
+                .graphicsLayer {
+                    translationY = -DROP.toPx() * (1 - shown.value)
+                    alpha = shown.value
+                }
                 .semantics { liveRegion = LiveRegionMode.Polite }
-                .ringed(Sideline.colors.inner, corner = NOTICE_CORNER)
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .drawBehind { drawRoundRect(colors.toast, cornerRadius = CornerRadius(size.minDimension / 2)) }
+                .outline()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         )
     }
 }

@@ -2,11 +2,15 @@ package app.sideline.radio.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -14,43 +18,72 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
 
+// kit.css's .sw: a 42 by 24 track, a 16 dp thumb 4 dp in, and a 1.5 dp ring while off.
 private val TRACK_WIDTH = 42.dp
 private val TRACK_HEIGHT = 24.dp
-private val THUMB_INSET = 3.dp
+private val THUMB_INSET = 4.dp
+private val OFF_RING = 1.5.dp
 
 /**
- * An on and off switch with what it switches: [label] fills the start, the switch sits at the end.
- * The whole row takes the tap and reads to accessibility services as one switch with its label and state.
+ * An on and off switch with what it switches, as kit.css's .set row: [label] fills the start (see [SettingText]), the
+ * switch sits at the end. The whole row takes the tap and reads to accessibility services as one switch with its label
+ * and state.
  */
 @Composable
 fun SwitchRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, label: @Composable () -> Unit) {
     Row(
         modifier
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .heightIn(min = 62.dp)
+            .padding(horizontal = 20.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f).padding(end = 16.dp)) { label() }
+        Box(Modifier.weight(1f)) { label() }
         SwitchTrack(checked)
     }
 }
 
-/** The spec's .p-switch: a pill in the track colour, a lighter grey when on, with a white thumb. */
+/** A setting's [title] over its quiet [line], kit.css's .set texts, for the start of a [SwitchRow] or another setting row. */
+@Composable
+fun SettingText(title: String, line: String?, modifier: Modifier = Modifier) {
+    val type = Sideline.type
+    Column(modifier) {
+        BasicText(title, style = type.settingTitle.copy(color = Sideline.colors.ink))
+        line?.let { BasicText(it, style = type.settingLine.copy(color = Sideline.colors.secondary), modifier = Modifier.padding(top = 3.dp)) }
+    }
+}
+
+/** kit.css's .sw: off, a ringed track with a grey thumb at the start; on, a white track with a dark thumb at the end. */
 @Composable
 private fun SwitchTrack(checked: Boolean) {
     val colors = Sideline.colors
-    // One value moves the thumb and blends the colour, so the two stay together.
-    val thumbProgress by animateFloatAsState(if (checked) 1f else 0f, animationSpec = tween(150), label = "switch")
+    // One value moves the thumb and blends the colours, so they stay together.
+    val on by animateFloatAsState(if (checked) 1f else 0f, animationSpec = tween(150), label = "switch")
     Box(
         Modifier.size(width = TRACK_WIDTH, height = TRACK_HEIGHT).drawBehind {
-            val radius = size.height / 2
-            drawRoundRect(lerp(colors.track, colors.switchOn, thumbProgress), cornerRadius = CornerRadius(radius))
-            drawCircle(colors.ink, radius - THUMB_INSET.toPx(), Offset(radius + (size.width - 2 * radius) * thumbProgress, radius))
+            val radius = CornerRadius(size.height / 2)
+            drawRoundRect(colors.button.copy(alpha = on), cornerRadius = radius)
+            if (on < 1f) {
+                val ring = OFF_RING.toPx()
+                drawRoundRect(
+                    colors.switchOff.copy(alpha = colors.switchOff.alpha * (1 - on)),
+                    topLeft = Offset(ring / 2, ring / 2),
+                    size = size.copy(width = size.width - ring, height = size.height - ring),
+                    cornerRadius = CornerRadius(radius.x - ring / 2),
+                    style = Stroke(ring),
+                )
+            }
+            val inset = THUMB_INSET.toPx()
+            val thumb = size.height / 2 - inset
+            val travel = size.width - 2 * (inset + thumb)
+            drawCircle(lerp(colors.secondary, colors.onButton, on), thumb, Offset(inset + thumb + travel * on, size.height / 2))
         },
     )
 }

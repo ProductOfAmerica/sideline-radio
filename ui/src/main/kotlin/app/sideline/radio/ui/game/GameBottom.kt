@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,7 +29,6 @@ import app.sideline.radio.ui.components.CardShape
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
-import app.sideline.radio.ui.components.LocalSheetNoticeLift
 import app.sideline.radio.ui.components.roundClickable
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.TimeZone
@@ -69,15 +65,11 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
     }
 }
 
-/** [bottom] kept at the bottom of the sheet, above the system bar, with the sheet's notice line above it. */
+/** [bottom] kept at the bottom of the sheet, above the system bar. */
 @Composable
 internal fun PinnedBottom(bottom: GameBottom, onListen: (GameBottom.Listen) -> Unit) {
-    val lift = LocalSheetNoticeLift.current
-    val density = LocalDensity.current
-    DisposableEffect(lift) { onDispose { lift?.value = 0.dp } }
     val pinned = Modifier
         .padding(bottom = LocalBottomChrome.current)
-        .onSizeChanged { size -> lift?.value = with(density) { size.height.toDp() } }
         .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 16.dp)
     when (bottom) {
         is GameBottom.Listen -> ListenButton(bottom, onListen, pinned)

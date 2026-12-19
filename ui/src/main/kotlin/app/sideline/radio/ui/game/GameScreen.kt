@@ -33,7 +33,7 @@ import app.sideline.radio.ui.components.ListImage
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.MatchupHeroCard
 import app.sideline.radio.ui.components.ROW_LOGO
-import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.TitleHeroCard
 import app.sideline.radio.ui.components.isLoadedIn
@@ -69,7 +69,7 @@ fun GameScreen(
             )
         }
 
-        is Load.Failed -> Scrolling(pinned = false) { RetryCard(game.reason, onRetry, Modifier.padding(top = 8.dp)) }
+        is Load.Failed -> Scrolling(pinned = false) { RetryLine(game.reason, onRetry, Modifier.padding(top = 8.dp)) }
 
         is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen)
     }
@@ -131,7 +131,7 @@ private fun Header(row: Matchup, player: NowPlaying, today: ListenerDay) {
     val away = shown.away
     Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) {
         if (away == null) {
-            TitleHeroCard(row.title, context, status, wash)
+            TitleHeroCard(row.title, context, status)
         } else {
             MatchupHeroCard(
                 row = shown,

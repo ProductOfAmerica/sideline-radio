@@ -1,6 +1,8 @@
 package app.sideline.radio.data
 
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.Source
+import app.sideline.radio.data.api.primaryBackgroundColor
 
 private val SCHOOL_ENTRY: Comparator<Source> = compareByDescending<Source> { it.sports.size }.thenBy { it.sourceUid }
 
@@ -69,6 +71,15 @@ fun oneEntryPerSchool(sources: List<Source>): List<Source> = bySchool(sources).m
 
 /** The sports of the school whose entries are [entries]: the kept entry's ([oneEntryPerSchool]), then any more the others list. */
 fun schoolSports(sources: List<Source>, entries: Set<String>): List<Sport> = sources.asSequence().filter { it.sourceUid in entries }.sortedWith(SCHOOL_ENTRY).flatMap { it.sports }.distinct().toList()
+
+/**
+ * Each school's primary color by its school id ([Source.globalSchoolId], which a game's [app.sideline.radio.data.api.Team.globalId]
+ * also names): the kept entry's ([oneEntryPerSchool]), else another entry's. A school with no color is left out.
+ */
+fun schoolColors(sources: List<Source>): Map<Int, ArgbColor> = bySchool(sources).mapNotNull { entries ->
+    val id = entries.first().schoolId ?: return@mapNotNull null
+    entries.sortedWith(SCHOOL_ENTRY).firstNotNullOfOrNull { entry -> entry.colors.primaryBackgroundColor() }?.let { color -> id to color }
+}.toMap()
 
 /** Each school's entries, in the list's order. */
 private fun bySchool(sources: List<Source>): Collection<List<Source>> = // An entry that is no school of its own groups by its sourceUid, a string, which no school id equals.

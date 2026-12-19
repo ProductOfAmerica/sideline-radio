@@ -55,7 +55,7 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
             playingId = playingId,
             loadedId = loadedId,
             // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
-            rows = RowActions { row, tap ->
+            rows = RowActions(app.clock) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
             // As Live's hero: a first tap tunes in, or says when the broadcast starts; a tap on the one already tuned opens the player.
