@@ -24,25 +24,25 @@ import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
 
-private val THUMB_RADIUS = 8.dp
+// kit.css's .track: a 4 dp line on a faint white ground, the heard part and the 14 dp thumb white.
+private val THUMB_RADIUS = 7.dp
+private val LINE = 4.dp
 
+/** kit.css's .track with no thumb, for a stream that cannot be seeked: drawn [full] for a live stream, else empty. */
 @Composable
-internal fun StaticHorizonTrack(isLive: Boolean, onAir: Boolean) {
+internal fun StaticTrack(full: Boolean) {
     val colors = Sideline.colors
     Box(
         Modifier
             .fillMaxWidth()
             .height(TOUCH_TARGET)
             .drawBehind {
-                val edge = THUMB_RADIUS.toPx()
                 val centerY = size.height / 2
-                val stroke = 4.dp.toPx()
-                val endX = size.width - edge
-                drawLine(color = colors.track, start = Offset(edge, centerY), end = Offset(endX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
-                if (isLive && onAir) {
-                    drawLine(color = colors.listened, start = Offset(edge, centerY), end = Offset(endX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
-                    drawCircle(colors.onAir, 5.dp.toPx(), Offset(endX, centerY))
-                }
+                val stroke = LINE.toPx()
+                val start = Offset(THUMB_RADIUS.toPx(), centerY)
+                val end = Offset(size.width - THUMB_RADIUS.toPx(), centerY)
+                drawLine(color = colors.progressTrack, start = start, end = end, strokeWidth = stroke, cap = StrokeCap.Round)
+                if (full) drawLine(color = colors.ink, start = start, end = end, strokeWidth = stroke, cap = StrokeCap.Round)
             },
     )
 }
@@ -90,8 +90,8 @@ internal fun SeekTrack(position: Duration, duration: Duration, drag: MutableStat
                 val thumb = THUMB_RADIUS.toPx()
                 val centerY = size.height / 2
                 val thumbX = thumb + (size.width - 2 * thumb) * fraction
-                val stroke = 4.dp.toPx()
-                drawLine(color = colors.track, start = Offset(thumb, centerY), end = Offset(size.width - thumb, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
+                val stroke = LINE.toPx()
+                drawLine(color = colors.progressTrack, start = Offset(thumb, centerY), end = Offset(size.width - thumb, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
                 drawLine(color = colors.ink, start = Offset(thumb, centerY), end = Offset(thumbX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
                 drawCircle(colors.ink, thumb, Offset(thumbX, centerY))
             },

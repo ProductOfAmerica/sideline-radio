@@ -2,6 +2,7 @@ package app.sideline.radio.ui.player
 
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.data.School
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
@@ -13,8 +14,11 @@ sealed interface PlayerDetails {
     /** A live broadcast or a replay, as the rows have it: two teams, or a show with no opponent. */
     data class Broadcast(val row: Matchup) : PlayerDetails
 
-    /** A podcast episode published at [publishedAt], dated from [today], the day it was fetched. [show] is null when the API names no show for it. */
-    data class Episode(val publishedAt: Instant, val show: ShowLookup?, val today: ListenerDay) : PlayerDetails
+    /**
+     * A podcast episode published at [publishedAt], dated from [today], the day it was fetched. [show] is null when the API
+     * names no show for it, [school] when it names no school.
+     */
+    data class Episode(val publishedAt: Instant, val show: ShowLookup?, val today: ListenerDay, val school: School?) : PlayerDetails
 }
 
 /** The episode's show [uid], looked up after the episode's own record. Only the row that opens the show waits on it. */

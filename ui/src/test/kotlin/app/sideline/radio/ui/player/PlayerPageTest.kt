@@ -21,14 +21,13 @@ class PlayerPageTest {
     private val show = PodcastShow(id = showId, title = "Longhorn Network", school = "University of Texas", artworkUrl = null, episodeCount = 211, appleLink = null, spotifyLink = null)
 
     private val fetched = PlayerPageState.Loading.on(
-        PlayerPageEvent.Fetched(episodeId, PlayerDetails.Episode(published, ShowLookup(showId, Load.Loading), ListenerDay(published, TimeZone.UTC))),
+        PlayerPageEvent.Fetched(episodeId, PlayerDetails.Episode(published, ShowLookup(showId, Load.Loading), ListenerDay(published, TimeZone.UTC), school = null)),
     )
 
     @Test
-    fun `the show card names the school, else the show, and leaves out a name the API never gave`() {
-        assertEquals("University of Texas · All 211 episodes", show.cardSummary())
-        assertEquals("Longhorn Network · All episodes", show.copy(school = null, episodeCount = null).cardSummary())
-        assertEquals("All 211 episodes", show.copy(school = null, title = null).cardSummary())
+    fun `the show's row names its school under its title, and leaves out what the API never gave`() {
+        assertEquals("University of Texas · All 211 episodes", show.showLine())
+        assertEquals("All episodes", show.copy(school = null, episodeCount = null).showLine())
     }
 
     @Test
