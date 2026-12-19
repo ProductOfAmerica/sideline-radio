@@ -99,8 +99,7 @@ private fun crewTitle(option: CrewOption, open: Boolean): AnnotatedString? {
 /** kit.js's gameDetails(): the label, then the game's details and its links. */
 @Composable
 private fun GameDetailsSection(game: GameDetails, onLink: (String) -> Unit) {
-    SectionLabel("Game details")
-    Details(game = game, onLink = onLink)
+    Details(game = game, onLink = onLink, heading = "Game details")
 }
 
 /** "About the show" over the episode's [show]: one row that opens its page, or why it could not be looked up. */
