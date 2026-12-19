@@ -12,7 +12,7 @@ import kotlin.time.Instant
 
 private const val STREAM = "https://example.com/stream"
 
-/** What a tap on a broadcast row does: the loaded one opens the player, what can play now plays, the rest open their sheets. */
+/** What a tap on a broadcast row does: a finished one opens its sheet; else the loaded one opens the player, what can play now plays, the rest open their sheets. */
 class RowTapTest {
 
     private val start = Instant.parse("2026-12-12T19:00:00Z")
@@ -33,9 +33,8 @@ class RowTapTest {
     }
 
     @Test
-    fun `the loaded broadcast opens the player whatever its status`() {
+    fun `the loaded broadcast opens the player whatever its status, but Final`() {
         val statuses = listOf(
-            BroadcastStatus.Final(end),
             BroadcastStatus.UntimedOpen(day, BroadcastStatus.Untimed.Kind.AllDay, endsAt = end),
             BroadcastStatus.UntimedNotOpen(day, BroadcastStatus.Untimed.Kind.TimeTbd, opens = opens, endsAt = end),
             BroadcastStatus.StartsAt(start, opens = opens, endsAt = end),
@@ -46,9 +45,17 @@ class RowTapTest {
     }
 
     @Test
-    fun `a finished or untimed broadcast that can play now plays, as before`() {
-        assertEquals(RowTap.Play, rowTap(game(BroadcastStatus.Final(end)), loadedId = null, now = end))
-        assertEquals(RowTap.Play, rowTap(show(BroadcastStatus.Final(end)), loadedId = null, now = end))
+    fun `a row that says Final opens its sheet, though its postgame can play or is the one loaded`() {
+        val final = BroadcastStatus.Final(end)
+        listOf(null, "another", "row", "crew").forEach { loaded ->
+            assertEquals("loaded $loaded", RowTap.GameDetails, rowTap(game(final), loadedId = loaded, now = start))
+            assertEquals("loaded $loaded", RowTap.ShowDetails, rowTap(show(final), loadedId = loaded, now = start))
+        }
+        assertEquals("see game details", rowTap(game(final), loadedId = "row", now = start)?.label)
+    }
+
+    @Test
+    fun `an untimed broadcast that can play now plays`() {
         assertEquals(RowTap.Play, rowTap(game(BroadcastStatus.UntimedOpen(day, BroadcastStatus.Untimed.Kind.TimeTbd, endsAt = end)), loadedId = null, now = start))
         // Drawn once its window has opened, an untimed row plays.
         val notOpen = BroadcastStatus.UntimedNotOpen(day, BroadcastStatus.Untimed.Kind.AllDay, opens = opens, endsAt = end)

@@ -12,13 +12,13 @@ import kotlin.time.Instant
 
 /** What a tap on a broadcast row does. [label] says it to a screen reader: "Double tap to see game details". */
 enum class RowTap(val label: String) {
-    /** Tunes in to what can play now: on air, an open pregame, a finished game's postgame, a replay. */
+    /** Tunes in to what can play now: on air, an open pregame, a replay. */
     Play("play"),
 
     /** The row's broadcast is the one loaded, playing or not. */
     OpenPlayer("open the player"),
 
-    /** Opens the game's sheet, where its stars are: a game that cannot play now. */
+    /** Opens the game's sheet, where its stars are: a game that cannot play now, or one that is over. */
     GameDetails("see game details"),
 
     /** As [GameDetails], for a broadcast with no opponent. */
@@ -27,15 +27,16 @@ enum class RowTap(val label: String) {
 
 /**
  * What a tap on [row] does at [now], the time its row is drawn at, [loadedId] being the broadcast the player has loaded:
- * the loaded one opens the player, whatever its status; what can play at [now] ([playableAt]) plays; any other game or
- * show opens its sheet. Null for a replay with nothing to play.
+ * a row that says Final opens its sheet, even with its postgame playable or loaded, as the sheet's Listen offers that;
+ * otherwise the loaded one opens the player, what can play at [now] ([playableAt]) plays, and any other game or show
+ * opens its sheet. Null for a replay with nothing to play.
  */
 fun rowTap(row: Matchup, loadedId: String?, now: Instant): RowTap? = when {
+    row.status is BroadcastStatus.Final -> row.sheetTap()
     row.isPlaying(loadedId) -> RowTap.OpenPlayer
     row.playableAt(now) != null -> RowTap.Play
     row.status is BroadcastStatus.Replay -> null
-    row.away != null -> RowTap.GameDetails
-    else -> RowTap.ShowDetails
+    else -> row.sheetTap()
 }
 
 /**
@@ -75,3 +76,6 @@ fun tuneIn(row: Matchup, core: Core, notices: Notices, clock: Clock) {
     val playable = row.playableAt(now)
     if (playable != null) core.playTapped(playable) else notStartedNotice(row, now, clock.zone())?.let(notices::show)
 }
+
+/** The tap that opens [Matchup]'s sheet: the game's, or the show's for one with no opponent. */
+private fun Matchup.sheetTap(): RowTap = if (away != null) RowTap.GameDetails else RowTap.ShowDetails
