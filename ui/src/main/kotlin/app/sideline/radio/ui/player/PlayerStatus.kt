@@ -92,10 +92,10 @@ internal sealed interface Transport {
     /** Nothing to seek: a radio stream, or any stream whose length is not known yet. Stop only. */
     data object Unseekable : Transport
 
-    /** A live broadcast's window, [duration] long: back 15 and the seek bar, and "Jump to live" while behind its edge. No forward 30: nothing is ahead of the edge. */
+    /** A live broadcast's window, [duration] long: the skips and the seek bar, and "Jump to live" while behind its edge. Forward only while behind it: nothing is ahead of the edge. */
     data class LiveWindow(val duration: Duration) : Transport
 
-    /** A replay or an episode of [duration]: back 15, forward 30 and the seek bar. */
+    /** A replay or an episode of [duration]: both skips and the seek bar. */
     data class OnDemand(val duration: Duration) : Transport
 }
 
@@ -104,13 +104,13 @@ internal fun NowPlaying.transport(): Transport {
     return if (isLive) Transport.LiveWindow(known) else Transport.OnDemand(known)
 }
 
-/** Whether the player's back-15 button is active in the 5-slot transport row. */
+/** Whether the player's back skip is active in the 5-slot transport row. */
 internal fun NowPlaying.canSeekBack(): Boolean = mainAction() != MainAction.Retry && when (transport()) {
     is Transport.OnDemand, is Transport.LiveWindow -> true
     Transport.Unseekable -> false
 }
 
-/** Whether the player's forward-30 button is active: on demand, or on a live window while behind live. */
+/** Whether the player's forward skip is active: on demand, or on a live window while behind live. */
 internal fun NowPlaying.canSeekForward(): Boolean = mainAction() != MainAction.Retry && when (transport()) {
     is Transport.OnDemand -> true
     is Transport.LiveWindow -> isBehindLive()

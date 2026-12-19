@@ -25,10 +25,9 @@ class PlayerPageTest {
     )
 
     @Test
-    fun `the show card names the school, else the show, and leaves out a name the API never gave`() {
-        assertEquals("University of Texas · All 211 episodes", show.cardSummary())
-        assertEquals("Longhorn Network · All episodes", show.copy(school = null, episodeCount = null).cardSummary())
-        assertEquals("All 211 episodes", show.copy(school = null, title = null).cardSummary())
+    fun `the show's row names its school under its title, and leaves out what the API never gave`() {
+        assertEquals("University of Texas · All 211 episodes", show.showLine())
+        assertEquals("All episodes", show.copy(school = null, episodeCount = null).showLine())
     }
 
     @Test

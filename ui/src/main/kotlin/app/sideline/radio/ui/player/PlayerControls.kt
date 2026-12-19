@@ -1,15 +1,10 @@
 package app.sideline.radio.ui.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,33 +14,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.School
 import app.sideline.radio.data.withoutScores
-import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.replayDate
 import app.sideline.radio.ui.components.CrewOption
 import app.sideline.radio.ui.components.CrewSwitch
-import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.StarButton
-import app.sideline.radio.ui.components.TOUCH_TARGET
-import app.sideline.radio.ui.components.ringed
-import app.sideline.radio.ui.components.roundClickable
 import app.sideline.radio.ui.components.rowNames
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
-
-/** What the utility row under the transport offers: one of these, or no row. */
-internal sealed interface UtilityOffer {
-    /** Back to the live edge, for a live broadcast heard behind it. */
-    data object JumpToLive : UtilityOffer
-
-    /** The page of [show], the loaded episode's. */
-    data class ShowLink(val show: PodcastShow) : UtilityOffer
-}
 
 /**
  * What sits under the stage: the switch between [crews] when it holds them, an episode's or a show's title with its
@@ -67,15 +47,8 @@ internal fun PlayerControls(
     onSeekForward: () -> Unit,
     onSeek: (Duration) -> Unit,
     onGoToLive: () -> Unit,
-    onShow: (String) -> Unit,
 ) {
     val action = player.mainAction()
-    val loadedShow = ((shown?.details as? PlayerDetails.Episode)?.show?.show as? Load.Loaded)?.value
-    val offer = when {
-        player.isBehindLive() && action != MainAction.Retry -> UtilityOffer.JumpToLive
-        loadedShow != null -> UtilityOffer.ShowLink(loadedShow)
-        else -> null
-    }
     Column(Modifier.fillMaxWidth()) {
         if (crewsInSwitch(crews)) CrewSwitch(crews, selected = player.id, onChoose = onChooseCrew, modifier = Modifier.padding(horizontal = 16.dp))
         if (!shown.isGame()) {
@@ -87,28 +60,17 @@ internal fun PlayerControls(
                 onStar = onStar,
             )
         }
-
-        TimelineSlot(
-            player = player,
-            action = action,
-            position = position,
-            onSeek = onSeek,
-            onGoToLive = onGoToLive,
-        )
-
+        // Nothing plays to place on a line: the top bar says why, and the disc tries again.
+        if (action != MainAction.Retry) TimelineSlot(player, position, onSeek, onGoToLive)
         TransportRow(
             player = player,
             action = action,
-            jumpToLive = offer == UtilityOffer.JumpToLive,
             onSeekBack = onSeekBack,
             onPlayPause = onPlayPause,
             onRetry = onRetry,
             onSeekForward = onSeekForward,
-            onGoToLive = onGoToLive,
             onStop = onStop,
         )
-
-        if (offer != null) UtilitySubRow(offer, onGoToLive = onGoToLive, onShow = onShow)
     }
 }
 
@@ -195,57 +157,5 @@ private fun MetadataRow(
             }
         }
         if (school != null) StarButton(starred = school.id in starred, name = school.name, onClick = { onStar(school) })
-    }
-}
-
-@Composable
-private fun UtilitySubRow(
-    offer: UtilityOffer,
-    onGoToLive: () -> Unit,
-    onShow: (String) -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        when (offer) {
-            UtilityOffer.JumpToLive -> JumpToLivePill(onGoToLive)
-            is UtilityOffer.ShowLink -> ShowLinkPill(offer.show, onShow)
-        }
-    }
-}
-
-@Composable
-private fun JumpToLivePill(onGoToLive: () -> Unit) {
-    val colors = Sideline.colors
-    Row(
-        Modifier
-            .heightIn(min = TOUCH_TARGET)
-            .liveOutline(colors.onAir)
-            .roundClickable(onGoToLive)
-            .padding(horizontal = 13.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(6.dp).background(colors.onAir, CircleShape))
-        BasicText("Jump to live", style = Sideline.type.small.copy(color = colors.ink))
-    }
-}
-
-@Composable
-private fun ShowLinkPill(show: PodcastShow, onShow: (String) -> Unit) {
-    val colors = Sideline.colors
-    Row(
-        Modifier
-            .heightIn(min = TOUCH_TARGET)
-            .ringed(colors.panel)
-            .roundClickable { onShow(show.id) }
-            .padding(horizontal = 13.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BasicText(show.episodesText(), style = Sideline.type.small.copy(color = colors.ink))
-        Icon(Icons.ChevronRight, colors.secondary, Modifier.size(16.dp))
     }
 }

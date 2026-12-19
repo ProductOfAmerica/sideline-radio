@@ -55,7 +55,6 @@ import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.rememberNow
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.game.Details
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
 
@@ -168,10 +167,9 @@ fun PlayerScreen(
                             onSeekForward = onSeekForward,
                             onSeek = onSeek,
                             onGoToLive = onGoToLive,
-                            onShow = onShow,
                         )
                     },
-                    below = { Below(crewOptions, player.id, chooseCrew, shown, onLink, onShow, onRetryShow) },
+                    below = { Below(crewOptions, player, chooseCrew, shown?.details, onLink, onShow, onRetryShow) },
                 )
             }
         }
@@ -295,32 +293,6 @@ private fun ArtworkHero(url: String?, isLive: Boolean, cover: Boolean, side: Dp)
 
 /** The artwork's side in [room]: the mockup's at most, smaller to keep [COVER_MARGIN] clear around it, never under [COVER_MIN]. */
 private fun coverSide(room: DpSize): Dp = minOf(COVER_MAX, room.width - COVER_MARGIN * 2, room.height - COVER_MARGIN * 2).coerceAtLeast(COVER_MIN)
-
-/**
- * What lies under the controls: the crews when there are more than the switch holds, then the game's details or the
- * episode's show. Nothing while none of them has anything to show.
- */
-@Composable
-private fun Below(
-    crews: List<CrewOption>,
-    selected: String?,
-    onChooseCrew: (String) -> Unit,
-    shown: PlayerPageState.Loaded?,
-    onLink: (String) -> Unit,
-    onShow: (String) -> Unit,
-    onRetryShow: () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth()) {
-        if (crews.isNotEmpty() && !crewsInSwitch(crews)) OverflowCrewCard(crews, selected, onChooseCrew)
-        when (val details = shown?.details) {
-            is PlayerDetails.Broadcast -> details.row.game?.let { game -> Details(game = game, onLink = onLink, modifier = Modifier.padding(top = 14.dp), heading = "Game details") }
-
-            is PlayerDetails.Episode -> details.show?.let { lookup -> ShowCard(show = lookup.show, onShow = onShow, onRetry = onRetryShow) }
-
-            null -> Unit
-        }
-    }
-}
 
 /** [rememberNow] for [row]'s crews: read again when the first closed one opens, so the switch offers it without a reopen. */
 @Composable
