@@ -164,7 +164,7 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, part: TodayPart) {
 
         is Load.Loaded ->
             if (replays.value.isEmpty()) {
-                item(key = "no-replays", contentType = "label") { SectionLabel("No replays yet") }
+                message(key = "no-replays", text = "No replays yet")
             } else {
                 broadcastRows(label = "Replays", rows = replays.value, player = part.player, actions = part.rows, today = page.day)
             }
