@@ -19,9 +19,7 @@ import app.sideline.radio.data.BroadcastFacts
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.FactsMemo
-import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.Matchup
-import app.sideline.radio.data.School
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.statusAt
@@ -74,15 +72,15 @@ data class Today(
     val chips: List<Chip>,
     /** The chip chosen, or null for All. The groups hold only what it keeps. */
     val chip: Chip?,
-    /** Rows for the listener's teams: on air first, then later, then finished. */
+    /** Rows for the listener's teams: on air first, then later, then finished. Not [hero]'s, which shows it already. */
     val mine: List<Matchup>,
     val onAir: List<Matchup>,
     val later: List<Matchup>,
     /** Games over by the API's result. */
     val finished: List<Matchup>,
-    /** The game on the hero card: see [liveHero]. */
+    /** The game on the hero: see [liveHero]. */
     val hero: Matchup?,
-    /** The listener's teams, which the rows' stars show. */
+    /** The listener's teams: with none, Live asks for some. */
     val starred: Set<String>,
     /**
      * Every logo of today's broadcasts, the rows first, then those of broadcasts listed under another
@@ -122,7 +120,6 @@ internal class LiveFacts {
 class LiveViewModel(
     private val api: ContentApi,
     private val core: Core,
-    private val favorites: Favorites,
     /** What the latest episodes are asked for at. */
     private val clock: Clock,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -216,11 +213,6 @@ class LiveViewModel(
         }
     }
 
-    /** Stars or unstars [school], the one whose broadcast a row is. */
-    fun toggleStar(school: School) {
-        viewModelScope.launch { favorites.toggle(school.id) }
-    }
-
     /**
      * For as long as the screen is shown: the core wakes for the rows at each moment one of them next reads otherwise
      * (a window opening, a game starting), so "1:00 pm" turns to "Pregame" and then to "On air" with no request, and
@@ -287,14 +279,15 @@ private fun today(facts: List<BroadcastFacts>, presenting: Presenting, chip: Chi
     val rows = presenting.rows(facts)
     val shown = rows.keptBy(chip).liveRows(starred, presenting.zone)
     val (mine, others) = shown
+    val hero = liveHero(mine)
     return Today(
         chips = offeredChips(rows, chip),
         chip = chip,
-        mine = mine.onAir + mine.later + mine.finished,
+        mine = (mine.onAir + mine.later + mine.finished).filterNot { row -> row.id == hero?.id },
         onAir = others.onAir,
         later = others.later,
         finished = others.finished,
-        hero = liveHero(mine),
+        hero = hero,
         starred = starred,
         logos = (shown.inOrder + rows).flatMap(Matchup::rowLogos).distinct(),
         // From the whole list: a chip narrows what is listed, not what is on air. By Varsity Network's statuses, as

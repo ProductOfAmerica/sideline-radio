@@ -22,13 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -44,7 +39,6 @@ import app.sideline.radio.rules.scoreClock
 import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImage
 import kotlinx.datetime.TimeZone
-import kotlin.math.ceil
 
 /** A logo's padding in the hero, as a share of the hero's size. */
 internal const val LOGO_INSET = 0.16f
@@ -127,30 +121,6 @@ internal fun MatchupHeroCard(
     }
 }
 
-/**
- * [row]'s game against [away] as Live's hero, smaller than [MatchupHeroCard]: [context] over the teams in
- * [teamDisc] discs, the score with [status] under it between them, and [action] at the end. Drawn with fills
- * only, as Live's first frame is (see Round.kt), with the logo files its gate waits for ([HERO_LOGO]).
- */
-@Composable
-internal fun CompactMatchupCard(row: Matchup, away: Side, wash: Color, context: String, status: AnnotatedString, teamDisc: Dp, action: @Composable () -> Unit) {
-    val home = row.home
-    Column(Modifier.fillMaxWidth().filledHeroGround(wash).padding(14.dp)) {
-        BasicText(
-            context,
-            style = Sideline.type.caption.copy(color = Sideline.colors.secondary),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            HeroTeam(home, leading = isShownAtFullStrength(side = home, other = away), Modifier.weight(1f), compactDisc = teamDisc)
-            HeroCenter(home = home, away = away, scored = home.score != null || away.score != null, line = status)
-            HeroTeam(away, leading = isShownAtFullStrength(side = away, other = home), Modifier.weight(1f), compactDisc = teamDisc)
-            Box(Modifier.padding(start = 8.dp)) { action() }
-        }
-    }
-}
-
 /** A broadcast with no opponent as the hero, as the game sheet heads a show: its [title], [context] and [status]. */
 @Composable
 internal fun TitleHeroCard(title: String, context: String?, status: AnnotatedString, wash: Color) {
@@ -175,20 +145,6 @@ private fun Modifier.heroGround(wash: Color): Modifier {
         .border(1.dp, colors.hairline, HERO_SHAPE)
 }
 
-/** [heroGround] drawn as two fills, as [ringed] draws its ring: the edge's colour, and the ground inside it. */
-private fun Modifier.filledHeroGround(wash: Color): Modifier = drawWithCache {
-    val colors = Sideline.colors
-    val top = lerp(colors.panel, wash, CARD_TINT)
-    val ring = ceil(1.dp.toPx())
-    val corner = HERO_CORNER.toPx()
-    val edge = Brush.verticalGradient(listOf(colors.hairline.compositeOver(top), colors.hairline.compositeOver(colors.panel)))
-    val ground = Brush.verticalGradient(listOf(top, colors.panel))
-    onDrawBehind {
-        drawRoundRect(edge, cornerRadius = CornerRadius(corner))
-        drawRoundRect(ground, topLeft = Offset(ring, ring), size = Size(size.width - 2 * ring, size.height - 2 * ring), cornerRadius = CornerRadius(corner - ring))
-    }
-}
-
 @Composable
 private fun Badge(badge: HeroBadge) {
     val colors = Sideline.colors
@@ -210,32 +166,28 @@ private fun Badge(badge: HeroBadge) {
     }
 }
 
-/** A team on a matchup card; on a [CompactMatchupCard], in a [compactDisc] with its name on one line. */
+/** A team on a matchup card. */
 @Composable
-private fun HeroTeam(side: Side, leading: Boolean, modifier: Modifier = Modifier, compactDisc: Dp? = null) {
+private fun HeroTeam(side: Side, leading: Boolean, modifier: Modifier = Modifier) {
     val colors = Sideline.colors
     val ink = if (leading) colors.ink else colors.secondary
-    val disc = compactDisc ?: 64.dp
+    val disc = 64.dp
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // Round still in a column narrower than the disc, as on a 256 dp wide screen.
         Box(Modifier.sizeIn(maxWidth = disc, maxHeight = disc).aspectRatio(1f).ringed(colors.inner), contentAlignment = Alignment.Center) {
-            if (compactDisc == null) {
-                AsyncImage(
-                    model = side.logoUrl,
-                    contentDescription = null,
-                    contentScale = InsideCircle,
-                    modifier = Modifier.fillMaxSize(LOGO_SHARE),
-                )
-            } else {
-                ListImage(side.logoUrl, HERO_LOGO, HERO_LOGO, Modifier.fillMaxSize(LOGO_SHARE), contentScale = InsideCircle)
-            }
+            AsyncImage(
+                model = side.logoUrl,
+                contentDescription = null,
+                contentScale = InsideCircle,
+                modifier = Modifier.fillMaxSize(LOGO_SHARE),
+            )
         }
         BasicText(
             side.name.orEmpty(),
             style = Sideline.type.status.copy(color = ink, textAlign = TextAlign.Center),
-            maxLines = if (compactDisc == null) 2 else 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = if (compactDisc == null) 10.dp else 6.dp),
+            modifier = Modifier.padding(top = 10.dp),
         )
     }
 }

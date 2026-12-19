@@ -6,10 +6,6 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -18,7 +14,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
@@ -29,10 +24,8 @@ import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 
-private val PRIMARY_DISC = 60.dp
-
-// The round shapes the launch's first frame draws many of (the tab pill, the header's buttons, a row's
-// badges and buttons) are drawn with fills only: no stroke, no clipping layer. The emulator compiles a
+// The round shapes the launch's first frame draws many of (a row's logo discs, the chips, the hero's pill) are
+// drawn with fills only: no clipping layer, and one stroked kind, Buttons.kt's outline. The emulator compiles a
 // GPU program for each kind of draw on every launch, and a stroked or clipped round shape is a kind of
 // its own: Live's first frames compiled 12 against Tonight's 8, and 7 drawn this way (2026-12-06),
 // each taking 3 to 860 ms by how busy the emulator's graphics were.
@@ -54,17 +47,6 @@ fun Modifier.ringed(color: () -> Color, corner: Dp? = null): Modifier = drawWith
         val fill = color()
         drawRoundRect(Sideline.colors.hairline.compositeOver(fill), cornerRadius = outer)
         drawRoundRect(fill, topLeft = Offset(ring, ring), size = Size(size.width - 2 * ring, size.height - 2 * ring), cornerRadius = inner)
-    }
-}
-
-/** A screen's one primary action: [icon] in near-black on a 60 dp white disc, as the player's play button. */
-@Composable
-fun PrimaryDisc(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Box(
-        Modifier.size(PRIMARY_DISC).ringed(Sideline.colors.button).roundClickable(onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, Sideline.colors.onButton, Modifier.size(24.dp), contentDescription = description)
     }
 }
 

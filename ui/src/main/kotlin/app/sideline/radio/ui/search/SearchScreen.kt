@@ -66,7 +66,9 @@ private val FIELD_SHAPE = RoundedCornerShape(16.dp)
 /** What a tap on Search does: open a school, star it, play or open a broadcast, open its game, play an episode, ask again. */
 data class SearchActions(
     val onOpenSchool: (School) -> Unit,
-    /** A broadcast row's tap, star and details. Its star stars a school's row too. */
+    /** A school row's star. */
+    val onStar: (School) -> Unit,
+    /** A broadcast row's tap. */
     val rows: RowActions,
     val onPlayEpisode: (LatestEpisode) -> Unit,
     val onRetrySchools: () -> Unit,
@@ -81,6 +83,7 @@ fun SearchScreen(
     search: TextFieldState,
     asked: Flow<Unit>,
     playingId: String?,
+    loadedId: String?,
     favoritesReset: Reset,
     actions: SearchActions,
     onSearchKey: () -> Unit,
@@ -102,15 +105,12 @@ fun SearchScreen(
             state = list,
             contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = maxOf(padding.calculateBottomPadding(), keyboard)),
         ) {
-            item(key = "header", contentType = "header") {
-                // The header's 8 dp and these 8 put the button 16 dp from the edge, as on Live.
-                ScreenHeader("Search", action = { SettingsButton(onSettings, Modifier.padding(end = 8.dp)) })
-            }
+            item(key = "header", contentType = "header") { ScreenHeader("Search", action = { SettingsButton(onSettings) }) }
             item(key = "search", contentType = "search-field") { SearchField(search, onSearchKey, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).focusRequester(field)) }
             refreshNotice(state.lastRefresh)
             when (val page = state.page) {
                 is SearchPage.Browse -> browseRows(page, favoritesReset, onDismissReset, actions)
-                is SearchPage.Results -> resultsRows(page, state, playingId, actions)
+                is SearchPage.Results -> resultsRows(page, state, playingId, loadedId, actions)
             }
         }
     }

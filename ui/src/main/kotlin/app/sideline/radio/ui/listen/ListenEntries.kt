@@ -12,8 +12,7 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.lists.toPlayable
 import app.sideline.radio.ui.components.Notices
-import app.sideline.radio.ui.components.isLoadedIn
-import app.sideline.radio.ui.components.tuneIn
+import app.sideline.radio.ui.components.perform
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.ListenRoute
 import app.sideline.radio.ui.nav.Navigator
@@ -41,10 +40,9 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
             onList = model::show,
             onChip = model::choose,
             // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
-            onOpen = { row ->
-                if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
+            onTap = { row, tap ->
+                tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
-            onInfo = { row -> navigator.navigate(GameRoute(row.id)) },
             onOlder = model::loadOlder,
             // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.
             onPlayEpisode = { latest ->

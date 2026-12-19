@@ -77,6 +77,6 @@ private fun SchoolTile(school: School, starred: Boolean, actions: SearchActions,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        Box(Modifier.align(Alignment.TopEnd)) { StarButton(starred, school.name, onClick = { actions.rows.onStar(school) }, ink = ink) }
+        Box(Modifier.align(Alignment.TopEnd)) { StarButton(starred, school.name, onClick = { actions.onStar(school) }, ink = ink) }
     }
 }

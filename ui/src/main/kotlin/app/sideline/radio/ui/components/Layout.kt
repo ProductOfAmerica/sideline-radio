@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
@@ -49,18 +54,26 @@ fun screenPadding(): PaddingValues = PaddingValues(
     bottom = LocalBottomChrome.current + 24.dp,
 )
 
-/**
- * A screen's title with one quiet line under it. [action] sits at the right, centred on the title's
- * line. It may be taller than the line without making the header taller.
- */
+/** kit.css's .top, 56 dp, less the 16 dp of [screenPadding] above it. */
+private val HEADER = 40.dp
+
+/** Under a tab's title, so the title's centre is .top's, 30 dp under the status bar. */
+private val HEADER_BELOW = 12.dp
+
+/** The space over a [SectionLabel]: kit.css's .sec. */
+private val SECTION_TOP = 26.dp
+
+/** A tab's title, with [action] (the settings button) at the right, centred on the title's line. */
 @Composable
-fun ScreenHeader(title: String, action: @Composable () -> Unit = {}, subtitle: @Composable () -> Unit = {}) {
-    Column {
-        Box(Modifier.fillMaxWidth()) {
-            BasicText(title, style = Sideline.type.title.copy(color = Sideline.colors.ink), modifier = Modifier.padding(horizontal = 20.dp))
-            Box(Modifier.matchParentSize().padding(end = 8.dp).wrapContentHeight(Alignment.CenterVertically, unbounded = true), contentAlignment = Alignment.CenterEnd) { action() }
-        }
-        Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 5.dp)) { subtitle() }
+fun ScreenHeader(title: String, action: @Composable () -> Unit = {}) {
+    Box(Modifier.fillMaxWidth().height(HEADER).padding(bottom = HEADER_BELOW)) {
+        BasicText(
+            title,
+            style = Sideline.type.title.copy(color = Sideline.colors.ink),
+            modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp).wrapContentHeight(unbounded = true).semantics { heading() },
+        )
+        // 7 and the button's own 13 put a 22 dp icon 20 dp from the edge, as kit.css's .top does.
+        Box(Modifier.align(Alignment.CenterEnd).padding(end = 7.dp).wrapContentHeight(unbounded = true)) { action() }
     }
 }
 
@@ -102,14 +115,35 @@ fun Hairline(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
 }
 
-/** The small grey label above a panel. */
+/**
+ * A list's label in small bold capitals: kit.css's .sec, [top] under what is above it. [starred] puts a small star before
+ * it ("My teams"); [link] a quiet text button after it ("Edit"), which calls [onLink].
+ */
 @Composable
-fun SectionLabel(text: String) {
-    BasicText(
-        text,
-        style = Sideline.type.label.copy(color = LocalMutedInk.current),
-        modifier = Modifier.padding(start = 22.dp, top = 18.dp, bottom = 8.dp),
-    )
+fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean = false, link: String? = null, onLink: () -> Unit = {}, top: Dp = SECTION_TOP) {
+    val colors = Sideline.colors
+    val style = Sideline.type.section
+    Row(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = top, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (starred) {
+            Icon(Icons.Star, colors.ink, Modifier.size(13.dp))
+            Spacer(Modifier.width(7.dp))
+        }
+        BasicText(
+            text.uppercase(),
+            style = style.copy(color = colors.ink),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        link?.let {
+            BasicText(
+                it.uppercase(),
+                style = style.copy(color = colors.secondary),
+                maxLines = 1,
+                modifier = Modifier.padding(start = 12.dp).clickable(role = Role.Button, onClick = onLink),
+            )
+        }
+    }
 }
 
 /**

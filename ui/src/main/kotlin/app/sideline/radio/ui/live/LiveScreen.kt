@@ -1,56 +1,55 @@
 package app.sideline.radio.ui.live
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Matchup
-import app.sideline.radio.data.School
 import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.rules.Load
-import app.sideline.radio.ui.components.CompactMatchupCard
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.MatchupLockup
 import app.sideline.radio.ui.components.PreloadImages
-import app.sideline.radio.ui.components.PrimaryDisc
+import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RowActions
+import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.SegmentedControl
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.isPlaying
-import app.sideline.radio.ui.components.rowMeta
-import app.sideline.radio.ui.components.rowStatus
+import app.sideline.radio.ui.components.lockupMiddle
+import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.washColor
-import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
 
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
- * list as a compact matchup card on a wash of its school's color; [loadedId] is the broadcast the player has
- * loaded, playing or not, which the card's disc then opens the player for.
+ * list on a wash of its teams' colors. [playingId] is the broadcast playing, [loadedId] the one the player has loaded,
+ * playing or not: the rows' taps and the hero's pill depend on them.
  */
 @Composable
 fun LiveScreen(
@@ -59,9 +58,9 @@ fun LiveScreen(
     loadedId: String?,
     onDay: (LiveDay) -> Unit,
     onChip: (Chip?) -> Unit,
-    onOpen: (Matchup) -> Unit,
-    onStar: (School) -> Unit,
-    onInfo: (Matchup) -> Unit,
+    onTap: (Matchup, RowTap) -> Unit,
+    onListen: (Matchup) -> Unit,
+    onPause: () -> Unit,
     onEdit: () -> Unit,
     onPlayEpisode: (LatestEpisode) -> Unit,
     onRetry: () -> Unit,
@@ -71,7 +70,7 @@ fun LiveScreen(
 ) {
     // Past the first screen, the rest of today's logos load quietly so a scroll finds them ready.
     (state.today as? Load.Loaded)?.value?.let { PreloadImages(it.logos, ROW_LOGO, ROW_LOGO) }
-    val rows = RowActions(onOpen, onStar, onInfo)
+    val rows = remember(onTap) { RowActions(onTap) }
     val colors = Sideline.colors
     // Today's list while Today is chosen: its hero heads it.
     val todayShown = when (state.day) {
@@ -79,29 +78,33 @@ fun LiveScreen(
         LiveDay.Upcoming -> null
     }
     val hero = todayShown?.hero
-    val top = washColor(hero?.school?.color)
-    val washed = top != colors.field
+    val heroWash = remember(hero) { hero?.let(::matchupWash) ?: Wash.None }
+    val washed = heroWash != Wash.None
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the list.
-    val readTop = remember(top) { { top } }
-    val wash = remember(readTop) { Modifier.wash(top = readTop, field = colors.field) }
-    if (washed) PublishStatusStrip(readTop)
+    val readWash = remember(heroWash) { { heroWash } }
+    val wash = remember(readWash) { Modifier.wash(readWash) }
+    if (washed) PublishStatusStrip(readWash)
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Below the status bar, where the shell paints the wash's top color.
-            Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
+            // From the top of the screen, as the shell paints the same behind the status bar.
+            Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
-                    item(key = "header", contentType = "header") { Header(onSettings) }
+                    item(key = "header", contentType = "header") { ScreenHeader("Live", action = { SettingsButton(onSettings) }) }
                     item(key = "days", contentType = "segment") {
-                        SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp))
+                        SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
                     }
-                    if (todayShown != null && hero != null) item(key = "hero", contentType = "hero") { Hero(hero, todayShown.today, top, teamDisc, playingId, loadedId, onOpen) }
+                    if (todayShown != null && hero != null) {
+                        item(key = "hero", contentType = "hero") {
+                            Hero(hero, todayShown.today, teamDisc, playing = hero.isPlaying(playingId), loaded = hero.isPlaying(loadedId), onListen, onPause)
+                        }
+                    }
                     when (state.day) {
-                        LiveDay.Today -> today(state.today, state.scoresCannotConnect, playingId, rows, TodayActions(onChip, onEdit, onPlayEpisode, onRetry, onRetryEpisodes))
-                        LiveDay.Upcoming -> upcoming(state.upcoming, playingId, rows, onChip, onRetry)
+                        LiveDay.Today -> today(state.today, state.scoresCannotConnect, Listening(playingId, loadedId), rows, TodayActions(onChip, onEdit, onPlayEpisode, onRetry, onRetryEpisodes))
+                        LiveDay.Upcoming -> upcoming(state.upcoming, Listening(playingId, loadedId), rows, onChip, onRetry)
                     }
                 }
             }
@@ -110,32 +113,31 @@ fun LiveScreen(
 }
 
 /**
- * [row] as Live's hero on [wash], saying what its row says, and the white disc that does what a tap on its row
- * does, named for it as the Team page's is, its start written from [today]. isPlaying matches an id against the row and its
- * crews, as the tap's isLoadedIn does.
+ * [row] as Live's hero, its start written from [today], its teams in discs of [teamDisc], and a white pill: Pause while
+ * it [playing], else Listen, which [onListen] plays, or opens the player for when it is [loaded]. isPlaying matches an id
+ * against the row and its crews, as a row's tap does.
  */
 @Composable
-private fun Hero(row: Matchup, today: ListenerDay, wash: Color, teamDisc: Dp, playingId: String?, loadedId: String?, onOpen: (Matchup) -> Unit) {
-    val shown = row.withFeedScore()
-    val away = checkNotNull(shown.away) { "Live's hero is a game" }
-    val context = remember(row) { rowMeta(row) }
-    val listening = row.isPlaying(playingId)
-    val status = remember(row, listening, today) { rowStatus(row, listening, withDay = false, today) }
-    Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
-        CompactMatchupCard(shown, away, wash, context, status, teamDisc) {
-            if (row.streamUrl != null) {
-                val label = if (row.isPlaying(loadedId)) "Open the player for ${row.title}" else "Play ${row.title}"
-                PrimaryDisc(Icons.Play, label, onClick = { onOpen(row) })
+private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolean, loaded: Boolean, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
+    val away = checkNotNull(row.away) { "Live's hero is a game" }
+    val middle = remember(row, today) { lockupMiddle(row, today) }
+    val context = remember(row) { heroContext(row) }
+    // kit.css's .hero.lead.
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        MatchupLockup(row.home, away, middle, teamDisc, context = context)
+        if (row.streamUrl != null) {
+            val pill = Modifier.padding(top = 16.dp)
+            if (playing) {
+                PrimaryPill("Pause", onPause, pill, icon = Icons.Pause)
+            } else {
+                PrimaryPill("Listen", { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
             }
         }
     }
 }
 
-@Composable
-private fun Header(onSettings: () -> Unit) {
-    // The header's 8 dp and these 8 put the button 16 dp from the edge, as the spec draws it.
-    ScreenHeader("Live", action = { SettingsButton(onSettings, Modifier.padding(end = 8.dp)) })
-}
+/** The line under the hero's teams: its sport, its tournament and whose call it is, as kit.js writes it. */
+private fun heroContext(row: Matchup): String = listOfNotNull(row.genderedSport?.label, row.game?.tournament, row.crew).joinToString(" · ")
 
 private fun dayName(day: LiveDay): String = when (day) {
     LiveDay.Today -> "Today"

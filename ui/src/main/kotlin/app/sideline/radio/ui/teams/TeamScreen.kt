@@ -50,7 +50,7 @@ import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.StatusLine
-import app.sideline.radio.ui.components.compactRows
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
@@ -78,6 +78,7 @@ fun TeamScreen(
     playingId: String?,
     loadedId: String?,
     rows: RowActions,
+    onListen: (Matchup) -> Unit,
     onBack: () -> Unit,
     onStar: () -> Unit,
     onWebsite: (String) -> Unit,
@@ -106,7 +107,7 @@ fun TeamScreen(
                     item(key = "hero", contentType = "hero") { Hero(name, logoUrl, logoDisc, page) }
                     when (page) {
                         SchoolPage.Reading -> Unit
-                        is SchoolPage.Shown -> todayRows(page, TodayPart(loadedId, playingId, top, rows, onWebsite, onChip, onRetry))
+                        is SchoolPage.Shown -> todayRows(page, TodayPart(loadedId, playingId, top, rows, onListen, onWebsite, onChip, onRetry))
                     }
                 }
             }
@@ -120,6 +121,7 @@ private data class TodayPart(
     val playingId: String?,
     val wash: Color,
     val rows: RowActions,
+    val onListen: (Matchup) -> Unit,
     val onWebsite: (String) -> Unit,
     val onChip: (Chip?) -> Unit,
     val onRetry: () -> Unit,
@@ -141,19 +143,19 @@ private fun LazyListScope.todayRows(page: SchoolPage.Shown, part: TodayPart) {
 private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolToday, part: TodayPart) {
     val featured = page.featured()
     if (value.website != null || featured != null) {
-        item(key = "actions", contentType = "actions") { Actions(value.website, featured, part.loadedId, part.wash, page.day.zone, part.rows, part.onWebsite) }
+        item(key = "actions", contentType = "actions") { Actions(value.website, featured, part.loadedId, part.wash, page.day.zone, part.onListen, part.onWebsite) }
     }
     if (value.chips.isNotEmpty()) item(key = "chips", contentType = "chips") { ChipRow(value.chips, page.chip, part.onChip, Modifier.padding(top = 10.dp)) }
     page.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { part.onChip(null) }, Modifier.padding(top = 8.dp)) } }
     refreshNotice(page.lastRefresh)
-    compactRows("On air", value.lists.onAir, part.playingId, page.starred, part.rows, page.day)
-    compactRows("Later today", value.lists.later, part.playingId, page.starred, part.rows, page.day)
-    compactRows("Finished", value.lists.finished, part.playingId, page.starred, part.rows, page.day)
-    replays(page, part.playingId, part.rows, part.onRetry)
+    broadcastRows("On air", value.lists.onAir, part.playingId, part.loadedId, part.rows, page.day)
+    broadcastRows("Later today", value.lists.later, part.playingId, part.loadedId, part.rows, page.day)
+    broadcastRows("Finished", value.lists.finished, part.playingId, part.loadedId, part.rows, page.day)
+    replays(page, part.playingId, part.loadedId, part.rows, part.onRetry)
 }
 
 /** [page]'s replays, dated from its day. */
-private fun LazyListScope.replays(page: SchoolPage.Shown, playingId: String?, rows: RowActions, onRetry: () -> Unit) {
+private fun LazyListScope.replays(page: SchoolPage.Shown, playingId: String?, loadedId: String?, rows: RowActions, onRetry: () -> Unit) {
     when (val replays = page.replays) {
         Load.Loading -> message(key = "replays-loading", text = "Loading replays")
 
@@ -166,7 +168,7 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, playingId: String?, ro
             if (replays.value.isEmpty()) {
                 item(key = "no-replays", contentType = "label") { SectionLabel("No replays yet") }
             } else {
-                compactRows("Replays", replays.value, playingId, page.starred, rows, page.day)
+                broadcastRows("Replays", replays.value, playingId, loadedId, rows, page.day)
             }
     }
 }
@@ -205,16 +207,16 @@ private fun Hero(name: String, logoUrl: String?, logoDisc: Dp, page: SchoolPage)
  * [featured], or opens the player when [loadedId] is it, above its matchup card on [wash] when it is a game, its times in [zone].
  */
 @Composable
-private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wash: Color, zone: TimeZone, rows: RowActions, onWebsite: (String) -> Unit) {
+private fun Actions(website: HttpUrl?, featured: Matchup?, loadedId: String?, wash: Color, zone: TimeZone, onListen: (Matchup) -> Unit, onWebsite: (String) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             website?.let { site -> PillButton(site.host, onClick = { onWebsite(site.toString()) }) }
             Spacer(Modifier.weight(1f))
-            // A second way to do what a tap on its row does, and named for it. isPlaying matches an id against the row
-            // and its crews, as the tap's isLoadedIn does.
+            // Plays the featured broadcast (or says when it starts), or opens the player when it is the one loaded, and is
+            // named for it. isPlaying matches an id against the row and its crews, as isLoadedIn does.
             featured?.let { row ->
                 val label = if (row.isPlaying(loadedId)) "Open the player for ${row.title}" else "Play ${row.title}"
-                PrimaryDisc(Icons.Play, label, onClick = { rows.onOpen(row) })
+                PrimaryDisc(Icons.Play, label, onClick = { onListen(row) })
             }
         }
         val shown = featured?.withFeedScore()

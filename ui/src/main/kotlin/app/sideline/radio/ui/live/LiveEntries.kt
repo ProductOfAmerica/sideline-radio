@@ -23,6 +23,7 @@ import app.sideline.radio.ui.FirstFrameEvent
 import app.sideline.radio.ui.FirstFrameGate
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.isLoadedIn
+import app.sideline.radio.ui.components.perform
 import app.sideline.radio.ui.components.tuneIn
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.LiveRoute
@@ -36,7 +37,7 @@ import app.sideline.radio.ui.settings.SettingsRoute
 /** Live's screen. Its first frame is the one [gate] holds the launch screen for: see [holdForRows]. */
 fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, notices: Notices, gate: FirstFrameGate) {
     entry<LiveRoute> {
-        val model: LiveViewModel = viewModel(factory = viewModelFactory { initializer { LiveViewModel(app.contentApi, app.core, app.favorites, app.clock) } })
+        val model: LiveViewModel = viewModel(factory = viewModelFactory { initializer { LiveViewModel(app.contentApi, app.core, app.clock) } })
         val selected by model.state.collectAsStateWithLifecycle()
         val frame by gate.frame.collectAsStateWithLifecycle()
         val context = LocalContext.current.applicationContext
@@ -57,12 +58,14 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
             loadedId = loadedId,
             onDay = model::show,
             onChip = model::choose,
-            // A first tap tunes in, or says when the broadcast starts; a tap on the game already tuned opens the player.
-            onOpen = { row ->
+            onTap = { row, tap ->
+                tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
+            },
+            // A first tap tunes in, or says when the game starts; a tap on the game already tuned opens the player.
+            onListen = { row ->
                 if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
             },
-            onStar = model::toggleStar,
-            onInfo = { row -> navigator.navigate(GameRoute(row.id)) },
+            onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
             // Teams are starred on Search.
             onEdit = { navigator.navigate(SearchRoute) },
             // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.

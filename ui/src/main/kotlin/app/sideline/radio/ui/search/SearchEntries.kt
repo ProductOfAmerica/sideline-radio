@@ -18,8 +18,7 @@ import app.sideline.radio.data.Reset
 import app.sideline.radio.lists.toPlayable
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
-import app.sideline.radio.ui.components.isLoadedIn
-import app.sideline.radio.ui.components.tuneIn
+import app.sideline.radio.ui.components.perform
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -38,22 +37,21 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val favoritesReset by app.favorites.reset.collectAsStateWithLifecycle(initialValue = Reset.None)
         val playingId by app.core.collectPlaying(NowPlaying::listeningId)
+        val loadedId by app.core.collectPlaying(NowPlaying::id)
         SearchScreen(
             state = state,
             search = model.search,
             asked = navigator.searchAsked,
             playingId = playingId,
+            loadedId = loadedId,
             favoritesReset = favoritesReset,
             actions = SearchActions(
                 onOpenSchool = { school -> navigator.navigate(TeamRoute(sourceUid = school.id, name = school.name, logoUrl = school.logoUrl, color = school.color)) },
-                rows = RowActions(
-                    onStar = model::toggleStar,
-                    // As on Live: a first tap tunes in, or says when the broadcast starts; a tap on the game already tuned opens the player.
-                    onOpen = { row ->
-                        if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
-                    },
-                    onInfo = { row -> navigator.navigate(GameRoute(row.id)) },
-                ),
+                onStar = model::toggleStar,
+                // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
+                rows = RowActions { row, tap ->
+                    tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
+                },
                 // As Live's latest episodes: a first tap plays the episode, a tap on the one already loaded opens the player.
                 onPlayEpisode = { result ->
                     if (result.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else result.toPlayable()?.let(app.core::playTapped)

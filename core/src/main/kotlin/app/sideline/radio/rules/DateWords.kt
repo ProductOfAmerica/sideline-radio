@@ -55,12 +55,23 @@ fun startTime(time: Instant, zone: TimeZone): String = START_TIME.format(time.to
 /** "Sat 8:30 pm" in [zone], or "Sat Dec 12, 8:30 pm" outside the week from [today]: see [onDay]. */
 fun dayAndTime(time: Instant, today: LocalDate, zone: TimeZone): String = onDay(time.toLocalDateTime(zone).date, today, startTime(time, zone))
 
+/** The day [dayAndTime] writes before the start at [time] in [zone], on its own: "Sat", or "Sat Dec 12" outside the week from [today]. */
+fun startDay(time: Instant, today: LocalDate, zone: TimeZone): String = dayName(time.toLocalDateTime(zone).date, today)
+
+/** The day [dayAndUntimed] writes before "Time TBD" or "All day", on its own. */
+fun untimedDay(status: BroadcastStatus.Untimed, today: LocalDate): String = dayName(status.day, today)
+
 /**
  * [what] after the weekday of [day], as a list spanning days dates a start: "Sat 8:30 pm". A day
  * outside today and the six after it shares its weekday with one of them, so it gets its date too:
  * on a Saturday, a game a week away reads "Sat Dec 12, 8:30 pm", never like one today.
  */
-internal fun onDay(day: LocalDate, today: LocalDate, what: String): String = if (day >= today && day < today.plus(1, DateTimeUnit.WEEK)) "${WEEKDAY.format(day)} $what" else "${DAY_AND_DATE.format(day)}, $what"
+internal fun onDay(day: LocalDate, today: LocalDate, what: String): String = if (inWeek(day, today)) "${dayName(day, today)} $what" else "${dayName(day, today)}, $what"
+
+/** [day]'s weekday, with its date outside the week from [today]: see [onDay]. */
+private fun dayName(day: LocalDate, today: LocalDate): String = if (inWeek(day, today)) WEEKDAY.format(day) else DAY_AND_DATE.format(day)
+
+private fun inWeek(day: LocalDate, today: LocalDate): Boolean = day >= today && day < today.plus(1, DateTimeUnit.WEEK)
 
 /** "Dec 4" in the year of [today], "Dec 4, 2025" in another, as a replay or an episode is dated in [zone]: see [publishedOn]. */
 fun replayDate(date: Instant, today: LocalDate, zone: TimeZone): String = publishedOn(day = date.toLocalDateTime(zone).date, today = today)

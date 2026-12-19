@@ -29,9 +29,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal data class ListedImages(val urls: List<String>, val size: Dp)
 
 /**
- * The images Live's first frame shows, as its selector lists them in [this]: the hero card's logos, at the size it
- * asks for them, and the logos of the first [FIRST_ROWS] rows in Live's order, at theirs. Asked for at those sizes,
- * they are the requests the card and the rows make, which the memory cache needs.
+ * The images Live's first frame shows, as its selector lists them in [this]: the hero's logos, at the size it
+ * asks for them, and the logos of the first [FIRST_ROWS] rows in Live's order under it, at theirs (the hero's game is
+ * not among them). Asked for at those sizes, they are the requests the hero and the rows make, which the memory cache needs.
  */
 internal fun Today.firstImages(): List<ListedImages> = listOf(
     ListedImages(hero?.rowLogos().orEmpty(), HERO_LOGO),

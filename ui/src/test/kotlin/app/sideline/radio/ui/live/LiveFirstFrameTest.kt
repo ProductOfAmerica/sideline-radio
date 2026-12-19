@@ -53,7 +53,7 @@ class LiveFirstFrameTest {
     private val withRows = waiting.copy(today = Load.Loaded(today, LastRefresh.Ok))
 
     @Test
-    fun `the first frame waits for the hero card's logos at its size and the first rows' at theirs, in Live's order`() {
+    fun `the first frame waits for the hero's logos at its size and the first rows' under it at theirs, in Live's order`() {
         val hero = checkNotNull(today.hero) { "The starred game on air is the hero" }
         assertTrue("the list is longer than the rows waited for", rows.size > FIRST_ROWS)
 
@@ -62,12 +62,12 @@ class LiveFirstFrameTest {
         assertEquals(ListedImages(listOfNotNull(hero.home.logoUrl, hero.away?.logoUrl), HERO_LOGO), heroImages)
         assertEquals(ROW_LOGO, rowImages.size)
         assertEquals(rows.asSequence().take(FIRST_ROWS).flatMap(::logosOf).distinct().toList(), rowImages.urls)
-        // The listener's game heads the rows, as it heads the list.
-        assertEquals(logosOf(today.mine.first()), rowImages.urls.take(logosOf(today.mine.first()).size))
+        // The hero's game is not listed again under it, so it is not among the rows waited for.
+        assertTrue(rows.none { row -> row.id == hero.id })
     }
 
     @Test
-    fun `no hero card waits for no hero logo`() {
+    fun `no hero waits for no hero logo`() {
         val noHero = todayAt(at, DAY, zone)
 
         assertEquals(ListedImages(emptyList(), HERO_LOGO), noHero.firstImages().first())

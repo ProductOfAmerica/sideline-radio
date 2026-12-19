@@ -37,10 +37,11 @@ import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
+import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
-import app.sideline.radio.ui.components.compactRows
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.panelRows
@@ -69,8 +70,7 @@ fun ListenScreen(
     loadedId: String?,
     onList: (ListenList) -> Unit,
     onChip: (Chip?) -> Unit,
-    onOpen: (Matchup) -> Unit,
-    onInfo: (Matchup) -> Unit,
+    onTap: (Matchup, RowTap) -> Unit,
     onResume: (Listened) -> Unit,
     onDismissReset: () -> Unit,
     onOlder: () -> Unit,
@@ -94,14 +94,13 @@ fun ListenScreen(
             Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
-                    // The header's 8 dp and these 8 put the button 16 dp from the edge, as on Live.
-                    item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(onSettings, Modifier.padding(end = 8.dp)) }) }
+                    item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") { ContinueListening(continueCard, loadedId, onResume, onDismissReset) }
                     item(key = "lists", contentType = "segment") {
                         SegmentedControl(ListenList.entries, state.list, ::listName, onList, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp))
                     }
                     when (state.list) {
-                        ListenList.Replays -> replays(state.replays, playingId, ReplayActions(onChip, RowActions(onOpen, onStar = {}, onInfo), onOlder, onRetry), state.today)
+                        ListenList.Replays -> replays(state.replays, playingId, loadedId, ReplayActions(onChip, RowActions(onTap), onOlder, onRetry), state.today)
                         ListenList.Podcasts -> podcasts(state.podcasts, onPlayEpisode, onAllShows, onRetry, state.today)
                     }
                 }
@@ -110,34 +109,34 @@ fun ListenScreen(
     }
 }
 
-/** What the replay list does: its chips, its rows (a replay row has no star), Load older, and Try again. */
+/** What the replay list does: its chips, its rows' taps, Load older, and Try again. */
 private data class ReplayActions(val onChip: (Chip?) -> Unit, val rows: RowActions, val onOlder: () -> Unit, val onRetry: () -> Unit)
 
-private fun LazyListScope.replays(replays: Load<Replays>, playingId: String?, actions: ReplayActions, today: ListenerDay) {
+private fun LazyListScope.replays(replays: Load<Replays>, playingId: String?, loadedId: String?, actions: ReplayActions, today: ListenerDay) {
     when (replays) {
         Load.Loading -> message(key = LOADING_KEY, text = LOADING_REPLAYS)
         is Load.Failed -> failure(what = REPLAYS_FAILED, reason = replays.reason, onRetry = actions.onRetry)
-        is Load.Loaded -> loadedReplays(replays.value, playingId, actions, today)
+        is Load.Loaded -> loadedReplays(replays.value, playingId, loadedId, actions, today)
     }
 }
 
-private fun LazyListScope.loadedReplays(value: Replays, playingId: String?, actions: ReplayActions, today: ListenerDay) {
+private fun LazyListScope.loadedReplays(value: Replays, playingId: String?, loadedId: String?, actions: ReplayActions, today: ListenerDay) {
     if (value.chips.isNotEmpty()) item(key = "chips-replays", contentType = "chips") { ChipRow(value.chips, value.chip, actions.onChip, Modifier.padding(top = 8.dp)) }
     value.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { actions.onChip(null) }, Modifier.padding(top = 8.dp)) } }
     when (val shown = value.shown) {
         Load.Loading -> message(key = LOADING_KEY, text = LOADING_REPLAYS)
         is Load.Failed -> failure(what = REPLAYS_FAILED, reason = shown.reason, onRetry = actions.onRetry)
-        is Load.Loaded -> shownReplays(shown, value.starred, playingId, actions, today)
+        is Load.Loaded -> shownReplays(shown, playingId, loadedId, actions, today)
     }
 }
 
-private fun LazyListScope.shownReplays(shown: Load.Loaded<ReplayRows>, starred: Set<String>, playingId: String?, actions: ReplayActions, today: ListenerDay) {
+private fun LazyListScope.shownReplays(shown: Load.Loaded<ReplayRows>, playingId: String?, loadedId: String?, actions: ReplayActions, today: ListenerDay) {
     refreshNotice(shown.lastRefresh)
     val rows = shown.value.rows
     // One panel with no label, as frame 4 draws it, 8 dp under the controls as the spec spaces them.
     if (rows.isEmpty()) message(key = EMPTY_KEY, text = "No replays right now") else item(key = "replays-gap", contentType = "gap") { Spacer(Modifier.height(8.dp)) }
-    // A replay row has a play button where a live row has its star and details (CompactRow).
-    compactRows(null, rows, playingId, starred, actions.rows, today)
+    // A replay row ends in its play ring.
+    broadcastRows(null, rows, playingId, loadedId, actions.rows, today)
     loadOlder(shown.value.older, shown.value.refreshing, "Could not load older replays", actions.onOlder)
 }
 

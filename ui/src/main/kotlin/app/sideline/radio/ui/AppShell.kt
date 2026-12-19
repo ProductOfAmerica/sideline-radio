@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -41,7 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -52,7 +54,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation3.runtime.NavEntry
@@ -75,7 +76,7 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
-import app.sideline.radio.ui.components.TOUCH_TARGET
+import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.drive.DriveSwitchOver
 import app.sideline.radio.ui.drive.driveEntries
@@ -106,6 +107,9 @@ private val TABS = listOf(
     Tab(SearchRoute, Icons.Search, "Search"),
     Tab(ListenRoute, Icons.Headphones, "Listen"),
 )
+
+/** kit.css's nav: 86 px less the 22 it leaves for the gesture bar, which the navigation bar's inset gives here. */
+private val BAR_HEIGHT = 64.dp
 
 private const val QUICK_FADE_MILLIS = 120
 private val QUICK_FADE = fadeIn(tween(QUICK_FADE_MILLIS)) togetherWith fadeOut(tween(QUICK_FADE_MILLIS))
@@ -140,7 +144,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     // which float over the list. The bar's height includes the system inset.
     val bottomChrome = if (showBar) chromeHeight else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val statusBar = WindowInsets.statusBars
-    val strip = remember { mutableStateOf<(() -> Color)?>(null) }
+    val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
     val underStatusBar = remember(statusBar, strip) { Modifier.statusStrip(statusBar, strip) }
 
@@ -296,31 +300,37 @@ private fun BoxScope.MiniPlayerAndBar(app: AppGraph, navigation: NavigationState
             .onSizeChanged { onHeight(with(density) { it.height.toDp() }) },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // On the bar, 6 dp in from each side: kit.css's .mini.
         MiniPlayer(
             app.core,
             app.clock,
             app.player,
             onOpen = { navigator.navigate(PlayerRoute) },
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 6.dp),
         )
         BottomBar(selected = navigation.topLevelRoute, onSelect = navigator::navigate)
     }
 }
 
-/** Full-width bottom tab bar on the field, opaque so a list scrolled under it does not show through. */
+/**
+ * Full-width bottom tab bar on the field under a hairline, opaque so a list scrolled under it does not show through:
+ * kit.css's nav, 64 dp over the navigation bar, its tabs sharing the width.
+ */
 @Composable
 private fun BottomBar(selected: NavKey, onSelect: (NavKey) -> Unit) {
-    val field = Sideline.colors.field
+    val colors = Sideline.colors
     // Block taps and drags on the bar's background from reaching list rows scrolled behind it.
     Column(Modifier.fillMaxWidth().pointerInput(Unit) {}) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(field)
+                .drawBehind {
+                    drawRect(colors.field)
+                    drawRect(colors.hairline, size = size.copy(height = 1.dp.toPx()))
+                }
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-                .padding(top = 6.dp, bottom = 10.dp)
+                .height(BAR_HEIGHT)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TABS.forEach { tab -> TabButton(tab, selected = tab.route == selected, onSelect) }
@@ -341,18 +351,18 @@ private fun NavigationBarGround(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TabButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
+private fun RowScope.TabButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
     val colors = Sideline.colors
     val tint = if (selected) colors.ink else colors.secondary
     Column(
         Modifier
-            .heightIn(min = TOUCH_TARGET)
-            .selectable(selected = selected, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(tab.route) })
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+            .weight(1f)
+            .fillMaxHeight()
+            .selectable(selected = selected, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(tab.route) }),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(tab.icon, tint, Modifier.size(22.dp))
-        BasicText(tab.label, style = Sideline.type.body.copy(color = tint, fontSize = 11.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BasicText(tab.label, style = Sideline.type.tab.copy(color = tint), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

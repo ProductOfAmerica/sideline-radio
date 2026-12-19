@@ -37,8 +37,7 @@ import app.sideline.radio.ui.components.ResetNotice
 import app.sideline.radio.ui.components.RetryCard
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.StarButton
-import app.sideline.radio.ui.components.StarredLabel
-import app.sideline.radio.ui.components.compactRows
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.theme.Sideline
@@ -73,13 +72,13 @@ internal fun LazyListScope.browseRows(page: SearchPage.Browse, favoritesReset: R
     }
 }
 
-internal fun LazyListScope.resultsRows(page: SearchPage.Results, state: SearchState, playingId: String?, actions: SearchActions) {
+internal fun LazyListScope.resultsRows(page: SearchPage.Results, state: SearchState, playingId: String?, loadedId: String?, actions: SearchActions) {
     schools(page.schools, state.query, state.starred, actions)
     when (val titles = page.titles) {
         Titles.TooShort -> Unit
 
         is Titles.Asked -> {
-            games(titles.broadcasts, state, playingId, actions, page.today)
+            games(titles.broadcasts, state.query, playingId, loadedId, actions, page.today)
             episodes(titles.episodes, state.query, actions, page.today)
         }
     }
@@ -93,7 +92,7 @@ private fun LazyListScope.directoryRows(directory: Directory, actions: SearchAct
     // Each section prefixes its keys, so a starred tile leaves one section and enters the other
     // instead of moving: the list keeps its place rather than following the tile to the top.
     if (directory.mine.isNotEmpty()) {
-        item(key = "label-My teams", contentType = LABEL) { StarredLabel("My teams") }
+        item(key = "label-My teams", contentType = LABEL) { SectionLabel("My teams", starred = true) }
         schoolTiles(directory.mine, keyPrefix = "mine", starred = true, actions)
     }
     if (directory.others.isNotEmpty()) {
@@ -119,8 +118,10 @@ private fun LazyListScope.schools(schools: Load<List<School>>, query: String, st
     }
 }
 
-/** The [games] found for [state]'s query, their days named from [today]. */
-private fun LazyListScope.games(games: Load<List<Matchup>>, state: SearchState, playingId: String?, actions: SearchActions, today: ListenerDay) {
+/** The [games] found for [query], their days named from [today]. */
+// Besides its own results, it takes what the rows share: what plays, what is loaded, the actions, the day.
+@Suppress("LongParameterList")
+private fun LazyListScope.games(games: Load<List<Matchup>>, query: String, playingId: String?, loadedId: String?, actions: SearchActions, today: ListenerDay) {
     val label = "Games and replays"
     when (games) {
         Load.Loading -> {
@@ -137,10 +138,10 @@ private fun LazyListScope.games(games: Load<List<Matchup>>, state: SearchState, 
             if (games.value.isEmpty()) {
                 sectionLabel(label)
                 // What the service matches: a title or the school's full name (measured 2026-12-06).
-                message(key = "games-empty", text = "No game or replay has “${state.query}” in its title or its school's name")
+                message(key = "games-empty", text = "No game or replay has “$query” in its title or its school's name")
             } else {
                 // Results reach three weeks ahead, so a start says its day.
-                compactRows(label, games.value, playingId, state.starred, actions.rows, withDay = true, today = today)
+                broadcastRows(label, games.value, playingId, loadedId, actions.rows, today, withDay = true)
             }
     }
 }
@@ -180,7 +181,7 @@ private fun SchoolRow(school: School, starred: Boolean, actions: SearchActions) 
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(start = 10.dp, end = 4.dp),
         )
-        StarButton(starred, school.name, onClick = { actions.rows.onStar(school) })
+        StarButton(starred, school.name, onClick = { actions.onStar(school) })
     }
 }
 

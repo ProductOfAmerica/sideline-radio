@@ -13,8 +13,8 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.rememberExactAlarms
 import app.sideline.radio.reminders.rememberNotifications
+import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.RoundButton
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
 import kotlinx.serialization.Serializable
@@ -53,8 +53,8 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
     }
 }
 
-/** The button that opens [SettingsRoute], at the end of each tab's header, as the redesign's spec draws it. */
+/** The button that opens [SettingsRoute] at the end of each tab's header: the sliders, plain, as kit.js's tabTop() draws them. */
 @Composable
 fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    RoundButton(Icons.Sliders, "Settings", onClick, modifier)
+    IconButton(Icons.Sliders, "Settings", onClick, modifier)
 }
