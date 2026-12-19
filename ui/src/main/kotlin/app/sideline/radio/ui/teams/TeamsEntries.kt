@@ -62,6 +62,7 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
             onListen = { row ->
                 if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
             },
+            onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
             // close, not goBack: a second tap while the page slides away must not go back again.
             onBack = { navigator.close(route) },
             onStar = model::toggleStar,
