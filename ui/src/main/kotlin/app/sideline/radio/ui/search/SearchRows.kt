@@ -33,7 +33,6 @@ internal fun LazyListScope.browseRows(page: SearchPage.Browse, favoritesReset: R
     // Where My teams lives.
     when (favoritesReset) {
         Reset.None -> Unit
-
         Reset.Unacknowledged -> item(key = "reset", contentType = "reset-notice") { ResetNotice("Your starred teams could not be read and were cleared.", onDismissReset) }
     }
     when (val loadedDirectory = page.directory) {
