@@ -83,6 +83,8 @@ internal fun HistoryRow.after(event: HistoryRowEvent): HistoryRow = when (this) 
     HistoryRow.Cleared -> invalid(event)
 }
 
+// Each is a store the page reads or writes, or the clock it is read by; settingsEntries is the one place they come together.
+@Suppress("LongParameterList")
 class SettingsViewModel(
     private val settings: Settings,
     core: StateFlow<CoreState>,

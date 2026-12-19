@@ -90,16 +90,17 @@ private fun NothingPlaying() {
 @Composable
 private fun NowArt(player: NowPlaying, playing: DriveRow?) {
     val away = playing?.row?.away
-    when {
-        playing != null && away != null -> LogoPair(playing.row.home.logoUrl, away.logoUrl, ART_SIZE, image = ART_SIZE)
-        else -> (playing?.row?.home?.logoUrl ?: player.item?.artworkUrl)?.let { url -> ShowLogo(url, ART_SIZE) }
+    if (playing != null && away != null) {
+        LogoPair(home = playing.row.home.logoUrl, away = away.logoUrl, size = ART_SIZE, image = ART_SIZE)
+    } else {
+        (playing?.row?.home?.logoUrl ?: player.item?.artworkUrl)?.let { url -> ShowLogo(url, ART_SIZE) }
     }
 }
 
 @Composable
 private fun NowTitle(player: NowPlaying) {
     val muted = LocalMutedInk.current
-    val parts = splitScoredTitle(player.scoredTitle().orEmpty(), scored = player.score != null)
+    val parts = splitScoredTitle(player.scoredTitle() ?: return, scored = player.score != null)
     val title = buildAnnotatedString {
         append(parts.lead)
         parts.trail?.let { trail -> withStyle(SpanStyle(color = muted)) { append(trail) } }

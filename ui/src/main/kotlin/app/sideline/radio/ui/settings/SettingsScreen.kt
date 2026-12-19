@@ -110,8 +110,8 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     }
     // The header and the first row are 8 dp apart, unless notices come between them.
     if (!reminderMayComeLate && !facts.noticesAbove) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
-    item(key = "scores") { SettingsSwitch("Scores", "Show live scores during games, and final scores", page.liveScores, actions.onLiveScores) }
-    item(key = "tip-off") { SettingsSwitch("Tip-off reminders", "A notification before your teams go on air", page.tipOffReminders, actions.onTipOffReminders) }
+    item(key = "scores") { SettingsSwitch(title = "Scores", line = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores) }
+    item(key = "tip-off") { SettingsSwitch(title = "Tip-off reminders", line = "A notification before your teams go on air", on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
     // Switched on, yet nothing would appear. Switching it on again asks for notifications.
     if (page.tipOffReminders && !facts.notificationsShown) {
         item(key = "notifications-off") { InfoLine("Notifications are off, so no reminder can appear.") }
