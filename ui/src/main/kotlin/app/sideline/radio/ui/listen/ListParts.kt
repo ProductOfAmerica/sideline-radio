@@ -24,23 +24,23 @@ internal fun LazyListScope.loadOlder(older: Older, refreshing: Boolean, failed: 
     when (older) {
         Older.Available -> item(key = OLDER_KEY) { OlderButton("Load older", onOlder, enabled = !refreshing) }
 
-        // In the same place, so the list does not move; a tap changes nothing until the page is in.
-        Older.Loading -> item(key = OLDER_KEY) { OlderButton("Loading", onOlder) }
+        // In the same place, so the list does not move; quiet, as a tap changes nothing until the page is in.
+        Older.Loading -> item(key = OLDER_KEY) { OlderButton("Loading", onOlder, enabled = false) }
 
         // A refresh that answers clears the failure (OlderEvent.Refreshed), so its Try again waits for it.
         is Older.Failed -> if (refreshing) {
             item(key = OLDER_KEY) { OlderButton("Load older", onOlder, enabled = false) }
         } else {
             message(key = "older-what", text = failed)
-            item(key = "older-failure") { RetryLine(older.reason, onOlder, Modifier.padding(top = 16.dp)) }
+            item(key = "older-failure") { RetryLine(older.reason, onOlder) }
         }
 
         Older.Ended -> Unit
     }
 }
 
-/** A wide outline button across the list, kit.css's .ghost.wide. */
+/** A wide outline button across the list, kit.js's loadOlder: 10 dp over and 4 under. */
 @Composable
 private fun OlderButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
-    OutlineButton(text, onClick, Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), wide = true, enabled = enabled)
+    OutlineButton(text, onClick, Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 4.dp), wide = true, enabled = enabled)
 }

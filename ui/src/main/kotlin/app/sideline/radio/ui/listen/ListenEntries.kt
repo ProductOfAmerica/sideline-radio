@@ -38,24 +38,27 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
             continueCard = continueCard,
             playingId = playingId,
             loadedId = loadedId,
-            onList = model::show,
-            onChip = model::choose,
-            // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
-            rows = RowActions(app.clock) { row, tap ->
-                tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
-            },
-            onOlder = model::loadOlder,
-            // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.
-            onPlayEpisode = { latest ->
-                if (latest.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else latest.toPlayable()?.let(app.core::playTapped)
-            },
-            onAllShows = { navigator.navigate(AllShowsRoute) },
-            onRetry = model::retry,
-            onRefresh = model::refresh,
-            onSettings = { navigator.navigate(SettingsRoute) },
-            // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.
-            onResume = { entry -> if (entry.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else continueModel.open(entry) },
-            onDismissReset = continueModel::acknowledgeReset,
+            actions = ListenActions(
+                onList = model::show,
+                onChip = model::choose,
+                // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
+                rows = RowActions(app.clock) { row, tap ->
+                    tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
+                },
+                // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.
+                onResume = { entry -> if (entry.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else continueModel.open(entry) },
+                onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
+                onDismissReset = continueModel::acknowledgeReset,
+                onOlder = model::loadOlder,
+                // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.
+                onPlayEpisode = { latest ->
+                    if (latest.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else latest.toPlayable()?.let(app.core::playTapped)
+                },
+                onAllShows = { navigator.navigate(AllShowsRoute) },
+                onRetry = model::retry,
+                onRefresh = model::refresh,
+                onSettings = { navigator.navigate(SettingsRoute) },
+            ),
         )
     }
 }
