@@ -4,6 +4,7 @@ import app.sideline.radio.data.facts
 import app.sideline.radio.data.scores.LastSeen
 import app.sideline.radio.lists.SavedOn
 import app.sideline.radio.lists.WidgetContent
+import app.sideline.radio.lists.isRowOf
 import app.sideline.radio.lists.keptFor
 import app.sideline.radio.lists.orKept
 import app.sideline.radio.lists.widgetContent
@@ -41,10 +42,13 @@ data class WidgetPlan(
     val kept: Map<String, LastSeen> = emptyMap(),
 )
 
-/** One draw of the widget: [content] as made at [at], with scores shown or not ([scores]). */
-data class WidgetDrawn(val content: WidgetContent, val at: Instant, val scores: Boolean)
+/**
+ * One draw of the widget: [content] as made at [at], with scores shown or not ([scores]), and the broadcast [playing]
+ * then as Live's rows read it ([NowPlaying.listeningId]), whose row it marks ([isRowOf]); null while nothing plays.
+ */
+data class WidgetDrawn(val content: WidgetContent, val at: Instant, val scores: Boolean, val playing: String?)
 
-/** What changes the widget's plan, besides the stars, the switches, today's list, the board and whether alarms may be exact. */
+/** What changes the widget's plan, besides the stars, the switches, today's list, the board, what plays and whether alarms may be exact. */
 sealed interface WidgetEvent : CoreEvent {
     /** As the process starts: whether a widget is on the home screen, and the most rows one could show on this device ([fits]). */
     data class Placed(val placed: Boolean, val fits: Int) : WidgetEvent

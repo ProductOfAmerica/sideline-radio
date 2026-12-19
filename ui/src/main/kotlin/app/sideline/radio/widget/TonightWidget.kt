@@ -65,7 +65,7 @@ class TonightWidget(private val defaultDispatcher: CoroutineDispatcher = Dispatc
             // recomposes it without calling provideGlance again.
             val logos = Logos { url -> logo(context, url) }
             val draws = app.core.state.mapNotNull { state -> state.widget.drawn }.distinctUntilChanged()
-                .map { drawn -> WidgetDraw(drawn.content, drawn.at, app.clock.zone(), drawn.scores, logos.of(fitting(drawn.content, maxRows))) }
+                .map { drawn -> WidgetDraw(drawn.content, drawn.at, app.clock.zone(), drawn.scores, drawn.playing, logos.of(fitting(drawn.content, maxRows))) }
                 .flowOn(defaultDispatcher)
                 .stateIn(this)
             provideContent { Widget(draws.collectAsState().value, onRows = { rows -> app.core.post(WidgetEvent.Showed(rows)) }) }
@@ -73,8 +73,11 @@ class TonightWidget(private val defaultDispatcher: CoroutineDispatcher = Dispatc
     }
 }
 
-/** One draw: what to list as of [now], the [zone] its times are written in, whether to show scores, and the logos found on this device by URL. */
-internal data class WidgetDraw(val content: WidgetContent, val now: Instant, val zone: TimeZone, val scores: Boolean, val logos: Map<String, Bitmap>)
+/**
+ * One draw: what to list as of [now], the [zone] its times are written in, whether to show scores, the broadcast
+ * [playing] (null for none), whose row shows the pause button, and the logos found on this device by URL.
+ */
+internal data class WidgetDraw(val content: WidgetContent, val now: Instant, val zone: TimeZone, val scores: Boolean, val playing: String?, val logos: Map<String, Bitmap>)
 
 /** The rows of [content] that any widget could show, [maxRows] of them at most. */
 private fun fitting(content: WidgetContent, maxRows: Int): List<Matchup> = when (content) {

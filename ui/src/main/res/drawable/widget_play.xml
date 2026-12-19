@@ -1,21 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The widget's play button, as Live's PlayButton draws it (CompactRows.kt): Theme.kt's inner
-    colour in a 48 dp circle, with Icons.Play at 16 dp in white.
+    The widget's play button (kit.css, .ringplay): a 36 dp outline in Theme.kt's ring colour, rgba(255, 255, 255, .18), around
+    the spec's play icon at 15 dp in white, 1 dp right of centre as the spec sets it.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
     <path
-        android:fillColor="#FF2C2C2C"
-        android:pathData="M0,24a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z" />
+        android:pathData="M0.5,18a17.5,17.5 0 1,0 35,0a17.5,17.5 0 1,0 -35,0z"
+        android:strokeWidth="1"
+        android:strokeColor="#2EFFFFFF" />
     <group
-        android:scaleX="0.6667"
-        android:scaleY="0.6667"
-        android:translateX="16"
-        android:translateY="16">
+        android:scaleX="0.625"
+        android:scaleY="0.625"
+        android:translateX="11"
+        android:translateY="10.5">
         <path
             android:fillColor="#FFFFFFFF"
             android:pathData="M8 5.5v13a.8.8 0 0 0 1.2.7l10.3-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z" />
