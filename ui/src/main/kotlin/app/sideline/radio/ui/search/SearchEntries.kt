@@ -12,13 +12,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.data.Reset
 import app.sideline.radio.lists.toPlayable
+import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.perform
+import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -36,15 +37,13 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val favoritesReset by app.favorites.reset.collectAsStateWithLifecycle(initialValue = Reset.None)
-        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
-        val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
+        val player by app.core.collectPlaying(::playerIds)
+        val pause: () -> Unit = app.player::pause
         SearchScreen(
             state = state,
             search = model.search,
             asked = navigator.searchAsked,
-            playingId = playingId,
-            loadedId = loadedId,
+            player = player,
             favoritesReset = favoritesReset,
             actions = SearchActions(
                 onOpenSchool = { school -> navigator.navigate(TeamRoute(sourceUid = school.id, name = school.name, logoUrl = school.logoUrl, color = school.color)) },

@@ -28,6 +28,7 @@ import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.toPodcastEpisode
 import app.sideline.radio.rules.Playable
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.ResetNotice
 import app.sideline.radio.ui.components.SectionLabel
 import kotlinx.coroutines.Job
@@ -50,16 +51,17 @@ private val LABEL_TOP = 14.dp
  * Continue listening, as kit.js draws it: the replays and episodes left unfinished on this device that were played
  * last, the most recently played first, each a plain row with how much is left ([inProgress]). A first tap on a row
  * fetches the item again (its stream address expires) and plays it where the listener stopped; a tap on the item already
- * loaded opens the player, which [onOpen] decides. The ring of the item that plays ([playingId]) pauses it ([onPause]).
+ * loaded opens the player, which [onOpen] decides and the row says ([continueTap]). The ring of the item that plays
+ * ([PlayerIds.pausable] of [player]) pauses it ([onPause]).
  * Draws nothing when nothing is unfinished.
  *
  * One item of Listen's list; [ContinueListeningViewModel] makes [card].
  */
 @Composable
-fun ContinueListening(card: ContinueCard, playingId: String?, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {
+fun ContinueListening(card: ContinueCard, player: PlayerIds, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {
     when (card) {
         ContinueCard.Reading -> Unit
-        is ContinueCard.Read -> ReadCard(card, playingId, onOpen, onPause, onDismissReset)
+        is ContinueCard.Read -> ReadCard(card, player, onOpen, onPause, onDismissReset)
     }
 }
 
@@ -222,14 +224,15 @@ class ContinueListeningViewModel(
 private fun Opening.invalid(event: OpeningEvent): Nothing = error("Continue listening: $event is not valid in $this")
 
 @Composable
-private fun ReadCard(card: ContinueCard.Read, playingId: String?, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {
+private fun ReadCard(card: ContinueCard.Read, player: PlayerIds, onOpen: (Listened) -> Unit, onPause: () -> Unit, onDismissReset: () -> Unit) {
     Column {
         ResetBanner(card.reset, onDismissReset)
         if (card.rows.isEmpty()) return@Column
         SectionLabel("Continue listening", top = LABEL_TOP)
         card.rows.forEach { row ->
             key(row.entry.id) {
-                ContinueRow(row, card.opening, playing = row.entry.id == playingId, onOpen = { onOpen(row.entry) }, onPause = onPause)
+                val id = row.entry.id
+                ContinueRow(row, card.opening, playing = id == player.pausable, tap = continueTap(id, player.loaded), onOpen = { onOpen(row.entry) }, onPause = onPause)
             }
         }
     }

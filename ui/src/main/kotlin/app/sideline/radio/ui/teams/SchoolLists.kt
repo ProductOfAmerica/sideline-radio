@@ -134,11 +134,12 @@ internal fun schoolFilters(entries: Set<String>, chip: Chip?): List<ContextFilte
 internal fun schoolLists(rows: List<Matchup>, chip: Chip?, starred: Set<String>, zone: TimeZone): ByStatus = (if (chip == null) rows else rows.filteredBy(chip)).linkedAsRows(starred).byStatus(zone)
 
 /**
- * [lists] without the [featured] game, which the page's header already shows: a broadcast is matched by its id, so it
- * leaves whichever list holds it, and a list left empty is not drawn.
+ * [lists] without the [featured] game, which the page's header already draws as its lockup: a broadcast is matched by
+ * its id, so it leaves whichever list holds it, and a list left empty is not drawn. A featured show has no lockup, so its
+ * row stays.
  */
 internal fun withoutFeatured(lists: ByStatus, featured: Matchup?): ByStatus {
-    if (featured == null) return lists
+    if (featured?.away == null) return lists
     fun List<Matchup>.others() = filter { it.id != featured.id }
     return lists.copy(onAir = lists.onAir.others(), later = lists.later.others(), finished = lists.finished.others(), replays = lists.replays.others())
 }

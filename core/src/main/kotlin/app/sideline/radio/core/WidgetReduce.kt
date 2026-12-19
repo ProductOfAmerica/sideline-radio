@@ -33,7 +33,7 @@ internal fun CoreState.after(event: WidgetEvent): CoreState = when (event) {
  * [this] turn with the widget's plan worked out again from [before], once a widget is placed and what its rows are made
  * from is read in ([widgetShown]), with whether alarms may be exact. It is worked out when what the rows are made from
  * changed (the stars, the switches, today's list, the board, the zone, or the rows a layout showed) or what plays did
- * ([NowPlaying.listeningId]), and in any case as the process starts, when alarms may have become exact, and when the
+ * ([NowPlaying.pausableId]), and in any case as the process starts, when alarms may have become exact, and when the
  * widget is drawn anew ([WidgetEvent.Asked]). Then:
  *
  * - The widget is drawn again ([WidgetStep.Draw]) when a row it shows reads otherwise or is marked as playing otherwise
@@ -65,10 +65,9 @@ private fun CoreState.widgetWorkedOut(before: CoreState, event: CoreEvent): Pair
     if (!plansWidget()) return null
     val first = !before.plansWidget()
     val forced = first || widget.asked || event is WidgetEvent.Placed || event is ReminderEvent.ExactAlarms
-    // Read at every turn rather than from what changed in it: the time alone takes a broadcast out of its pregame. With
-    // nothing loaded, nowPlaying returns at once.
-    val playing = nowPlaying(this).listeningId
-    val moved = widgetReadsMoved(before) || playing != nowPlaying(before).listeningId
+    // Read at every turn rather than from what changed in it. With nothing loaded, nowPlaying returns at once.
+    val playing = nowPlaying(this).pausableId
+    val moved = widgetReadsMoved(before) || playing != nowPlaying(before).pausableId
     // Made only then: most turns, a socket's among them, change nothing the widget reads.
     val content = takeIf { forced || moved }?.let(::widgetShown) ?: return null
     return workedOut(content, playing, first, forced, moved)

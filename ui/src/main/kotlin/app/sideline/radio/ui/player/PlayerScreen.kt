@@ -35,6 +35,7 @@ import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
 import app.sideline.radio.data.Side
 import app.sideline.radio.data.api.ArgbColor
+import app.sideline.radio.data.schoolOf
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.ui.components.Artwork
@@ -264,8 +265,8 @@ private fun GameHero(row: Matchup, away: Side, clock: Clock, starred: Set<String
         disc = HERO_DISC,
         modifier = Modifier.padding(horizontal = HERO_SIDES),
         context = heroContext(row),
-        homeTrailing = starBeside(schoolOf(row, row.home), starred, onStar),
-        awayTrailing = starBeside(schoolOf(row, away), starred, onStar),
+        homeTrailing = starBeside(row.schoolOf(row.home), starred, onStar),
+        awayTrailing = starBeside(row.schoolOf(away), starred, onStar),
         size = LockupSize.Player,
     )
 }

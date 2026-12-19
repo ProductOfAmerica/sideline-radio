@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ArgbColor
+import app.sideline.radio.data.schoolOf
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.math.abs
 import kotlin.math.cos
@@ -83,7 +84,7 @@ fun gameWash(home: ArgbColor?, away: ArgbColor?): Wash.Edges = if (home == null 
  */
 fun matchupWash(row: Matchup, schoolColors: Map<Int, ArgbColor>): Wash.Edges {
     val away = row.away ?: return schoolWash(row.school?.color)
-    val awayColor = row.crews.firstOrNull { crew -> crew.school?.name == away.name }?.school?.color ?: away.schoolId?.let(schoolColors::get)
+    val awayColor = row.schoolOf(away)?.color ?: away.schoolId?.let(schoolColors::get)
     return gameWash(home = row.school?.color, away = awayColor)
 }
 

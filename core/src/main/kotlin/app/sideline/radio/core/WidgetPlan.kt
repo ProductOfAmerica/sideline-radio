@@ -44,7 +44,7 @@ data class WidgetPlan(
 
 /**
  * One draw of the widget: [content] as made at [at], with scores shown or not ([scores]), and the broadcast [playing]
- * then as Live's rows read it ([NowPlaying.listeningId]), whose row it marks ([isRowOf]); null while nothing plays.
+ * then as the pause controls read it ([NowPlaying.pausableId]), whose row it marks ([isRowOf]); null while nothing plays.
  */
 data class WidgetDrawn(val content: WidgetContent, val at: Instant, val scores: Boolean, val playing: String?)
 

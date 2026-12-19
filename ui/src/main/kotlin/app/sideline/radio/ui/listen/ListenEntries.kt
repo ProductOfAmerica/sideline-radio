@@ -8,12 +8,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.lists.toPlayable
+import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.perform
+import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.ListenRoute
 import app.sideline.radio.ui.nav.Navigator
@@ -31,14 +32,12 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
             factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core, app.clock) } },
         )
         val continueCard by continueModel.state.collectAsStateWithLifecycle()
-        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
-        val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
+        val player by app.core.collectPlaying(::playerIds)
+        val pause: () -> Unit = app.player::pause
         ListenScreen(
             state = state,
             continueCard = continueCard,
-            playingId = playingId,
-            loadedId = loadedId,
+            player = player,
             actions = ListenActions(
                 onList = model::show,
                 onChip = model::choose,

@@ -19,7 +19,7 @@ import kotlin.time.Instant
 
 private val JSON = Json { ignoreUnknownKeys = true }
 
-/** The player's crew switch: its options, which can play, and the page while another crew of its game plays; and the title, line and star above it. */
+/** The player's crew switch: its options, which can play, and the page while another crew of its game plays; and the title and line above it. */
 class PlayerCrewsTest {
 
     // Start times are written in the listener's zone: here New York, where the game is at 2:00 pm.
@@ -160,15 +160,6 @@ class PlayerCrewsTest {
         assertTrue(crewsInSwitch(listOf(CrewOption.Choosable(id = "a", label = "Georgia crew"), CrewOption.Unavailable(id = "b", label = "Texas crew", note = "Starts at 2:00 pm"))))
         assertFalse(crewsInSwitch(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen, newYork)))
         assertFalse(crewsInSwitch(emptyList()))
-    }
-
-    @Test
-    fun `each team's star is its school's, as the game's broadcasts name it, and none for a school no broadcast names`() {
-        val away = checkNotNull(oklahoma.away)
-        assertEquals("Oklahoma", schoolOf(oklahoma, oklahoma.home)?.name)
-        assertEquals("Michigan", schoolOf(oklahoma, away)?.name)
-        // With no crew of Michigan's linked, nothing names Michigan's school.
-        assertNull(schoolOf(oklahoma.copy(crews = emptyList()), away))
     }
 
     private fun linkedItems(): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/content-live-linked.json")).readText())

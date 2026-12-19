@@ -4,7 +4,6 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
-import app.sideline.radio.data.Side
 import app.sideline.radio.data.playableAt
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.notStartedNotice
@@ -65,12 +64,6 @@ internal fun activeSchool(details: PlayerDetails?, mediaId: String?): School? = 
     is PlayerDetails.Broadcast -> if (mediaId == null || mediaId == details.row.id) details.row.school else details.row.crews.firstOrNull { it.id == mediaId }?.school
     null -> null
 }
-
-/**
- * The school of [side], a team of [row], for the star beside its name: the school of [row]'s own broadcast or of one of
- * its crews by the same name, as the game sheet lists them. Null when none of its broadcasts is that school's.
- */
-internal fun schoolOf(row: Matchup, side: Side): School? = (listOfNotNull(row.school) + row.crews.mapNotNull(Crew::school)).firstOrNull { it.name == side.name }
 
 /** Whether the switch over the timeline holds [options]: two side by side. More become a list under the transport. */
 internal fun crewsInSwitch(options: List<CrewOption>): Boolean = options.size == SWITCH_CREWS

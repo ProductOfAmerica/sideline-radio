@@ -71,5 +71,14 @@ class TeamHeroTest {
         assertEquals(listOf(after.id), withoutFeatured(lists, featuredRow(lists)).later.map { it.id })
     }
 
+    @Test
+    fun `a featured show has no lockup, so its row stays in the lists`() {
+        val show = drexel.rowAt(Instant.parse("2026-12-05T15:00:00Z")).copy(away = null)
+        val lists = listOf(show).byStatus(zone)
+        assertEquals(show, featuredRow(lists))
+
+        assertEquals(lists, withoutFeatured(lists, show))
+    }
+
     private fun items(name: String): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/$name")).readText())
 }

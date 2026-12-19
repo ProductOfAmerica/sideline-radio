@@ -42,12 +42,13 @@ import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
+import app.sideline.radio.data.CrewFacts
 import app.sideline.radio.data.api.ArgbColor
-import app.sideline.radio.data.schoolColors
+import app.sideline.radio.data.schoolAmong
 import app.sideline.radio.playback.PlayerConnection
-import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.RoundIndication
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.washTone
@@ -99,7 +100,7 @@ fun MiniPlayer(core: Core, clock: Clock, connection: PlayerConnection, onOpen: (
         Status.Idle -> Unit
 
         Status.Loading, Status.Playing, Status.Pregame, Status.Postgame, Status.Paused, Status.Ended, Status.Failed, Status.NotOnAir, Status.NoLongerOnAir -> {
-            val game by core.collectPlayingGame()
+            val game by core.collectPlayingGame(LocalSchoolColors.current)
             MiniPlayerBar(player, game, clock, onOpen, onMainAction = { connection.perform(player) }, modifier)
         }
     }
@@ -110,14 +111,14 @@ internal data class MiniGame(val homeLogo: String?, val awayLogo: String?, val h
 
 /**
  * The game this state plays, from the facts its play intent handed on ([CoreState.picked]): the away side's color is a
- * crew's of its school, else the school list's the catalog holds. Null for an episode or a show, and for an item no
- * play intent of this process put there.
+ * crew's of its school ([schoolAmong]), else its school's in [schoolColors]. Null for an episode or a show, and for an
+ * item no play intent of this process put there.
  */
-internal fun CoreState.playingGame(): MiniGame? {
+internal fun CoreState.playingGame(schoolColors: Map<Int, ArgbColor>): MiniGame? {
     val facts = picked?.takeIf { it.item.id == playing.item?.id }?.facts ?: return null
     val away = facts.away ?: return null
-    val crewColor = facts.crews.firstOrNull { crew -> crew.school?.name == away.name }?.school?.color
-    return MiniGame(homeLogo = facts.home.logoUrl, awayLogo = away.logoUrl, homeColor = facts.school?.color, awayColor = crewColor ?: listedColor(away.schoolId))
+    val crewColor = away.schoolAmong(facts.crews.mapNotNull(CrewFacts::school))?.color
+    return MiniGame(homeLogo = facts.home.logoUrl, awayLogo = away.logoUrl, homeColor = facts.school?.color, awayColor = crewColor ?: away.schoolId?.let(schoolColors::get))
 }
 
 /** The mini player's ground, from its [start] at the left to its [end], and the inks that read on it. */
@@ -152,15 +153,9 @@ internal fun contrastRatio(first: Color, second: Color): Float {
     return (maxOf(firstLuminance, secondLuminance) + VIEWING_FLARE) / (minOf(firstLuminance, secondLuminance) + VIEWING_FLARE)
 }
 
-/** [playingGame] of what is playing, while the caller's lifecycle is started, each change once. */
+/** [playingGame] of what is playing with [schoolColors] ([LocalSchoolColors]), while the caller's lifecycle is started, each change once. */
 @Composable
-private fun Core.collectPlayingGame(): State<MiniGame?> = remember(this) { state.map(CoreState::playingGame).distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = state.value.playingGame())
-
-/** The color the catalog's school list gives the school [schoolId], while it holds the list. */
-private fun CoreState.listedColor(schoolId: Int?): ArgbColor? {
-    val schools = (catalog.schools.load as? Load.Loaded)?.value
-    return if (schoolId == null || schools == null) null else schoolColors(schools)[schoolId]
-}
+private fun Core.collectPlayingGame(schoolColors: Map<Int, ArgbColor>): State<MiniGame?> = remember(this, schoolColors) { state.map { it.playingGame(schoolColors) }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = state.value.playingGame(schoolColors))
 
 /** kit.css's .mini: the playing item's art, its title over its status, and its play or pause control, on the game's colors. */
 @Composable

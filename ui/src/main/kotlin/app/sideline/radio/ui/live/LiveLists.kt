@@ -16,6 +16,7 @@ import app.sideline.radio.ui.components.ChipFilterLine
 import app.sideline.radio.ui.components.ChipRow
 import app.sideline.radio.ui.components.EpisodeRow
 import app.sideline.radio.ui.components.InfoLine
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.QuietActionLine
 import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.RowActions
@@ -48,28 +49,24 @@ internal data class TodayActions(
     val onRetryEpisodes: () -> Unit,
 )
 
-/** What the player has, as Live's rows show it: [playingId] playing, [loadedId] loaded, playing or not. */
-internal data class Listening(val playingId: String?, val loadedId: String?)
-
-internal fun LazyListScope.today(today: Load<Today>, scoresCannotConnect: Boolean, listening: Listening, rows: RowActions, actions: TodayActions) {
+internal fun LazyListScope.today(today: Load<Today>, scoresCannotConnect: Boolean, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     when (today) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading today's games")
         is Load.Failed -> failure(what = "Could not load today's games", reason = today.reason, onRetry = actions.onRetry)
-        is Load.Loaded -> loadedToday(today, scoresCannotConnect, listening, rows, actions)
+        is Load.Loaded -> loadedToday(today, scoresCannotConnect, player, rows, actions)
     }
 }
 
-internal fun LazyListScope.upcoming(upcoming: Load<Upcoming>, listening: Listening, rows: RowActions, onChip: (Chip?) -> Unit, onRetry: () -> Unit) {
+internal fun LazyListScope.upcoming(upcoming: Load<Upcoming>, player: PlayerIds, rows: RowActions, onChip: (Chip?) -> Unit, onRetry: () -> Unit) {
     when (upcoming) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading the next 7 days")
         is Load.Failed -> failure(what = "Could not load the next 7 days", reason = upcoming.reason, onRetry = onRetry)
-        is Load.Loaded -> loadedUpcoming(upcoming, listening, rows, onChip)
+        is Load.Loaded -> loadedUpcoming(upcoming, player, rows, onChip)
     }
 }
 
-private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotConnect: Boolean, listening: Listening, rows: RowActions, actions: TodayActions) {
+private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotConnect: Boolean, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     val value = today.value
-    val (playingId, loadedId) = listening
     chips(value.chips, value.chip, "today", actions.onChip, top = if (value.hero != null) CHIPS_UNDER_HERO else CHIPS_UNDER_DAYS)
     refreshNotice(today.lastRefresh)
     // Beside the failed refresh, as both say what on screen may be out of date.
@@ -79,16 +76,15 @@ private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotCon
     if (nothingListed) message(key = "empty", text = "Nothing on air right now")
     // Teams are starred on Search, which Edit opens.
     if (value.mine.isNotEmpty()) item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true, link = "Edit", onLink = actions.onEdit) }
-    broadcastRows(null, value.mine, playingId, loadedId, rows, value.today)
-    broadcastRows("On air", value.onAir, playingId, loadedId, rows, value.today)
-    broadcastRows("Later today", value.later, playingId, loadedId, rows, value.today)
-    broadcastRows("Finished", value.finished, playingId, loadedId, rows, value.today)
-    latestEpisodes(value.latest, playingId, rows, actions)
+    broadcastRows(null, value.mine, player, rows, value.today)
+    broadcastRows("On air", value.onAir, player, rows, value.today)
+    broadcastRows("Later today", value.later, player, rows, value.today)
+    broadcastRows("Finished", value.finished, player, rows, value.today)
+    latestEpisodes(value.latest, player.pausable, rows, actions)
 }
 
-private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, listening: Listening, rows: RowActions, onChip: (Chip?) -> Unit) {
+private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, player: PlayerIds, rows: RowActions, onChip: (Chip?) -> Unit) {
     val value = upcoming.value
-    val (playingId, loadedId) = listening
     chips(value.chips, value.chip, "upcoming", onChip, top = CHIPS_UNDER_DAYS)
     refreshNotice(upcoming.lastRefresh)
     val today = value.today
@@ -96,8 +92,8 @@ private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, listen
     value.listedUntil?.let { message(key = "listed-until", text = "Listed until ${dayAndTime(it, today.date, today.zone)}") }
     if (value.mine.isEmpty() && value.days.isEmpty()) message(key = "empty", text = "Nothing scheduled in the next 7 days")
     // Over seven days a start time alone does not say when.
-    broadcastRows(MY_TEAMS, value.mine, playingId, loadedId, rows, today, mine = true, withDay = true)
-    value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, playingId, loadedId, rows, today) }
+    broadcastRows(MY_TEAMS, value.mine, player, rows, today, mine = true, withDay = true)
+    value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, player, rows, today) }
 }
 
 /** Where "My teams" will be, while the listener has none: Find teams opens Search, as Edit does once there are some. */
@@ -114,14 +110,14 @@ private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, 
 }
 
 /** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap, the one playing pausing on its ring. */
-private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, playingId: String?, rows: RowActions, actions: TodayActions) {
+private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, pausableId: String?, rows: RowActions, actions: TodayActions) {
     when (latest) {
         LatestEpisodes.SomethingOnAir -> Unit
-        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, playingId, rows, actions)
+        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, pausableId, rows, actions)
     }
 }
 
-private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, playingId: String?, rows: RowActions, actions: TodayActions) {
+private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, pausableId: String?, rows: RowActions, actions: TodayActions) {
     when (val episodes = latest.episodes) {
         // Asked for once today's own answer is in; nothing shows until they arrive.
         Load.Loading -> Unit
@@ -134,7 +130,7 @@ private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir,
         is Load.Loaded -> if (episodes.value.isNotEmpty()) {
             episodesLabel()
             items(episodes.value, key = { it.episode.id }, contentType = { "episode-row" }) { newest ->
-                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == playingId, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
+                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == pausableId, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
             }
         }
     }

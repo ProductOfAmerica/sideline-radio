@@ -159,7 +159,7 @@ class WidgetPlanTest {
     }
 
     @Test
-    fun `the time alone taking the broadcast playing out of its pregame draws the widget again`() {
+    fun `a broadcast playing in its pregame is marked already, so the time alone taking it out of its pregame draws nothing`() {
         // Oklahoma State's broadcast opened at 18:30Z, and its game starts at 19:30Z.
         val pregame = Instant.parse("2026-12-12T19:20:00Z")
         val start = Instant.parse("2026-12-12T19:30:00Z")
@@ -167,13 +167,22 @@ class WidgetPlanTest {
         val shown = asked.then(WidgetEvent.Showed(rows = rows(asked.drawn).indexOfFirst { row -> row.id == OK_STATE } + 1))
 
         val heard = shown.copy(picked = Picked(okStateItem, okStateFacts())).then(player(NowPlaying.Status.Playing))
-        assertEquals("in its pregame, as Live's rows read it, nothing is playing yet", null, heard.widget.drawn?.playing)
+        assertEquals("in its pregame its audio plays, so its ring pauses it", OK_STATE, heard.widget.drawn?.playing)
         val woke = heard.turn(SurfaceEvent.Woke, at = start)
-        assertTrue(WidgetStep.Draw in woke.widgetSteps)
+        assertTrue(WidgetStep.Draw !in woke.widgetSteps)
         assertEquals(OK_STATE, woke.state.widget.drawn?.playing)
+    }
 
-        // With nothing playing, the same moment draws nothing: the redraw's alarm asks for it.
-        assertTrue(WidgetStep.Draw !in shown.turn(SurfaceEvent.Woke, at = start).widgetSteps)
+    @Test
+    fun `a rebuffer keeps the ring of what plays and draws nothing`() {
+        val asked = placed().then(WidgetEvent.Asked(fits = FITS))
+        val shown = asked.then(WidgetEvent.Showed(rows = rows(asked.drawn).indexOfFirst { row -> row.id == OK_STATE } + 1))
+        val heard = shown.turn(player(NowPlaying.Status.Playing)).state
+
+        val rebuffering = heard.turn(player(NowPlaying.Status.Loading))
+        assertTrue(WidgetStep.Draw !in rebuffering.widgetSteps)
+        assertEquals(OK_STATE, rebuffering.state.widget.drawn?.playing)
+        assertTrue(WidgetStep.Draw !in rebuffering.state.turn(player(NowPlaying.Status.Playing)).widgetSteps)
     }
 
     @Test

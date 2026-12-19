@@ -22,7 +22,10 @@ sealed interface GameBottom {
     /** "Listen · Georgia crew", which plays [playable]. [crew] is null for a crew with no name ([Crew.label]). */
     data class Listen(val crew: String?, val playable: Playable) : GameBottom
 
-    /** Not open yet: [line] says when it starts, in the words a tap on its row shows, until [opens]. The sheet draws no button for it: its hero says when the game starts. */
+    /**
+     * Not open yet: [line] says when it starts, in the words a tap on its row shows, until [opens]. The sheet draws no
+     * button for it, and says [line] for a crew only ([crewStartsLine]): its hero says when the row's own broadcast starts.
+     */
     data class NotOpen(val line: String, val opens: Instant) : GameBottom
 
     /** Open, but the API lists no stream for it: nothing to play, and nothing a row would say either. */
@@ -50,7 +53,8 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
 
 /**
  * [bottom] kept at the bottom of the sheet, above the system bar: a white pill for Listen, [GameBottom.Listen] saying
- * Pause while its broadcast is [playing]. A broadcast not open yet or with no stream has no button: the hero says when it starts.
+ * Pause while its broadcast is [playing]. A broadcast not open yet or with no stream has no button: the hero, or for a
+ * crew [crewStartsLine], says when it starts.
  */
 @Composable
 internal fun PinnedBottom(bottom: GameBottom, playing: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
@@ -65,6 +69,12 @@ internal fun PinnedBottom(bottom: GameBottom, playing: Boolean, onListen: (GameB
         wide = true,
     )
 }
+
+/**
+ * What the sheet says under its crew switch when [crew], the one chosen, has not opened: when it starts. Null for the row's
+ * own broadcast (a null [crew]), whose start the hero already says, and for a crew that can play or lists no stream.
+ */
+internal fun GameBottom.crewStartsLine(crew: Crew?): String? = (this as? GameBottom.NotOpen)?.line?.takeIf { crew != null }
 
 /** What its pill says: "Listen · Georgia crew", or "Listen" alone for a crew with no name; "Pause" for the same when [playing]. */
 internal fun GameBottom.Listen.label(playing: Boolean = false): String = listOfNotNull(if (playing) "Pause" else "Listen", crew).joinToString(" · ")

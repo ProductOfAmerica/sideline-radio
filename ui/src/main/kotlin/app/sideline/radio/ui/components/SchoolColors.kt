@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.map
 
 /**
  * Each school's color by its school id ([app.sideline.radio.data.Side.schoolId]), which gives a wash its away side's
- * color where no crew of that school does: pass it to [matchupWash]. The shell provides it from [schoolColorsOf]; empty
- * until a school list is read.
+ * color where no crew of that school does: pass it to [matchupWash]. The mini player's colors read it too. The shell
+ * provides it from [schoolColorsOf]; empty until a school list is read.
  */
 val LocalSchoolColors = compositionLocalOf<Map<Int, ArgbColor>> { emptyMap() }
 

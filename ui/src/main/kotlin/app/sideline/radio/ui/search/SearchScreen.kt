@@ -46,6 +46,7 @@ import app.sideline.radio.lists.SearchState
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.ROW_LOGO
@@ -74,14 +75,13 @@ data class SearchActions(
     val onRetryEpisodes: () -> Unit,
 )
 
-/** Search before typing, a directory, and with its results. No subject, so no wash. [playingId] is what plays, [loadedId] what the player has loaded. */
+/** Search before typing, a directory, and with its results. No subject, so no wash. [player] says what the player has. */
 @Composable
 fun SearchScreen(
     state: SearchState,
     search: TextFieldState,
     asked: Flow<Unit>,
-    playingId: String?,
-    loadedId: String?,
+    player: PlayerIds,
     favoritesReset: Reset,
     actions: SearchActions,
     onSearchKey: () -> Unit,
@@ -108,7 +108,7 @@ fun SearchScreen(
             refreshNotice(state.lastRefresh)
             when (val page = state.page) {
                 is SearchPage.Browse -> browseRows(page, favoritesReset, onDismissReset, actions)
-                is SearchPage.Results -> resultsRows(page, state, playingId, loadedId, actions)
+                is SearchPage.Results -> resultsRows(page, state, player, actions)
             }
         }
     }

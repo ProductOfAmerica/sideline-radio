@@ -13,9 +13,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
+import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.components.SheetHeight
+import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.nav.Sheet
@@ -38,11 +39,11 @@ fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) 
         // The row follows the clock and the live score only while it can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
-        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
+        val player by app.core.collectPlaying(::playerIds)
         val links = LocalUriHandler.current
         GameScreen(
             game = game,
-            playingId = playingId,
+            player = player,
             clock = app.clock,
             onStar = model::toggleStar,
             onLink = links::openUri,
@@ -57,7 +58,7 @@ fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) 
                 }
             },
             // As Live's hero pauses.
-            onPause = { app.player.togglePlayPause(app.core.playingNow.status) },
+            onPause = app.player::pause,
             onRetry = model::retry,
         )
     }

@@ -145,6 +145,21 @@ data class Crew(
 )
 
 /**
+ * The school of [side], one of this row's teams, for the star beside its name and its color: the school of the row's own
+ * broadcast or of one of its [crews] ([schoolAmong]). Null when none of its broadcasts is that school's.
+ */
+fun Matchup.schoolOf(side: Side): School? = side.schoolAmong(listOfNotNull(school) + crews.mapNotNull(Crew::school))
+
+/**
+ * This side's school among [schools], the schools of a game's broadcasts: matched by the school's id ([Side.schoolId])
+ * and, where either has none or no id matches, by the name shown. Null when none is.
+ */
+fun Side.schoolAmong(schools: List<School>): School? {
+    val byId = schoolId?.let { id -> schools.firstOrNull { school -> school.schoolId == id } }
+    return byId ?: schools.firstOrNull { it.name == name }
+}
+
+/**
  * A row already made, with what [present] leaves out with scores off taken away: the scores, the game score, and the
  * links that give a result away. Its status stays as it is.
  */

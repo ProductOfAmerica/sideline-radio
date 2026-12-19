@@ -2,6 +2,7 @@ package app.sideline.radio.ui.components
 
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
+import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
@@ -36,6 +37,17 @@ fun rowTap(row: Matchup, loadedId: String?, now: Instant): RowTap? = when {
     row.away != null -> RowTap.GameDetails
     else -> RowTap.ShowDetails
 }
+
+/**
+ * What the player has, as rows and pause controls read it: [listening] is heard now, which a row's Listening says
+ * ([NowPlaying.listeningId]); [pausable] is playing as a pause control reads it, which a ring, pill or disc shows as pause
+ * and pauses ([NowPlaying.pausableId]); [loaded] is loaded, playing or not, which a tap opens the player for ([rowTap]).
+ * Read with `collectPlaying(::playerIds)`.
+ */
+data class PlayerIds(val listening: String?, val pausable: String?, val loaded: String?)
+
+/** [playing]'s [PlayerIds]. */
+fun playerIds(playing: NowPlaying): PlayerIds = PlayerIds(listening = playing.listeningId, pausable = playing.pausableId, loaded = playing.id)
 
 /**
  * What a tap on a broadcast row does with the [RowTap] its row was drawn with ([onTap]), and the [clock] it is decided

@@ -7,6 +7,7 @@ import app.sideline.radio.data.Progress
 import app.sideline.radio.data.Reset
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.time.EPOCH
+import app.sideline.radio.ui.components.RowTap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -50,5 +51,12 @@ class ContinueListeningTest {
         assertEquals(red, card(row(red), row(null)).resumeColor())
         // An older item's color does not stand in for the newest's.
         assertNull(card(row(null), row(red)).resumeColor())
+    }
+
+    @Test
+    fun `a tap on an unfinished item plays it, and opens the player when it is the one loaded`() {
+        assertEquals(RowTap.Play, continueTap("ep-1", loadedId = null))
+        assertEquals(RowTap.Play, continueTap("ep-1", loadedId = "ep-2"))
+        assertEquals(RowTap.OpenPlayer, continueTap("ep-1", loadedId = "ep-1"))
     }
 }

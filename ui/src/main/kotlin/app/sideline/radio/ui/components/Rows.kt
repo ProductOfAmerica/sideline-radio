@@ -42,16 +42,15 @@ private val WORD_SIZE = 13.sp
 /**
  * [rows] under [label] (none when it is null), or nothing when there are none. Keyed by id, so a broadcast may be in one
  * group of a list only. [mine] puts the star of "My teams" before the label, [withDay] the day over a start, for a list
- * that spans days. [playingId] is what plays, [loadedId] what the player has loaded, playing or not: see [rowTap]. [today]
- * is the day, and its zone, the rows' days, starts and dates are written from.
+ * that spans days. [player] says which row is heard, can be paused and is loaded: see [PlayerIds]. [today] is the day,
+ * and its zone, the rows' days, starts and dates are written from.
  */
 // Besides its own label and rows, each list takes what all of its screen's lists share: what plays, the actions, the day.
 @Suppress("LongParameterList")
 fun LazyListScope.broadcastRows(
     label: String?,
     rows: List<Matchup>,
-    playingId: String?,
-    loadedId: String?,
+    player: PlayerIds,
     actions: RowActions,
     today: ListenerDay,
     mine: Boolean = false,
@@ -61,21 +60,24 @@ fun LazyListScope.broadcastRows(
     label?.let { text -> item(key = "label-$text", contentType = "label") { SectionLabel(text, starred = mine) } }
     items(rows, key = Matchup::id, contentType = { "broadcast-row" }) { row ->
         // Read as the row is drawn: a row is drawn again when its status changes, as at its window's opening.
-        val tap = rowTap(row, loadedId, actions.clock.now())
-        BroadcastRow(row, listening = row.isPlaying(playingId), withDay = withDay, today = today, tap = tap, onTap = { tap?.let { chosen -> actions.onTap(row, chosen) } }, onPause = actions.onPause)
+        val tap = rowTap(row, player.loaded, actions.clock.now())
+        BroadcastRow(row, player, withDay = withDay, today = today, tap = tap, onTap = { tap?.let { chosen -> actions.onTap(row, chosen) } }, onPause = actions.onPause)
     }
 }
 
 /**
  * One broadcast: a game's two logos and "Home v Away" (with the scores once there are any), a show's school logo and
  * title, the line under them, and at the right its start, state or a replay's play ring. [tap] is what a tap on it does
- * ([rowTap]), and [onTap] does it; a row with none is not a tap target. The ring of a replay [listening] calls [onPause].
+ * ([rowTap]), and [onTap] does it; a row with none is not a tap target. It says Listening while [player] hears it, and the
+ * ring of a replay it can pause calls [onPause].
  */
 @Composable
-fun BroadcastRow(row: Matchup, listening: Boolean, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit) {
+fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit) {
     val title = remember(row) { rowNames(row, unbreakable = true) }
     val line = remember(row, today) { rowLine(row, today) }
-    val end = remember(row, listening, withDay, today) { rowEnd(row, listening, withDay, today) }
+    val listening = row.isPlaying(player.listening)
+    val pausable = row.isPlaying(player.pausable)
+    val end = remember(row, listening, pausable, withDay, today) { rowEnd(row, listening = listening, pausable = pausable, withDay = withDay, today = today) }
     ListRow(
         onClick = if (tap != null) onTap else null,
         clickLabel = tap?.label,

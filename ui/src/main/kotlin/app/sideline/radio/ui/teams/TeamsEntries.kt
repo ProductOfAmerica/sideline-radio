@@ -13,12 +13,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.api.ArgbColor
+import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.isLoadedIn
 import app.sideline.radio.ui.components.perform
+import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.components.tuneIn
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.Navigator
@@ -44,17 +45,15 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
         // The rows follow the clock and the live scores only while they can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
-        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
-        val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
+        val player by app.core.collectPlaying(::playerIds)
+        val pause: () -> Unit = app.player::pause
         val links = LocalUriHandler.current
         TeamScreen(
             name = route.name,
             logoUrl = route.logoUrl,
             color = route.color,
             page = page,
-            playingId = playingId,
-            loadedId = loadedId,
+            player = player,
             // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
             rows = RowActions(app.clock, onPause = pause) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })

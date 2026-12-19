@@ -29,6 +29,7 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.MatchupLockup
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.PublishStatusStrip
@@ -49,14 +50,13 @@ import app.sideline.radio.ui.theme.Sideline
 
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
- * list on a wash of its teams' colors. [playingId] is the broadcast playing, [loadedId] the one the player has loaded,
- * playing or not: the rows' taps and the hero's pill depend on them.
+ * list on a wash of its teams' colors. [player] says what the player has: the rows' taps and rings and the hero's pill
+ * depend on it.
  */
 @Composable
 fun LiveScreen(
     state: LiveState,
-    playingId: String?,
-    loadedId: String?,
+    player: PlayerIds,
     onDay: (LiveDay) -> Unit,
     onChip: (Chip?) -> Unit,
     rows: RowActions,
@@ -100,12 +100,12 @@ fun LiveScreen(
                     }
                     if (todayShown != null && hero != null) {
                         item(key = "hero", contentType = "hero") {
-                            Hero(hero, todayShown.today, teamDisc, playing = hero.isPlaying(playingId), loaded = hero.isPlaying(loadedId), onListen, onPause)
+                            Hero(hero, todayShown.today, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), onListen, onPause)
                         }
                     }
                     when (state.day) {
-                        LiveDay.Today -> today(state.today, state.scoresCannotConnect, Listening(playingId, loadedId), rows, TodayActions(onChip, onEdit, onPlayEpisode, onRetry, onRetryEpisodes))
-                        LiveDay.Upcoming -> upcoming(state.upcoming, Listening(playingId, loadedId), rows, onChip, onRetry)
+                        LiveDay.Today -> today(state.today, state.scoresCannotConnect, player, rows, TodayActions(onChip, onEdit, onPlayEpisode, onRetry, onRetryEpisodes))
+                        LiveDay.Upcoming -> upcoming(state.upcoming, player, rows, onChip, onRetry)
                     }
                 }
             }

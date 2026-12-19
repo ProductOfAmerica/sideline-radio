@@ -51,6 +51,7 @@ class RowsTest {
                 fullName = "Georgia Southern University",
                 logoUrl = "https://clients.sidearmsports.com/sidearm_files/logos/sun_belt/Georgia-Southern.png",
                 color = ArgbColor(0xFF041E42.toInt()),
+                schoolId = 197,
             ),
             row.school,
         )

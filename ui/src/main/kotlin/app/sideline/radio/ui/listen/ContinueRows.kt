@@ -23,10 +23,10 @@ import kotlin.time.toDuration
 /**
  * One unfinished item as kit.js's replay() and episode() draw it: its logos or artwork, title, a line (what it is and how
  * much is left, "Loading", or why it could not be played), its progress line, and a ring button. [playing] shows pause
- * on the ring, which [onPause] answers; a tap anywhere else on the row calls [onOpen].
+ * on the ring, which [onPause] answers; a tap anywhere else on the row calls [onOpen], which does [tap].
  */
 @Composable
-internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, onOpen: () -> Unit, onPause: () -> Unit) {
+internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, tap: RowTap, onOpen: () -> Unit, onPause: () -> Unit) {
     val entry = row.entry
     val item = entry.item
     PlayRow(
@@ -36,10 +36,13 @@ internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, on
         playing = playing,
         onTap = onOpen,
         onPause = onPause,
-        clickLabel = RowTap.Play.label,
+        clickLabel = tap.label,
         below = { entry.length?.let { length -> ProgressLine((row.position / length).toFloat()) } },
     )
 }
+
+/** What a tap on the unfinished item [id] does: it opens the player when it is the item [loadedId], else plays it. */
+internal fun continueTap(id: String, loadedId: String?): RowTap = if (id == loadedId) RowTap.OpenPlayer else RowTap.Play
 
 /** Why the row [id] could not be played, when the last tap was on it and failed. */
 private fun Opening.failureOf(id: String): OpenFailure? = when (this) {

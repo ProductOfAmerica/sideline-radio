@@ -30,6 +30,7 @@ import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.MatchupLockup
 import app.sideline.radio.ui.components.OutlineButton
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
@@ -62,8 +63,8 @@ private val ACTION_DISC = 52.dp
 /**
  * A school's page, or a national show's, on a wash of the school's [color] (none, no wash). Its header holds the logo, the
  * name, whether it is on air, the website and the one white disc, which plays the featured game, or pauses it while it is the
- * one playing; the featured game is in the lists under it no more. [playingId] is the broadcast playing, [loadedId] the one the
- * player has loaded, playing or not, which a tap on its row opens the player for.
+ * one playing; a featured game, drawn as its lockup, is in the lists under it no more. [player] says what the player has:
+ * what the disc and the rings pause, and what a tap on a row opens the player for.
  */
 @Composable
 fun TeamScreen(
@@ -71,8 +72,7 @@ fun TeamScreen(
     logoUrl: String?,
     color: ArgbColor?,
     page: SchoolPage,
-    playingId: String?,
-    loadedId: String?,
+    player: PlayerIds,
     rows: RowActions,
     onListen: (Matchup) -> Unit,
     onPause: () -> Unit,
@@ -101,7 +101,7 @@ fun TeamScreen(
                     item(key = "head", contentType = "head") { Head(name, logoUrl, page) }
                     when (page) {
                         SchoolPage.Reading -> Unit
-                        is SchoolPage.Shown -> todayRows(page, TodayPart(loadedId, playingId, rows, onListen, onPause, onWebsite, onChip, onRetry))
+                        is SchoolPage.Shown -> todayRows(page, TodayPart(player, rows, onListen, onPause, onWebsite, onChip, onRetry))
                     }
                 }
             }
@@ -109,10 +109,9 @@ fun TeamScreen(
     }
 }
 
-/** What Today's part of the page needs besides the page: which broadcast is loaded and which plays, and what a tap does. */
+/** What Today's part of the page needs besides the page: what the player has, and what a tap does. */
 private data class TodayPart(
-    val loadedId: String?,
-    val playingId: String?,
+    val player: PlayerIds,
     val rows: RowActions,
     val onListen: (Matchup) -> Unit,
     val onPause: () -> Unit,
@@ -135,7 +134,7 @@ private fun LazyListScope.todayRows(page: SchoolPage.Shown, part: TodayPart) {
 private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolToday, part: TodayPart) {
     val featured = page.featured()
     if (value.website != null || featured != null) {
-        item(key = "actions", contentType = "actions") { Actions(value.website, featured, playingId = part.playingId, loadedId = part.loadedId, onListen = part.onListen, onPause = part.onPause, onWebsite = part.onWebsite) }
+        item(key = "actions", contentType = "actions") { Actions(value.website, featured, player = part.player, onListen = part.onListen, onPause = part.onPause, onWebsite = part.onWebsite) }
     }
     val away = featured?.away
     if (featured != null && away != null) item(key = "featured", contentType = "featured") { Featured(featured, away, page.day) }
@@ -148,9 +147,9 @@ private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolT
 
 /** Today's lists, the featured game left out of them ([withoutFeatured]). */
 private fun LazyListScope.broadcastLists(lists: ByStatus, day: ListenerDay, part: TodayPart) {
-    broadcastRows(label = "On air", rows = lists.onAir, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day)
-    broadcastRows(label = "Later today", rows = lists.later, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day)
-    broadcastRows(label = "Finished", rows = lists.finished, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = day)
+    broadcastRows(label = "On air", rows = lists.onAir, player = part.player, actions = part.rows, today = day)
+    broadcastRows(label = "Later today", rows = lists.later, player = part.player, actions = part.rows, today = day)
+    broadcastRows(label = "Finished", rows = lists.finished, player = part.player, actions = part.rows, today = day)
 }
 
 /** [page]'s replays, dated from its day. */
@@ -167,21 +166,20 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, part: TodayPart) {
             if (replays.value.isEmpty()) {
                 item(key = "no-replays", contentType = "label") { SectionLabel("No replays yet") }
             } else {
-                broadcastRows(label = "Replays", rows = replays.value, playingId = part.playingId, loadedId = part.loadedId, actions = part.rows, today = page.day)
+                broadcastRows(label = "Replays", rows = replays.value, player = part.player, actions = part.rows, today = page.day)
             }
     }
 }
 
 /**
  * The school's website, an outline pill that opens in the browser as the game sheet's links do, and the white disc: it
- * plays [featured] (or says when it starts), opens the player when [loadedId] is it, and pauses it while [playingId] is it.
+ * plays [featured] (or says when it starts), opens the player when [player] has it loaded, and pauses it while it plays.
  */
 @Composable
 private fun Actions(
     website: HttpUrl?,
     featured: Matchup?,
-    playingId: String?,
-    loadedId: String?,
+    player: PlayerIds,
     onListen: (Matchup) -> Unit,
     onPause: () -> Unit,
     onWebsite: (String) -> Unit,
@@ -192,8 +190,8 @@ private fun Actions(
         // isPlaying matches an id against the row and its crews, as isLoadedIn does.
         featured?.let { row ->
             when {
-                row.isPlaying(playingId) -> PrimaryDisc(Icons.Pause, "Pause ${row.title}", onClick = onPause, size = ACTION_DISC)
-                row.isPlaying(loadedId) -> PrimaryDisc(Icons.Play, "Open the player for ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
+                row.isPlaying(player.pausable) -> PrimaryDisc(Icons.Pause, "Pause ${row.title}", onClick = onPause, size = ACTION_DISC)
+                row.isPlaying(player.loaded) -> PrimaryDisc(Icons.Play, "Open the player for ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
                 else -> PrimaryDisc(Icons.Play, "Play ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
             }
         }

@@ -60,7 +60,7 @@ internal fun Below(
     val hasDetails = game != null || show != null
     if (!listed && !hasDetails) return
     Column(Modifier.fillMaxWidth().padding(bottom = BELOW_END)) {
-        if (listed) CrewList(crews, selected = player.id, playingId = player.listeningId, onChooseCrew)
+        if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, onChooseCrew)
         game?.let { GameDetailsSection(it, onLink) }
         show?.let { ShowSection(it, onShow, onRetryShow) }
     }

@@ -93,15 +93,16 @@ sealed interface RowEnd {
     /** A game with no clock time: [word] ("Time TBD", "All day"), the [day] over it in a list spanning days. */
     data class Untimed(val day: String?, val word: String) : RowEnd
 
-    /** A replay's play ring, in its playing form while [playing]. */
+    /** A replay's play ring, in its pause form while [playing] can be paused. */
     data class Replay(val playing: Boolean) : RowEnd
 }
 
 /**
- * The end of [row]'s line in a list, [listening] when it plays, [withDay] in a list spanning days, its days and times
- * written from [today]. The words and rules are the status line's ([rowStatus]), drawn in their own places.
+ * The end of [row]'s line in a list, [listening] when it is heard now, [pausable] when it can be paused (a replay's ring
+ * shows pause), [withDay] in a list spanning days, its days and times written from [today]. The words and rules are the
+ * status line's ([rowStatus]), drawn in their own places.
  */
-fun rowEnd(row: Matchup, listening: Boolean, withDay: Boolean, today: ListenerDay): RowEnd = when (val status = row.status) {
+fun rowEnd(row: Matchup, listening: Boolean, pausable: Boolean, withDay: Boolean, today: ListenerDay): RowEnd = when (val status = row.status) {
     is BroadcastStatus.OnAir -> RowEnd.OnAir(listening, held = withoutLiveMark(row.gameScore?.state), clock = row.gameScore?.let { score -> scoreClock(score.state, today.zone) })
 
     // Kept while its postgame is listened to, as a pregame row keeps its start.
@@ -112,7 +113,7 @@ fun rowEnd(row: Matchup, listening: Boolean, withDay: Boolean, today: ListenerDa
     // Open or not, listened to or not: nobody knows whether its game has started.
     is BroadcastStatus.Untimed -> RowEnd.Untimed(day = if (withDay) dayName(day = status.day, today = today.date) else null, word = untimedLabel(status.kind))
 
-    is BroadcastStatus.Replay -> RowEnd.Replay(playing = listening)
+    is BroadcastStatus.Replay -> RowEnd.Replay(playing = pausable)
 }
 
 /** The status line, in the words and colours of the rows before the redesign, its days and times written from [today]. The game sheet's. */

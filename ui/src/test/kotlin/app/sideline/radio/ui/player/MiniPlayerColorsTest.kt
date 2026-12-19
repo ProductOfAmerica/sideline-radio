@@ -21,6 +21,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Instant
 
+/** Michigan's school id in content-live-linked.json. */
+private const val MICHIGAN_SCHOOL_ID = 70
+
 class MiniPlayerColorsTest {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -81,19 +84,24 @@ class MiniPlayerColorsTest {
     }
 
     @Test
-    fun `the playing game's teams come from its play intent, the away side's color from a crew of its school`() {
+    fun `the playing game's teams come from its play intent, the away side's color from a crew of its school, else the school list's`() {
         val items = json.decodeFromString<List<ContentItem>>(fixture("content-live-linked.json"))
         val now = Instant.parse("2026-12-05T19:05:00Z")
         val oklahoma = items.first { it.contentUid == "oklahoma:allaccess-Live-2617" }
         val item = checkNotNull(oklahoma.rowAt(now).toPlayable())
         val state = CoreState(now = now, playing = NowPlaying(item), picked = Picked(item, oklahoma.facts()))
 
-        val game = checkNotNull(state.playingGame())
+        val game = checkNotNull(state.playingGame(schoolColors = emptyMap()))
         assertEquals(ArgbColor(0xFF880000.toInt()), game.homeColor)
         assertEquals(ArgbColor(0xFF01274C.toInt()), game.awayColor)
+        // With no crew of Michigan's linked, the school list's color for its school id.
+        val listed = ArgbColor(0xFF00274C.toInt())
+        val alone = CoreState(now = now, playing = NowPlaying(item), picked = Picked(item, oklahoma.copy(alternates = emptyList()).facts()))
+        assertEquals(listed, alone.playingGame(schoolColors = mapOf(MICHIGAN_SCHOOL_ID to listed))?.awayColor)
+        assertNull(alone.playingGame(schoolColors = emptyMap())?.awayColor)
         // Another item loaded since: nothing of the one picked before.
         val other = checkNotNull(items.first { it.contentUid == "rhodeisland:allaccess-Live-539" }.rowAt(now).toPlayable())
-        assertNull(state.copy(playing = NowPlaying(other)).playingGame())
+        assertNull(state.copy(playing = NowPlaying(other)).playingGame(schoolColors = emptyMap()))
     }
 
     @Test

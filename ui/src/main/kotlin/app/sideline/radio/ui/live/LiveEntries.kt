@@ -14,10 +14,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.core.restored
 import app.sideline.radio.lists.toPlayable
+import app.sideline.radio.playback.pause
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.FirstFrameEvent
 import app.sideline.radio.ui.FirstFrameGate
@@ -25,6 +25,7 @@ import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.isLoadedIn
 import app.sideline.radio.ui.components.perform
+import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.components.tuneIn
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.LiveRoute
@@ -51,13 +52,11 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
         // The rows follow the clock only while they can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
-        val playingId by app.core.collectPlaying(NowPlaying::listeningId)
-        val loadedId by app.core.collectPlaying(NowPlaying::id)
-        val pause: () -> Unit = { app.player.togglePlayPause(app.core.playingNow.status) }
+        val player by app.core.collectPlaying(::playerIds)
+        val pause: () -> Unit = app.player::pause
         LiveScreen(
             state = state,
-            playingId = playingId,
-            loadedId = loadedId,
+            player = player,
             onDay = model::show,
             onChip = model::choose,
             rows = RowActions(app.clock, onPause = pause) { row, tap ->

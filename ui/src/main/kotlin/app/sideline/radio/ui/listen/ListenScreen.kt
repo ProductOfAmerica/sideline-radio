@@ -23,6 +23,7 @@ import app.sideline.radio.ui.components.ChipFilterLine
 import app.sideline.radio.ui.components.ChipRow
 import app.sideline.radio.ui.components.EpisodeRow
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
@@ -56,14 +57,13 @@ private val CHIPS_BELOW = 10.dp
 /**
  * The Listen tab: what was left unfinished, then replays across all schools or the latest episodes across all shows, on a
  * wash of the color of the newest item in [continueCard] (none when there is none or its record has no color).
- * [playingId] is the item that plays, whose ring pauses it ([onPause]); [loadedId] the one the player has loaded.
+ * [player] says what the player has: the item whose ring pauses it, and the one a tap opens the player for.
  */
 @Composable
 fun ListenScreen(
     state: ListenState,
     continueCard: ContinueCard,
-    playingId: String?,
-    loadedId: String?,
+    player: PlayerIds,
     actions: ListenActions,
 ) {
     val colors = Sideline.colors
@@ -82,15 +82,15 @@ fun ListenScreen(
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") {
-                        ContinueListening(card = continueCard, playingId = playingId, onOpen = actions.onResume, onPause = actions.onPause, onDismissReset = actions.onDismissReset)
+                        ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, onPause = actions.onPause, onDismissReset = actions.onDismissReset)
                     }
                     item(key = "lists", contentType = "segment") {
                         val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
                         SegmentedControl(ListenList.entries, state.list, ::listName, actions.onList, Modifier.padding(start = 16.dp, end = 16.dp, top = top))
                     }
                     when (state.list) {
-                        ListenList.Replays -> replays(state.replays, playingId, loadedId, actions, state.today)
-                        ListenList.Podcasts -> podcasts(state.podcasts, playingId, actions, state.today)
+                        ListenList.Replays -> replays(state.replays, player, actions, state.today)
+                        ListenList.Podcasts -> podcasts(state.podcasts, player.pausable, actions, state.today)
                     }
                 }
             }
@@ -117,33 +117,33 @@ data class ListenActions(
     val onSettings: () -> Unit,
 )
 
-private fun LazyListScope.replays(replays: Load<Replays>, playingId: String?, loadedId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.replays(replays: Load<Replays>, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     when (replays) {
         Load.Loading -> message(key = LOADING_KEY, text = LOADING_REPLAYS)
         is Load.Failed -> failure(what = REPLAYS_FAILED, reason = replays.reason, onRetry = actions.onRetry)
-        is Load.Loaded -> loadedReplays(replays.value, playingId, loadedId, actions, today)
+        is Load.Loaded -> loadedReplays(replays.value, player, actions, today)
     }
 }
 
-private fun LazyListScope.loadedReplays(value: Replays, playingId: String?, loadedId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.loadedReplays(value: Replays, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     if (value.chips.isNotEmpty()) item(key = "chips-replays", contentType = "chips") { ChipRow(value.chips, value.chip, actions.onChip, Modifier.padding(top = CHIPS_TOP)) }
     value.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { actions.onChip(null) }, Modifier.padding(top = CHIPS_TOP)) } }
     when (val shown = value.shown) {
         Load.Loading -> message(key = LOADING_KEY, text = LOADING_REPLAYS)
         is Load.Failed -> failure(what = REPLAYS_FAILED, reason = shown.reason, onRetry = actions.onRetry)
-        is Load.Loaded -> shownReplays(shown, playingId, loadedId, actions, today)
+        is Load.Loaded -> shownReplays(shown, player, actions, today)
     }
 }
 
-private fun LazyListScope.shownReplays(shown: Load.Loaded<ReplayRows>, playingId: String?, loadedId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.shownReplays(shown: Load.Loaded<ReplayRows>, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     refreshNotice(shown.lastRefresh)
     val rows = shown.value.rows
     if (rows.isEmpty()) message(key = EMPTY_KEY, text = "No replays right now") else item(key = "replays-gap", contentType = "gap") { Spacer(Modifier.height(CHIPS_BELOW)) }
-    broadcastRows(label = null, rows = rows, playingId = playingId, loadedId = loadedId, actions = actions.rows, today = today)
+    broadcastRows(label = null, rows = rows, player = player, actions = actions.rows, today = today)
     loadOlder(shown.value.older, shown.value.refreshing, "Could not load older replays", actions.onOlder)
 }
 
-private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, playingId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, pausableId: String?, actions: ListenActions, today: ListenerDay) {
     when (podcasts) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading the latest episodes")
 
@@ -151,15 +151,15 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, playingI
 
         is Load.Loaded -> {
             refreshNotice(podcasts.lastRefresh)
-            latestEpisodes(podcasts.value, playingId, actions, today)
+            latestEpisodes(podcasts.value, pausableId, actions, today)
         }
     }
 }
 
-private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, playingId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, pausableId: String?, actions: ListenActions, today: ListenerDay) {
     if (episodes.isEmpty()) message(key = EMPTY_KEY, text = "No episodes right now") else item(key = "label", contentType = "label") { SectionLabel("Latest episodes") }
     items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { latest ->
-        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == playingId, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause)
+        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == pausableId, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause)
     }
     item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", actions.onAllShows) }
 }

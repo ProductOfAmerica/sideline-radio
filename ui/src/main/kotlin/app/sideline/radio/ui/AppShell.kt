@@ -151,7 +151,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
     val underStatusBar = remember(statusBar, strip) { Modifier.statusStrip(statusBar, strip) }
-    // Read once here for every screen's washes, the sheets' too.
+    // Read once here for every screen's washes, the sheets' too, and the mini player's colors.
     val schoolColors by remember(app) { schoolColorsOf(app.contentApi.schoolList) }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
     Box(
@@ -160,10 +160,12 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
             .background(Sideline.colors.field)
             .then(underStatusBar),
     ) {
-        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip, LocalSchoolColors provides schoolColors) {
-            VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
+        CompositionLocalProvider(LocalSchoolColors provides schoolColors) {
+            CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip) {
+                VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
+            }
+            NoticesAndBar(app, navigation, navigator, notices, showBar, onChromeHeight = { chromeHeight = it })
         }
-        NoticesAndBar(app, navigation, navigator, notices, showBar, onChromeHeight = { chromeHeight = it })
     }
 }
 

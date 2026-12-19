@@ -4,7 +4,7 @@ import app.sideline.radio.data.Matchup
 
 /**
  * Whether this is the row of the broadcast [broadcastId]: its own, or one of its linked crews ([Matchup.crews]). With
- * what plays as Live's rows read it (NowPlaying.listeningId), the row the widget marks as playing. False for null.
+ * what plays as the pause controls read it (NowPlaying.pausableId), the row the widget marks as playing. False for null.
  */
 fun Matchup.isRowOf(broadcastId: String?): Boolean = broadcastId != null && (broadcastId == id || crews.any { crew -> crew.id == broadcastId })
 

@@ -66,7 +66,7 @@ private val COVER = 156.dp
  * pauses) the newest episode, its links and description, and its episodes, newest first, 50 at a time.
  * [color] (none, no wash) is the one the page was opened with, until the show itself says. [loadedId] is the item the
  * player has loaded, which a tap on an episode, or on the pill for the newest, opens the player for. [playingId] is the
- * item that plays: its ring, or the pill, pauses it ([onPause]).
+ * item that plays, loading or rebuffering included: its ring, or the pill, pauses it ([onPause]).
  */
 @Composable
 fun PodcastShowScreen(

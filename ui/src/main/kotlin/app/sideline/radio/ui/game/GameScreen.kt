@@ -20,6 +20,7 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
+import app.sideline.radio.data.schoolOf
 import app.sideline.radio.data.shownStart
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
@@ -30,6 +31,7 @@ import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalSheetWash
 import app.sideline.radio.ui.components.MatchupLockup
 import app.sideline.radio.ui.components.MessageLine
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.SchoolRow
 import app.sideline.radio.ui.components.TeamStar
@@ -49,12 +51,13 @@ private val TEAM_DISC = 68.dp
 /**
  * A game's sheet: its matchup lockup on a wash of its teams' colors, a star beside each of our schools in it (a show
  * keeps its title and one school row), the crew switch when crews are linked, the details the API gives, and, kept at
- * the bottom, Listen or Pause for the chosen crew. [playingId] is the broadcast playing, which says Pause.
+ * the bottom, Listen or Pause for the chosen crew. [player] says what the player has: the broadcast heard, which the
+ * hero of a show says, and the one playing, whose pill says Pause.
  */
 @Composable
 fun GameScreen(
     game: Load<GameDetail>,
-    playingId: String?,
+    player: PlayerIds,
     clock: Clock,
     onStar: (School) -> Unit,
     onLink: (String) -> Unit,
@@ -73,14 +76,14 @@ fun GameScreen(
             Scrolling(pinned = false) { RetryLine(game.reason, onRetry) }
         }
 
-        is Load.Loaded -> Game(game.value, playingId, clock, onStar, onLink, onListen, onPause)
+        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen, onPause)
     }
 }
 
 @Composable
 private fun Game(
     detail: GameDetail,
-    playingId: String?,
+    player: PlayerIds,
     clock: Clock,
     onStar: (School) -> Unit,
     onLink: (String) -> Unit,
@@ -89,19 +92,21 @@ private fun Game(
 ) {
     val row = detail.row
     var chosen by rememberSaveable { mutableStateOf(row.id) }
-    val bottom = rememberBottom(row, row.crews.firstOrNull { it.id == chosen }, detail.today, clock)
+    val crew = row.crews.firstOrNull { it.id == chosen }
+    val bottom = rememberBottom(row, crew, detail.today, clock)
     val schoolColors = LocalSchoolColors.current
     val wash = remember(row, schoolColors) { matchupWash(row, schoolColors) }
     HandUpWash(wash)
     CompositionLocalProvider(LocalMutedInk provides Sideline.colors.mutedOnWash) {
         Column(Modifier.fillMaxWidth()) {
             Scrolling(pinned = bottom is GameBottom.Listen, Modifier.weight(1f, fill = false)) {
-                Hero(row, playingId, detail, onStar)
+                Hero(row, player.listening, detail, onStar)
                 if (row.away == null) ShowSchools(row, detail.starred, onStar)
                 if (row.crews.isNotEmpty()) CrewSwitch(row, chosen, onChoose = { chosen = it })
+                bottom.crewStartsLine(crew)?.let { line -> MessageLine(line) }
                 row.game?.let { Details(it, onLink) }
             }
-            PinnedBottom(bottom, playing = bottom is GameBottom.Listen && bottom.playable.id == playingId, onListen, onPause)
+            PinnedBottom(bottom, playing = bottom is GameBottom.Listen && bottom.playable.id == player.pausable, onListen, onPause)
         }
     }
 }
@@ -128,21 +133,20 @@ private fun Scrolling(pinned: Boolean, modifier: Modifier = Modifier, content: @
 }
 
 /**
- * The matchup lockup with a star beside each of our schools' names, or for a show with no opponent its plain title. A
- * bare opponent's name is no school of ours, so it has no star.
+ * The matchup lockup with a star beside each of our schools' names ([schoolOf]), or for a show with no opponent its plain
+ * title, which says Listening while [listeningId] is it. A bare opponent's name is no school of ours, so it has no star.
  */
 @Composable
-private fun Hero(row: Matchup, playingId: String?, detail: GameDetail, onStar: (School) -> Unit) {
+private fun Hero(row: Matchup, listeningId: String?, detail: GameDetail, onStar: (School) -> Unit) {
     val today = detail.today
     val context = listOfNotNull(row.genderedSport?.label, row.game?.tournament).takeIf { it.isNotEmpty() }?.joinToString(" · ")
     val away = row.away
     if (away == null) {
-        val status = rowStatus(row, listening = row.isPlaying(playingId), withDay = withDay(row, today), today)
+        val status = rowStatus(row, listening = row.isPlaying(listeningId), withDay = withDay(row, today), today)
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 14.dp)) { TitleHeroCard(row.title, context, status) }
         return
     }
     val middle = remember(row, today) { lockupMiddle(row, today) }
-    val awaySchool = row.crews.firstOrNull { crew -> crew.school?.name == away.name }?.school
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp)) {
         MatchupLockup(
             home = row.home,
@@ -150,8 +154,8 @@ private fun Hero(row: Matchup, playingId: String?, detail: GameDetail, onStar: (
             middle = middle,
             disc = TEAM_DISC,
             context = context,
-            homeTrailing = row.school?.let { school -> { Star(school, detail.starred, onStar) } },
-            awayTrailing = awaySchool?.let { school -> { Star(school, detail.starred, onStar) } },
+            homeTrailing = row.schoolOf(row.home)?.let { school -> { Star(school, detail.starred, onStar) } },
+            awayTrailing = row.schoolOf(away)?.let { school -> { Star(school, detail.starred, onStar) } },
         )
     }
 }

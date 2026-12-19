@@ -349,15 +349,22 @@ private data class StoredAlternate(
 }
 
 @Serializable
-private data class StoredAlternateSource(val sourceUid: String? = null, val name: String? = null, val logo: StoredLogo? = null, val colors: StoredColors? = null) {
+private data class StoredAlternateSource(
+    val sourceUid: String? = null,
+    val name: String? = null,
+    val logo: StoredLogo? = null,
+    val colors: StoredColors? = null,
+    val globalSchoolId: Int? = null,
+) {
     constructor(source: AlternateSource) : this(
         sourceUid = source.sourceUid,
         name = source.name,
         logo = source.logo?.let(::StoredLogo),
         colors = source.colors?.let(::StoredColors),
+        globalSchoolId = source.globalSchoolId,
     )
 
-    fun source(): AlternateSource = AlternateSource(sourceUid = sourceUid, name = name, logo = logo?.logo(), colors = colors?.colors())
+    fun source(): AlternateSource = AlternateSource(sourceUid = sourceUid, name = name, logo = logo?.logo(), colors = colors?.colors(), globalSchoolId = globalSchoolId)
 }
 
 @Serializable
