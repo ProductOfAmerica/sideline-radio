@@ -1,7 +1,5 @@
 package app.sideline.radio.ui.search
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,38 +46,42 @@ import app.sideline.radio.lists.SearchState
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RoundIndication
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.flow.Flow
 
-private val FIELD_SHAPE = RoundedCornerShape(16.dp)
-
-/** What a tap on Search does: open a school, star it, play or open a broadcast, open its game, play an episode, ask again. */
+/** What a tap on Search does: open a school, star it, play or open a broadcast, open its game, play or pause an episode, ask again. */
 data class SearchActions(
     val onOpenSchool: (School) -> Unit,
-    /** A broadcast row's tap, star and details. Its star stars a school's row too. */
+    /** A school row's star. */
+    val onStar: (School) -> Unit,
+    /** A broadcast row's tap. */
     val rows: RowActions,
     val onPlayEpisode: (LatestEpisode) -> Unit,
+    /** A tap on the green pause ring of the replay or episode that is playing. */
+    val onPause: () -> Unit,
     val onRetrySchools: () -> Unit,
     val onRetryBroadcasts: () -> Unit,
     val onRetryEpisodes: () -> Unit,
 )
 
-/** Search before typing (frames 6 and 21) and with its results (frame 7). */
+/** Search before typing, a directory, and with its results. No subject, so no wash. [player] says what the player has. */
 @Composable
 fun SearchScreen(
     state: SearchState,
     search: TextFieldState,
     asked: Flow<Unit>,
-    playingId: String?,
+    player: PlayerIds,
     favoritesReset: Reset,
     actions: SearchActions,
     onSearchKey: () -> Unit,
@@ -102,15 +103,12 @@ fun SearchScreen(
             state = list,
             contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = maxOf(padding.calculateBottomPadding(), keyboard)),
         ) {
-            item(key = "header", contentType = "header") {
-                // The header's 8 dp and these 8 put the button 16 dp from the edge, as on Live.
-                ScreenHeader("Search", action = { SettingsButton(onSettings, Modifier.padding(end = 8.dp)) })
-            }
-            item(key = "search", contentType = "search-field") { SearchField(search, onSearchKey, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).focusRequester(field)) }
+            item(key = "header", contentType = "header") { ScreenHeader("Search", action = { SettingsButton(onSettings) }) }
+            item(key = "search", contentType = "search-field") { SearchField(search, onSearchKey, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).focusRequester(field)) }
             refreshNotice(state.lastRefresh)
             when (val page = state.page) {
                 is SearchPage.Browse -> browseRows(page, favoritesReset, onDismissReset, actions)
-                is SearchPage.Results -> resultsRows(page, state, playingId, actions)
+                is SearchPage.Results -> resultsRows(page, state, player, actions)
             }
         }
     }
@@ -148,7 +146,7 @@ private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier
     BasicTextField(
         state = state,
         modifier = modifier.fillMaxWidth(),
-        textStyle = Sideline.type.label.copy(color = colors.ink),
+        textStyle = Sideline.type.body.copy(color = colors.ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
         // Schools are matched as you type; the search key asks the service at once and puts the keyboard away.
         onKeyboardAction = {
@@ -161,25 +159,24 @@ private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier
     )
 }
 
-/** The field's rounded box: the search icon, the hint while empty, [field] itself, and the clear button once there is text. */
+/** The field's outline pill, kit.css's .field: the search icon, the hint while empty, [field] itself, and the clear button once there is text. */
 @Composable
 private fun SearchFieldFrame(state: TextFieldState, field: @Composable () -> Unit) {
     val colors = Sideline.colors
     Row(
         Modifier
             .heightIn(min = 48.dp)
-            .background(colors.panel, FIELD_SHAPE)
-            .border(1.dp, colors.hairline, FIELD_SHAPE)
-            .padding(start = 14.dp, end = 4.dp),
+            .outline()
+            .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Search, colors.secondary, Modifier.size(18.dp))
+        Icon(Icons.Search, colors.secondary, Modifier.size(19.dp))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
             if (state.text.isEmpty()) {
                 BasicText(
                     "Search schools, games and episodes",
-                    style = Sideline.type.label.copy(color = colors.secondary),
+                    style = Sideline.type.body.copy(color = colors.secondary),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

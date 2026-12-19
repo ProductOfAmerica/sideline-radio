@@ -13,6 +13,7 @@ import app.sideline.radio.data.facts
 import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.toPodcastShow
+import app.sideline.radio.data.toSchool
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.ShownBoard
@@ -101,7 +102,8 @@ class PlayerViewModel(
             publish(PlayerPageEvent.Fetched(mediaId, PlayerDetails.Broadcast(present(facts, now, zone, Board(), scoresOn = false))))
         } else {
             val showUid = item.parentContentUid
-            publish(PlayerPageEvent.Fetched(mediaId, PlayerDetails.Episode(item.publishDate, showUid?.let { ShowLookup(it, Load.Loading) }, ListenerDay(clock.now(), clock.zone()))))
+            val school = item.sources.firstOrNull()?.toSchool()
+            publish(PlayerPageEvent.Fetched(mediaId, PlayerDetails.Episode(item.publishDate, showUid?.let { ShowLookup(it, Load.Loading) }, ListenerDay(clock.now(), clock.zone()), school)))
             showUid?.let { lookUpShow(it) }
         }
     }

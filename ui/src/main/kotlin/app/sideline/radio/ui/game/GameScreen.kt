@@ -1,158 +1,180 @@
 package app.sideline.radio.ui.game
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.Clock
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
+import app.sideline.radio.data.schoolOf
 import app.sideline.radio.data.shownStart
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.CrewSwitch
-import app.sideline.radio.ui.components.Hairline
-import app.sideline.radio.ui.components.ListImage
 import app.sideline.radio.ui.components.LocalBottomChrome
-import app.sideline.radio.ui.components.MatchupHeroCard
-import app.sideline.radio.ui.components.ROW_LOGO
-import app.sideline.radio.ui.components.RetryCard
-import app.sideline.radio.ui.components.StarButton
+import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.LocalSchoolColors
+import app.sideline.radio.ui.components.LocalSheetWash
+import app.sideline.radio.ui.components.MatchupLockup
+import app.sideline.radio.ui.components.MessageLine
+import app.sideline.radio.ui.components.PlayerIds
+import app.sideline.radio.ui.components.RetryLine
+import app.sideline.radio.ui.components.SchoolRow
+import app.sideline.radio.ui.components.TeamStar
 import app.sideline.radio.ui.components.TitleHeroCard
-import app.sideline.radio.ui.components.isLoadedIn
+import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.isPlaying
+import app.sideline.radio.ui.components.lockupMiddle
+import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberNow
-import app.sideline.radio.ui.components.ringed
 import app.sideline.radio.ui.components.rowStatus
-import app.sideline.radio.ui.components.washColor
-import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.toLocalDateTime
 
+/** kit's game sheet hero: its logos' discs. */
+private val TEAM_DISC = 68.dp
+
 /**
- * A game's sheet, spec frames 12 and 13: its matchup card (a title card for a show), a star for each of
- * our schools in it, the details the API gives, the crew switch when crews are linked, and, kept at the
- * bottom, Listen or when it starts.
+ * A game's sheet: its matchup lockup on a wash of its teams' colors, a star beside each of our schools in it (a show
+ * keeps its title and one school row), the crew switch when crews are linked, the details the API gives, and, kept at
+ * the bottom, Listen or Pause for the chosen crew. [player] says what the player has: the broadcast heard, which the
+ * hero of a show says, and the one playing, whose pill says Pause.
  */
 @Composable
 fun GameScreen(
     game: Load<GameDetail>,
-    player: NowPlaying,
+    player: PlayerIds,
     clock: Clock,
     onStar: (School) -> Unit,
     onLink: (String) -> Unit,
     onListen: (GameBottom.Listen) -> Unit,
+    onPause: () -> Unit,
     onRetry: () -> Unit,
 ) {
     when (game) {
-        Load.Loading -> Scrolling(pinned = false) {
-            BasicText(
-                "Loading this game",
-                style = Sideline.type.label.copy(color = Sideline.colors.secondary),
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 24.dp),
-            )
+        Load.Loading -> {
+            HandUpWash(Wash.None)
+            Scrolling(pinned = false) { MessageLine("Loading this game") }
         }
 
-        is Load.Failed -> Scrolling(pinned = false) { RetryCard(game.reason, onRetry, Modifier.padding(top = 8.dp)) }
+        is Load.Failed -> {
+            HandUpWash(Wash.None)
+            Scrolling(pinned = false) { RetryLine(game.reason, onRetry) }
+        }
 
-        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen)
+        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen, onPause)
     }
 }
 
 @Composable
 private fun Game(
     detail: GameDetail,
-    player: NowPlaying,
+    player: PlayerIds,
     clock: Clock,
     onStar: (School) -> Unit,
     onLink: (String) -> Unit,
     onListen: (GameBottom.Listen) -> Unit,
+    onPause: () -> Unit,
 ) {
     val row = detail.row
     var chosen by rememberSaveable { mutableStateOf(row.id) }
-    val bottom = rememberBottom(row, row.crews.firstOrNull { it.id == chosen }, detail.today, clock)
-    Column(Modifier.fillMaxWidth()) {
-        Scrolling(pinned = bottom != GameBottom.NoStream, Modifier.weight(1f, fill = false)) {
-            Header(row, player, detail.today)
-            // A bare opponent's name is no school of ours; a linked crew's school is.
-            val schools = (listOfNotNull(row.school) + row.crews.mapNotNull(Crew::school)).distinctBy(School::id)
-            if (schools.isNotEmpty()) SchoolPanel(schools, detail.starred, onStar)
-            row.game?.let { Details(it, onLink, Modifier.padding(bottom = 8.dp)) }
-            if (row.crews.isNotEmpty()) CrewSwitch(row, chosen, onChoose = { chosen = it })
+    val crew = row.crews.firstOrNull { it.id == chosen }
+    val bottom = rememberBottom(row, crew, detail.today, clock)
+    val schoolColors = LocalSchoolColors.current
+    val wash = remember(row, schoolColors) { matchupWash(row, schoolColors) }
+    HandUpWash(wash)
+    CompositionLocalProvider(LocalMutedInk provides Sideline.colors.mutedOnWash) {
+        Column(Modifier.fillMaxWidth()) {
+            Scrolling(pinned = bottom is GameBottom.Listen, Modifier.weight(1f, fill = false)) {
+                Hero(row, player.listening, detail, onStar)
+                if (row.away == null) ShowSchools(row, detail.starred, onStar)
+                if (row.crews.isNotEmpty()) CrewSwitch(row, chosen, onChoose = { chosen = it })
+                bottom.crewStartsLine(crew)?.let { line -> MessageLine(line) }
+                row.game?.let { Details(it, onLink) }
+            }
+            PinnedBottom(bottom, playing = bottom is GameBottom.Listen && bottom.playable.id == player.pausable, onListen, onPause)
         }
-        PinnedBottom(bottom, onListen)
     }
 }
 
+/** Gives the sheet the [wash] it draws behind its content from its top, and takes it back when this leaves. */
 @Composable
-private fun SchoolPanel(schools: List<School>, starred: Set<String>, onStar: (School) -> Unit) {
-    Panel(Modifier.padding(bottom = 8.dp)) {
-        schools.forEachIndexed { index, school ->
-            if (index > 0) Hairline()
-            SchoolRow(school, starred = school.id in starred, onStar)
-        }
+private fun HandUpWash(wash: Wash) {
+    val handedUp = LocalSheetWash.current ?: return
+    DisposableEffect(handedUp, wash) {
+        handedUp.value = { wash }
+        onDispose { handedUp.value = null }
     }
 }
 
-/** The sheet's scrolling part, clear of the system bar unless [pinned] keeps Listen or its start line under it. */
+/** The sheet's scrolling part, clear of the system bar unless [pinned] keeps the pill under it. */
 @Composable
 private fun Scrolling(pinned: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(start = 14.dp, end = 14.dp, bottom = if (pinned) 0.dp else LocalBottomChrome.current + 16.dp),
+            .padding(bottom = if (pinned) 0.dp else LocalBottomChrome.current + 16.dp),
     ) { content() }
 }
 
-/** The matchup card, or for a show with no opponent its title card, saying what its row says, its day named from [today]. */
+/**
+ * The matchup lockup with a star beside each of our schools' names ([schoolOf]), or for a show with no opponent its plain
+ * title, which says Listening while [listeningId] is it. A bare opponent's name is no school of ours, so it has no star.
+ */
 @Composable
-private fun Header(row: Matchup, player: NowPlaying, today: ListenerDay) {
-    val status = rowStatus(row, listening = row.isLoadedIn(player) && player.status == NowPlaying.Status.Playing, withDay = withDay(row, today), today)
+private fun Hero(row: Matchup, listeningId: String?, detail: GameDetail, onStar: (School) -> Unit) {
+    val today = detail.today
     val context = listOfNotNull(row.genderedSport?.label, row.game?.tournament).takeIf { it.isNotEmpty() }?.joinToString(" · ")
-    val wash = washColor(row.school?.color)
-    val shown = row.withFeedScore()
-    val away = shown.away
-    Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) {
-        if (away == null) {
-            TitleHeroCard(row.title, context, status, wash)
-        } else {
-            MatchupHeroCard(
-                row = shown,
-                away = away,
-                badge = null,
-                wash = wash,
-                minHeight = 0.dp,
-                embeddedCrews = emptyList(),
-                selectedCrew = null,
-                onChooseCrew = {},
-                zone = today.zone,
-                context = context.orEmpty(),
-                status = status,
-            )
-        }
+    val away = row.away
+    if (away == null) {
+        val status = rowStatus(row, listening = row.isPlaying(listeningId), withDay = withDay(row, today), today)
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 14.dp)) { TitleHeroCard(row.title, context, status) }
+        return
     }
+    val middle = remember(row, today) { lockupMiddle(row, today) }
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp)) {
+        MatchupLockup(
+            home = row.home,
+            away = away,
+            middle = middle,
+            disc = TEAM_DISC,
+            context = context,
+            homeTrailing = row.schoolOf(row.home)?.let { school -> { Star(school, detail.starred, onStar) } },
+            awayTrailing = row.schoolOf(away)?.let { school -> { Star(school, detail.starred, onStar) } },
+        )
+    }
+}
+
+@Composable
+private fun Star(school: School, starred: Set<String>, onStar: (School) -> Unit) {
+    TeamStar(school.id in starred, school.name, onClick = { onStar(school) })
+}
+
+/** A show's schools, its own and its linked crews', each with its star. */
+@Composable
+private fun ShowSchools(row: Matchup, starred: Set<String>, onStar: (School) -> Unit) {
+    val schools = (listOfNotNull(row.school) + row.crews.mapNotNull(Crew::school)).distinctBy(School::id)
+    schools.forEach { school -> SchoolRow(school, starred = school.id in starred, onStar = { onStar(school) }) }
 }
 
 /**
  * [Matchup.bottomFor] now, and again when the broadcast it says has not opened opens: the sheet then
- * offers Listen without being opened again. Read again as [today] moves on, as the notice names the day of a start not today.
+ * offers Listen without being opened again. Read again as [today] moves on, as the hero names the day of a start not today.
  */
 @Composable
 private fun rememberBottom(row: Matchup, crew: Crew?, today: ListenerDay, clock: Clock): GameBottom {
@@ -160,29 +182,9 @@ private fun rememberBottom(row: Matchup, crew: Crew?, today: ListenerDay, clock:
     return row.bottomFor(crew, now, today.zone)
 }
 
-/** Whether the row's status line gives the weekday: for a start not on [today], in its zone, as frame 13's "Sun 1:00 pm". */
+/** Whether the row's status line gives the weekday: for a start not on [today], in its zone. */
 private fun withDay(row: Matchup, today: ListenerDay): Boolean = when (val status = row.status) {
     is BroadcastStatus.NotStarted -> shownStart(status).toLocalDateTime(today.zone).date != today.date
     is BroadcastStatus.Untimed -> status.day != today.date
     is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.Replay -> false
-}
-
-@Composable
-private fun SchoolRow(school: School, starred: Boolean, onStar: (School) -> Unit) {
-    val colors = Sideline.colors
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        // A row's badge, as CompactRows draws it.
-        Box(Modifier.size(24.dp).ringed(colors.inner), contentAlignment = Alignment.Center) {
-            // The rows' logo files, so a logo Live has shown comes from the disk.
-            ListImage(school.logoUrl, ROW_LOGO, ROW_LOGO, Modifier.size(18.dp))
-        }
-        BasicText(
-            school.name,
-            style = Sideline.type.label.copy(color = colors.ink),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(start = 10.dp),
-        )
-        StarButton(starred, school.name, onClick = { onStar(school) })
-    }
 }

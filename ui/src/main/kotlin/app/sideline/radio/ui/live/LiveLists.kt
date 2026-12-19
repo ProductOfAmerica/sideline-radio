@@ -1,16 +1,10 @@
 package app.sideline.radio.ui.live
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.lists.LatestEpisode
@@ -21,21 +15,30 @@ import app.sideline.radio.rules.dayAndTime
 import app.sideline.radio.ui.components.ChipFilterLine
 import app.sideline.radio.ui.components.ChipRow
 import app.sideline.radio.ui.components.EpisodeRow
-import app.sideline.radio.ui.components.Icon
-import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.LocalMutedInk
-import app.sideline.radio.ui.components.PillButton
-import app.sideline.radio.ui.components.RetryCard
+import app.sideline.radio.ui.components.InfoLine
+import app.sideline.radio.ui.components.PlayerIds
+import app.sideline.radio.ui.components.QuietActionLine
+import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
-import app.sideline.radio.ui.components.compactRows
+import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.components.panelRows
 import app.sideline.radio.ui.components.refreshNotice
-import app.sideline.radio.ui.theme.Sideline
+
+private const val MY_TEAMS = "My teams"
+
+/** The key broadcastRows gives the label it writes, which the prompt and the Edit link stand in for. */
+private const val MY_TEAMS_KEY = "label-$MY_TEAMS"
 
 private const val LOADING_KEY = "loading"
+
+/** The content type broadcastRows gives its labels, so the lazy list can reuse one label for another. */
+private const val LABEL_TYPE = "label"
+
+/** kit.js's chips(): 22 dp under the hero, 16 under the day switch. */
+private val CHIPS_UNDER_HERO = 22.dp
+private val CHIPS_UNDER_DAYS = 16.dp
 
 /** What Today's list does besides its rows: its chips, Edit on my teams, the latest episodes, and Try again. */
 internal data class TodayActions(
@@ -46,95 +49,93 @@ internal data class TodayActions(
     val onRetryEpisodes: () -> Unit,
 )
 
-internal fun LazyListScope.today(today: Load<Today>, scoresCannotConnect: Boolean, playingId: String?, rows: RowActions, actions: TodayActions) {
+internal fun LazyListScope.today(today: Load<Today>, scoresCannotConnect: Boolean, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     when (today) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading today's games")
         is Load.Failed -> failure(what = "Could not load today's games", reason = today.reason, onRetry = actions.onRetry)
-        is Load.Loaded -> loadedToday(today, scoresCannotConnect, playingId, rows, actions)
+        is Load.Loaded -> loadedToday(today, scoresCannotConnect, player, rows, actions)
     }
 }
 
-internal fun LazyListScope.upcoming(upcoming: Load<Upcoming>, playingId: String?, rows: RowActions, onChip: (Chip?) -> Unit, onRetry: () -> Unit) {
+internal fun LazyListScope.upcoming(upcoming: Load<Upcoming>, player: PlayerIds, rows: RowActions, onChip: (Chip?) -> Unit, onRetry: () -> Unit) {
     when (upcoming) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading the next 7 days")
         is Load.Failed -> failure(what = "Could not load the next 7 days", reason = upcoming.reason, onRetry = onRetry)
-        is Load.Loaded -> loadedUpcoming(upcoming, playingId, rows, onChip)
+        is Load.Loaded -> loadedUpcoming(upcoming, player, rows, onChip)
     }
 }
 
-/** "My teams" with the small star, and Edit, which opens Search, where teams are starred. */
-@Composable
-internal fun MyTeamsLabel(onEdit: () -> Unit) {
-    val muted = LocalMutedInk.current
-    Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 16.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Star, muted, Modifier.size(13.dp))
-        Spacer(Modifier.width(6.dp))
-        BasicText("My teams", style = Sideline.type.label.copy(color = muted), modifier = Modifier.weight(1f))
-        PillButton("Edit", onEdit)
-    }
-}
-
-private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotConnect: Boolean, playingId: String?, rows: RowActions, actions: TodayActions) {
+private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotConnect: Boolean, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     val value = today.value
-    chips(value.chips, value.chip, "today", actions.onChip)
+    chips(value.chips, value.chip, "today", actions.onChip, top = if (value.hero != null) CHIPS_UNDER_HERO else CHIPS_UNDER_DAYS)
     refreshNotice(today.lastRefresh)
     // Beside the failed refresh, as both say what on screen may be out of date.
-    if (scoresCannotConnect) message(key = "scores-cannot-connect", text = "Could not connect to live scores. Trying again.")
-    val nothingListed = value.mine.isEmpty() && value.onAir.isEmpty() && value.later.isEmpty() && value.finished.isEmpty()
+    if (scoresCannotConnect) item(key = "scores-cannot-connect", contentType = "info") { InfoLine("Could not connect to live scores. Trying again.") }
+    if (value.starred.isEmpty()) starPrompt(actions.onEdit)
+    val nothingListed = value.hero == null && value.mine.isEmpty() && value.onAir.isEmpty() && value.later.isEmpty() && value.finished.isEmpty()
     if (nothingListed) message(key = "empty", text = "Nothing on air right now")
-    if (value.mine.isNotEmpty()) item(key = "label-My teams", contentType = "label") { MyTeamsLabel(actions.onEdit) }
-    compactRows(null, value.mine, playingId, value.starred, rows, value.today)
-    compactRows("On air", value.onAir, playingId, value.starred, rows, value.today)
-    compactRows("Later today", value.later, playingId, value.starred, rows, value.today)
-    compactRows("Finished", value.finished, playingId, value.starred, rows, value.today)
-    latestEpisodes(value.latest, actions.onPlayEpisode, actions.onRetryEpisodes)
+    // Teams are starred on Search, which Edit opens.
+    if (value.mine.isNotEmpty()) item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true, link = "Edit", onLink = actions.onEdit) }
+    broadcastRows(null, value.mine, player, rows, value.today)
+    broadcastRows("On air", value.onAir, player, rows, value.today)
+    broadcastRows("Later today", value.later, player, rows, value.today)
+    broadcastRows("Finished", value.finished, player, rows, value.today)
+    latestEpisodes(value.latest, player.pausable, rows, actions)
 }
 
-private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, playingId: String?, rows: RowActions, onChip: (Chip?) -> Unit) {
+private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, player: PlayerIds, rows: RowActions, onChip: (Chip?) -> Unit) {
     val value = upcoming.value
-    chips(value.chips, value.chip, "upcoming", onChip)
+    chips(value.chips, value.chip, "upcoming", onChip, top = CHIPS_UNDER_DAYS)
     refreshNotice(upcoming.lastRefresh)
     val today = value.today
     // When the list is cut, where it stops matters more than what it holds.
     value.listedUntil?.let { message(key = "listed-until", text = "Listed until ${dayAndTime(it, today.date, today.zone)}") }
     if (value.mine.isEmpty() && value.days.isEmpty()) message(key = "empty", text = "Nothing scheduled in the next 7 days")
     // Over seven days a start time alone does not say when.
-    compactRows("My teams", value.mine, playingId, value.starred, rows, mine = true, withDay = true, today = today)
-    value.days.forEach { day -> compactRows(dayLabel(date = day.date, today = today.date), day.rows, playingId, value.starred, rows, today = today) }
+    broadcastRows(MY_TEAMS, value.mine, player, rows, today, mine = true, withDay = true)
+    value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, player, rows, today) }
 }
 
-/** The chips of a [list], and the line saying what the chosen one keeps. */
-private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, onChip: (Chip?) -> Unit) {
+/** Where "My teams" will be, while the listener has none: Find teams opens Search, as Edit does once there are some. */
+private fun LazyListScope.starPrompt(onFindTeams: () -> Unit) {
+    item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true) }
+    item(key = "star-prompt", contentType = "prompt") { QuietActionLine(text = "Star your teams to see them first", action = "Find teams", onAction = onFindTeams, Modifier.padding(top = 6.dp)) }
+}
+
+/** The chips of a [list], [top] under what is over them, and the line saying what the chosen one keeps. */
+private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, onChip: (Chip?) -> Unit, top: Dp) {
     // Each list its own row, so each keeps its own scroll.
-    if (chips.isNotEmpty()) item(key = "chips-$list", contentType = "chips") { ChipRow(chips, chosen, onChip, Modifier.padding(top = 8.dp)) }
-    chosen?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 8.dp)) } }
+    if (chips.isNotEmpty()) item(key = "chips-$list", contentType = "chips") { ChipRow(chips, chosen, onChip, Modifier.padding(top = top)) }
+    chosen?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 14.dp)) } }
 }
 
-/** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap. */
-private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, onPlay: (LatestEpisode) -> Unit, onRetry: () -> Unit) {
+/** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap, the one playing pausing on its ring. */
+private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, pausableId: String?, rows: RowActions, actions: TodayActions) {
     when (latest) {
         LatestEpisodes.SomethingOnAir -> Unit
-        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, onPlay, onRetry)
+        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, pausableId, rows, actions)
     }
 }
 
-private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, onPlay: (LatestEpisode) -> Unit, onRetry: () -> Unit) {
+private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, pausableId: String?, rows: RowActions, actions: TodayActions) {
     when (val episodes = latest.episodes) {
         // Asked for once today's own answer is in; nothing shows until they arrive.
         Load.Loading -> Unit
 
         is Load.Failed -> {
             episodesLabel()
-            item(key = "episodes-failure", contentType = "failure") { RetryCard(episodes.reason, onRetry, Modifier.padding(horizontal = 12.dp)) }
+            item(key = "episodes-failure", contentType = "failure") { RetryLine(episodes.reason, actions.onRetryEpisodes) }
         }
 
         is Load.Loaded -> if (episodes.value.isNotEmpty()) {
             episodesLabel()
-            panelRows(episodes.value, key = { it.episode.id }, contentType = { "episode-row" }) { newest -> EpisodeRow(newest.episode, newest.show, onPlay = { onPlay(newest) }, today = latest.today) }
+            items(episodes.value, key = { it.episode.id }, contentType = { "episode-row" }) { newest ->
+                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == pausableId, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
+            }
         }
     }
 }
 
 private fun LazyListScope.episodesLabel() {
-    item(key = "label-Latest episodes", contentType = "label") { SectionLabel("Latest episodes") }
+    item(key = "label-Latest episodes", contentType = LABEL_TYPE) { SectionLabel("Latest episodes") }
 }

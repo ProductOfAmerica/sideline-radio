@@ -13,6 +13,7 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.toPlayable
+import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
@@ -48,17 +49,21 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
         )
         val state by model.state.collectAsStateWithLifecycle()
         val loadedId by app.core.collectPlaying(NowPlaying::id)
+        val playingId by app.core.collectPlaying(NowPlaying::pausableId)
         // As the game sheet opens its links: in the browser.
         val links = LocalUriHandler.current
         PodcastShowScreen(
             state = state,
             color = route.color,
             loadedId = loadedId,
+            playingId = playingId,
             onBack = { navigator.close(route) },
             // A first tap plays the episode; a tap on the episode already loaded opens the player.
             onPlay = { show, episode ->
                 if (episode.id == loadedId) navigator.navigate(PlayerRoute) else episode.toPlayable(show)?.let(app.core::playTapped)
             },
+            // As Live's hero pauses.
+            onPause = app.player::pause,
             onLink = links::openUri,
             onOlder = model::loadOlder,
             onRetry = model::retry,

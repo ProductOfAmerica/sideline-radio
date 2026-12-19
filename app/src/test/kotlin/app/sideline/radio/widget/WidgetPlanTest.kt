@@ -9,6 +9,8 @@ import app.sideline.radio.core.CoreTurn
 import app.sideline.radio.core.KeptToday
 import app.sideline.radio.core.KeptWidget
 import app.sideline.radio.core.Listed
+import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.core.Picked
 import app.sideline.radio.core.ReminderEvent
 import app.sideline.radio.core.Snapshot
 import app.sideline.radio.core.SurfaceEvent
@@ -33,9 +35,11 @@ import app.sideline.radio.data.scores.ScoreState
 import app.sideline.radio.data.scores.TopicState
 import app.sideline.radio.data.scores.liveList
 import app.sideline.radio.data.scores.okState
+import app.sideline.radio.data.scores.okStateFacts
 import app.sideline.radio.data.scores.okStateGame
 import app.sideline.radio.data.scores.topicsOf
 import app.sideline.radio.lists.WidgetContent
+import app.sideline.radio.playback.loaded
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -48,6 +52,7 @@ private const val FITS = 20
 private const val SURFACE = 1
 private val MENS = topicsOf("mbball").single()
 private val inPlay = okStateGame().copy(phase = Phase.In, shortDetail = "2:10 - 2nd", teams = listOf(FeedTeam(id = "197", location = "Oklahoma State", shortDisplayName = "Oklahoma St", abbreviation = "OKST", score = "60"), FeedTeam(id = "201", location = "Oklahoma", shortDisplayName = "Oklahoma", abbreviation = "OU", score = "58")))
+private val okStateItem = loaded(OK_STATE, isLive = true)
 private val other = inPlay.copy(uid = "s:40~l:41~e:401", teams = listOf(FeedTeam(id = "2", location = "Auburn", shortDisplayName = "Auburn", abbreviation = "AUB", score = "41"), FeedTeam(id = "333", location = "Alabama", shortDisplayName = "Alabama", abbreviation = "ALA", score = "39")))
 
 /** The widget's plan as the core works it out: the events it takes and the steps it hands the device, one test per rule of the widget and the game-time service. */
@@ -130,6 +135,54 @@ class WidgetPlanTest {
 
         // Asked a minute later, the rows are made at that time.
         assertEquals(at.plus(60.seconds), larger.state.turn(WidgetEvent.Asked(fits = FITS), at.plus(60.seconds)).state.widget.drawn?.at)
+    }
+
+    @Test
+    fun `what plays draws the widget again only when it marks another of the rows a layout showed, and an ask draws what plays then`() {
+        val asked = placed().then(WidgetEvent.Asked(fits = FITS))
+        assertEquals(null, asked.widget.drawn?.playing)
+        val okStateAt = rows(asked.drawn).indexOfFirst { row -> row.id == OK_STATE }
+        val shown = asked.then(WidgetEvent.Showed(rows = okStateAt + 1))
+
+        val heard = shown.turn(player(NowPlaying.Status.Playing))
+        assertTrue(WidgetStep.Draw in heard.widgetSteps)
+        assertEquals(OK_STATE, heard.state.widget.drawn?.playing)
+        val paused = heard.state.turn(player(NowPlaying.Status.Paused))
+        assertTrue(WidgetStep.Draw in paused.widgetSteps)
+        assertEquals(null, paused.state.widget.drawn?.playing)
+
+        // In a row below the last it shows, or in none.
+        assertTrue(WidgetStep.Draw !in asked.then(WidgetEvent.Showed(rows = okStateAt)).turn(player(NowPlaying.Status.Playing)).widgetSteps)
+        assertTrue(WidgetStep.Draw !in shown.turn(CoreEvent.PlayerChanged(NowPlaying(loaded("an-episode"), status = NowPlaying.Status.Playing))).widgetSteps)
+
+        assertEquals(OK_STATE, heard.state.then(WidgetEvent.Asked(fits = FITS)).widget.drawn?.playing)
+    }
+
+    @Test
+    fun `a broadcast playing in its pregame is marked already, so the time alone taking it out of its pregame draws nothing`() {
+        // Oklahoma State's broadcast opened at 18:30Z, and its game starts at 19:30Z.
+        val pregame = Instant.parse("2026-12-12T19:20:00Z")
+        val start = Instant.parse("2026-12-12T19:30:00Z")
+        val asked = placed(now = pregame).then(WidgetEvent.Asked(fits = FITS))
+        val shown = asked.then(WidgetEvent.Showed(rows = rows(asked.drawn).indexOfFirst { row -> row.id == OK_STATE } + 1))
+
+        val heard = shown.copy(picked = Picked(okStateItem, okStateFacts())).then(player(NowPlaying.Status.Playing))
+        assertEquals("in its pregame its audio plays, so its ring pauses it", OK_STATE, heard.widget.drawn?.playing)
+        val woke = heard.turn(SurfaceEvent.Woke, at = start)
+        assertTrue(WidgetStep.Draw !in woke.widgetSteps)
+        assertEquals(OK_STATE, woke.state.widget.drawn?.playing)
+    }
+
+    @Test
+    fun `a rebuffer keeps the ring of what plays and draws nothing`() {
+        val asked = placed().then(WidgetEvent.Asked(fits = FITS))
+        val shown = asked.then(WidgetEvent.Showed(rows = rows(asked.drawn).indexOfFirst { row -> row.id == OK_STATE } + 1))
+        val heard = shown.turn(player(NowPlaying.Status.Playing)).state
+
+        val rebuffering = heard.turn(player(NowPlaying.Status.Loading))
+        assertTrue(WidgetStep.Draw !in rebuffering.widgetSteps)
+        assertEquals(OK_STATE, rebuffering.state.widget.drawn?.playing)
+        assertTrue(WidgetStep.Draw !in rebuffering.state.turn(player(NowPlaying.Status.Playing)).widgetSteps)
     }
 
     @Test
@@ -263,6 +316,9 @@ class WidgetPlanTest {
     private fun CoreState.turn(event: CoreEvent, at: Instant = now): CoreTurn = reduce(this, event, at)
 
     private fun rows(content: WidgetContent): List<Matchup> = (content as WidgetContent.Rows).rows
+
+    /** The player reporting Oklahoma State's broadcast loaded, in [status]. */
+    private fun player(status: NowPlaying.Status) = CoreEvent.PlayerChanged(NowPlaying(okStateItem, status = status))
 
     private fun board(vararg games: FeedEvent) = Board(mapOf(MENS to TopicState.Current(games.toList())))
 }

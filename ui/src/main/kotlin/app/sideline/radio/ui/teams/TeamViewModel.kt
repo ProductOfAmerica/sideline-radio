@@ -12,7 +12,6 @@ import app.sideline.radio.core.shown
 import app.sideline.radio.core.todayListed
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Favorites
-import app.sideline.radio.data.School
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.liveAndUpcoming
@@ -35,7 +34,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 /**
- * A school's page (frame 14), a national show's too. On opening it asks for today's broadcasts and the latest
+ * A school's page, a national show's too. On opening it asks for today's broadcasts and the latest
  * replays of every entry of the school ([Favorites.sameSchool]), one request for each list, and reads the school
  * list for its website (this entry's) and sports (all its entries'), at the time and in the zone [clock] gives.
  */
@@ -98,11 +97,6 @@ class TeamViewModel(
     /** Stars or unstars this school. */
     fun toggleStar() {
         viewModelScope.launch { favorites.toggle(sourceUid) }
-    }
-
-    /** Stars or unstars [school], the one whose broadcast a row is. */
-    fun toggleRowStar(school: School) {
-        viewModelScope.launch { favorites.toggle(school.id) }
     }
 
     // A new fetch replaces the one under way for its list, so an older answer cannot land after it.

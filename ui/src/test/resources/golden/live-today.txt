@@ -21,7 +21,6 @@ chips:
   conference the_summit "The Summit League"
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T17:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -87,7 +86,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T17:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -118,7 +116,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T17:30:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -149,7 +146,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | Pregame 2026-12-12T19:00:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | StartsAt 2026-12-12T19:00:00Z opens 2026-12-12T18:30:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T18:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -215,7 +211,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | Pregame 2026-12-12T19:00:00Z ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 Pregame 2026-12-12T19:00:00Z ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | Pregame 2026-12-12T19:00:00Z ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 StartsAt 2026-12-12T19:30:00Z opens 2026-12-12T19:00:00Z ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -246,7 +241,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 Pregame 2026-12-12T19:30:00Z ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -277,7 +271,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 29 v 39 Current "17:17 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd"
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:30:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -343,7 +336,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | Pregame 2026-12-12T20:00:00Z ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 StartsAt 2026-12-12T20:00:00Z opens 2026-12-12T19:45:00Z ends 2026-12-12T23:45:00Z
@@ -409,7 +401,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -440,7 +431,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 29 v 39 Current "17:17 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd"
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -471,7 +461,6 @@ scores off | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -568,7 +557,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 32 v 39 AsOf 2026-12-12T20:25:45.115Z | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 50 AsOf 2026-12-12T20:25:45.115Z
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 36 v 31 AsOf 2026-12-12T20:25:45.115Z | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -634,7 +622,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 32 v 39 Current "17:01 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 50 Current "11:39 - 2nd"
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Held "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -665,7 +652,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -696,7 +682,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -727,7 +712,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed 29 v 39 Current "17:17 - 2nd" | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed 42 v 48 Current "12:16 - 2nd"
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -758,7 +742,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -789,7 +772,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   okstate:allaccess-Live-7007 | OnAir ends 2026-12-13T04:00:00Z | score none v none | feed none
@@ -855,7 +837,6 @@ scores off | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -921,7 +902,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 chips: as in the case before
 chosen none
 mine:
-  rhodeisland:allaccess-Live-540 | OnAir ends 2026-12-12T21:30:00Z | score none v none | feed none | crews tulane:allaccess-Live-10493 OnAir ends 2026-12-12T23:30:00Z
   utrockets:allaccess-Live-1223 | OnAir ends 2026-12-12T22:30:00Z | score none v none | feed none
   okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed none | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
@@ -951,8 +931,7 @@ board men's basketball current, its checkpoint of 20:23:47Z
 scores on | starred oas-1024, oas-1041, oas-1856 | chip sport wbball "Women's basketball"
 chips: as in the case before
 chosen sport wbball "Women's basketball"
-mine:
-  utrockets:allaccess-Live-1255 | OnAir ends 2026-12-12T23:30:00Z | score none v none | feed none | crews uni:allaccess-Live-2705 OnAir ends 2026-12-12T23:45:00Z
+mine: none
 on air: none
 later:
   kstate:allaccess-Live-6312 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T22:30:00Z ends 2026-12-13T02:30:00Z | score none v none | feed none
@@ -1004,7 +983,6 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip conference big_12 "Big 1
 chips: as in the case before
 chosen conference big_12 "Big 12"
 mine:
-  okstate:allaccess-Live-6922 | OnAir ends 2026-12-13T00:00:00Z | score none v none | feed 34 v 30 Current "3:45 - 1st" | crews oklahoma:allaccess-Live-2585 OnAir ends 2026-12-13T00:30:00Z
   okstate:allaccess-Live-7007 | StartsAt 2026-12-12T23:00:00Z opens 2026-12-12T23:00:00Z ends 2026-12-13T04:00:00Z | score none v none | feed none
 on air: none
 later:
@@ -1118,13 +1096,6 @@ logos:
   https://goyotes.com/services/logo_handler.ashx?image_path=/images/logos/Tarleton_2022.png&thumb_prefix=rp_sched
 
 == Rows: what the lines above do not say of each row
-rhodeisland:allaccess-Live-540
-  title "Rhode Island MBB vs. Tulane" | crew "Rhode Island crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference atlantic_1 "Atlantic 10"
-  home "Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png | away "Tulane" logo https://gorhody.com/services/logo_handler.ashx?image_path=/images/logos/Tulane-Wave.png&thumb_prefix=rp_sched
-  school oas-1856 "Rhode Island" full "University of Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png color #FF091F40 | sources oas-1856
-  stream https://img.leanstream.co/LF4901-MP3 | carries its game | key mbball 2026-12-12T19:00:00Z "Rhode Island" v "Tulane"
-  game site Away | city "New Orleans, LA" | venue none | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=683814 | watch https://www.espn.com/watch/player/_/eventCalendarId/401919011?gameId=401919011&sourceLang=en&om-navmethod=espn:globalsearch:results | box score none
-  crew tulane:allaccess-Live-10493 "Tulane crew" | school oas-1202 "Tulane" full "Tulane University" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulane-Wave.png color #FF4CA94F | stream https://img.leanstream.co/IM5701-MP3
 utrockets:allaccess-Live-1223
   title "Toledo @ Western Michigan" | crew "Toledo crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference mid-americ "Mid-American"
   home "Toledo" logo https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/2021_Toledo_200x200.png | away "Western Michigan" logo https://utrockets.com/services/logo_handler.ashx?image_path=/images/logos/spirit mark-full color (1).png&thumb_prefix=rp_sched
@@ -1238,6 +1209,13 @@ uidaho:allaccess-Live-8228
   school oas-1209 "Idaho" full "University of Idaho" logo https://clients.sidearmsports.com/sidearm_files/logos/big_sky/Idaho_200x200.png color #FFF1B300 | sources oas-1209
   stream https://img.leanstream.co/LF2501-MP3 | carries its game | key none
   game site Away | city "Brookings, SD" | venue none | tv "Summit League Network" | tournament none | live stats none | watch none | box score none
+rhodeisland:allaccess-Live-540
+  title "Rhode Island MBB vs. Tulane" | crew "Rhode Island crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference atlantic_1 "Atlantic 10"
+  home "Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png | away "Tulane" logo https://gorhody.com/services/logo_handler.ashx?image_path=/images/logos/Tulane-Wave.png&thumb_prefix=rp_sched
+  school oas-1856 "Rhode Island" full "University of Rhode Island" logo https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png color #FF091F40 | sources oas-1856
+  stream https://img.leanstream.co/LF4901-MP3 | carries its game | key mbball 2026-12-12T19:00:00Z "Rhode Island" v "Tulane"
+  game site Away | city "New Orleans, LA" | venue none | tv none | tournament none | live stats https://stats.statbroadcast.com/broadcast/?id=683814 | watch https://www.espn.com/watch/player/_/eventCalendarId/401919011?gameId=401919011&sourceLang=en&om-navmethod=espn:globalsearch:results | box score none
+  crew tulane:allaccess-Live-10493 "Tulane crew" | school oas-1202 "Tulane" full "Tulane University" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulane-Wave.png color #FF4CA94F | stream https://img.leanstream.co/IM5701-MP3
 tulane:allaccess-Live-10493
   title "Tulane vs. Rhode Island" | crew "Tulane crew" | sport "Basketball" | gendered mbball "Men's basketball" | conference american_a "American Athletic Conference"
   home "Tulane" logo https://clients.sidearmsports.com/sidearm_files/logos/american_a/Tulane-Wave.png | away "Rhode Island" logo https://tulanegreenwave.com/services/logo_handler.ashx?image_path=/images/logos/Split-RI.png&thumb_prefix=rp_sched

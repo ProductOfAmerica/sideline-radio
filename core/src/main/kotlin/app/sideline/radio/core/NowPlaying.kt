@@ -47,6 +47,12 @@ data class NowPlaying(
     /** [id] while it plays, which a row marks as listened to; null in any other status, its pregame and postgame too. */
     val listeningId: String? get() = id.takeIf { status == Status.Playing }
 
+    /**
+     * [id] while its audio is under way or being sought ([Status.offersPause]): what every pause control shows as playing
+     * and pauses, the widget's ring included. Unlike [listeningId], held through a pregame, a postgame and a rebuffer.
+     */
+    val pausableId: String? get() = id.takeIf { status.offersPause() }
+
     enum class Status {
         /** Nothing loaded, or stopped. */
         Idle,
@@ -75,6 +81,17 @@ data class NowPlaying(
 
         /** [NotOnAir] for a broadcast whose row shows its game as over ([nowPlaying]): the station has ended it. */
         NoLongerOnAir,
+        ;
+
+        /**
+         * Whether playback is under way or being sought (playing, its pregame or postgame, buffering, or waiting between
+         * reconnect attempts), so a pause control and the main button offer pause and a toggle pauses. Otherwise a toggle
+         * starts audio, which a play intent under way yields to.
+         */
+        fun offersPause(): Boolean = when (this) {
+            Loading, Playing, Pregame, Postgame -> true
+            Idle, Paused, Ended, Failed, NotOnAir, NoLongerOnAir -> false
+        }
     }
 }
 

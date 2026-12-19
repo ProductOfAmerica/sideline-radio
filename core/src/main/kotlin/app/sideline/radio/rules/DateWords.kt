@@ -62,6 +62,9 @@ fun dayAndTime(time: Instant, today: LocalDate, zone: TimeZone): String = onDay(
  */
 internal fun onDay(day: LocalDate, today: LocalDate, what: String): String = if (day >= today && day < today.plus(1, DateTimeUnit.WEEK)) "${WEEKDAY.format(day)} $what" else "${DAY_AND_DATE.format(day)}, $what"
 
+/** The day [onDay] writes, on its own, as a row's end names it over a start: "Sat", or "Sat Dec 12" outside the week from [today]. */
+fun dayName(day: LocalDate, today: LocalDate): String = if (day >= today && day < today.plus(1, DateTimeUnit.WEEK)) WEEKDAY.format(day) else DAY_AND_DATE.format(day)
+
 /** "Dec 4" in the year of [today], "Dec 4, 2025" in another, as a replay or an episode is dated in [zone]: see [publishedOn]. */
 fun replayDate(date: Instant, today: LocalDate, zone: TimeZone): String = publishedOn(day = date.toLocalDateTime(zone).date, today = today)
 

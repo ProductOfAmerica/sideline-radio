@@ -24,6 +24,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.playback.PlayerConnection
+import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
@@ -74,6 +75,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
     PlayerScreen(
         player = player,
         page = page,
+        schoolColors = LocalSchoolColors.current,
         clock = app.clock,
         position = position.value ?: Duration.ZERO,
         starred = starred,

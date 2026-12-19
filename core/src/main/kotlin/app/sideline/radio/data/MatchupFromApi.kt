@@ -105,12 +105,14 @@ fun ContentItem.facts(held: List<ContentItem> = listOf(this)): BroadcastFacts {
         name = homeName?.let(::shortTeamName),
         logoUrl = schoolLogo(source, game, held),
         score = result?.teamScore?.takeIf { it.isNotBlank() },
+        schoolId = game?.school?.globalId ?: source?.globalSchoolId,
     )
     val away = game?.opponent?.name?.let { opponent ->
         Side(
             name = shortTeamName(opponent),
             logoUrl = game.opponent.logo,
             score = result?.opponentScore?.takeIf { text -> text.isNotBlank() },
+            schoolId = game.opponent.globalId,
         )
     }
     return BroadcastFacts(

@@ -19,7 +19,7 @@ import kotlin.time.Instant
 
 private val JSON = Json { ignoreUnknownKeys = true }
 
-/** The player's crew switch: its options, which can play, and the page while another crew of its game plays; and the title, line and star above it. */
+/** The player's crew switch: its options, which can play, and the page while another crew of its game plays; and the title and line above it. */
 class PlayerCrewsTest {
 
     // Start times are written in the listener's zone: here New York, where the game is at 2:00 pm.
@@ -130,7 +130,7 @@ class PlayerCrewsTest {
         assertEquals("Oklahoma", activeSchool(details, oklahomaId)?.name)
         assertEquals("Oklahoma", activeSchool(details, spanishId)?.name)
         assertEquals("Michigan", activeSchool(details, michiganId)?.name)
-        assertNull(activeSchool(PlayerDetails.Episode(publishedAt = beforeTipOff, show = null, today = ListenerDay(beforeTipOff, newYork)), "ep-1"))
+        assertNull(activeSchool(PlayerDetails.Episode(publishedAt = beforeTipOff, show = null, today = ListenerDay(beforeTipOff, newYork), school = null), "ep-1"))
         assertNull(activeSchool(null, oklahomaId))
     }
 
@@ -155,25 +155,11 @@ class PlayerCrewsTest {
     }
 
     @Test
-    fun `embedCrewsInHero embeds only 2 open choosable crews and falls back for 3+ crews or unavailable start notes`() {
-        assertTrue(
-            embedCrewsInHero(
-                listOf(
-                    CrewOption.Choosable(id = "a", label = "Georgia crew"),
-                    CrewOption.Choosable(id = "b", label = "Texas crew"),
-                ),
-            ),
-        )
-        assertFalse(
-            embedCrewsInHero(
-                listOf(
-                    CrewOption.Choosable(id = "a", label = "Georgia crew"),
-                    CrewOption.Unavailable(id = "b", label = "Texas crew", note = "Starts at 2:00 pm"),
-                ),
-            ),
-        )
-        assertFalse(embedCrewsInHero(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen, newYork)))
-        assertFalse(embedCrewsInHero(emptyList()))
+    fun `two crews share the switch over the timeline, one not open yet among them, and more become a list`() {
+        assertTrue(crewsInSwitch(listOf(CrewOption.Choosable(id = "a", label = "Georgia crew"), CrewOption.Choosable(id = "b", label = "Texas crew"))))
+        assertTrue(crewsInSwitch(listOf(CrewOption.Choosable(id = "a", label = "Georgia crew"), CrewOption.Unavailable(id = "b", label = "Texas crew", note = "Starts at 2:00 pm"))))
+        assertFalse(crewsInSwitch(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen, newYork)))
+        assertFalse(crewsInSwitch(emptyList()))
     }
 
     private fun linkedItems(): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/content-live-linked.json")).readText())

@@ -1,6 +1,7 @@
 package app.sideline.radio.widget
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxWidth
@@ -21,14 +22,23 @@ import app.sideline.radio.ui.components.withFeedScore
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.TimeZone
 
-// The row's text, in the colours of Live's rows.
+// The row's text, in the spec's sizes (kit.css's .title and .sub, and .widget .sub .g) and the app's colours.
 
 internal val INK = ColorProvider(Sideline.colors.ink)
 internal val SECONDARY = ColorProvider(Sideline.colors.secondary)
 internal val ON_AIR = ColorProvider(Sideline.colors.onAir)
 
-private val NAMES = TextStyle(color = INK, fontSize = Sideline.type.label.fontSize, fontWeight = FontWeight.Medium)
-private val STATUS = TextStyle(color = INK, fontSize = Sideline.type.caption.fontSize, fontWeight = FontWeight.Medium)
+/** The names' size; the row's height is worked out from it. */
+internal val NAMES_SIZE = 14.5.sp
+
+/** The status's size; the row's height is worked out from it. */
+internal val STATUS_SIZE = 12.sp
+
+private val NAMES = TextStyle(color = INK, fontSize = NAMES_SIZE, fontWeight = FontWeight.Bold)
+private val STATUS = TextStyle(color = SECONDARY, fontSize = STATUS_SIZE, fontWeight = FontWeight.Normal)
+
+/** The green words of a status: on air, listening and pregame. */
+private val MARK = STATUS.copy(color = ON_AIR, fontWeight = FontWeight.Bold)
 
 /**
  * As Live's rowNames: "Gonzaga v Yale", or "Gonzaga 87, Yale 45" with the trailing side dimmed once
@@ -56,24 +66,23 @@ internal fun Names(row: Matchup) {
     }
 }
 
-/** In the words and colours of Live's rows, its times in [zone]. */
+/** In the words of Live's rows, its times in [zone]: "Listening" in place of "On air" on the row [listening] to. */
 @Composable
-internal fun Status(row: Matchup, zone: TimeZone) {
+internal fun Status(row: Matchup, zone: TimeZone, listening: Boolean) {
     when (val status = row.status) {
-        is BroadcastStatus.OnAir -> OnAirStatus(row, zone)
+        is BroadcastStatus.OnAir -> OnAirStatus(row, zone, listening)
 
-        // Quiet, as on Live's rows.
-        is BroadcastStatus.Final -> StatusText("Final", SECONDARY)
+        is BroadcastStatus.Final -> StatusText("Final", STATUS)
 
-        is BroadcastStatus.StartsAt -> StatusText(startTime(shownStart(status), zone), INK)
+        is BroadcastStatus.StartsAt -> StatusText(startTime(shownStart(status), zone), STATUS)
 
         is BroadcastStatus.Pregame -> Row {
-            StatusText(startTime(shownStart(status), zone), INK)
-            StatusText(" Pregame", ON_AIR)
+            StatusText(startTime(shownStart(status), zone), STATUS)
+            StatusText(" Pregame", MARK)
         }
 
-        // Open or not, as on Live's rows.
-        is BroadcastStatus.Untimed -> StatusText(untimedLabel(status.kind), INK)
+        // Open or not, listened to or not, as on Live's rows: nobody knows whether its game has started.
+        is BroadcastStatus.Untimed -> StatusText(untimedLabel(status.kind), STATUS)
 
         is BroadcastStatus.Replay -> error("The widget lists no replays: widgetContent leaves them out")
     }
@@ -81,16 +90,16 @@ internal fun Status(row: Matchup, zone: TimeZone) {
 
 /** With the feed's clock while the game is in play. No green beside a score only as of a past moment. */
 @Composable
-private fun OnAirStatus(row: Matchup, zone: TimeZone) {
+private fun OnAirStatus(row: Matchup, zone: TimeZone, listening: Boolean) {
     val state = row.gameScore?.state
     val clock = state?.let { checkNotNull(scoreClock(it, zone)) { "A final score on a row on air: the status table gives a final only to a final row" } }
     Row {
-        StatusText("On air", if (withoutLiveMark(state)) SECONDARY else ON_AIR)
-        clock?.let { StatusText(" · $it", SECONDARY) }
+        StatusText(if (listening) "Listening" else "On air", if (withoutLiveMark(state)) MARK.copy(color = SECONDARY) else MARK)
+        clock?.let { StatusText(" · $it", STATUS) }
     }
 }
 
 @Composable
-private fun StatusText(text: String, color: ColorProvider) {
-    Text(text, style = STATUS.copy(color = color), maxLines = 1)
+private fun StatusText(text: String, style: TextStyle) {
+    Text(text, style = style, maxLines = 1)
 }

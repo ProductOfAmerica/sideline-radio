@@ -27,7 +27,7 @@ import kotlinx.datetime.TimeZone
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-// What the school page (frame 14) does with what it loaded. A sport chip narrows today's rows on the
+// What the school page does with what it loaded. A sport chip narrows today's rows on the
 // phone, as today's list of one school is whole; it asks the service for that sport's replays, as the
 // replays are only the latest few and a filter on them would hide older ones of the sport.
 
@@ -109,7 +109,7 @@ data class SchoolToday(
 )
 
 /**
- * The chips of a school's [sports], in the school list's order (frame 14), and [chosen] after them
+ * The chips of a school's [sports], in the school list's order, and [chosen] after them
  * when the school no longer lists it (a refresh can take it away), so it still shows as chosen and can be cleared.
  */
 internal fun schoolChips(sports: List<Sport>, chosen: Chip?): List<Chip> {
@@ -132,6 +132,17 @@ internal fun schoolFilters(entries: Set<String>, chip: Chip?): List<ContextFilte
 
 /** Today's [rows] of one school as its page lists them with [chip] chosen, in the order data/Rows.kt sets: the filter, then linking, then groups. */
 internal fun schoolLists(rows: List<Matchup>, chip: Chip?, starred: Set<String>, zone: TimeZone): ByStatus = (if (chip == null) rows else rows.filteredBy(chip)).linkedAsRows(starred).byStatus(zone)
+
+/**
+ * [lists] without the [featured] game, which the page's header already draws as its lockup: a broadcast is matched by
+ * its id, so it leaves whichever list holds it, and a list left empty is not drawn. A featured show has no lockup, so its
+ * row stays.
+ */
+internal fun withoutFeatured(lists: ByStatus, featured: Matchup?): ByStatus {
+    if (featured?.away == null) return lists
+    fun List<Matchup>.others() = filter { it.id != featured.id }
+    return lists.copy(onAir = lists.onAir.others(), later = lists.later.others(), finished = lists.finished.others(), replays = lists.replays.others())
+}
 
 /**
  * The page of [sourceUid] as it is drawn: its rows presented at [state]'s time, with its stars, switch and board, from

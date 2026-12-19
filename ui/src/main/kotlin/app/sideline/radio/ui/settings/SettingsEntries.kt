@@ -13,8 +13,8 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.rememberExactAlarms
 import app.sideline.radio.reminders.rememberNotifications
+import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.RoundButton
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
 import kotlinx.serialization.Serializable
@@ -25,10 +25,11 @@ data object SettingsRoute : NavKey
 
 fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigator) {
     entry<SettingsRoute> {
-        val model: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(app.settings, app.core.state, app.listeningHistory, app.reminderStore, app.car, app.clock) } })
+        val model: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(app.settings, app.core.state, app.listeningHistory, app.reminderStore, app.car, app.bluetoothOutputs, app.clock) } })
         val page by model.state.collectAsStateWithLifecycle()
         val historyRow by model.historyRow.collectAsStateWithLifecycle()
         val resets by model.resets.collectAsStateWithLifecycle()
+        val cars by model.cars.collectAsStateWithLifecycle()
         val notifications = rememberNotifications(app.reminderStore, offer = { navigator.navigate(ExactAlarmsRoute) })
         val exactAlarms = rememberExactAlarms()
         SettingsScreen(
@@ -49,12 +50,14 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             onDriveMode = { navigator.navigate(DriveRoute) },
             historyRow = historyRow,
             onClearHistory = model::clearHistory,
+            cars = cars,
+            onToggleCar = model::toggleCar,
         )
     }
 }
 
-/** The button that opens [SettingsRoute], at the end of each tab's header, as the redesign's spec draws it. */
+/** The button that opens [SettingsRoute] at the end of each tab's header: the sliders, plain, as kit.js's tabTop() draws them. */
 @Composable
 fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    RoundButton(Icons.Sliders, "Settings", onClick, modifier)
+    IconButton(Icons.Sliders, "Settings", onClick, modifier)
 }

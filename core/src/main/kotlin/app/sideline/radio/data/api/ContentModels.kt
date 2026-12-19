@@ -254,9 +254,9 @@ data class Alternate(
     val sources: List<AlternateSource> = emptyList(),
 )
 
-/** As [Source], with only what a crew shows. */
+/** As [Source], with only what a crew shows and the [globalSchoolId] its star is matched to a team by. */
 @Serializable
-data class AlternateSource(val sourceUid: String? = null, val name: String? = null, val logo: Logo? = null, val colors: SourceColors? = null)
+data class AlternateSource(val sourceUid: String? = null, val name: String? = null, val logo: Logo? = null, val colors: SourceColors? = null, val globalSchoolId: Int? = null)
 
 /** As [ContentItem.streamUrl]. */
 fun Alternate.streamUrl(): String? = preferredStream(playbackFormats)

@@ -1,8 +1,8 @@
 package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -25,8 +23,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
@@ -37,10 +37,14 @@ val LocalBottomChrome = compositionLocalOf { 0.dp }
 /** The smallest size of a thing that is tapped, as the spec sets it. */
 internal val TOUCH_TARGET = 48.dp
 
-private val PANEL_RADIUS: Dp = CARD_CORNER
-private val PANEL_SINGLE = RoundedCornerShape(PANEL_RADIUS)
-private val PANEL_TOP = RoundedCornerShape(topStart = PANEL_RADIUS, topEnd = PANEL_RADIUS)
-private val PANEL_BOTTOM = RoundedCornerShape(bottomStart = PANEL_RADIUS, bottomEnd = PANEL_RADIUS)
+/** kit.css's .top, 56 dp, less the 16 dp of [screenPadding] above it. */
+private val HEADER = 40.dp
+
+/** Under a tab's title, so the title's centre is .top's, 30 dp under the status bar. */
+private val HEADER_BELOW = 12.dp
+
+/** The space over a [SectionLabel]: kit.css's .sec. */
+private val SECTION_TOP = 26.dp
 
 /** Content padding for a scrolling screen: clear of the status bar and of the floating bottom bar. */
 @Composable
@@ -49,18 +53,17 @@ fun screenPadding(): PaddingValues = PaddingValues(
     bottom = LocalBottomChrome.current + 24.dp,
 )
 
-/**
- * A screen's title with one quiet line under it. [action] sits at the right, centred on the title's
- * line. It may be taller than the line without making the header taller.
- */
+/** A tab's title, with [action] (the settings button) at the right, centred on the title's line. */
 @Composable
-fun ScreenHeader(title: String, action: @Composable () -> Unit = {}, subtitle: @Composable () -> Unit = {}) {
-    Column {
-        Box(Modifier.fillMaxWidth()) {
-            BasicText(title, style = Sideline.type.title.copy(color = Sideline.colors.ink), modifier = Modifier.padding(horizontal = 20.dp))
-            Box(Modifier.matchParentSize().padding(end = 8.dp).wrapContentHeight(Alignment.CenterVertically, unbounded = true), contentAlignment = Alignment.CenterEnd) { action() }
-        }
-        Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 5.dp)) { subtitle() }
+fun ScreenHeader(title: String, action: @Composable () -> Unit = {}) {
+    Box(Modifier.fillMaxWidth().height(HEADER).padding(bottom = HEADER_BELOW)) {
+        BasicText(
+            title,
+            style = Sideline.type.title.copy(color = Sideline.colors.ink),
+            modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp).wrapContentHeight(unbounded = true).semantics { heading() },
+        )
+        // 7 and the button's own 13 put a 22 dp icon 20 dp from the edge, as kit.css's .top does.
+        Box(Modifier.align(Alignment.CenterEnd).padding(end = 7.dp).wrapContentHeight(unbounded = true)) { action() }
     }
 }
 
@@ -82,61 +85,45 @@ fun Artwork(url: String?, size: Dp, corner: Dp) {
     ListImage(url, size, size, Modifier.size(size).clip(RoundedCornerShape(corner)).background(Sideline.colors.inner), crop = true)
 }
 
-/** The way back from a page opened on top of a tab, for its top left. */
+/** The way back from a page opened on top of a tab, for its top left: kit.js's backTop() chevron, plain at 24 dp. */
 @Composable
-fun BackButton(onClick: () -> Unit) {
-    RoundButton(Icons.ChevronLeft, "Back", onClick)
+fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(Icons.ChevronLeft, "Back", onClick, modifier, size = 24.dp)
 }
 
-/** The spec's round panel button around an icon, as the settings button: back, and the player's close and drive mode. */
-@Composable
-fun RoundButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.size(TOUCH_TARGET).ringed(Sideline.colors.panel).roundClickable(onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, Sideline.colors.ink, Modifier.size(18.dp), contentDescription = description)
-    }
-}
-
-/** A divider across the whole width, as the spec draws a sheet's: between a panel's parts, and over the player's dock. */
+/** A divider across the whole width: between two details ([KeyValueRow]), a panel's parts, and over the player's dock. */
 @Composable
 fun Hairline(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(Sideline.colors.hairline))
 }
 
-/** The small grey label above a panel. */
-@Composable
-fun SectionLabel(text: String) {
-    BasicText(
-        text,
-        style = Sideline.type.label.copy(color = LocalMutedInk.current),
-        modifier = Modifier.padding(start = 22.dp, top = 18.dp, bottom = 8.dp),
-    )
-}
-
 /**
- * Rows sharing one rounded panel, divided by hairlines. Each row is its own lazy item, so a long
- * list stays cheap. [key] must be unique in the whole list, not only in this panel.
+ * A list's label in small bold capitals: kit.css's .sec, [top] under what is above it. [starred] puts a small star before
+ * it ("My teams"); [link] a quiet text button after it ("Edit"), which calls [onLink].
  */
-fun <T> LazyListScope.panelRows(
-    rows: List<T>,
-    key: (T) -> Any,
-    contentType: (T) -> Any = { "panel-row" },
-    row: @Composable (T) -> Unit,
-) {
-    itemsIndexed(rows, key = { _, item -> key(item) }, contentType = { _, item -> contentType(item) }) { index, item ->
-        val shape = when {
-            rows.size == 1 -> PANEL_SINGLE
-            index == 0 -> PANEL_TOP
-            index == rows.lastIndex -> PANEL_BOTTOM
-            else -> RectangleShape
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean = false, link: String? = null, onLink: () -> Unit = {}, top: Dp = SECTION_TOP) {
+    val colors = Sideline.colors
+    val style = Sideline.type.section
+    Row(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = top, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (starred) {
+            Icon(Icons.Star, colors.ink, Modifier.size(13.dp))
+            Spacer(Modifier.width(7.dp))
         }
-        val modifier = if (shape === RectangleShape) {
-            Modifier.padding(horizontal = 12.dp).background(Sideline.colors.panel)
-        } else {
-            Modifier.padding(horizontal = 12.dp).clip(shape).background(Sideline.colors.panel)
-        }
-        Column(modifier) {
-            if (index > 0) Hairline(Modifier.padding(horizontal = 12.dp))
-            row(item)
+        BasicText(
+            text.uppercase(),
+            style = style.copy(color = colors.ink),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        link?.let {
+            BasicText(
+                it.uppercase(),
+                style = style.copy(color = colors.secondary),
+                maxLines = 1,
+                modifier = Modifier.padding(start = 12.dp).clickable(role = Role.Button, onClick = onLink),
+            )
         }
     }
 }

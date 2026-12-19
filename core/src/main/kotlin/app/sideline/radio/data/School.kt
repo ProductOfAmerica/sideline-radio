@@ -22,10 +22,12 @@ data class School(
     val logoUrl: String?,
     /** The school's primary brand color, or null when the API leaves it out. */
     val color: ArgbColor? = null,
+    /** Its school's id, as its source's [Source.globalSchoolId] names it: a [Side.schoolId] of the same school. Null when the API gives none. */
+    val schoolId: Int? = null,
 )
 
 /** Its logo is [schoolLogo]'s, found in [held]; a source alone holds no game to find it in. */
-fun Source.toSchool(held: List<ContentItem> = emptyList()) = School(id = sourceUid, name = shortTeamName(name), fullName = name.trim(), logoUrl = schoolLogo(this, game = null, held), color = colors.primaryBackgroundColor())
+fun Source.toSchool(held: List<ContentItem> = emptyList()) = School(id = sourceUid, name = shortTeamName(name), fullName = name.trim(), logoUrl = schoolLogo(this, game = null, held), color = colors.primaryBackgroundColor(), schoolId = globalSchoolId)
 
 /** The API sends "https://" for a source without a logo (3 of 205 on 2026-12-05). */
 internal val Source.logoUrl: String? get() = usableLogo(logo)
@@ -49,7 +51,7 @@ internal fun AlternateSource.toSchool(): School? {
     val id = sourceUid
     val name = name
     if (id == null || name == null) return null
-    return School(id = id, name = shortTeamName(name), fullName = name.trim(), logoUrl = usableLogo(logo), color = colors.primaryBackgroundColor())
+    return School(id = id, name = shortTeamName(name), fullName = name.trim(), logoUrl = usableLogo(logo), color = colors.primaryBackgroundColor(), schoolId = globalSchoolId)
 }
 
 /**

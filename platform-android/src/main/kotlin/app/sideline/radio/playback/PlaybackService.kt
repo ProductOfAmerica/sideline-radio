@@ -48,9 +48,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/** How far the player steps back and forward, for [PlayerConnection]'s buttons and a controller's. */
-internal val SEEK_BACK: Duration = 15.seconds
-internal val SEEK_FORWARD: Duration = 30.seconds
+/**
+ * How far the player steps back and forward, the same both ways: for [PlayerConnection]'s buttons and a controller's (the
+ * lock screen, the notification, a headset, a car).
+ */
+internal val SEEK_BACK: Duration = 10.seconds
+internal val SEEK_FORWARD: Duration = 10.seconds
 
 // setAudioAttributes' handleAudioFocus argument, named here since a Java method takes no named arguments.
 private const val HANDLE_AUDIO_FOCUS = true

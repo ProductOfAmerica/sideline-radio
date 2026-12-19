@@ -145,6 +145,7 @@ class RedesignApiTest {
                         name = "University of Michigan",
                         logo = Logo("https://clients.sidearmsports.com/sidearm_files/logos/big_ten/michigan_logo_200x200.png"),
                         colors = SourceColors("#01274c"),
+                        globalSchoolId = 70,
                     ),
                 ),
             ),

@@ -82,29 +82,8 @@ fun ControllerSnapshot.status(): NowPlaying.Status = when {
 }
 
 /**
- * Whether playback is under way or being sought (playing, buffering, or waiting between reconnect
- * attempts), so the main button offers pause and [PlayerConnection.togglePlayPause] pauses.
- * Otherwise a toggle starts audio, which a play intent under way yields to.
- */
-fun NowPlaying.Status.offersPause(): Boolean = when (this) {
-    NowPlaying.Status.Loading,
-    NowPlaying.Status.Playing,
-    NowPlaying.Status.Pregame,
-    NowPlaying.Status.Postgame,
-    -> true
-
-    NowPlaying.Status.Idle,
-    NowPlaying.Status.Paused,
-    NowPlaying.Status.Ended,
-    NowPlaying.Status.Failed,
-    NowPlaying.Status.NotOnAir,
-    NowPlaying.Status.NoLongerOnAir,
-    -> false
-}
-
-/**
  * What [PlayerConnection.togglePlayPause] carries out: a pause where the status the button was drawn
- * from, [shown], [offersPause]. Otherwise a start or resume, prepared as this snapshot needs.
+ * from, [shown], [NowPlaying.Status.offersPause]. Otherwise a start or resume, prepared as this snapshot needs.
  */
 fun ControllerSnapshot.toggleStep(shown: NowPlaying.Status): ToggleStep = when {
     shown.offersPause() -> ToggleStep.Pause
@@ -305,6 +284,13 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
         }
     }
 }
+
+/**
+ * Pauses what is playing, for a pause control (a ring, a pill, a disc): a toggle drawn from a status that offers pause
+ * always pauses ([toggleStep]), where one drawn from the status now would play if playback paused or ended after the
+ * control was drawn. Pausing what is not playing changes nothing.
+ */
+fun PlayerConnection.pause() = togglePlayPause(NowPlaying.Status.Playing)
 
 /**
  * What decides this player's status, [notOnAirErrorAt] being the timestamp [Reconnector] gave up on as not on air, if any,

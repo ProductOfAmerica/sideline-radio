@@ -15,14 +15,14 @@ Listen to college sports on the radio: live games, replays and podcasts, with li
 
 <br>
 
-<img src=".github/assets/screen-live.png" width="24%" alt="Live: today's broadcasts, with your teams first">
-<img src=".github/assets/screen-game.png" width="24%" alt="A game: where it's played and where to watch it">
-<img src=".github/assets/screen-player.png" width="24%" alt="The player, on air">
-<img src=".github/assets/screen-drive.png" width="24%" alt="Drive mode">
+**[Download](#download)** · **[Features](#features)** · **[Architecture](#architecture)** · **[Building](#building)** · **[License](#license)**
 
 <br>
 
-**[Download](#download)** · **[Features](#features)** · **[Architecture](#architecture)** · **[Building](#building)** · **[License](#license)**
+<img src=".github/assets/screen-live.webp" width="24%" alt="Live: today's broadcasts, with your teams first">
+<img src=".github/assets/screen-game.webp" width="24%" alt="A game: where it's played and where to watch it">
+<img src=".github/assets/screen-player.webp" width="24%" alt="The player, with a game's replay">
+<img src=".github/assets/screen-drive.webp" width="24%" alt="Drive mode">
 
 </div>
 

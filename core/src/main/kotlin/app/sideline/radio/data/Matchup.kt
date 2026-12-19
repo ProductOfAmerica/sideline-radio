@@ -8,9 +8,10 @@ import kotlin.time.Instant
 
 /**
  * One team's half of a game row. [name] is null for the home side of a broadcast that names no school, which the
- * screens leave blank (" v Yale").
+ * screens leave blank (" v Yale"). [schoolId] is its school's id, as a source's [app.sideline.radio.data.api.Source.globalSchoolId]
+ * names it, or null when the API gives none.
  */
-data class Side(val name: String?, val logoUrl: String?, val score: String?)
+data class Side(val name: String?, val logoUrl: String?, val score: String?, val schoolId: Int? = null)
 
 /**
  * What [StatusFacts.at] gives: a [Replay] for a broadcast that is not live, an [Untimed] one for a game with no clock
@@ -144,12 +145,27 @@ data class Crew(
 )
 
 /**
+ * The school of [side], one of this row's teams, for the star beside its name and its color: the school of the row's own
+ * broadcast or of one of its [crews] ([schoolAmong]). Null when none of its broadcasts is that school's.
+ */
+fun Matchup.schoolOf(side: Side): School? = side.schoolAmong(listOfNotNull(school) + crews.mapNotNull(Crew::school))
+
+/**
+ * This side's school among [schools], the schools of a game's broadcasts: matched by the school's id ([Side.schoolId])
+ * and, where either has none or no id matches, by the name shown. Null when none is.
+ */
+fun Side.schoolAmong(schools: List<School>): School? {
+    val byId = schoolId?.let { id -> schools.firstOrNull { school -> school.schoolId == id } }
+    return byId ?: schools.firstOrNull { it.name == name }
+}
+
+/**
  * A row already made, with what [present] leaves out with scores off taken away: the scores, the game score, and the
  * links that give a result away. Its status stays as it is.
  */
 fun Matchup.withoutScores(): Matchup = copy(home = home.withoutScore(), away = away?.withoutScore(), game = game?.withoutResult(status), gameScore = null)
 
-fun Side.withoutScore(): Side = Side(name, logoUrl, score = null)
+fun Side.withoutScore(): Side = copy(score = null)
 
 /** With scores off, a finished game's box score and live stats are withheld too: either gives its result away. */
 internal fun GameDetails.withoutResult(status: BroadcastStatus): GameDetails = when (status) {

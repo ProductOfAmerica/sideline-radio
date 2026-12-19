@@ -71,6 +71,18 @@ class GameBottomTest {
     }
 
     @Test
+    fun `under the switch, a chosen crew not open yet says when it starts, and the row's own broadcast leaves that to its hero`() {
+        val row = oklahoma.rowAt(beforeTipOff, newYork)
+        val michiganCrew = row.crews.single { it.id == michigan.contentUid }
+        val opens = Instant.parse("2026-12-05T18:45:00Z")
+        val early = Instant.parse("2026-12-05T12:00:00Z")
+
+        assertEquals("Starts at 2:00 pm", row.bottomFor(michiganCrew, beforeTipOff, zone = newYork).crewStartsLine(michiganCrew))
+        assertNull(row.bottomFor(michiganCrew, opens, zone = newYork).crewStartsLine(michiganCrew))
+        assertNull(drexel.rowAt(early, newYork).bottomFor(crew = null, now = early, zone = newYork).crewStartsLine(crew = null))
+    }
+
+    @Test
     fun `a crew nothing names offers Listen with no name, not the row's, and no separator left hanging`() {
         val opens = Instant.parse("2026-12-05T18:45:00Z")
         // Michigan's call as an alternate with no title and no school.
