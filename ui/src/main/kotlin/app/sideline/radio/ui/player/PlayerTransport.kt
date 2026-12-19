@@ -1,182 +1,117 @@
 package app.sideline.radio.ui.player
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.ui.components.Icon
+import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.components.roundClickable
 import app.sideline.radio.ui.theme.Sideline
+import kotlin.time.Duration.Companion.seconds
 
-/** The size of each slot in the transport row, so the buttons stay put whether or not a slot holds one. */
-private val TRANSPORT_SLOT = TOUCH_TARGET
+/** What each skip steps: the playback service's SEEK_BACK and SEEK_FORWARD, which the lock screen and headsets use too. */
+private val SKIP = 10.seconds
 
-/** The share of the on-air colour a live pill is tinted with. */
-private const val LIVE_TINT_ALPHA = 0.16f
+// kit.css's .transport: an outer slot each side (the first empty, stop in the last), a skip slot inside each, and the
+// main disc in the middle, so the disc stays centered whichever slots hold a button.
+private val OUTER_SLOT = TOUCH_TARGET
+private val SKIP_SLOT = 56.dp
+private val MAIN_DISC = 84.dp
 
-/** The share of the on-air colour a live pill is outlined with. */
-private const val LIVE_OUTLINE_ALPHA = 0.5f
+// kit.css's .seek: the arrow in a 48 dp target, and its seconds in dp so they stay inside the arrow at any font scale.
+private val SKIP_ARROW = 38.dp
+private val SKIP_SECONDS = 10.dp
 
+/** kit.css's .seek.off: a skip that cannot step now, such as forward at the live edge. */
+private const val SKIP_OFF_ALPHA = 0.32f
+
+/**
+ * kit.css's .transport: back and forward [SKIP] either side of the main disc, which does what [action] says, and stop at
+ * the end. A stream that cannot be seeked leaves the skips' slots empty. Under a disc that tries again, its words.
+ */
 @Composable
 internal fun TransportRow(
     player: NowPlaying,
     action: MainAction,
-    jumpToLive: Boolean,
     onSeekBack: () -> Unit,
     onPlayPause: () -> Unit,
     onRetry: () -> Unit,
     onSeekForward: () -> Unit,
-    onGoToLive: () -> Unit,
     onStop: () -> Unit,
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OuterLeftTransportSlot(
-            isLive = player.isLive,
-            onAir = player.isOnAir(),
-            behindLive = jumpToLive,
-            onGoToLive = onGoToLive,
-        )
-        // Nothing to skip on a stream that cannot be seeked (a radio stream, or one whose length is not known yet): the
-        // slots stay empty, as drive mode leaves out its back 15, rather than holding buttons that do nothing.
-        val seekable = player.transport() != Transport.Unseekable
-        if (seekable) {
-            SkipButton(
-                arrow = Icons.SeekBack,
-                seconds = "15",
-                description = "Back 15 seconds",
-                enabled = player.canSeekBack(),
-                onClick = onSeekBack,
-            )
-        } else {
-            Spacer(Modifier.size(TRANSPORT_SLOT))
+    val seekable = player.transport() != Transport.Unseekable
+    Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.width(OUTER_SLOT))
+            SkipSlot(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekBack(), onSeekBack)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MainDisc(action, onPlayPause, onRetry) }
+            SkipSlot(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekForward(), onSeekForward)
+            IconButton(Icons.Stop, "Stop", onStop, size = 24.dp)
         }
-        MainButton(
-            action = action,
-            onClick = if (action == MainAction.Retry) onRetry else onPlayPause,
-        )
-        if (seekable) {
-            SkipButton(
-                arrow = Icons.SeekForward,
-                seconds = "30",
-                description = "Forward 30 seconds",
-                enabled = player.canSeekForward(),
-                onClick = onSeekForward,
-            )
-        } else {
-            Spacer(Modifier.size(TRANSPORT_SLOT))
-        }
-        StopIconButton(onStop)
-    }
-}
-
-/** A pill of the on-air colour, tinted and outlined in it: where the player offers the live edge. */
-internal fun Modifier.liveOutline(onAir: Color): Modifier = this
-    .clip(CircleShape)
-    .background(onAir.copy(alpha = LIVE_TINT_ALPHA))
-    .border(1.dp, onAir.copy(alpha = LIVE_OUTLINE_ALPHA), CircleShape)
-
-@Composable
-private fun OuterLeftTransportSlot(
-    isLive: Boolean,
-    onAir: Boolean,
-    behindLive: Boolean,
-    onGoToLive: () -> Unit,
-) {
-    val colors = Sideline.colors
-    when {
-        !isLive -> Spacer(Modifier.size(TRANSPORT_SLOT))
-
-        behindLive -> LiveBadgeButton(onGoToLive)
-
-        else -> Box(Modifier.size(TRANSPORT_SLOT), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .size(8.dp)
-                    .background(if (onAir) colors.onAir else colors.track, CircleShape),
+        // The disc says it to a screen reader already.
+        if (action == MainAction.Retry) {
+            BasicText(
+                action.label,
+                style = Sideline.type.status.copy(color = Sideline.colors.ink, textAlign = TextAlign.Center),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).clearAndSetSemantics {},
             )
         }
     }
 }
 
-/** The "LIVE" badge in the transport row's outer left slot, which jumps back to the live edge. */
+/** The white disc, which tries again after [MainAction.Retry] and otherwise plays or pauses. */
 @Composable
-private fun LiveBadgeButton(onGoToLive: () -> Unit) {
-    val onAir = Sideline.colors.onAir
+private fun MainDisc(action: MainAction, onPlayPause: () -> Unit, onRetry: () -> Unit) {
+    when (action) {
+        MainAction.Retry -> PrimaryDisc(Icons.Retry, action.label, onRetry, MAIN_DISC)
+        MainAction.Play, MainAction.Pause -> PrimaryDisc(action.icon, action.label, onPlayPause, MAIN_DISC)
+    }
+}
+
+/**
+ * A skip's slot, empty unless [shown]: a skip of [SKIP], its [arrow] with the seconds inside, said as [description].
+ * One not [enabled] is dimmed and says nothing.
+ */
+@Composable
+private fun SkipSlot(arrow: ImageVector, description: String, shown: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(Modifier.width(SKIP_SLOT), contentAlignment = Alignment.Center) {
+        if (shown) SkipButton(arrow, description, enabled, onClick)
+    }
+}
+
+@Composable
+private fun SkipButton(arrow: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+    val ink = Sideline.colors.ink
+    val tint = if (enabled) ink else ink.copy(alpha = SKIP_OFF_ALPHA)
     Box(
         Modifier
-            .size(TRANSPORT_SLOT)
-            .roundClickable(onGoToLive)
-            .semantics { contentDescription = "Jump to live" },
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText("LIVE", style = Sideline.type.caption.copy(color = onAir), modifier = Modifier.liveOutline(onAir).padding(horizontal = 7.dp, vertical = 3.dp))
-    }
-}
-
-@Composable
-private fun MainButton(action: MainAction, onClick: () -> Unit) {
-    val icon = if (action == MainAction.Retry) Icons.Retry else action.icon
-    PrimaryDisc(icon, action.label, onClick)
-}
-
-@Composable
-private fun SkipButton(
-    arrow: ImageVector,
-    seconds: String,
-    description: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = Sideline.colors
-    val tint = if (enabled) colors.ink else colors.ink.copy(alpha = 0.26f)
-    Box(
-        Modifier
-            .size(TRANSPORT_SLOT)
+            .size(TOUCH_TARGET)
             .then(if (enabled) Modifier.roundClickable(onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(arrow, tint, Modifier.size(26.dp), contentDescription = if (enabled) description else null)
-        // Sized in dp so the seconds stay inside the arrow regardless of system font scale.
+        Icon(arrow, tint, Modifier.size(SKIP_ARROW), contentDescription = if (enabled) description else null)
         BasicText(
-            seconds,
-            style = Sideline.type.status.copy(color = tint, fontSize = with(LocalDensity.current) { 7.dp.toSp() }),
-            modifier = Modifier.padding(top = 1.dp).clearAndSetSemantics {},
+            SKIP.inWholeSeconds.toString(),
+            style = Sideline.type.status.copy(color = tint, fontSize = with(LocalDensity.current) { SKIP_SECONDS.toSp() }),
+            modifier = Modifier.padding(top = 2.dp).clearAndSetSemantics {},
         )
-    }
-}
-
-@Composable
-private fun StopIconButton(onStop: () -> Unit) {
-    Box(
-        Modifier.size(TRANSPORT_SLOT).roundClickable(onStop),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(Icons.Stop, Sideline.colors.ink, Modifier.size(17.dp), contentDescription = "Stop")
     }
 }

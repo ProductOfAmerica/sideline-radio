@@ -130,7 +130,7 @@ class PlayerCrewsTest {
         assertEquals("Oklahoma", activeSchool(details, oklahomaId)?.name)
         assertEquals("Oklahoma", activeSchool(details, spanishId)?.name)
         assertEquals("Michigan", activeSchool(details, michiganId)?.name)
-        assertNull(activeSchool(PlayerDetails.Episode(publishedAt = beforeTipOff, show = null, today = ListenerDay(beforeTipOff, newYork)), "ep-1"))
+        assertNull(activeSchool(PlayerDetails.Episode(publishedAt = beforeTipOff, show = null, today = ListenerDay(beforeTipOff, newYork), school = null), "ep-1"))
         assertNull(activeSchool(null, oklahomaId))
     }
 
@@ -155,25 +155,20 @@ class PlayerCrewsTest {
     }
 
     @Test
-    fun `embedCrewsInHero embeds only 2 open choosable crews and falls back for 3+ crews or unavailable start notes`() {
-        assertTrue(
-            embedCrewsInHero(
-                listOf(
-                    CrewOption.Choosable(id = "a", label = "Georgia crew"),
-                    CrewOption.Choosable(id = "b", label = "Texas crew"),
-                ),
-            ),
-        )
-        assertFalse(
-            embedCrewsInHero(
-                listOf(
-                    CrewOption.Choosable(id = "a", label = "Georgia crew"),
-                    CrewOption.Unavailable(id = "b", label = "Texas crew", note = "Starts at 2:00 pm"),
-                ),
-            ),
-        )
-        assertFalse(embedCrewsInHero(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen, newYork)))
-        assertFalse(embedCrewsInHero(emptyList()))
+    fun `two crews share the switch over the timeline, one not open yet among them, and more become a list`() {
+        assertTrue(crewsInSwitch(listOf(CrewOption.Choosable(id = "a", label = "Georgia crew"), CrewOption.Choosable(id = "b", label = "Texas crew"))))
+        assertTrue(crewsInSwitch(listOf(CrewOption.Choosable(id = "a", label = "Georgia crew"), CrewOption.Unavailable(id = "b", label = "Texas crew", note = "Starts at 2:00 pm"))))
+        assertFalse(crewsInSwitch(crewOptions(oklahoma, crewOrder(oklahoma), othersOpen, newYork)))
+        assertFalse(crewsInSwitch(emptyList()))
+    }
+
+    @Test
+    fun `each team's star is its school's, as the game's broadcasts name it, and none for a school no broadcast names`() {
+        val away = checkNotNull(oklahoma.away)
+        assertEquals("Oklahoma", schoolOf(oklahoma, oklahoma.home)?.name)
+        assertEquals("Michigan", schoolOf(oklahoma, away)?.name)
+        // With no crew of Michigan's linked, nothing names Michigan's school.
+        assertNull(schoolOf(oklahoma.copy(crews = emptyList()), away))
     }
 
     private fun linkedItems(): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/content-live-linked.json")).readText())
