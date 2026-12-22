@@ -46,6 +46,7 @@ fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator
             state = state,
             search = model.search,
             asked = navigator.searchAsked,
+            openedAfresh = navigator.openedAfresh,
             player = player,
             favoritesReset = favoritesReset,
             actions = SearchActions(

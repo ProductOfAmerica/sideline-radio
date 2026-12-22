@@ -81,7 +81,7 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
             },
             onPause = pause,
             // Teams are starred on Search's own screen.
-            onEdit = { navigator.navigate(SearchRoute) },
+            onEdit = { navigator.openTab(SearchRoute) },
             // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.
             onPlayEpisode = { latest ->
                 if (latest.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else latest.toPlayable()?.let(app.core::playTapped)
