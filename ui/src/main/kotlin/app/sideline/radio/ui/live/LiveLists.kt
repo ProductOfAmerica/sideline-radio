@@ -130,7 +130,7 @@ private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir,
         is Load.Loaded -> if (episodes.value.isNotEmpty()) {
             episodesLabel()
             items(episodes.value, key = { it.episode.id }, contentType = { "episode-row" }) { newest ->
-                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == player.pausable, loaded = newest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
+                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == player.pausable, loaded = newest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause, onPlayLoaded = rows.onPlayLoaded)
             }
         }
     }

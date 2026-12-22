@@ -20,6 +20,7 @@ import app.sideline.radio.ui.nav.ListenRoute
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.podcasts.AllShowsRoute
 import app.sideline.radio.ui.settings.SettingsRoute
@@ -34,6 +35,7 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
         val continueCard by continueModel.state.collectAsStateWithLifecycle()
         val player by app.core.collectPlaying(::playerIds)
         val pause: () -> Unit = app.player::pause
+        val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         ListenScreen(
             state = state,
             continueCard = continueCard,
@@ -42,7 +44,7 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
                 onList = model::show,
                 onChip = model::choose,
                 // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
-                rows = RowActions(app.clock, onPause = pause) { row, tap ->
+                rows = RowActions(app.clock, onPause = pause, onPlayLoaded = playLoaded) { row, tap ->
                     tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
                 },
                 // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.

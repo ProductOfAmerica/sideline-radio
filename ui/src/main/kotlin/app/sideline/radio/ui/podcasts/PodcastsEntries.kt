@@ -17,6 +17,8 @@ import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playIfStopped
+import app.sideline.radio.ui.player.playingNow
 import kotlinx.serialization.Serializable
 
 /** Every show, opened from Listen's Podcasts. */
@@ -50,6 +52,7 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
         val state by model.state.collectAsStateWithLifecycle()
         val loadedId by app.core.collectPlaying(NowPlaying::id)
         val playingId by app.core.collectPlaying(NowPlaying::pausableId)
+        val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         // As the game sheet opens its links: in the browser.
         val links = LocalUriHandler.current
         PodcastShowScreen(
@@ -58,10 +61,20 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
             loadedId = loadedId,
             playingId = playingId,
             onBack = { navigator.close(route) },
-            // A first tap plays the episode; a tap on the episode already loaded opens the player.
+            // A first tap plays the episode; a tap on the row of the episode already loaded opens the player.
             onPlay = { show, episode ->
                 if (episode.id == loadedId) navigator.navigate(PlayerRoute) else episode.toPlayable(show)?.let(app.core::playTapped)
             },
+            // The pill says Play, so the episode already loaded plays as its player opens.
+            onPlayNewest = { show, episode ->
+                if (episode.id == loadedId) {
+                    playLoaded()
+                    navigator.navigate(PlayerRoute)
+                } else {
+                    episode.toPlayable(show)?.let(app.core::playTapped)
+                }
+            },
+            onPlayLoaded = playLoaded,
             // As Live's hero pauses.
             onPause = app.player::pause,
             onLink = links::openUri,

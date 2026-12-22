@@ -33,6 +33,7 @@ import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.nav.SearchRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.settings.SettingsRoute
 
@@ -54,17 +55,23 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying(::playerIds)
         val pause: () -> Unit = app.player::pause
+        val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         LiveScreen(
             state = state,
             player = player,
             onDay = model::show,
             onChip = model::choose,
-            rows = RowActions(app.clock, onPause = pause) { row, tap ->
+            rows = RowActions(app.clock, onPause = pause, onPlayLoaded = playLoaded) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
-            // A first tap tunes in, or says when the game starts; a tap on the game already tuned opens the player.
+            // A first tap tunes in, or says when the game starts; a tap on the game already tuned plays it and opens the player.
             onListen = { row ->
-                if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
+                if (row.isLoadedIn(app.core.playingNow)) {
+                    playLoaded()
+                    navigator.navigate(PlayerRoute)
+                } else {
+                    tuneIn(row, app.core, notices, app.clock)
+                }
             },
             onPause = pause,
             // Teams are starred on Search.

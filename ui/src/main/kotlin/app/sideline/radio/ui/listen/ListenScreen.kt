@@ -82,7 +82,7 @@ fun ListenScreen(
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") {
-                        ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, onPause = actions.onPause, onDismissReset = actions.onDismissReset)
+                        ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, rows = actions.rows, onDismissReset = actions.onDismissReset)
                     }
                     item(key = "lists", contentType = "segment") {
                         val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
@@ -159,7 +159,7 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, player: 
 private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     if (episodes.isEmpty()) message(key = EMPTY_KEY, text = "No episodes right now") else item(key = "label", contentType = "label") { SectionLabel("Latest episodes") }
     items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { latest ->
-        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == player.pausable, loaded = latest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause)
+        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == player.pausable, loaded = latest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause, onPlayLoaded = actions.rows.onPlayLoaded)
     }
     item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", actions.onAllShows) }
 }

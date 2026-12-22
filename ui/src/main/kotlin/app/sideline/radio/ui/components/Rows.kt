@@ -61,7 +61,7 @@ fun LazyListScope.broadcastRows(
     items(rows, key = Matchup::id, contentType = { "broadcast-row" }) { row ->
         // Read as the row is drawn: a row is drawn again when its status changes, as at its window's opening.
         val tap = rowTap(row, player.loaded, actions.clock.now())
-        BroadcastRow(row, player, withDay = withDay, today = today, tap = tap, onTap = { tap?.let { chosen -> actions.onTap(row, chosen) } }, onPause = actions.onPause)
+        BroadcastRow(row, player, withDay = withDay, today = today, tap = tap, onTap = { tap?.let { chosen -> actions.onTap(row, chosen) } }, onPause = actions.onPause, onPlayLoaded = actions.onPlayLoaded)
     }
 }
 
@@ -69,10 +69,10 @@ fun LazyListScope.broadcastRows(
  * One broadcast: a game's two logos and "Home v Away" (with the scores once there are any), a show's school logo and
  * title, the line under them, and at the right its start, state or a replay's play ring. [tap] is what a tap on it does
  * ([rowTap]), and [onTap] does it; a row with none is not a tap target. It says Listening while [player] hears it, and the
- * ring of a replay it can pause calls [onPause].
+ * ring of a replay it can pause calls [onPause], and of the loaded one that is stopped [onPlayLoaded].
  */
 @Composable
-fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit) {
+fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
     val title = remember(row) { rowNames(row, unbreakable = true) }
     val line = remember(row, today) { rowLine(row, today) }
     val listening = row.isPlaying(player.listening)
@@ -83,7 +83,7 @@ fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: Liste
         onClick = if (tap != null) feltTap else null,
         clickLabel = tap?.label,
         lead = { BroadcastArt(row) },
-        end = { RowEndMark(end, onPause) },
+        end = { RowEndMark(end, loaded = row.isPlaying(player.loaded), onPause, onPlayLoaded) },
     ) {
         RowTexts(title, line)
     }
@@ -118,9 +118,9 @@ private fun BroadcastArt(row: Matchup) {
     if (away != null) LogoPair(home = row.home.logoUrl, away = away.logoUrl, size = ROW_LOGO_DISC) else ShowLogo(row.home.logoUrl, ROW_ART)
 }
 
-/** The right end of a broadcast row, as kit.js's when() draws it; a playing replay's ring calls [onPause]. */
+/** The right end of a broadcast row, as kit.js's when() draws it; a replay's ring is [PlayRing]. */
 @Composable
-private fun RowEndMark(end: RowEnd, onPause: () -> Unit) {
+private fun RowEndMark(end: RowEnd, loaded: Boolean, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
     val colors = Sideline.colors
     val type = Sideline.type
     when (end) {
@@ -138,7 +138,7 @@ private fun RowEndMark(end: RowEnd, onPause: () -> Unit) {
             BasicText(end.word, style = type.time.copy(color = colors.ink, fontSize = WORD_SIZE), maxLines = 1)
         }
 
-        is RowEnd.Replay -> PlayRing(end.playing, onPause)
+        is RowEnd.Replay -> PlayRing(end.playing, loaded, onPause, onPlayLoaded)
     }
 }
 

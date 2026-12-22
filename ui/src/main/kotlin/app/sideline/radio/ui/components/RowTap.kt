@@ -52,9 +52,10 @@ fun playerIds(playing: NowPlaying): PlayerIds = PlayerIds(listening = playing.li
 
 /**
  * What a tap on a broadcast row does with the [RowTap] its row was drawn with ([onTap]), and the [clock] it is decided
- * by. [onPause] answers a tap on the ring of the replay that plays.
+ * by. [onPause] answers a tap on the ring of the replay that plays, and [onPlayLoaded] one on the ring of the loaded
+ * item that is stopped.
  */
-data class RowActions(val clock: Clock, val onPause: () -> Unit, val onTap: (Matchup, RowTap) -> Unit)
+data class RowActions(val clock: Clock, val onPause: () -> Unit, val onPlayLoaded: () -> Unit, val onTap: (Matchup, RowTap) -> Unit)
 
 /**
  * Does this tap on [row]: plays it at the time [clock] gives, or [openPlayer], or [openSheet] (its game's or show's).

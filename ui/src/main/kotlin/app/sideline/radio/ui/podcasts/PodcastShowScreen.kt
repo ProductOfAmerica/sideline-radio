@@ -67,8 +67,9 @@ private val COVER = 156.dp
  * One show on a wash of the show's color: its artwork and title on the wash with no card, the white pill that plays (or
  * pauses) the newest episode, its links and description, and its episodes, newest first, 50 at a time.
  * [color] (none, no wash) is the one the page was opened with, until the show itself says. [loadedId] is the item the
- * player has loaded, which a tap on an episode, or on the pill for the newest, opens the player for. [playingId] is the
- * item that plays, loading or rebuffering included: its ring, or the pill, pauses it ([onPause]).
+ * player has loaded, which a tap on its episode's row opens the player for ([onPlay]). Stopped, its ring plays it on
+ * ([onPlayLoaded]). [onPlayNewest] is the pill's tap. [playingId] is the item that plays, loading or rebuffering
+ * included: its ring, or the pill, pauses it ([onPause]).
  */
 @Composable
 fun PodcastShowScreen(
@@ -78,6 +79,8 @@ fun PodcastShowScreen(
     playingId: String?,
     onBack: () -> Unit,
     onPlay: (PodcastShow, PodcastEpisode) -> Unit,
+    onPlayNewest: (PodcastShow, PodcastEpisode) -> Unit,
+    onPlayLoaded: () -> Unit,
     onPause: () -> Unit,
     onLink: (String) -> Unit,
     onOlder: () -> Unit,
@@ -102,7 +105,7 @@ fun PodcastShowScreen(
                     when (state) {
                         Load.Loading -> message(key = "loading", text = "Loading the show")
                         is Load.Failed -> failure(what = "Could not load this show", reason = state.reason, onRetry = onRetry)
-                        is Load.Loaded -> show(state.value, state.lastRefresh, loadedId, playingId, ShowActions(onPlay, onPause, onLink, onOlder))
+                        is Load.Loaded -> show(state.value, state.lastRefresh, loadedId, playingId, ShowActions(onPlay, onPlayNewest, onPlayLoaded, onPause, onLink, onOlder))
                     }
                 }
             }
@@ -110,8 +113,15 @@ fun PodcastShowScreen(
     }
 }
 
-/** What a tap on the show page does: play an episode, pause what plays, open a link, load older episodes. */
-private data class ShowActions(val onPlay: (PodcastShow, PodcastEpisode) -> Unit, val onPause: () -> Unit, val onLink: (String) -> Unit, val onOlder: () -> Unit)
+/** What a tap on the show page does: an episode's row, the pill, the loaded ring, pause, a link, older episodes. */
+private data class ShowActions(
+    val onPlay: (PodcastShow, PodcastEpisode) -> Unit,
+    val onPlayNewest: (PodcastShow, PodcastEpisode) -> Unit,
+    val onPlayLoaded: () -> Unit,
+    val onPause: () -> Unit,
+    val onLink: (String) -> Unit,
+    val onOlder: () -> Unit,
+)
 
 private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedId: String?, playingId: String?, actions: ShowActions) {
     val episodes = page.episodes.items.map(ContentItem::toPodcastEpisode)
@@ -119,7 +129,7 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedI
     val newest = episodes.firstOrNull()?.takeIf { it.streamUrl != null }
     val links = listOfNotNull(page.show.appleLink?.let { url -> LabeledLink(label = "Apple Podcasts", url = url) }, page.show.spotifyLink?.let { url -> LabeledLink(label = "Spotify", url = url) })
     item(key = "hero", contentType = "hero") {
-        ShowHero(page.show, newest, loadedId, playingId, links, actions.onLink, onPlay = { episode -> actions.onPlay(page.show, episode) }, onPause = actions.onPause)
+        ShowHero(page.show, newest, playingId, links, actions.onLink, onPlay = { episode -> actions.onPlayNewest(page.show, episode) }, onPause = actions.onPause)
     }
     page.description?.let { description -> item(key = "about", contentType = "show-description") { Description(description) } }
     refreshNotice(lastRefresh)
@@ -127,14 +137,14 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedI
     if (episodes.isEmpty()) return
     items(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode ->
         // No thumbnail, nor the show's name: the artwork and title above say both.
-        EpisodeRow(episode, show = null, today = page.today, playing = episode.id == playingId, loaded = episode.id == loadedId, onPlay = { actions.onPlay(page.show, episode) }, onPause = actions.onPause, withArt = false)
+        EpisodeRow(episode, show = null, today = page.today, playing = episode.id == playingId, loaded = episode.id == loadedId, onPlay = { actions.onPlay(page.show, episode) }, onPause = actions.onPause, onPlayLoaded = actions.onPlayLoaded, withArt = false)
     }
     loadOlder(page.episodes.older, page.episodes.refreshing, "Could not load older episodes", actions.onOlder)
 }
 
 /**
  * kit.css's .show: the show's artwork, its title, school and number of episodes, centred on the wash, the white pill that
- * pauses [newest] while it is [playingId] and otherwise plays it ([onPlay]) or opens the player when [loadedId] is it, and
+ * pauses [newest] while it is [playingId] and otherwise plays it ([onPlay]), and
  * the show's [links] as outline pills.
  */
 // What the page's centre holds, each from its own source: the show, its newest, what plays and loads, and the two taps.
@@ -143,7 +153,6 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedI
 private fun ShowHero(
     show: PodcastShow,
     newest: PodcastEpisode?,
-    loadedId: String?,
     playingId: String?,
     links: List<LabeledLink>,
     onLink: (String) -> Unit,
@@ -161,20 +170,20 @@ private fun ShowHero(
         listOfNotNull(show.school, show.episodeCount?.let(::episodes)).takeIf { it.isNotEmpty() }?.let {
             BasicText(it.joinToString(" · "), style = Sideline.type.notice.copy(color = LocalMutedInk.current, textAlign = TextAlign.Center), modifier = Modifier.padding(top = 4.dp))
         }
-        newest?.let { episode -> NewestPill(episode, playing = episode.id == playingId, loaded = episode.id == loadedId, onPlay, onPause) }
+        newest?.let { episode -> NewestPill(episode, playing = episode.id == playingId, onPlay, onPause) }
         if (links.isNotEmpty()) LinkButtons(links, onLink, Modifier.padding(top = 12.dp))
     }
 }
 
-/** The page's white pill: Pause while the newest episode plays, else Play newest, which opens the player when it is [loaded]. */
+/** The page's white pill: Pause while the newest episode plays, else Play newest. */
 @Composable
-private fun NewestPill(episode: PodcastEpisode, playing: Boolean, loaded: Boolean, onPlay: (PodcastEpisode) -> Unit, onPause: () -> Unit) {
+private fun NewestPill(episode: PodcastEpisode, playing: Boolean, onPlay: (PodcastEpisode) -> Unit, onPause: () -> Unit) {
     val pill = Modifier.padding(top = 16.dp)
-    val haptic = { listenHaptic(playing, loaded) }
+    val haptic = { listenHaptic(playing) }
     if (playing) {
         PrimaryPill("Pause", hapticClick(haptic, onPause), pill, icon = Icons.Pause)
     } else {
-        PrimaryPill("Play newest", hapticClick(haptic) { onPlay(episode) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
+        PrimaryPill("Play newest", hapticClick(haptic) { onPlay(episode) }, pill, icon = Icons.Play, clickLabel = RowTap.Play.label)
     }
 }
 

@@ -11,6 +11,7 @@ import app.sideline.radio.ui.components.ProgressLine
 import app.sideline.radio.ui.components.ROW_ART
 import app.sideline.radio.ui.components.ROW_ART_CORNER
 import app.sideline.radio.ui.components.ROW_LOGO_DISC
+import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.hapticClick
@@ -25,10 +26,10 @@ import kotlin.time.toDuration
 /**
  * One unfinished item as kit.js's replay() and episode() draw it: its logos or artwork, title, a line (what it is and how
  * much is left, "Loading", or why it could not be played), its progress line, and a ring button. [playing] shows pause
- * on the ring, which [onPause] answers; a tap anywhere else on the row calls [onOpen], which does [tap].
+ * on the ring; a tap on the ring of the loaded one pauses it or plays it on ([actions]), and a tap anywhere else on the row calls [onOpen], which does [tap].
  */
 @Composable
-internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, tap: RowTap, onOpen: () -> Unit, onPause: () -> Unit) {
+internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, tap: RowTap, onOpen: () -> Unit, actions: RowActions) {
     val entry = row.entry
     val item = entry.item
     PlayRow(
@@ -37,7 +38,10 @@ internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, ta
         lead = { ContinueArt(item) },
         playing = playing,
         onTap = hapticClick({ tapHaptic(tap) }, onOpen),
-        onPause = onPause,
+        onPause = actions.onPause,
+        // [continueTap] says it opens the player for the loaded item alone.
+        loaded = tap == RowTap.OpenPlayer,
+        onPlayLoaded = actions.onPlayLoaded,
         clickLabel = tap.label,
         below = { entry.length?.let { length -> ProgressLine((row.position / length).toFloat()) } },
     )

@@ -10,8 +10,8 @@ import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.replayDate
 
-// Rows that end in the ring play button. Only the ring of the item that plays is a button of its own, which pauses it;
-// any other ring is drawn only, so a tap on it is a tap on its row.
+// Rows that end in the ring play button. Only the ring of the loaded item is a button of its own, which pauses it or
+// plays it on; any other ring is drawn only, so a tap on it is a tap on its row.
 
 /** The corner of an episode's artwork in a row: kit.js's art(file, 40). */
 internal val ROW_ART_CORNER = 8.dp
@@ -19,7 +19,8 @@ internal val ROW_ART_CORNER = 8.dp
 /**
  * A flat row ending in the ring play button: [lead], [title] over [line], and [below] under them. A tap on the row calls
  * [onTap] (none: the row is not a tap target), said to screen readers as [clickLabel]. While the row's item is [playing]
- * the ring shows pause in green and a tap on it calls [onPause]. [ring] false leaves the end empty, for an item with
+ * the ring shows pause in green and a tap on it calls [onPause]; while it is [loaded] and stopped, a tap on the ring
+ * calls [onPlayLoaded]. [ring] false leaves the end empty, for an item with
  * nothing to play.
  */
 @Composable
@@ -29,13 +30,15 @@ fun PlayRow(
     playing: Boolean,
     onTap: (() -> Unit)?,
     onPause: () -> Unit,
+    loaded: Boolean,
+    onPlayLoaded: () -> Unit,
     modifier: Modifier = Modifier,
     lead: (@Composable () -> Unit)? = null,
     clickLabel: String? = null,
     ring: Boolean = true,
     below: @Composable () -> Unit = {},
 ) {
-    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = { if (ring) PlayRing(playing, onPause) }) {
+    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = { if (ring) PlayRing(playing, loaded, onPause, onPlayLoaded) }) {
         RowTexts(title, line, below = below)
     }
 }
@@ -46,7 +49,7 @@ fun PlayRow(
  * episode with no stream is not a tap target and has no ring. [show] is null when the list of shows does not have it, or
  * on the show's own page, which passes [withArt] false as its artwork is above. [progress] (0 to 1) draws how far into it
  * the listener is. [loaded] is whether the player has this episode, which a tap on the row opens the player for, so only
- * a tap on any other is felt as playback starting.
+ * a tap on any other is felt as playback starting; the ring of the loaded one plays it on ([onPlayLoaded]).
  */
 @Composable
 fun EpisodeRow(
@@ -57,6 +60,7 @@ fun EpisodeRow(
     loaded: Boolean,
     onPlay: () -> Unit,
     onPause: () -> Unit,
+    onPlayLoaded: () -> Unit,
     withArt: Boolean = true,
     progress: Float? = null,
 ) {
@@ -64,13 +68,15 @@ fun EpisodeRow(
     val line = remember(show?.title, episode.publishedAt, today) {
         listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
     }
-    val feltPlay = hapticClick({ listenHaptic(playing, loaded) }, onPlay)
+    val feltPlay = hapticClick({ tapHaptic(if (loaded) RowTap.OpenPlayer else RowTap.Play) }, onPlay)
     PlayRow(
         title = episode.title?.let(::AnnotatedString),
         line = line,
         playing = playing,
         onTap = if (playable) feltPlay else null,
         onPause = onPause,
+        loaded = loaded,
+        onPlayLoaded = onPlayLoaded,
         lead = if (withArt) ({ Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER) }) else null,
         clickLabel = RowTap.Play.label,
         ring = playable,
@@ -78,8 +84,15 @@ fun EpisodeRow(
     )
 }
 
-/** A row's ring: while its item is [playing], a button that calls [onPause]; otherwise drawn only, as its row's. */
+/**
+ * A row's ring: while its item is [playing], a button that calls [onPause]; while it is [loaded] and stopped, a button
+ * that calls [onPlayLoaded]; otherwise drawn only, as its row's.
+ */
 @Composable
-internal fun PlayRing(playing: Boolean, onPause: () -> Unit) {
-    if (playing) RingPlayButton(playing = true, onClick = onPause) else RingPlay(playing = false)
+internal fun PlayRing(playing: Boolean, loaded: Boolean, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
+    when {
+        playing -> RingPlayButton(playing = true, onClick = onPause)
+        loaded -> RingPlayButton(playing = false, onClick = onPlayLoaded)
+        else -> RingPlay(playing = false)
+    }
 }

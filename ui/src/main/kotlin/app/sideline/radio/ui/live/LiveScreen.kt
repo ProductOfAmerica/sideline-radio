@@ -119,7 +119,7 @@ fun LiveScreen(
 
 /**
  * [row] as Live's hero, its start written from [today], its teams in discs of [teamDisc], and a white pill: Pause while
- * it [playing], else Listen, which [onListen] plays, or opens the player for when it is [loaded]. isPlaying matches an id
+ * it [playing], else Listen, which [onListen] plays, opening the player too when it is [loaded]. isPlaying matches an id
  * against the row and its crews, as a row's tap does. [clock] says at a tap whether the game can play yet.
  */
 @Composable
@@ -134,15 +134,15 @@ private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolea
     }
 }
 
-/** The hero's white pill: Pause while it [playing], else Listen, said as what it does when the player has it [loaded]. */
+/** The hero's white pill: Pause while it [playing], else Listen. One [loaded] can play whatever its status says. */
 @Composable
 private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
     val pill = Modifier.padding(top = 16.dp)
-    val haptic = { listenHaptic(playing, loaded, playable = row.playableAt(clock.now()) != null) }
+    val haptic = { listenHaptic(playing, playable = loaded || row.playableAt(clock.now()) != null) }
     if (playing) {
         PrimaryPill("Pause", hapticClick(haptic, onPause), pill, icon = Icons.Pause)
     } else {
-        PrimaryPill("Listen", hapticClick(haptic) { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
+        PrimaryPill("Listen", hapticClick(haptic) { onListen(row) }, pill, icon = Icons.Play, clickLabel = RowTap.Play.label)
     }
 }
 

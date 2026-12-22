@@ -110,7 +110,7 @@ private fun Game(
                 row.game?.let { Details(it, onLink) }
             }
             val offered = (bottom as? GameBottom.Listen)?.playable?.id
-            PinnedBottom(bottom, detail.follow, playing = offered != null && offered == player.pausable, loaded = offered != null && offered == player.loaded, onListen, onPause, onFollow)
+            PinnedBottom(bottom, detail.follow, playing = offered != null && offered == player.pausable, onListen, onPause, onFollow)
         }
     }
 }

@@ -28,6 +28,7 @@ import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.RingPlay
 import app.sideline.radio.ui.components.RowTexts
 import app.sideline.radio.ui.components.SectionLabel
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.hapticCrewChoice
 import app.sideline.radio.ui.follow.FollowButton
 import app.sideline.radio.ui.follow.PlayerFollow
@@ -51,6 +52,7 @@ internal fun Below(
     crews: List<CrewOption>,
     player: NowPlaying,
     onChooseCrew: (String) -> Unit,
+    onPlayPause: () -> Unit,
     details: PlayerDetails?,
     onLink: (String) -> Unit,
     onShow: (String) -> Unit,
@@ -66,7 +68,7 @@ internal fun Below(
     if (follow == null && !shown) return
     Column(Modifier.fillMaxWidth().padding(bottom = BELOW_END)) {
         follow?.let { FollowButton(it.offer, it.onTap, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) }
-        if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, hapticCrewChoice(player.id, onChooseCrew))
+        if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, listedCrewTap(player, onChooseCrew, onPlayPause))
         game?.let { GameDetailsSection(it, onLink) }
         show?.let { ShowSection(it, onShow, onRetryShow) }
     }
@@ -137,3 +139,14 @@ private fun ShowRow(show: PodcastShow, onShow: (String) -> Unit) {
 
 /** "All 211 episodes", or "All episodes" when the API gives no count. */
 private fun PodcastShow.episodesText(): String = episodeCount?.let { "All $it episodes" } ?: "All episodes"
+
+/**
+ * A tap on a row of the crew list: the loaded crew's draws a Play or Pause ring and does what that shows
+ * ([onPlayPause]); any other crew's chooses it ([onChoose]). The crew switch shows no Play, so it takes [onChoose] alone.
+ */
+@Composable
+private fun listedCrewTap(player: NowPlaying, onChoose: (String) -> Unit, onPlayPause: () -> Unit): (String) -> Unit {
+    val choose = hapticCrewChoice(player.id, onChoose)
+    val toggle = hapticClick({ player.mainAction().haptic() }, onPlayPause)
+    return { id -> if (id == player.id) toggle() else choose(id) }
+}

@@ -175,7 +175,7 @@ private fun LazyListScope.replays(page: SchoolPage.Shown, part: TodayPart) {
 
 /**
  * The school's website, an outline pill that opens in the browser as the game sheet's links do, and the white disc: it
- * plays [featured] (or says when it starts), opens the player when [player] has it loaded, and pauses it while it plays.
+ * plays [featured] (or says when it starts), opening the player too when [player] has it loaded, and pauses it while it plays.
  */
 @Composable
 private fun Actions(
@@ -192,12 +192,11 @@ private fun Actions(
         // isPlaying matches an id against the row and its crews, as isLoadedIn does.
         featured?.let { row ->
             val playing = row.isPlaying(player.pausable)
-            val loaded = row.isPlaying(player.loaded)
-            val haptic = { listenHaptic(playing, loaded) }
-            when {
-                playing -> PrimaryDisc(Icons.Pause, "Pause ${row.title}", onClick = hapticClick(haptic, onPause), size = ACTION_DISC)
-                loaded -> PrimaryDisc(Icons.Play, "Open the player for ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
-                else -> PrimaryDisc(Icons.Play, "Play ${row.title}", onClick = hapticClick(haptic) { onListen(row) }, size = ACTION_DISC)
+            val haptic = { listenHaptic(playing) }
+            if (playing) {
+                PrimaryDisc(Icons.Pause, "Pause ${row.title}", onClick = hapticClick(haptic, onPause), size = ACTION_DISC)
+            } else {
+                PrimaryDisc(Icons.Play, "Play ${row.title}", onClick = hapticClick(haptic) { onListen(row) }, size = ACTION_DISC)
             }
         }
     }
