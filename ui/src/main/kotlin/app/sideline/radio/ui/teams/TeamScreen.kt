@@ -144,6 +144,8 @@ private fun LazyListScope.loadedTodayRows(page: SchoolPage.Shown, value: SchoolT
     page.chip?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { part.onChip(null) }, Modifier.padding(top = 14.dp)) } }
     refreshNotice(page.lastRefresh)
     broadcastLists(withoutFeatured(value.lists, featured), page.day, part)
+    // Days away, so its row says which, as Upcoming's do.
+    broadcastRows(label = "Next game", rows = listOfNotNull(page.nextGame), player = part.player, actions = part.rows, today = page.day, withDay = true)
     replays(page, part)
 }
 

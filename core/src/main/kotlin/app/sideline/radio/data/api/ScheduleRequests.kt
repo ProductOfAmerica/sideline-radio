@@ -27,6 +27,9 @@ const val WEEK_TAKE = 1000
 
 private val TODAY_SINCE: Duration = 12.hours
 
+// A season that has not started yet is inside it.
+private const val NEXT_GAME_DAYS = 365L
+
 /**
  * Live and scheduled audio broadcasts from 12 hours before [now] to the end of its day in [zone], narrowed by [filters].
  *
@@ -55,18 +58,20 @@ fun liveAndUpcomingRequest(now: Instant, zone: TimeZone, filters: List<ContextFi
  */
 fun upcomingRequest(now: Instant, zone: TimeZone, filters: List<ContextFilter>, take: Int): ContentRequest {
     val tomorrow = now.toLocalDateTime(zone).date.plus(1, DateTimeUnit.DAY)
-    return content(
-        "includeParentContent" to "1",
-        typeParameter(ContentType.Broadcast),
-        "streamType" to "audio",
-        "order" to "publishDate",
-        "orderDirection" to "ASC",
-        "isLive" to "true",
-        "dateAfter" to tomorrow.atStartOfDayIn(zone).toString(),
-        "dateBefore" to tomorrow.plus(UPCOMING_DAYS, DateTimeUnit.DAY).atStartOfDayIn(zone).toString(),
-        "take" to take.toString(),
-        "contexts" to encodeContexts(filters),
-    )
+    return openingBetween(from = tomorrow.atStartOfDayIn(zone), until = tomorrow.plus(UPCOMING_DAYS, DateTimeUnit.DAY).atStartOfDayIn(zone), filters = filters, take = take)
+}
+
+/**
+ * The broadcasts opening from the start of [now]'s day in [zone] to a year on, in the order they open, for a school's
+ * page to find its next game in; [filters] narrows them to the school. One school's whole schedule fits: at most 88
+ * broadcasts (316 KB) among 13 sources on 2026-12-22. Past [UPCOMING_TAKE] the latest are left out.
+ *
+ * From today, not tomorrow, so that an answer from before midnight still holds the next day's games after it. Both
+ * bounds hold all day, so repeat calls share a URL.
+ */
+fun nextGameRequest(now: Instant, zone: TimeZone, filters: List<ContextFilter>): ContentRequest {
+    val today = now.toLocalDateTime(zone).date
+    return openingBetween(from = today.atStartOfDayIn(zone), until = today.plus(NEXT_GAME_DAYS, DateTimeUnit.DAY).atStartOfDayIn(zone), filters = filters, take = UPCOMING_TAKE)
 }
 
 /**
@@ -78,3 +83,16 @@ fun scheduledFrom(items: List<ContentItem>, take: Int): Scheduled {
     val until = items.maxOf { it.publishDate }
     return Scheduled(items.filter { it.publishDate < until }, listedUntil = until)
 }
+
+private fun openingBetween(from: Instant, until: Instant, filters: List<ContextFilter>, take: Int): ContentRequest = content(
+    "includeParentContent" to "1",
+    typeParameter(ContentType.Broadcast),
+    "streamType" to "audio",
+    "order" to "publishDate",
+    "orderDirection" to "ASC",
+    "isLive" to "true",
+    "dateAfter" to from.toString(),
+    "dateBefore" to until.toString(),
+    "take" to take.toString(),
+    "contexts" to encodeContexts(filters),
+)
