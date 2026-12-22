@@ -24,6 +24,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.Clock
+import app.sideline.radio.reminders.REMINDER_EXPLANATION
 import app.sideline.radio.reminders.Reminder
 import app.sideline.radio.rules.startTime
 import app.sideline.radio.ui.components.BackHeader
@@ -47,8 +48,8 @@ private val SET_ICON = 24.dp
 private val SET_GAP = 16.dp
 
 /**
- * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, what is
- * scheduled today, and "Clear listening history". [cars] are the car rows, null until read.
+ * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, today's
+ * reminders, and "Clear listening history". [cars] are the car rows, null until read.
  */
 @Composable
 internal fun SettingsScreen(
@@ -108,12 +109,12 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     // As the sheet that offers them: a late reminder matters only where one would be seen.
     val reminderMayComeLate = page.tipOffReminders && facts.notificationsShown && !facts.exactAlarmsAllowed
     if (reminderMayComeLate) {
-        item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
+        item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline Radio, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
     }
     // The header and the first row are 8 dp apart, unless notices come between them.
     if (!reminderMayComeLate && !facts.noticesAbove) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
     item(key = "scores") { SettingsSwitch(title = "Scores", line = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores) }
-    item(key = "tip-off") { SettingsSwitch(title = "Tip-off reminders", line = "A notification before your teams go on air", on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
+    item(key = "tip-off") { SettingsSwitch(title = "Game reminders", line = REMINDER_EXPLANATION, on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
     // Switched on, yet nothing would appear.
     if (page.tipOffReminders && !facts.notificationsShown) {
         item(key = "notifications-off") { InfoLine("Notifications are off, so no reminder can appear.", action = "Allow", onAction = actions.onAllowNotifications) }
@@ -132,7 +133,7 @@ private fun SettingsSwitch(title: String, line: String, on: Boolean, onChange: (
 private val ResetStore.notice: String
     get() = when (this) {
         ResetStore.Settings -> "Your settings could not be read and were set back to their defaults."
-        ResetStore.Reminders -> "Your tip-off reminders could not be read and were reset."
+        ResetStore.Reminders -> "Your game reminders could not be read and were reset."
         ResetStore.Car -> "The car you marked for drive mode could not be read and was cleared."
     }
 
@@ -217,12 +218,12 @@ private fun ResultLine(text: String) {
 
 /** Read only: each reminder still to go off today, and when, in the zone [clock] gives. */
 private fun LazyListScope.scheduledGroup(today: Today, clock: Clock) {
-    item(key = "scheduled-label") { SectionLabel("Scheduled today") }
+    item(key = "scheduled-label") { SectionLabel("Today's reminders") }
     when (today) {
         Today.Unreadable -> item(key = "scheduled-unreadable") { MessageLine("Today's reminders could not be read") }
 
         is Today.Listed -> if (today.reminders.isEmpty()) {
-            item(key = "scheduled-none") { MessageLine("Nothing scheduled today") }
+            item(key = "scheduled-none") { MessageLine("No reminders today") }
         } else {
             items(today.reminders, key = Reminder::contentUid) { ScheduledRow(it, clock) }
         }

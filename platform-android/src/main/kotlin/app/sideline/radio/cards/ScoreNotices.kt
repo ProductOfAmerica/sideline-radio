@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "SidelineScores"
 
-// Apart from "Live scores", so that silencing the widget service's notification keeps these.
+// Apart from the widget's channel, so that silencing the widget service's notification keeps these.
 private const val CHANNEL = "followed_scores"
 
 // A reminder's notification has the same tag, with id 0.
@@ -83,7 +83,7 @@ class ScoreNotices(
         card.startsAt?.let { start -> builder.setWhen(start.toEpochMilliseconds()) }
         if (card.over) return builder.setAutoCancel(true).build()
         val unfollow = unfollow(card.contentUid)
-        return builder.setOngoing(true).setDeleteIntent(unfollow).addAction(0, "Unpin", unfollow).build()
+        return builder.setOngoing(true).setDeleteIntent(unfollow).addAction(0, "Stop following", unfollow).build()
     }
 
     private fun post(card: ScoreCard) {
@@ -126,6 +126,7 @@ class ScoreNotices(
     private fun makeChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
             .setName("Followed games")
+            .setDescription("Scores of the games you follow")
             .build()
         NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }

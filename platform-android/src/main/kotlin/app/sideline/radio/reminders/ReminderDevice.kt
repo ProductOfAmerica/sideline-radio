@@ -132,7 +132,8 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
 class NoticesOnDevice(private val context: Context, private val clock: Clock) : ReminderNotices {
     override fun makeChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-            .setName("Tip-off reminders")
+            .setName("Game reminders")
+            .setDescription(REMINDER_EXPLANATION)
             .build()
         NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }

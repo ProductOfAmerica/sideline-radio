@@ -8,7 +8,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-/** What "Scheduled today" lists at a moment, and [changesAt], when the clock alone next changes it. */
+/** What "Today's reminders" lists at a moment, and [changesAt], when the clock alone next changes it. */
 internal data class ScheduledToday(val reminders: List<Reminder>, val changesAt: Instant)
 
 /**

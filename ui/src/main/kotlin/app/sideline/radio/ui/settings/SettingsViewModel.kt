@@ -37,7 +37,7 @@ sealed interface SettingsPage {
     data class Read(val liveScores: Boolean, val tipOffReminders: Boolean, val scheduledToday: Today) : SettingsPage
 }
 
-/** What "Scheduled today" shows. */
+/** What "Today's reminders" shows. */
 sealed interface Today {
     /** The reminders still to go off today, soonest first: none while reminders are switched off. */
     data class Listed(val reminders: List<Reminder>) : Today

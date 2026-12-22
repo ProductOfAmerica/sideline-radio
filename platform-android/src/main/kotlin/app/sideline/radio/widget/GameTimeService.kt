@@ -51,6 +51,9 @@ import kotlin.time.Instant
 
 private const val TAG = "SidelineScores"
 private const val CHANNEL = "live_scores"
+
+// The channel and the service's own notification, which carries no score.
+private const val NAME = "Widget updates"
 private const val NOTIFICATION_ID = 1
 
 /**
@@ -229,7 +232,8 @@ fun setGameTimeAlarm(context: Context, at: Instant?, action: String? = null) {
 
 private fun makeChannel(context: Context) {
     val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
-        .setName("Live scores")
+        .setName(NAME)
+        .setDescription("The notice shown while the widget's games update. It has no scores.")
         .build()
     NotificationManagerCompat.from(context).createNotificationChannel(channel)
 }
@@ -239,7 +243,7 @@ private fun notification(context: Context): Notification {
     val open = PendingIntent.getActivity(context, 0, Intent().setClassName(context, MAIN_ACTIVITY), PendingIntent.FLAG_IMMUTABLE)
     return NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_stat_sideline)
-        .setContentTitle("Live scores")
+        .setContentTitle(NAME)
         .setContentText("Keeping the widget's games up to date")
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .setContentIntent(open)

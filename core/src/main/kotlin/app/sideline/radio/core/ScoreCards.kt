@@ -47,7 +47,7 @@ sealed interface ScoreCardEvent : CoreEvent {
     /** The listener follows the score of [item]'s game. */
     data class Followed(val item: ContentItem) : ScoreCardEvent
 
-    /** The listener stopped following the broadcast [contentUid]: the game's sheet, the player, Unpin or a swipe. */
+    /** The listener stopped following the broadcast [contentUid]: the game's sheet, the player, Stop following or a swipe. */
     data class Unfollowed(val contentUid: String) : ScoreCardEvent
 }
 
