@@ -38,6 +38,7 @@ internal fun PlayerControls(
     crews: List<CrewOption>,
     onChooseCrew: (String) -> Unit,
     position: Duration,
+    choices: PlaybackChoices,
     starred: Set<String>,
     onStar: (School) -> Unit,
     onStop: () -> Unit,
@@ -61,7 +62,7 @@ internal fun PlayerControls(
             )
         }
         // Nothing plays to place on a line: the top bar says why, and the disc tries again.
-        if (action != MainAction.Retry) TimelineSlot(player, position, onSeek, onGoToLive)
+        if (action != MainAction.Retry) TimelineSlot(player, position, choices, onSeek, onGoToLive)
         TransportRow(
             player = player,
             action = action,

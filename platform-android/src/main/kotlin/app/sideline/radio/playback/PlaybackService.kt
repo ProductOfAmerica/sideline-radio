@@ -42,6 +42,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.time.Duration
@@ -94,7 +95,7 @@ class PlaybackService : MediaLibraryService() {
         // Built below: the session's player needs the reconnector, which reports through the session.
         lateinit var session: MediaLibrarySession
         val listening = attachListeners(player, board) { session }
-        val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state)
+        val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state, speedChosen = ::keepSpeed)
         session = buildSession(sessionPlayer)
         val game = PlayingGame(graph.core, graph.clock)
         player.addListener(game)
@@ -164,7 +165,7 @@ class PlaybackService : MediaLibraryService() {
         return player
     }
 
-    /** Adds to [player] the listeners that report on it, in the order they must hear it. [session] is read when the reconnector reports. */
+    /** Adds to [player] the listeners that set how it plays and report on it, in the order they must hear it. [session] is read when the reconnector reports. */
     private fun attachListeners(player: ExoPlayer, board: ReconnectBoard, session: () -> MediaLibrarySession): Listening {
         // Switched on each change of item, never while one plays: new attributes rebuild a playing
         // audio track, which is a gap. The player releases the old item's track before these
@@ -179,6 +180,10 @@ class PlaybackService : MediaLibraryService() {
                 if (player.audioAttributes != wanted) player.setAudioAttributes(wanted, HANDLE_AUDIO_FOCUS)
             }
         })
+        val speed = PlaybackSpeed(player, graph.core.state)
+        player.addListener(speed)
+        // Read here, so that a service a car starts has the choice too. Storage that cannot be read leaves 1x.
+        scope.launch { graph.settings.playbackSpeed.catch { failure -> if (failure !is IOException) throw failure }.collect(speed::choose) }
         val report = NowPlayingReporter(player, graph.artworkAddresses, graph.core.state, post = graph.core::post)
         player.addListener(report)
         val reconnector = Reconnector(this, player, board) { error ->
@@ -190,6 +195,17 @@ class PlaybackService : MediaLibraryService() {
         val history = HistoryWriter(player, listeningHistory, graph.core.state, graph.clock)
         player.addListener(history)
         return Listening(report, reconnector, history)
+    }
+
+    /** Keeps [speed] as the listener's choice, as the player or a controller set it on a replay or an episode. */
+    private fun keepSpeed(speed: Float) {
+        scope.launch {
+            try {
+                graph.settings.setPlaybackSpeed(speed)
+            } catch (_: IOException) {
+                // The speed holds for this item; the next takes the one kept.
+            }
+        }
     }
 
     private fun buildSession(sessionPlayer: SessionPlayer): MediaLibrarySession {

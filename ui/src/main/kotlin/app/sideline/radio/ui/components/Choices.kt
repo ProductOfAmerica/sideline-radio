@@ -2,6 +2,8 @@ package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,9 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.sideline.radio.data.Chip
 import app.sideline.radio.ui.theme.Sideline
 
@@ -92,6 +97,23 @@ fun QuietActionLine(text: String, action: String, onAction: () -> Unit, modifier
             modifier = Modifier.weight(1f),
         )
         OutlineButton(action, onAction, size = OutlineSize.Small)
+    }
+}
+
+/** A small sheet's choices: [title], a quiet [line] under it when there is one, and [options] as chips, [selected] filled. */
+@Composable
+fun <T> ChoiceSheet(title: String, line: String?, options: List<T>, selected: T, label: (T) -> String, onChoose: (T) -> Unit) {
+    val colors = Sideline.colors
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = LocalBottomChrome.current + 16.dp)) {
+        BasicText(title, style = Sideline.type.bigHead.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
+        line?.let { BasicText(it, style = Sideline.type.body.copy(color = colors.secondary, fontSize = 14.sp), modifier = Modifier.padding(top = 10.dp)) }
+        FlowRow(
+            Modifier.padding(top = 20.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { option -> FilterChip(label(option), option == selected) { onChoose(option) } }
+        }
     }
 }
 

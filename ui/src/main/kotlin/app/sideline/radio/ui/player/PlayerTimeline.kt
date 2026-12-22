@@ -16,8 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.NowPlaying
@@ -38,13 +41,15 @@ private const val NO_TIME = "--:--"
 private val TIMES_INTO_TRACK = 12.dp
 
 /**
- * kit.css's .timeline for what [player] plays: the seek bar with the time heard and the length, a live window's with how
- * far behind live and the way back to it, or a line with no thumb for a stream that cannot be seeked.
+ * kit.css's .timeline for what [player] plays: the seek bar with the time heard, the speed of [choices] and the length,
+ * a live window's with how far behind live and the way back to it, or a line with no thumb for a stream that cannot be
+ * seeked.
  */
 @Composable
 internal fun TimelineSlot(
     player: NowPlaying,
     position: Duration,
+    choices: PlaybackChoices,
     onSeek: (Duration) -> Unit,
     onGoToLive: () -> Unit,
 ) {
@@ -52,7 +57,7 @@ internal fun TimelineSlot(
     val scrub = remember { mutableStateOf<Scrub?>(null) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
         when (val transport = player.transport()) {
-            is Transport.OnDemand -> OnDemandTimeline(player, position, transport.duration, scrub, onSeek)
+            is Transport.OnDemand -> OnDemandTimeline(player, position, transport.duration, scrub, choices, onSeek)
             is Transport.LiveWindow -> LiveWindowTimeline(player, position, transport.duration, scrub, onSeek, onGoToLive)
             Transport.Unseekable -> UnseekableTimeline(player)
         }
@@ -69,13 +74,29 @@ internal fun formatTime(time: Duration): String = time.toComponents { hours, min
 }
 
 @Composable
-private fun OnDemandTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit) {
+private fun OnDemandTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, choices: PlaybackChoices, onSeek: (Duration) -> Unit) {
     val times = timeStyle()
     SeekTrack(position, duration, player.id, live = false, scrub, onSeek)
     Ends {
         BasicText(formatTime(shownPosition(scrub.value?.target, position, duration)), style = times, modifier = Modifier.weight(1f))
-        BasicText(formatTime(duration), style = times)
+        // The two times take the same room, so the speed stands in the middle.
+        SpeedLabel(choices.speed, choices.onSpeed)
+        BasicText(formatTime(duration), style = times.copy(textAlign = TextAlign.End), modifier = Modifier.weight(1f))
     }
+}
+
+/** The speed replays and episodes play at, which opens the choice of another. */
+@Composable
+private fun SpeedLabel(speed: Float, onClick: () -> Unit) {
+    val spoken = "Playback speed ${speedText(speed).dropLast(1)} times"
+    BasicText(
+        speedText(speed),
+        style = timeStyle().copy(color = Sideline.colors.ink, fontWeight = FontWeight.Bold),
+        modifier = Modifier
+            .clickable(interactionSource = null, indication = LinkIndication, role = Role.Button, onClickLabel = "Change", onClick = onClick)
+            .semantics { contentDescription = spoken }
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+    )
 }
 
 /** A live window: how far behind live while it is, and "Jump to live" at the end, else the live mark. */

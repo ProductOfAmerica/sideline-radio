@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
@@ -22,9 +23,11 @@ private val LISTENER_SEEKS = setOf(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK
 /**
  * The player as controllers see it: the app's screens, the notification, a headset, a car.
  *
- * Two differences from the real one. Every command tells [Reconnector] that the listener
- * acted. And a radio stream (live, with nothing to rewind to) is always started on a new
- * connection instead of from what an old one left behind:
+ * Three differences from the real one. Every command tells [Reconnector] that the listener
+ * acted, but for a change of speed, which calls off no pending restart. A live broadcast
+ * offers no change of speed: it plays at 1x. A speed set on anything else is the listener's
+ * choice, which [speedChosen] is told. And a radio stream (live, with nothing to rewind to)
+ * is always started on a new connection instead of from what an old one left behind:
  * - resuming after a pause would otherwise play out the stale buffer first;
  * - a source the far end once closed remembers a length, and the player stops again when
  *   playback passes it.
@@ -33,20 +36,31 @@ private val LISTENER_SEEKS = setOf(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK
  * score's time is written in.
  */
 @OptIn(UnstableApi::class)
-internal class SessionPlayer(player: Player, private val reconnector: Reconnector, private val state: StateFlow<CoreState>) : ForwardingSimpleBasePlayer(player) {
+internal class SessionPlayer(
+    player: Player,
+    private val reconnector: Reconnector,
+    private val state: StateFlow<CoreState>,
+    private val speedChosen: (Float) -> Unit,
+) : ForwardingSimpleBasePlayer(player) {
 
     /** The playing game's score and the item it is for, as [show] last gave it. */
     private var shown: ShownScore? = null
 
     override fun getState(): State {
-        val forwarded = super.getState()
+        val item = player.currentMediaItem
+        var offered = super.getState()
+        // Out of the commands, so that no controller, a car's and a headset's included, can speed a broadcast.
+        if (item != null && state.value.isLive(item)) {
+            val commands = offered.availableCommands.buildUpon().remove(Player.COMMAND_SET_SPEED_AND_PITCH).build()
+            offered = offered.buildUpon().setAvailableCommands(commands).build()
+        }
         // Only for the item it is for: a new item's first state comes before the service hears of it.
-        val score = shown?.takeIf { it.mediaId == player.currentMediaItem?.mediaId }?.score ?: return forwarded
-        val metadata = forwarded.currentMetadata.buildUpon()
+        val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score ?: return offered
+        val metadata = offered.currentMetadata.buildUpon()
             .setTitle(score.title)
             .setArtist(score.detail(state.value.zone))
             .build()
-        return forwarded.buildUpon().setPlaylist(forwarded.timeline, forwarded.currentTracks, metadata).build()
+        return offered.buildUpon().setPlaylist(offered.timeline, offered.currentTracks, metadata).build()
     }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
@@ -57,8 +71,8 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
 
     override fun handlePrepare(): ListenableFuture<*> {
         reconnector.listenerActed()
-        val item = player.currentMediaItem
-        if (item != null && isIdleRadio(item)) player.setMediaItem(item)
+        val idle = player.currentMediaItem?.takeIf { player.playbackState == STATE_IDLE }
+        if (idle != null && isRadio(idle)) player.setMediaItem(idle)
         return super.handlePrepare()
     }
 
@@ -87,6 +101,12 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
         }
     }
 
+    // No listenerActed: that would call off a replay's pending reconnect.
+    override fun handleSetPlaybackParameters(playbackParameters: PlaybackParameters): ListenableFuture<*> {
+        speedChosen(playbackParameters.speed)
+        return super.handleSetPlaybackParameters(playbackParameters)
+    }
+
     /**
      * Puts [score] in the player's current metadata (not the item's) while its item plays, where the notification, the
      * lock screen and a car read it; null takes it out. Main thread only.
@@ -95,8 +115,6 @@ internal class SessionPlayer(player: Player, private val reconnector: Reconnecto
         shown = score
         invalidateState()
     }
-
-    private fun isIdleRadio(item: MediaItem): Boolean = isRadio(item) && player.playbackState == STATE_IDLE
 
     private fun isRadio(item: MediaItem): Boolean = item.isRadioStream(state.value.isLive(item))
 

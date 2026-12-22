@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -32,6 +33,7 @@ private val TEAMS = stringSetPreferencesKey("teams")
 private val SAME_SCHOOL = stringSetPreferencesKey("same_school")
 private val LIVE_SCORES = booleanPreferencesKey("live_scores")
 private val TIP_OFF_REMINDERS = booleanPreferencesKey("tip_off_reminders")
+private val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
 private const val TENNESSEE = "oas-1320"
 private val ASKED = booleanPreferencesKey("asked_for_notifications")
 private val VERSION = intPreferencesKey("version")
@@ -79,6 +81,21 @@ class StoreFilesUpgradeTest {
 
         settings.setTipOffReminders(false)
         assertEquals(preferencesOf(LIVE_SCORES to false, TIP_OFF_REMINDERS to false, VERSION to 1), read(file))
+    }
+
+    @Test
+    fun `the switches of 0_3_0 give a speed of 1, and writing a speed keeps them`() = runTest {
+        val file = copyOf("settings.preferences_pb")
+        val written = file.readBytes()
+        val settings = Settings(testPreferencesStore(file, scope = backgroundScope, corruptionHandler = emptiedWhenUnreadable()))
+
+        assertEquals(1f, settings.playbackSpeed.first())
+        assertArrayEquals(written, file.readBytes())
+
+        settings.setPlaybackSpeed(1.5f)
+        assertEquals(1.5f, settings.playbackSpeed.first())
+        // The capture switched the scores off and never touched the reminders, so it holds no key for them.
+        assertEquals(preferencesOf(LIVE_SCORES to false, PLAYBACK_SPEED to 1.5f, VERSION to 1), read(file))
     }
 
     @Test

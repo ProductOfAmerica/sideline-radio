@@ -137,8 +137,9 @@ internal fun liveEdge(before: LiveEdge, position: Duration, defaultPosition: Dur
  * The activity connects in onStart and releases in onStop, so the service is free to stop when
  * nothing is playing and the app is off screen. A command that starts audio on what is loaded
  * (resuming, Try again, Jump to live) calls [startedAudio], so that a play intent under way yields to
- * it; Pause, Stop and seeks do not, so the item asked for still starts. Whether the loaded item is live,
- * which decides where a fresh start joins it, is a fact the core's listening state, [state], holds of it.
+ * it; Pause, Stop, seeks and the listener's choice of speed ([setSpeed]) do not, so the item asked for still starts.
+ * Whether the loaded item is live, which decides where a fresh start joins it, is a fact the core's listening state,
+ * [state], holds of it.
  */
 class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, private val state: StateFlow<CoreState>, startedAudio: () -> Unit) {
 
@@ -148,7 +149,7 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
 
     // The link is this class's own part and takes the Context the root gave it; no other code builds one.
     @Suppress("ConstructionOutsideRoot")
-    private val connection = Connection(context, startedAudio)
+    internal val connection = Connection(context, startedAudio)
 
     fun connect() = connection.on(LinkEvent.Connect)
 
@@ -211,7 +212,7 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
     private fun MediaController.snapshot(): ControllerSnapshot = snapshot(notOnAirErrorAt, state.value)
 
     /** The link to [PlaybackService]'s session, which tells [startedAudio] of each command that starts audio. */
-    private class Connection(private val context: Context, private val startedAudio: () -> Unit) {
+    internal class Connection(private val context: Context, private val startedAudio: () -> Unit) {
         val position: Duration?
             get() = when (val current = link) {
                 Link.Released, Link.Lost -> null
