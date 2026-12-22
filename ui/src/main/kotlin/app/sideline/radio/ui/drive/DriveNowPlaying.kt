@@ -35,6 +35,7 @@ import app.sideline.radio.ui.components.PillSize
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.ShowLogo
+import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.player.MainAction
 import app.sideline.radio.ui.player.PlayingArt
@@ -167,7 +168,7 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
     Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         when (transport) {
             Transport.Unseekable -> Unit
-            is Transport.LiveWindow, is Transport.OnDemand -> DuoButton("Back 10", Icons.SeekBack, onSeekBack)
+            is Transport.LiveWindow, is Transport.OnDemand -> DuoButton("Back 10", Icons.SeekBack, onSeekBack, Modifier.countsEveryTap())
         }
         DuoButton("Stop", Icons.Stop, onStop)
     }
@@ -181,6 +182,6 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
 }
 
 @Composable
-private fun DuoButton(text: String, icon: ImageVector, onClick: () -> Unit) {
-    OutlineButton(text, onClick, Modifier.widthIn(min = DUO_MIN_WIDTH).height(DUO_BUTTON), size = OutlineSize.Big, icon = icon)
+private fun DuoButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlineButton(text, onClick, modifier.widthIn(min = DUO_MIN_WIDTH).height(DUO_BUTTON), size = OutlineSize.Big, icon = icon)
 }

@@ -27,7 +27,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.Core
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.Picked
 import app.sideline.radio.core.playTapped
@@ -72,7 +71,7 @@ fun EntryProviderScope<NavKey>.playerEntries(app: AppGraph, navigator: Navigator
 
 /**
  * The player's page: [PlayerScreen] wired to the player's commands, the listener's teams and the page's model. [page] is
- * what is known about [player]'s item; [open] while the player's route is; [shown], read as it changes, while any of the
+ * what is known about [player]'s item; [shown], read as it changes, while any of the
  * page shows.
  */
 @Composable
@@ -81,7 +80,6 @@ internal fun PlayerPage(
     navigator: Navigator,
     player: NowPlaying,
     page: PlayerPageState,
-    open: Boolean,
     shown: () -> Boolean,
     scroll: ScrollState,
     handles: PageHandles,
@@ -91,9 +89,8 @@ internal fun PlayerPage(
     val scope = rememberCoroutineScope()
     val links = LocalUriHandler.current
 
-    // The page takes taps while the card moves; this does nothing once the player is no longer open.
+    // The page takes taps while the card moves; this does nothing once the player is no longer on top.
     val close = navigator::closePlayer
-    if (open) CloseWhenUnloaded(app.core, close)
 
     // Every transport command can move the playhead (play after the end and retry start over).
     var commands by remember { mutableIntStateOf(0) }
@@ -114,7 +111,6 @@ internal fun PlayerPage(
         starred = starred,
         onStar = { school -> scope.launch { app.favorites.toggle(school.id) } },
         onClose = close,
-        // Drive mode takes the player's place.
         onDrive = { navigator.navigate(DriveRoute) },
         onStop = {
             app.player.stop()
@@ -149,14 +145,6 @@ private fun PlayerModel(app: AppGraph) {
     DisposableEffect(model) {
         session.model = model
         onDispose { if (session.model === model) session.model = null }
-    }
-}
-
-/** Unloaded from elsewhere (the notification, the service going away): nothing is left to show, so the player closes. */
-@Composable
-private fun CloseWhenUnloaded(core: Core, close: () -> Unit) {
-    LaunchedEffect(Unit) {
-        core.playing.collect { playing -> if (playing.id == null) close() }
     }
 }
 

@@ -53,6 +53,7 @@ import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RoundIndication
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.screenPadding
@@ -145,7 +146,8 @@ private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier
     val colors = Sideline.colors
     BasicTextField(
         state = state,
-        modifier = modifier.fillMaxWidth(),
+        // A double tap selects a word.
+        modifier = modifier.fillMaxWidth().countsEveryTap(),
         textStyle = Sideline.type.body.copy(color = colors.ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
         // Schools are matched as you type; the search key asks the service at once and puts the keyboard away.

@@ -1,7 +1,13 @@
 package app.sideline.radio.ui.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.NavMetadataKey
@@ -23,7 +29,8 @@ import app.sideline.radio.ui.components.rememberSheetState
 /**
  * Shows the route on top as a [Sheet] when its entry asks for one with [sheet], over the screen under
  * it, which stays as it is. Back, the scrim, a drag and the sheet's own buttons all end in
- * [Navigator.close]; the sheet then slides away before it goes. The sheet on top shows [notices].
+ * [Navigator.close]; the sheet then slides away before it goes. The sheet on top shows [notices]. Under drive mode no
+ * sheet has a window, which would be over it; the sheet is kept, and is back at rest as drive mode closes.
  */
 class SheetSceneStrategy(private val navigation: NavigationState, private val navigator: Navigator, private val notices: Notices) : SceneStrategy<NavKey> {
 
@@ -55,19 +62,33 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
         override val overlaidEntries: List<NavEntry<NavKey>> = under
         override val entries: List<NavEntry<NavKey>> = listOf(entry)
 
+        private val overSheet = under.lastOrNull()?.metadata?.get(SheetKey) != null
+
         // Handed over by the content, which NavDisplay composes before it can remove the scene.
         private var sheetState: SheetState? = null
 
         override val content: @Composable () -> Unit = {
             val state = rememberSheetState()
             SideEffect { sheetState = state }
-            Sheet(
-                state,
-                // Read here, where it recomposes, so the notice line moves between the shell and the sheet in one frame.
-                onTop = navigation.current == route,
-                notices = notices,
-                onClose = { navigator.close(route) },
-            ) { entry.Content() }
+            val driveOpen = navigation.driveOpen
+            // Windows stack in the order they are made: one over another sheet is made a frame after it, so it stays on top.
+            var afterUnder by remember(driveOpen) { mutableStateOf(false) }
+            if (overSheet) {
+                LaunchedEffect(driveOpen) {
+                    withFrameNanos {}
+                    afterUnder = true
+                }
+            }
+            val beforeUnder = overSheet && !afterUnder
+            if (!driveOpen && !beforeUnder) {
+                Sheet(
+                    state,
+                    // Read here, where it recomposes, so the notice line moves between the shell and the sheet in one frame.
+                    onTop = navigation.current == route,
+                    notices = notices,
+                    onClose = { navigator.close(route) },
+                ) { entry.Content() }
+            }
         }
 
         // Equal by key alone: NavDisplay keys a sheet's composition by its scene, and only under an equal

@@ -8,7 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A small sheet of the player's own opens over the open player and leaves it there; anything else takes its place. */
+/** What the player and the sheets of its own stay under, and what takes them off. */
 class OverPlayerTest {
 
     private val game = GameRoute("oklahoma:allaccess-Live-2617")
@@ -45,24 +45,24 @@ class OverPlayerTest {
     }
 
     @Test
-    fun `drive mode over a sheet of the player's leaves no player under it`() {
+    fun `drive mode leaves the player and its sheet under it`() {
         navigator.navigate(PlayerRoute)
         navigator.navigate(SleepRoute)
         navigator.navigate(DriveRoute)
-        assertEquals(listOf(LiveRoute, DriveRoute), stack)
-        assertFalse(state.playerOpen)
+        assertEquals(listOf(LiveRoute, PlayerRoute, SleepRoute, DriveRoute), stack)
+        assertTrue(state.playerOpen)
     }
 
     @Test
-    fun `with no player under it, such a sheet takes another sheet's place as any sheet does`() {
+    fun `with no player under it, such a sheet stacks over another sheet`() {
         navigator.navigate(game)
         navigator.navigate(SleepRoute)
-        assertEquals(listOf(LiveRoute, SleepRoute), stack)
+        assertEquals(listOf(LiveRoute, game, SleepRoute), stack)
         assertFalse(state.playerOpen)
     }
 
     @Test
-    fun `the player is open on top of the tab, not under a page`() {
+    fun `the player is open on top of the tab or under its sheets and drive mode, not under a page`() {
         assertFalse(state.playerOpen)
         navigator.navigate(PlayerRoute)
         assertTrue(state.playerOpen)
@@ -71,13 +71,41 @@ class OverPlayerTest {
     }
 
     @Test
-    fun `closing the player closes its sheet first, and closes nothing while it is not open`() {
+    fun `a page opened from the player leaves it under, and the mini player brings the one player to the top`() {
+        navigator.navigate(PlayerRoute)
+        navigator.navigate(SettingsRoute)
+        assertEquals(listOf(LiveRoute, PlayerRoute, SettingsRoute), stack)
+        assertTrue(state.pageFromPlayer)
+        navigator.navigate(PlayerRoute)
+        assertEquals(listOf(LiveRoute, SettingsRoute, PlayerRoute), stack)
+    }
+
+    @Test
+    fun `closing the player closes its sheet first, and closes nothing while something else is over it`() {
         navigator.navigate(PlayerRoute)
         navigator.navigate(SleepRoute)
         navigator.closePlayer()
         assertEquals(listOf(LiveRoute), stack)
-        navigator.navigate(SettingsRoute)
+        navigator.navigate(PlayerRoute)
+        navigator.navigate(DriveRoute)
         navigator.closePlayer()
+        assertEquals(listOf(LiveRoute, PlayerRoute, DriveRoute), stack)
+    }
+
+    @Test
+    fun `with nothing loaded the player goes from under a page, and waits for drive mode to go`() {
+        navigator.navigate(PlayerRoute)
+        navigator.navigate(SettingsRoute)
+        navigator.nothingLoaded()
+        assertEquals(listOf(LiveRoute, SettingsRoute), stack)
+
+        navigator.navigate(PlayerRoute)
+        navigator.navigate(SleepRoute)
+        navigator.navigate(DriveRoute)
+        navigator.nothingLoaded()
+        assertEquals(listOf(LiveRoute, SettingsRoute, PlayerRoute, DriveRoute), stack)
+        navigator.goBack()
+        navigator.nothingLoaded()
         assertEquals(listOf(LiveRoute, SettingsRoute), stack)
     }
 }
