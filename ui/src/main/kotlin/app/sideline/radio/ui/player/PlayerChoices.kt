@@ -49,12 +49,13 @@ internal fun sleepLine(timer: SleepTimer?, left: Duration?, item: ListenedItem?)
 }
 
 /**
- * The end of what [player] has loaded that the sheet offers: a replay's or an episode's, or a live game's while it can
+ * The end of what [player] has loaded that the sheet offers: a replay's or an episode's until it is reached, or a live
+ * game's while it can
  * be waited for ([gameToWait]) or is, by the [running] timer; null for neither.
  */
 internal fun endChoice(player: NowPlaying, gameToWait: Boolean, running: SleepChoice?): SleepChoice? = when {
     player.id == null -> null
-    !player.isLive -> SleepChoice.EndOfItem
+    !player.isLive -> SleepChoice.EndOfItem.takeUnless { player.status == NowPlaying.Status.Ended }
     gameToWait || running == SleepChoice.EndOfGame -> SleepChoice.EndOfGame
     else -> null
 }
