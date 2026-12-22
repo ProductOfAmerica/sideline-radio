@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
+import app.sideline.radio.cards.ScoreLogos
 import app.sideline.radio.cards.ScoreNotices
 import app.sideline.radio.core.CardSettling
 import app.sideline.radio.core.Clock
@@ -104,7 +105,9 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
     /** Settles what a receiver asks of the followed games' cards. */
     override val cards: CardSettling get() = wiring.cards
 
-    override val scoreNotices: ScoreNotices by lazy { ScoreNotices(this, posted = { contentUid -> core.state.value.scoreCards.posted[contentUid] }) }
+    override val scoreNotices: ScoreNotices by lazy {
+        ScoreNotices(this, scope, ScoreLogos(this, artworkFiles, mediaClient), posted = { contentUid -> core.state.value.scoreCards.posted[contentUid] })
+    }
 
     override val listeningHistory: ListeningHistory by lazy { ListeningHistory(this, scope) }
 
