@@ -63,11 +63,11 @@ private const val WASH_TRANSITION_MS = 220
 
 /**
  * The Now Playing page for [player]: a top bar with the status, the hero centered in the room the crew switch, the title,
- * the timeline and the transport leave under it, and what lies below (other crews, the game's or the show's details)
- * peeking in at the bottom. A game washes its top with its two teams' colors, the away side's from [schoolColors] (by
- * school id) where no crew of its school gives it; anything else with its school's. [page] is what is known about it:
- * its record, or until that has come what named it ([orPicked]). It scrolls by [scroll]; [handles] are what the card
- * attaches to it.
+ * the timeline and the transport leave under it (in a short, wide window the hero and those controls sit side by side, see
+ * [Stage]), and what lies below (other crews, the game's or the show's details) peeking in at the bottom. A game washes
+ * its top with its two teams' colors, the away side's from [schoolColors] (by school id) where no crew of its school
+ * gives it; anything else with its school's. [page] is what is known about it: its record, or until that has come what
+ * named it ([orPicked]). It scrolls by [scroll]; [handles] are what the card attaches to it.
  */
 @Composable
 internal fun PlayerScreen(
