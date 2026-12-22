@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
@@ -37,6 +38,7 @@ import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
 import app.sideline.radio.ui.components.LockupMiddle
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.controlsBeside
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberNow
@@ -196,8 +198,8 @@ private enum class StagePart { Hero, Controls, Below }
  * them, and [below] under them, up to [PEEK] of it showing, or [NO_PEEK] kept clear when it is empty and nothing is
  * expected there; [expectsBelow] while details are on their way, so they do not move the hero as they come. [hero] is told
  * its room. On a screen too short for the hero and the controls, the page grows and scrolls rather than squeezing them.
- * [sideBySide], for a window both short and wide, sets the hero and the controls in halves of the width, so the main disc
- * needs no scroll.
+ * [sideBySide], for a window both short and wide, sets the hero and the controls beside each other, so the main disc
+ * needs no scroll: in halves of the width, but the controls never narrower than [TRANSPORT_MIN_WIDTH].
  */
 @Composable
 private fun Stage(
@@ -212,9 +214,9 @@ private fun Stage(
     SubcomposeLayout(modifier) { constraints ->
         val width = constraints.maxWidth
         val free = Constraints(maxWidth = width)
-        val column = if (sideBySide) Constraints(maxWidth = width / 2) else free
+        val widths = stageWidths(width, sideBySide)
         val belowParts = subcompose(StagePart.Below, below).map { part -> part.measure(free) }
-        val controlParts = subcompose(StagePart.Controls, controls).map { part -> part.measure(column) }
+        val controlParts = subcompose(StagePart.Controls, controls).map { part -> part.measure(Constraints(maxWidth = widths.controls)) }
         val belowHeight = belowParts.sumOf { part -> part.height }
         val controlsHeight = controlParts.sumOf { part -> part.height }
         val under = when {
@@ -224,22 +226,32 @@ private fun Stage(
         }
         // Beside the controls the hero has the whole viewport's height to size its art to.
         val room = if (sideBySide) viewport.roundToPx() else (viewport.roundToPx() - controlsHeight - under).coerceAtLeast(0)
-        val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width = column.maxWidth.toDp(), height = room.toDp())) }.map { part -> part.measure(column) }
+        val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width = widths.hero.toDp(), height = room.toDp())) }.map { part -> part.measure(Constraints(maxWidth = widths.hero)) }
         val heroHeight = heroParts.fold(0) { tallest, part -> maxOf(tallest, part.height) }
         val places = if (sideBySide) {
             val stage = maxOf(viewport.roundToPx() - under, controlsHeight, heroHeight)
-            StagePlaces(hero = stage, controls = IntOffset(x = column.maxWidth, y = (stage - controlsHeight) / 2), below = stage)
+            StagePlaces(hero = stage, controls = IntOffset(x = widths.hero, y = (stage - controlsHeight) / 2), below = stage)
         } else {
             val stage = maxOf(room, heroHeight)
             StagePlaces(hero = stage, controls = IntOffset(x = 0, y = stage), below = stage + controlsHeight)
         }
         val height = places.below + maxOf(belowHeight, under)
         layout(width, maxOf(height, constraints.minHeight)) {
-            heroParts.forEach { part -> part.place(x = (column.maxWidth - part.width) / 2, y = (places.hero - part.height) / 2) }
+            heroParts.forEach { part -> part.place(x = (widths.hero - part.width) / 2, y = (places.hero - part.height) / 2) }
             stack(controlParts, places.controls)
             stack(belowParts, IntOffset(x = 0, y = places.below))
         }
     }
+}
+
+/** How wide [Stage]'s hero and controls are, in pixels. */
+private data class StageWidths(val hero: Int, val controls: Int)
+
+/** Both [width] wide, one over the other; [sideBySide], they share it ([controlsBeside]). */
+private fun Density.stageWidths(width: Int, sideBySide: Boolean): StageWidths {
+    if (!sideBySide) return StageWidths(hero = width, controls = width)
+    val controls = controlsBeside(space = width, least = TRANSPORT_MIN_WIDTH.roundToPx())
+    return StageWidths(hero = width - controls, controls = controls)
 }
 
 /** Where [Stage] puts its parts, in pixels: the height the [hero] is centered in, and where [controls] and what is [below] start. */
