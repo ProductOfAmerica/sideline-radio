@@ -180,5 +180,5 @@ fun isShownAtFullStrength(side: Side, other: Side?): Boolean {
     return mine == null || theirs == null || mine >= theirs
 }
 
-/** "Iowa and Liberty", or the broadcast's own title when it is not a game. */
+/** "Iowa v Liberty", or the broadcast's own title when it is not a game. */
 val Matchup.headline: String get() = away?.let { "${home.name.orEmpty()} v ${it.name}" } ?: title
