@@ -4,7 +4,6 @@ import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
@@ -12,7 +11,6 @@ import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -102,8 +100,6 @@ private val TOP_GAP = 12.dp
 private val PARTIAL_WASH_HEIGHT = 340.dp
 
 private const val BACK_SHARE = 0.25f
-
-private val SLIDE = tween<Float>(durationMillis = 280)
 
 // A sheet over the screen it opened on (kit.css's .sheet, .scrim and .handle): a handle, rounded top
 // corners, and a dark scrim that follows the sheet as it is dragged. It is a window of its own, so it
@@ -235,7 +231,7 @@ private fun SheetClosing(state: SheetState, close: () -> Unit) {
             progress.collect { event -> state.back.snapTo(event.progress) }
             close()
         } catch (cancellation: CancellationException) {
-            scope.launch { state.back.animateTo(0f, SLIDE) }
+            scope.launch { state.back.animateTo(0f, BACK_RETURN) }
             throw cancellation
         }
     }
@@ -369,42 +365,5 @@ private class SheetScroll(private val place: AnchoredDraggableState<SheetPlace>,
         if (available.y == 0f && place.offset == place.anchors.positionOf(place.currentValue)) return Velocity.Zero
         place.fling(fling, available.y)
         return available
-    }
-}
-
-/**
- * [settle], the fling that takes a sheet let go to a place, marking the sheet [SheetState.landing] from its first step
- * down: [SLIDE] only moves toward the place it ends in, and the only place below is down.
- */
-private class LandingFling(private val settle: FlingBehavior, private val state: SheetState) : FlingBehavior {
-    override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-        val steps = this
-        val watched = object : ScrollScope {
-            override fun scrollBy(pixels: Float): Float {
-                if (pixels > 0f) state.landing = true
-                return steps.scrollBy(pixels)
-            }
-        }
-        try {
-            return with(settle) { watched.performFling(initialVelocity) }
-        } finally {
-            state.landing = false
-        }
-    }
-}
-
-/** Moves the sheet as a fling of [velocity] on it would, and settles it in a place. */
-private suspend fun AnchoredDraggableState<SheetPlace>.fling(fling: FlingBehavior, velocity: Float) {
-    val state = this
-    anchoredDrag { anchors ->
-        val scope = object : ScrollScope {
-            override fun scrollBy(pixels: Float): Float {
-                val from = state.requireOffset()
-                val to = (from + pixels).coerceIn(anchors.minPosition(), anchors.maxPosition())
-                dragTo(to)
-                return to - from
-            }
-        }
-        with(fling) { scope.performFling(velocity) }
     }
 }
