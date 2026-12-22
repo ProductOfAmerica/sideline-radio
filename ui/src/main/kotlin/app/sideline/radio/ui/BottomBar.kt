@@ -47,8 +47,11 @@ internal data class Tab(val route: NavKey, val icon: ImageVector, val label: Str
 @Composable
 internal fun BoxScope.TabBar(motion: PlayerMotion, tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit) {
     PlacedWhile({ !motion.covering }, Modifier.align(Alignment.BottomCenter)) {
-        // Out of the card's way as it opens, its top the card's bottom edge all the way.
-        Box(Modifier.graphicsLayer { translationY = motion.progress * size.height }) { BottomBar(tabs, selected, onSelect) }
+        val navigationBar = WindowInsets.navigationBars
+        // Out of the card's way as it opens, its top the card's bottom edge all the way, and in under the ground at the
+        // system's bar, which stays: the tabs would show through the shade over three buttons.
+        val away = Modifier.graphicsLayer { translationY = motion.progress * (size.height + navigationBar.getBottom(this)) }
+        BottomBar(tabs, selected, onSelect, away)
     }
 }
 
@@ -65,15 +68,16 @@ internal fun NavigationBarGround(modifier: Modifier = Modifier) {
 
 /**
  * Full-width bottom tab bar on the field under a hairline, opaque so a list scrolled under it does not show through:
- * kit.css's nav, 64 dp over the navigation bar, its tabs sharing the width.
+ * kit.css's nav, 64 dp over the navigation bar, its tabs sharing the width. [row] moves the tabs, not the ground under
+ * them.
  */
 @Composable
-private fun BottomBar(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit) {
+private fun BottomBar(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit, row: Modifier) {
     val colors = Sideline.colors
     // Block taps and drags on the bar's background from reaching list rows scrolled behind it.
     Column(Modifier.fillMaxWidth().pointerInput(Unit) {}) {
         Row(
-            Modifier
+            row
                 .fillMaxWidth()
                 .drawBehind {
                     drawRect(colors.field)
