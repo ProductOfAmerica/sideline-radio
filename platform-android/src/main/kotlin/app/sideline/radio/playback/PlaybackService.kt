@@ -112,6 +112,9 @@ class PlaybackService : MediaLibraryService() {
         val sleepTimer = SleepTimerRunner(player, graph.core.state, graph.clock, scope, graph.core::post)
         player.addListener(sleepTimer)
         running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer)
+        // Android starts this service again by itself after ending it, with no caller that would be given the session. A play
+        // button then reaches the session alone, and what it started played with no notification, outside the foreground.
+        addSession(session)
 
         setListener(object : Listener {
             // Audio without a foreground service can be cut off at any moment. Pausing keeps the
@@ -347,8 +350,9 @@ class PlaybackService : MediaLibraryService() {
             // Only an outside button resumes: in the app a broadcast starts by a tap on it.
             if (controller.connectionHints.getBoolean(FROM_APP_SCREEN)) throw IOException("The app's screens start nothing by themselves")
             if (!isForPlayback) return@answer starts.offered()
-            // Bug fix: on Android 12, Media3 sees an empty player just before this and takes the service out of the foreground.
-            if (holding) holding = holdForeground()
+            // A button can reach the session with no start of the service, and on Android 12 Media3 has just taken the service
+            // out of the foreground for its empty player.
+            holding = holdForeground()
             var found = false
             resumptions.began()
             try {
