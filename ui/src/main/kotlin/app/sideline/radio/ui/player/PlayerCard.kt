@@ -125,9 +125,9 @@ internal fun MiniShadow(motion: PlayerMotion) {
  * scroll handed on to it ([PlayerScroll]). [letGo] settles it.
  */
 @Composable
-internal fun PlayerCard(motion: PlayerMotion, minFling: Float, letGo: (velocity: Float) -> Unit, content: @Composable () -> Unit) {
+internal fun PlayerCard(motion: PlayerMotion, letGo: (velocity: Float) -> Unit, content: @Composable () -> Unit) {
     val settle by rememberUpdatedState(letGo)
-    val scrolls = remember(motion, minFling) { PlayerScroll(motion, minFling) { velocity -> settle(velocity) } }
+    val scrolls = remember(motion) { PlayerScroll(motion) { velocity -> settle(velocity) } }
     val drags = rememberDraggableState { motion.drag(it) }
     Box(
         Modifier
@@ -200,7 +200,7 @@ internal fun PageEnd(motion: PlayerMotion, flight: PlayerFlight, open: Boolean, 
                     val top = (1 - motion.progress) * motion.miniTop
                     // The mini player centres its art down its row.
                     translationY = pageShift(motion.progress, miniCentreY = motion.miniTop + MINI_HEIGHT.toPx() / 2, heroCentreY = flight.heroCentreY(), top = top)
-                    alpha = pageAlpha(motion.progress)
+                    alpha = pageAlpha(motion.pageProgress)
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 // Inside the layer, so the places measured from it are free of its shift.

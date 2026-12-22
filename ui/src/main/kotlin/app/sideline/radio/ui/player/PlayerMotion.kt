@@ -62,6 +62,12 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
     /** From the mini player, 0, to the window, 1, with a back gesture's preview. */
     val progress: Float get() = (position - back * BACK_SHARE).coerceIn(0f, 1f)
 
+    /**
+     * [progress] as the page's own alpha follows it: a back gesture's preview leaves the page solid, and a card that goes
+     * on from one fades it from there.
+     */
+    val pageProgress: Float get() = (position / solidFrom).coerceIn(0f, 1f)
+
     val moving by derivedStateOf { held || settling }
 
     /** Whether the open card rests over the whole window, so nothing under it needs placing. */
@@ -80,6 +86,9 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
 
     private var position by mutableFloatStateOf(if (initial == PlayerPlace.Open) 1f else 0f)
     private var back by mutableFloatStateOf(0f)
+
+    /** The way of the card at and above which the page is solid. */
+    private var solidFrom by mutableFloatStateOf(1f)
     private var settling by mutableStateOf(false)
 
     /** Of [position], per second. */
@@ -164,6 +173,7 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
         job?.cancel()
         returning?.cancel()
         back = 0f
+        solidFrom = 1f
         speed = 0f
         settling = false
         heading = place
@@ -173,9 +183,11 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
 
     private fun head(place: PlayerPlace, velocity: Float) {
         // A committed back gesture goes on from its preview.
+        solidFrom = 1f
         if (back > 0f) {
             returning?.cancel()
             position = progress
+            solidFrom = position.coerceAtLeast(1f - BACK_SHARE)
             back = 0f
         }
         val bound = settling || isAt(place)
@@ -226,10 +238,9 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
 
 /**
  * A drag the page scrolls with moves the card: up while the card is not open, and down with what the page leaves over at
- * its top, as a sheet's does (components/Sheet.kt, SheetScroll). [letGo] settles the card, a fling of [minFling] px/s
- * or more deciding where.
+ * its top, as a sheet's does (components/Sheet.kt, SheetScroll). [letGo] settles the card.
  */
-internal class PlayerScroll(private val motion: PlayerMotion, private val minFling: Float, private val letGo: (velocity: Float) -> Unit) : NestedScrollConnection {
+internal class PlayerScroll(private val motion: PlayerMotion, private val letGo: (velocity: Float) -> Unit) : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset = if (available.y < 0f && source == NestedScrollSource.UserInput) Offset(0f, motion.drag(available.y)) else Offset.Zero
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = if (source == NestedScrollSource.UserInput && available.y != 0f) Offset(0f, motion.drag(available.y)) else Offset.Zero
@@ -242,8 +253,8 @@ internal class PlayerScroll(private val motion: PlayerMotion, private val minFli
     }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        // The card at rest, with too little left over to flick it.
-        if (!motion.held && available.y < minFling) return Velocity.Zero
+        // Only a drag that moved the card can close it: a flick that runs the page to its top leaves the card be.
+        if (!motion.held) return Velocity.Zero
         letGo(available.y)
         return available
     }

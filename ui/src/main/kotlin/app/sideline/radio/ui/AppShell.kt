@@ -141,7 +141,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
                     }
                     ScreenNotice(navigation, notices)
                 }
-                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen)
+                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept })
                 // A tap on a tab while the player is open would change the screen it covers.
                 TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
@@ -217,6 +217,7 @@ private fun PlayerCardOver(
     entry: NavEntry<NavKey>?,
     lastFocus: LastFocus,
     underDrive: Boolean,
+    kept: () -> Boolean,
 ) {
     PlayerSurface(
         core = app.core,
@@ -230,6 +231,7 @@ private fun PlayerCardOver(
         lastFocus = lastFocus,
         barHeight = BAR_HEIGHT,
         underDrive = underDrive,
+        kept = kept,
     ) { player, page, scroll, handles ->
         PlayerPage(app, navigator, player, page, shown = { motion.pageShown && !underDrive }, scroll, handles)
     }

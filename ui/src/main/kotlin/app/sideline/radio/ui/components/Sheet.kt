@@ -339,8 +339,8 @@ private class SheetScroll(private val place: AnchoredDraggableState<SheetPlace>,
         }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        // Resting in its place with nothing left over: there is nothing to settle.
-        if (available.y == 0f && place.offset == place.anchors.positionOf(place.currentValue)) return Velocity.Zero
+        // Resting in its place there is nothing to settle, and a flick that runs the content to its top does not move it.
+        if (place.offset == place.anchors.positionOf(place.currentValue)) return Velocity.Zero
         place.fling(fling, available.y)
         return available
     }

@@ -2,6 +2,7 @@ package app.sideline.radio.ui.player
 
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.unit.Velocity
 import app.sideline.radio.ui.FRAME
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
@@ -162,6 +163,24 @@ class PlayerMotionTest {
         assertTrue(motion.progress < 0.75f)
         frames(TO_THE_END)
         assertEquals(0f, motion.progress, 0f)
+    }
+
+    @Test
+    fun `a flick of the page that ends at its top does not close the card`() = card(PlayerPlace.Open) {
+        var letGo = 0
+        val scroll = PlayerScroll(motion) { letGo++ }
+        assertEquals(Velocity.Zero, scroll.onPostFling(consumed = Velocity.Zero, available = Velocity(x = 0f, y = 6000f)))
+        assertEquals(0, letGo)
+    }
+
+    @Test
+    fun `a back gesture leaves the page solid, and what goes on from it fades from there`() = card(PlayerPlace.Open) {
+        motion.back(1f)
+        assertEquals(1f, motion.pageProgress, 0f)
+        motion.follow(PlayerPlace.Mini)
+        assertEquals("no jump", 1f, motion.pageProgress, 0f)
+        frames(TO_THE_END)
+        assertEquals(0f, motion.pageProgress, 0f)
     }
 
     @Test

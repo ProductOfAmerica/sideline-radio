@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -59,7 +60,8 @@ private val MIN_FLING = 125.dp
 /**
  * The player as one card in the window, between the mini player and the whole screen ([motion]): the mini player is its
  * one end, the page its other, and between them the card grows from the one to the other. The shell draws it over the
- * screens and under the tab bar, [barHeight] tall above the system's. [underDrive] says drive mode is over all of it. [page] draws the player page; [entry] is the
+ * screens and under the tab bar, [barHeight] tall above the system's. [underDrive] says drive mode is over all of it, and [kept], read as it changes, that the
+ * player is still on a stack. [page] draws the player page; [entry] is the
  * player route's while it is on a stack, whose content keeps the page's model; [lastFocus] is what of the screens under it last had focus.
  */
 @Composable
@@ -75,12 +77,13 @@ internal fun PlayerSurface(
     lastFocus: LastFocus,
     barHeight: Dp,
     underDrive: Boolean,
+    kept: () -> Boolean,
     page: @Composable (player: NowPlaying, page: PlayerPageState, scroll: ScrollState, handles: PageHandles) -> Unit,
 ) {
     val session = remember { PlayerSession().apply { pick = core.state.value.loadedPick(null) } }
     val card = rememberCardState(core, session)
     val scroll = rememberScrollState()
-    val shownPage = rememberRecord(session.model, motion, scroll).orPicked(card.player.id, card.pickedPage, namedTeams(session.pick, card.player))
+    val shownPage = rememberRecord(session.model, motion, scroll, kept).orPicked(card.player.id, card.pickedPage, namedTeams(session.pick, card.player))
     val composed = rememberComposed(wanted, motion, gate)
 
     val open = wanted == PlayerPlace.Open
@@ -109,7 +112,7 @@ internal fun PlayerSurface(
                 Scrim(motion, open)
                 Box(Modifier.fillMaxSize().passingWhile { motion.leaving }.graphicsLayer { translationY = motion.away * (size.height - motion.miniTop) }) {
                     MiniShadow(motion)
-                    PlayerCard(motion, minFling, letGo) {
+                    PlayerCard(motion, letGo) {
                         CardGround(motion, mini.colors, wash)
                         PageEnd(motion, flight, open, close, wash) {
                             if (composed.page) page(card.player, shownPage, scroll, handles)
@@ -175,10 +178,10 @@ private fun rememberCardState(core: Core, session: PlayerSession): CardState {
 /**
  * The page's record, as the player's [model] fetched it: taken only while the card rests, so that nothing composes anew
  * mid-move; kept through a reopen until the next; forgotten, and the page [scroll]ed back to its top, once the page is
- * hidden.
+ * hidden by a card that no finger holds and the player is not [kept] under what hides it.
  */
 @Composable
-private fun rememberRecord(model: PlayerViewModel?, motion: PlayerMotion, scroll: ScrollState): PlayerPageState {
+private fun rememberRecord(model: PlayerViewModel?, motion: PlayerMotion, scroll: ScrollState, kept: () -> Boolean): PlayerPageState {
     var record by remember { mutableStateOf<PlayerPageState>(PlayerPageState.Loading) }
     LaunchedEffect(model) {
         model?.state?.collect { state ->
@@ -186,8 +189,9 @@ private fun rememberRecord(model: PlayerViewModel?, motion: PlayerMotion, scroll
             if (state != PlayerPageState.Loading) record = state
         }
     }
+    val isKept by rememberUpdatedState(kept)
     LaunchedEffect(motion) {
-        snapshotFlow { motion.pageShown }.drop(1).filter { !it }.collect {
+        snapshotFlow { !motion.pageShown && !motion.held && !isKept() }.drop(1).filter { it }.collect {
             record = PlayerPageState.Loading
             scroll.scrollTo(0)
         }
