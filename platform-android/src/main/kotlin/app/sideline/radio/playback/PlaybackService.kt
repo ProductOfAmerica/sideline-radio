@@ -96,7 +96,7 @@ class PlaybackService : MediaLibraryService() {
         val listening = attachListeners(player, board) { session }
         val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state)
         session = buildSession(sessionPlayer)
-        val game = PlayingGame(graph.core, graph.clock)
+        val game = PlayingGame(graph.core, graph.clock, scope)
         player.addListener(game)
         scope.launch { graph.core.state.showScores(sessionPlayer, graph.clock) }
         player.addAnalyticsListener(game.loads)

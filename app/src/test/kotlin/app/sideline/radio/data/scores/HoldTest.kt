@@ -157,6 +157,17 @@ class HoldTest {
     }
 
     @Test
+    fun `the ear's lag is dropped by a stop, a new connection and a new item, and kept by the live edge`() {
+        val measured = playing(window = true).through(ListenEvent.EarLag(15.seconds, at(12.seconds)))
+        assertEquals(15.seconds, measured.earLag)
+        assertEquals(15.seconds, measured.through(ListenEvent.Edge(LiveEdge.Behind, at(20.seconds))).earLag)
+
+        assertNull(measured.through(ListenEvent.Playing(playing = false, at(20.seconds))).earLag)
+        assertNull(measured.through(ListenEvent.Connecting(at(20.seconds))).earLag)
+        assertNull(measured.through(ListenEvent.Item(game, window = true, at(20.seconds))).earLag)
+    }
+
+    @Test
     fun `held, a game shows as it was on every row of it, beating a newer feed and a result posted since, without the live mark`() {
         val heldEvent = okStateGame().copy(phase = Phase.In, shortDetail = "12:34 - 1st", teams = okStateGame().teams.map { team -> team.copy(score = if (team.location == "Oklahoma State") "30" else "28") })
         val later = heldEvent.copy(shortDetail = "Final", phase = Phase.Post, teams = heldEvent.teams.map { team -> team.copy(score = if (team.location == "Oklahoma State") "71" else "64") })
@@ -220,19 +231,21 @@ class HoldTest {
     }
 
     @Test
-    fun `the core freezes the game as the topics have it as a hold begins, keeps it through later scores, and lets it go with the hold`() {
+    fun `the core holds the game as its listener last heard it, not as the board has it when the hold begins`() {
         val inPlay = okStateGame().copy(phase = Phase.In, shortDetail = "12:34 - 1st")
         val later = inPlay.copy(shortDetail = "10:00 - 1st")
         val holds = CoreState(now = at(0.seconds), board = current(inPlay)).statesAfter(
             // Connecting: held.
             heard(CoreEvent.Listened(ListenEvent.Item(game, window = false, at(0.seconds)))),
             shows(current(later)),
-            // A radio stream playing at once is live.
+            // A radio stream playing at once is live, but how far behind the ear is is not known yet.
             heard(CoreEvent.Listened(ListenEvent.Playing(playing = true, at(2.seconds)))),
-            // Paused: held again, as the topics have it now.
+            // A second: the later game has been heard.
+            heard(CoreEvent.Listened(ListenEvent.EarLag(1.seconds, at(4.seconds)))),
+            // Paused: held, as heard.
             heard(CoreEvent.Listened(ListenEvent.Playing(playing = false, at(30.seconds)))),
         ).map { state -> state.hold }
-        assertEquals(listOf(HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), null, HeldGame("mbball", later)), holds)
+        assertEquals(listOf(HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), null, HeldGame("mbball", later)), holds)
     }
 
     @Test

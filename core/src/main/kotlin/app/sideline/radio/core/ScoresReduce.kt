@@ -98,7 +98,7 @@ private fun CoreTurn.onSocket(event: SocketEvent): CoreTurn {
     val taken = turn.steps.fold(ScoresTurn(scores.copy(socket = turn.socket))) { taken, step -> taken.taking(step, state.now) }
     // Made again only when it differs, so that its readers keep sharing what it caches.
     val board = turn.socket.board().takeUnless { board -> board == state.board }
-    val after = if (board == null) state.copy(scores = taken.scores) else state.copy(scores = taken.scores, board = board).withHold(before = state.listening)
+    val after = if (board == null) state.copy(scores = taken.scores) else state.copy(scores = taken.scores, board = board).withHold()
     return CoreTurn(after, steps + taken.steps)
 }
 

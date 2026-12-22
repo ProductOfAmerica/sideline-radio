@@ -6,21 +6,23 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * How the playback service's player is heard, for the playing game's hold. Held ([holdSince] set), the game's score,
- * clock, phase and Final are shown as they were then ([HeldGame], which the core freezes), as the listener is not
- * hearing it live:
+ * How the playback service's player is heard, for the playing game's hold and for what of its game has been heard
+ * ([Heard]). Held ([holdSince] set), the game's score, clock, phase and Final are shown as the listener last heard them
+ * ([HeldGame]), as they are not hearing it live:
  * - not playing (paused, buffering, reconnecting, failed): held from that moment;
  * - playing a stream with a live window: held behind its edge, released at it, by [LiveEdge] as Jump to live reads it;
- * - playing a radio stream: held while [lag] is [BEHIND] or more, else live;
+ * - playing a radio stream: held while [stalled] is [BEHIND] or more, else live;
  * - another item, none, or a windowed stream ended: released. A radio stream started afresh is a new item to the
  *   player, so its new connection releases a hold however long it took; so does a connection the player opens again
  *   inside the item ([ListenEvent.Connecting]). A resume from buffered audio, or from audio still arriving on the same
- *   connection, keeps its lag, and so its hold.
+ *   connection, keeps its stall, and so its hold.
+ *
+ * Live, a change still waits until the audio that was newest when it arrived has played: [earLag] after it.
  */
 data class Listening(
     /** The live item's game; null for anything else, which is never held. */
     val game: FeedKey? = null,
-    /** Whether its stream has a live window, read by [edge]; else it is a radio stream, read by [lag]. */
+    /** Whether its stream has a live window, read by [edge]; else it is a radio stream, read by [stalled]. */
     val window: Boolean = false,
     /** Since when it has not been playing; null while it plays. */
     val notPlayingSince: Instant? = null,
@@ -30,9 +32,14 @@ data class Listening(
      */
     val played: Boolean = false,
     /** How long it was not playing after it first played, up to [notPlayingSince]: the audio it holds and has not played. */
-    val lag: Duration = Duration.ZERO,
+    val stalled: Duration = Duration.ZERO,
     val edge: LiveEdge = LiveEdge.Unknown,
     val holdSince: Instant? = null,
+    /**
+     * How far the ear is behind the newest audio, as last measured; null while not known: not yet measured since the
+     * item, a stop, a new connection or a seek.
+     */
+    val earLag: Duration? = null,
 )
 
 /** What changes [Listening]. Each [at] is when it happened. */
@@ -53,6 +60,9 @@ sealed interface ListenEvent {
      * what is live, so what it plays next is as a fresh item's first play.
      */
     data class Connecting(val at: Instant) : ListenEvent
+
+    /** How far the ear is behind the newest audio, as [Listening.earLag] has it. No hold rule reads it. */
+    data class EarLag(val lag: Duration?, val at: Instant) : ListenEvent
 }
 
 fun Listening.after(event: ListenEvent): Listening = when (event) {
@@ -60,15 +70,16 @@ fun Listening.after(event: ListenEvent): Listening = when (event) {
     is ListenEvent.Playing -> playingAfter(event)
     is ListenEvent.Edge -> copy(edge = event.edge).holding(event.at)
     is ListenEvent.Ended -> if (window) copy(game = null).holding(event.at) else this
-    is ListenEvent.Connecting -> copy(played = false, lag = Duration.ZERO).holding(event.at)
+    is ListenEvent.Connecting -> copy(played = false, stalled = Duration.ZERO, earLag = null).holding(event.at)
+    is ListenEvent.EarLag -> copy(earLag = event.lag)
 }
 
-/** [this] after the player started or stopped playing: a stop that lasted adds to [Listening.lag] once it plays again. */
+/** [this] after the player started or stopped playing: a stop that lasted adds to [Listening.stalled] once it plays again. */
 private fun Listening.playingAfter(event: ListenEvent.Playing): Listening = if (event.playing) {
-    val stalled = if (played) (event.at - (notPlayingSince ?: event.at)) else Duration.ZERO
-    copy(lag = lag + stalled, notPlayingSince = null, played = true).holding(event.at)
+    val stop = if (played) (event.at - (notPlayingSince ?: event.at)) else Duration.ZERO
+    copy(stalled = stalled + stop, notPlayingSince = null, played = true).holding(event.at)
 } else {
-    copy(notPlayingSince = notPlayingSince ?: event.at).holding(event.at)
+    copy(notPlayingSince = notPlayingSince ?: event.at, earLag = null).holding(event.at)
 }
 
 /** Held from [at] if it should be and is not yet; released if it should not be. */
@@ -85,7 +96,7 @@ private fun Listening.holding(at: Instant): Listening {
             LiveEdge.Unknown -> holdSince != null
         }
 
-        else -> lag >= BEHIND
+        else -> stalled >= BEHIND
     }
     return copy(holdSince = if (hold) holdSince ?: at else null)
 }

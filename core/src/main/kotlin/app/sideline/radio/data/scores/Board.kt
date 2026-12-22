@@ -30,11 +30,13 @@ data class Board(
 }
 
 /**
- * The playing game's hold: [event] of a game of [sport] (the content API's key) frozen as it was when its listener fell
- * behind live ([Listening.holdSince]). Every row whose key names that event shows it in place of the board's, each
- * crew's too. The core keeps it with what is playing (app.sideline.radio.core.CoreState.hold).
+ * The playing game as its listener is shown it in place of the board's: [event] of a game of [sport] (the content
+ * API's key) as the board had it once, [asOf] when its topic was not current then. With [behind] (behind live, or a
+ * change waiting while the lag is not measured) it reads as held; else a later change is still to be heard ([Heard])
+ * and it reads as live. Every row whose key names that event shows it, each crew's too. The core keeps it
+ * (app.sideline.radio.core.CoreState.hold).
  */
-data class HeldGame(val sport: String, val event: FeedEvent)
+data class HeldGame(val sport: String, val event: FeedEvent, val asOf: Instant? = null, val behind: Boolean = true)
 
 /** One topic of the [Board]. */
 sealed interface TopicState {

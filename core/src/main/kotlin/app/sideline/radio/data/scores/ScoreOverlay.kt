@@ -9,7 +9,10 @@ data class GameScore(val home: String, val away: String, val state: ScoreState)
 
 /** What a [GameScore] is. */
 sealed interface ScoreState {
-    /** In play, the feed current. [detail] is ESPN's short detail, the clock ("9:55 - 1st"). */
+    /**
+     * In play, the feed current. [detail] is ESPN's short detail, the clock ("9:55 - 1st"). For the playing game it is
+     * as far as its listener has heard: a later change may still be waiting ([Heard]).
+     */
     data class Current(val detail: String) : ScoreState
 
     /** In play when the feed was last current, at [at]. No clock, as it has run on since. */
@@ -18,7 +21,10 @@ sealed interface ScoreState {
     /** Over by the feed, before Varsity Network posts its own result. A final cannot change, so it is never as of. */
     data object Final : ScoreState
 
-    /** In play as it was when the listener of this game fell behind live ([HeldGame]), with the clock then. Never live. */
+    /**
+     * In play as the listener of this game last heard it, behind live or with a change waiting while the lag is not yet
+     * measured ([HeldGame]), with the clock then. Never live.
+     */
     data class Held(val detail: String) : ScoreState
 }
 
@@ -28,7 +34,8 @@ sealed interface ScoreState {
  * shows whenever it has one, in play or the final it saw; otherwise Varsity Network's result, which once posted takes
  * over from the feed's final. In play, a topic not current shows its score as of when it last was. A row the board
  * holds nothing for is as it was, so with no board the lists read as before live scores. The playing game's [hold]
- * beats both sources while its listener is behind live, a result Varsity Network posted since included.
+ * beats both sources while its listener is behind live or has a change still to hear, a result Varsity Network posted
+ * since included.
  */
 internal fun Matchup.withBoard(board: Board, hold: HeldGame?): Matchup {
     val key = feedKey ?: return this
@@ -80,14 +87,15 @@ internal class SportGames(board: Board, sport: String) {
     fun asOf(game: FeedEvent): Instant? = asOf.getValue(game.uid)
 }
 
-/** What holding [key]'s game freezes: its event as the topics have it now; null while they have none. */
-fun Board.toHold(key: FeedKey): HeldGame? = live(key)?.let { seen -> HeldGame(key.sport, seen.match.event) }
+/** [key]'s game as the topics have it now, as the playing game's line ([Heard]) and hold keep it; null while they have none. */
+fun Board.toHold(key: FeedKey): HeldGame? = live(key)?.let { seen -> HeldGame(key.sport, seen.match.event, seen.asOf) }
 
 /** This row with its game as the board holds it, [seen]. */
 private fun Matchup.withSeen(key: FeedKey, seen: Seen): Matchup {
     val phase = seen.match.event.phase
-    // Held, a result posted since does not show: the row reads as when it was on air.
-    val shownStatus: (BroadcastStatus) -> BroadcastStatus = { status -> if (seen.held && status is BroadcastStatus.Final) BroadcastStatus.OnAir(status.endsAt) else status }
+    // From the hold, a result posted since does not show: the row reads as when it was on air, so that a result never
+    // gets ahead of a final not yet heard.
+    val shownStatus: (BroadcastStatus) -> BroadcastStatus = { status -> if (seen.fromHold && status is BroadcastStatus.Final) BroadcastStatus.OnAir(status.endsAt) else status }
     val decided = statusFor(shownStatus(status), phase, current = seen.asOf == null, start = key.start)
     val score = when {
         decided is BroadcastStatus.OnAir && phase == Phase.In -> seen.score()
@@ -98,20 +106,24 @@ private fun Matchup.withSeen(key: FeedKey, seen: Seen): Matchup {
     return copy(status = decided, gameScore = score, crews = crews.map { crew -> crew.copy(status = statusFor(shownStatus(crew.status), phase, current = seen.asOf == null, start = key.start)) })
 }
 
-/** The game in play as [Seen] has it: held, as of when its topic was last current, or current. */
+/** The game in play as [Seen] has it: held behind, as of when its topic was last current, or current. */
 private fun Seen.score(): GameScore = match.score(
     when {
-        held -> ScoreState.Held(match.event.shortDetail)
+        behind -> ScoreState.Held(match.event.shortDetail)
         asOf != null -> ScoreState.AsOf(asOf)
         else -> ScoreState.Current(match.event.shortDetail)
     },
 )
 
-/** A game the [board] holds, as of [asOf] when its topic is not current, null when it is or it is [held]. */
-private data class Seen(val match: FeedMatch, val asOf: Instant?, val held: Boolean = false)
+/** A game the [board] holds, as of [asOf] when not current; [behind] as the hold has it, [fromHold] whenever the hold gave it. */
+private data class Seen(val match: FeedMatch, val asOf: Instant?, val behind: Boolean = false, val fromHold: Boolean = false)
 
 /** The key's game as [hold] has it, else as its topics have it ([live]). */
-private fun Board.seen(key: FeedKey, hold: HeldGame?): Seen? = hold?.takeIf { game -> game.sport == key.sport }?.let { game -> key.matchIn(listOf(game.event)) }?.let { match -> Seen(match, asOf = null, held = true) } ?: live(key)
+private fun Board.seen(key: FeedKey, hold: HeldGame?): Seen? {
+    val held = hold?.takeIf { game -> game.sport == key.sport }
+    val match = held?.let { game -> key.matchIn(listOf(game.event)) } ?: return live(key)
+    return Seen(match, asOf = held.asOf.takeUnless { held.behind }, behind = held.behind, fromHold = true)
+}
 
 /**
  * The key's game on its sport's topics. A game on two of them (a football game between teams of the two groups)

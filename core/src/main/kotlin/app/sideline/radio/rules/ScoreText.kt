@@ -3,7 +3,7 @@ package app.sideline.radio.rules
 import app.sideline.radio.data.scores.ScoreState
 import kotlinx.datetime.TimeZone
 
-/** Whether a game on air with a score in [state] goes without the on-air green: its score only as of a past moment, or held behind live. */
+/** Whether a game on air with a score in [state] goes without the on-air green: its score only as of a past moment, or held. */
 fun withoutLiveMark(state: ScoreState?): Boolean = state is ScoreState.AsOf || state is ScoreState.Held
 
 /**

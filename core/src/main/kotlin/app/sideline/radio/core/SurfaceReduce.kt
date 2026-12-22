@@ -28,8 +28,8 @@ internal fun CoreState.after(event: SurfaceEvent): CoreState = when (event) {
 
     is SurfaceEvent.Shown -> copy(shown = if (event.shown) shown + event.surface else shown - event.surface)
 
-    // Only the time moves: see clocked and scored.
-    SurfaceEvent.Woke -> this
+    // Only the time moves, by which a change of the playing game may now be heard: see also clocked and scored.
+    SurfaceEvent.Woke -> withHold()
 }
 
 /**
@@ -54,12 +54,13 @@ internal fun CoreTurn.clocked(before: CoreState, woke: Boolean): CoreTurn {
 }
 
 /**
- * [this] turn with the one wake worked out again: the sooner of the next change of what a surface on screen or the
- * player shows ([CoreState.changesAt]) and the next wait of the live scores to end ([Scores.dueAt]). A new wake is
- * handed on as a [CoreStep.WakeAt], and at each [woke], so that one always waits while either is to come.
+ * [this] turn with the one wake worked out again: the soonest of the next change of what a surface on screen or the
+ * player shows ([CoreState.changesAt]), the next wait of the live scores to end ([Scores.dueAt]) and the next change of
+ * the playing game to be heard ([heardAt]). A new wake is handed on as a [CoreStep.WakeAt], and at each [woke], so
+ * that one always waits while any is to come.
  */
 internal fun CoreTurn.woken(before: CoreState, woke: Boolean): CoreTurn {
-    val wakeAt = listOfNotNull(state.changesAt, state.scores.dueAt()).minOrNull()
+    val wakeAt = listOfNotNull(state.changesAt, state.scores.dueAt(), state.heardAt()).minOrNull()
     val turn = if (wakeAt == state.wakeAt) this else CoreTurn(state.copy(wakeAt = wakeAt), steps)
     return if (woke || wakeAt != before.wakeAt) CoreTurn(turn.state, turn.steps + CoreStep.WakeAt(wakeAt)) else turn
 }

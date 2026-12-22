@@ -8,8 +8,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Carries out the [Core]'s [CoreStep.WakeAt]s: waits in [scope] until the moment named, by [clock], then [post]s
- * [SurfaceEvent.Woke]. A newer step replaces the wait. The one place the wall clock is waited on, for what surfaces show
- * and for the live scores' waits.
+ * [SurfaceEvent.Woke]. A newer step replaces the wait. The one place the wall clock is waited on, for what surfaces show,
+ * for the live scores' waits and for the playing game's changes still to be heard.
  */
 class Waker(private val scope: CoroutineScope, private val clock: Clock, private val post: (CoreEvent) -> Unit) {
     private var waiting: Job? = null

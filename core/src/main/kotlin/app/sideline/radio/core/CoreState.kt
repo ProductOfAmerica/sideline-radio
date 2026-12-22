@@ -1,6 +1,7 @@
 package app.sideline.radio.core
 
 import app.sideline.radio.data.scores.Board
+import app.sideline.radio.data.scores.Heard
 import app.sideline.radio.data.scores.HeldGame
 import app.sideline.radio.data.scores.Listening
 import kotlinx.datetime.TimeZone
@@ -31,12 +32,14 @@ data class CoreState(
      * media service runs, and never on the device.
      */
     val picked: Picked? = null,
-    /** How the media service's player is heard, as it reported ([CoreEvent.Listened]): whether the playing game is held. */
+    /** How the media service's player is heard, as it reported ([CoreEvent.Listened]): whether the playing game is held, and how much of it is heard. */
     val listening: Listening = Listening(),
+    /** The playing game as far as its listener has heard it, and the changes of it still to be heard. */
+    val heard: Heard = Heard(),
     /**
-     * The playing game's hold: the game as the [board]'s topics had it when [listening] began to hold it, or as they first
-     * had it after. Every row of it shows this in place of the board's ([shownAs]). Null while nothing is held, and
-     * until the topics have the game.
+     * The playing game's hold: the game as far as it is [heard], while [listening] is behind live or a change of it is
+     * still to be heard. Every row of it shows this in place of the board's ([shownAs]). Null while the board's is what
+     * was heard, and until the topics have the game.
      */
     val hold: HeldGame? = null,
     val catalog: Catalog = Catalog(),
@@ -46,7 +49,10 @@ data class CoreState(
     val shown: Set<Int> = emptySet(),
     /** The next moment a row of a surface on screen, or the phase of what is playing, reads otherwise. */
     val changesAt: Instant? = null,
-    /** The moment the last [CoreStep.WakeAt] named: the sooner of [changesAt] and the next wait of the live scores to end ([Scores.dueAt]). */
+    /**
+     * The moment the last [CoreStep.WakeAt] named: the soonest of [changesAt], the next wait of the live scores to end
+     * ([Scores.dueAt]) and the next change of the playing game to be heard.
+     */
     val wakeAt: Instant? = null,
     /** What the live scores follow: the rows the surfaces on screen want the scores of, and the game played live. */
     val followed: Followed = Followed(),

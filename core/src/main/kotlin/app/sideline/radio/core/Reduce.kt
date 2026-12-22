@@ -15,7 +15,7 @@ fun reduce(state: CoreState, event: CoreEvent, now: Instant, zone: TimeZone = st
         is CoreEvent.StarsRead -> CoreTurn(at.copy(choices = at.choices.copy(stars = event.stars)))
         is CoreEvent.SwitchesRead -> CoreTurn(at.copy(choices = at.choices.copy(switches = event.switches)))
         is CoreEvent.PlayerChanged -> CoreTurn(at.copy(playing = at.withFacts(event.playing)).followingPlay())
-        is CoreEvent.Listened -> CoreTurn(at.copy(listening = at.listening.after(event.event)).withHold(before = at.listening))
+        is CoreEvent.Listened -> CoreTurn(at.copy(listening = at.listening.after(event.event)).withHold())
         is CoreEvent.SnapshotRead -> CoreTurn(at.restored(event.snapshot))
         is CatalogEvent -> at.with(at.catalog.after(event, now, at.hosts, at.choices.remindedTeams))
         is SurfaceEvent -> CoreTurn(at.after(event))
