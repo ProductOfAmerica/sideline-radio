@@ -1,12 +1,6 @@
 package app.sideline.radio.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -16,14 +10,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -46,7 +38,6 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.NavigationBackHandler
-import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
@@ -63,16 +54,13 @@ import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalLastFocus
 import app.sideline.radio.ui.components.LocalListenerActed
 import app.sideline.radio.ui.components.LocalSchoolColors
-import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.components.SquareIndication
-import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.schoolColorsOf
-import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.drive.driveEntries
 import app.sideline.radio.ui.game.gameEntries
 import app.sideline.radio.ui.listen.listenEntries
@@ -108,10 +96,6 @@ private val TABS = listOf(
     Tab(ListenRoute, Icons.Headphones, "Listen"),
 )
 
-private const val QUICK_FADE_MILLIS = 120
-private val QUICK_FADE = fadeIn(tween(QUICK_FADE_MILLIS)) togetherWith fadeOut(tween(QUICK_FADE_MILLIS))
-private val QUICK_TRANSITION: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = { QUICK_FADE }
-
 /**
  * The field, the screens on it, the player's card over them, the bottom bar and [notices]. Each feature adds its own
  * screens. [gate] holds the launch screen for the first. [arrivals] is what taps from outside the app ask to see.
@@ -143,10 +127,6 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val lastFocus = remember { LastFocus() }
     val uriHandler = LocalUriHandler.current
     val links = remember(uriHandler, notices) { NoticingUriHandler(uriHandler, notices) }
-    val statusBar = WindowInsets.statusBars
-    val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
-    // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
-    val underStatusBar = remember(statusBar, strip) { Modifier.statusStrip(statusBar, strip) }
     // Read once here for every screen's washes, the sheets' too, and the mini player's colors.
     val schoolColors by remember(app) { schoolColorsOf(app.contentApi.schoolList) }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
@@ -155,8 +135,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
         CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard, LocalListenerActed provides tap::movedOn, LocalUriHandler provides links) {
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
-                UnderPlayer(motion, underStatusBar) {
-                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalStatusStrip provides strip, LocalLastFocus provides lastFocus) {
+                UnderPlayer(motion) {
+                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalLastFocus provides lastFocus) {
                         VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
                     }
                     ScreenNotice(navigation, notices)
@@ -211,7 +191,7 @@ private fun bottomChrome(loaded: Boolean): Dp {
  * or focused. They stay placed, so that the first frame of a close does not record them anew.
  */
 @Composable
-private fun UnderPlayer(motion: PlayerMotion, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
+private fun UnderPlayer(motion: PlayerMotion, content: @Composable BoxScope.() -> Unit) {
     val covered = motion.covering
     Box(
         Modifier
@@ -221,7 +201,6 @@ private fun UnderPlayer(motion: PlayerMotion, modifier: Modifier, content: @Comp
             .graphicsLayer { compositingStrategy = if (motion.moving) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
             .then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)
             .focusProperties { onEnter = { if (motion.covering) cancelFocusChange() } }
-            .then(modifier)
             .focusGroup(),
         content = content,
     )
@@ -313,13 +292,10 @@ private fun TabScreens(
 ) {
     val active = route == navigation.topLevelRoute
     val stack = navigation.backStacks.getValue(route)
-    // The shell draws the player (PlayerSurface) and drive mode (DriveLayer), so NavDisplay is never handed their routes.
-    val screens = decorated.indices.filter { index -> stack.getOrNull(index).let { held -> held != PlayerRoute && held != DriveRoute } }
-    // An inactive tab must not keep a Dialog sheet window mounted over the active tab.
-    val tabEntries = (if (active) screens else screens.dropLastWhile { stack.getOrNull(it) is Sheet }).map(decorated::get)
+    val pages = rememberTabPages(stack, decorated, active)
     val tabLifecycle = rememberTabLifecycleOwner(if (active && !navigation.driveOpen) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
     val sceneState = rememberSceneState(
-        entries = tabEntries,
+        entries = pages.entries,
         sceneStrategies = sceneStrategies,
         onBack = navigator::goBack,
     )
@@ -327,9 +303,14 @@ private fun TabScreens(
     // The open player and drive mode take back themselves, and a sheet in its window.
     val covered = navigation.playerOpen || navigation.driveOpen
     if (active && !covered) {
-        NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
+        // Back to the player previews nothing: the page it would show under is not where Back goes.
+        if (navigation.pageFromPlayer) {
+            BackHandler(onBack = navigator::goBack)
+        } else {
+            NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
+        }
         // Back from a non-start tab at its root lands on the start tab before leaving the app.
-        BackHandler(enabled = route != navigation.startRoute && tabEntries.size == 1, onBack = navigator::goBack)
+        BackHandler(enabled = route != navigation.startRoute && pages.entries.size == 1, onBack = navigator::goBack)
     }
     CompositionLocalProvider(LocalLifecycleOwner provides tabLifecycle) {
         Box(
@@ -347,9 +328,9 @@ private fun TabScreens(
             NavDisplay(
                 sceneState = sceneState,
                 navigationEventState = navigationEventState,
-                // The library's default is a 700 ms cross-fade, which makes navigation feel slow.
-                transitionSpec = QUICK_TRANSITION,
-                popTransitionSpec = QUICK_TRANSITION,
+                transitionSpec = { navigation.pushMotion(pages.cameWithTab(targetState)) },
+                popTransitionSpec = { navigation.popMotion(pages.cameWithTab(targetState)) },
+                predictivePopTransitionSpec = { PAGE_PREVIEW },
             )
         }
     }

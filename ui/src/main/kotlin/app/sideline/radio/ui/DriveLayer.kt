@@ -3,7 +3,6 @@ package app.sideline.radio.ui
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -55,11 +54,6 @@ private const val SCALE_MILLIS = 250
 
 /** The size drive mode comes forward from, and leaves at. */
 private const val AWAY_SCALE = 0.96f
-
-private val FORWARD = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f)
-
-/** Android's curve for a predictive back. See https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back */
-private val PREVIEW = CubicBezierEasing(a = 0.1f, b = 0.1f, c = 0f, d = 1f)
 
 /** How much a back gesture, all the way, shrinks drive mode, and by how far of its way drive mode has faded out. */
 private const val PREVIEW_SHRINK = 0.1f

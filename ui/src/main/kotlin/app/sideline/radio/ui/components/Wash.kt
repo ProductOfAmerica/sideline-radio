@@ -2,6 +2,7 @@ package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -17,7 +18,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.schoolOf
@@ -32,7 +32,7 @@ import kotlin.math.sin
  */
 val LocalMutedInk = staticCompositionLocalOf { Sideline.colors.secondary }
 
-/** What the shell paints behind the status bar: a reader of the wash the screen in front publishes, or null for the field. */
+/** What a page, and drive mode, paints behind the status bar: a reader of the wash its screen publishes, or null for the field. */
 internal val LocalStatusStrip = staticCompositionLocalOf<MutableState<(() -> Wash)?>?> { null }
 
 /** How far down a wash fades into the field, from the top of the screen. */
@@ -105,24 +105,23 @@ internal fun washColor(teamColor: ArgbColor?): Color = if (teamColor == null) Si
 /**
  * The wash [wash] reads, drawn behind what this is from its top, fading into [ground] (the field, or a sheet's own) by
  * [height] down: kit.js's wash(), whose height a sheet sets shorter. A screen draws it from the top of the screen, as the
- * shell draws the same behind the status bar ([PublishStatusStrip]). Read as it draws, so a change draws it again
+ * page's strip draws the same behind the status bar ([PublishStatusStrip]). Read as it draws, so a change draws it again
  * without composing anew.
  */
 fun Modifier.wash(height: Dp = WASH_HEIGHT, ground: Color = Sideline.colors.field, wash: () -> Wash): Modifier = drawBehind { drawWash(wash(), height, ground) }
 
-/** Puts [wash] behind the status bar while this screen is resumed, so the list under the clock vanishes into it. */
+/** Puts [wash] behind the status bar of the page this screen is on, so the list under the clock vanishes into it. */
 @Composable
 fun PublishStatusStrip(wash: () -> Wash) {
     val strip = LocalStatusStrip.current ?: return
-    LifecycleResumeEffect(strip, wash) {
+    DisposableEffect(strip, wash) {
         strip.value = wash
-        // Another screen may have published its own since: only this one's is taken down.
-        onPauseOrDispose { if (strip.value === wash) strip.value = null }
+        onDispose { strip.value = null }
     }
 }
 
 /**
- * The wash [strip] holds, or the field, again over the screens behind the status bar: a list scrolled up under the
+ * The wash [strip] holds, or the field, again over a page behind the status bar: a list scrolled up under the
  * clock does not show through it. Drawn as the screen draws it, from the same top, so the two meet unseen. The player's
  * card is drawn over it, and sheets are windows of their own above that.
  */
