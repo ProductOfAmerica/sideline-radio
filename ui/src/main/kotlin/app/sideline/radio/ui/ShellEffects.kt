@@ -18,8 +18,11 @@ import app.sideline.radio.ui.player.collectPlaying
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Whether there is something to remind of: reminders [switchedOn] and a team among [starred]. */
-internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String>>): Flow<Boolean> = combine(switchedOn, starred) { on, teams -> on && teams.isNotEmpty() }
+/**
+ * Whether there is something to remind of, reminders [switchedOn] and a team among [starred], and it can be asked about:
+ * not while drive mode is up ([driveOpen]).
+ */
+internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String>>, driveOpen: Flow<Boolean>): Flow<Boolean> = combine(switchedOn, starred, driveOpen) { on, teams, driving -> on && teams.isNotEmpty() && !driving }
 
 /** What the shell does, drawing nothing: the car, the reminders' ask, the launch screen and the focus. */
 @Composable

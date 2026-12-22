@@ -31,8 +31,9 @@ private const val REMINDERS = "reminders"
 
 /**
  * Asks for the notification permission by itself once, when there is first something to remind of ([wanted] true) and
- * [gate] has let the launch screen go; [store] keeps that it asked. With notifications shown then, or allowed in that
- * answer, offers exact alarms once ([offerExactAlarms], which [offer] shows). Switching reminders on asks again: see
+ * [gate] has let the launch screen go; [store] keeps that it was answered. Once a launch: a rotation asks nothing, and a
+ * dialog Android takes down unanswered, as when a tap outside brings the app up over it, is asked again at the next
+ * fresh start. With notifications shown then, or allowed in that answer, offers exact alarms once ([offerExactAlarms], which [offer] shows). Switching reminders on asks again: see
  * [rememberNotifications]. The reminders themselves the core works out again as the app comes on screen and as the
  * listener changes their teams or the switch (`reminded`, in the core's RemindersReduce.kt).
  */
@@ -40,28 +41,38 @@ private const val REMINDERS = "reminders"
 fun TipOffReminders(wanted: Flow<Boolean>, store: ReminderStore, gate: FirstFrameGate, offer: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    // The answer is Android's to keep: a reminder checks it when it goes off.
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) scope.launch { context.offerExactAlarms(store, offer) }
+    // Saved, so that an activity made again neither asks nor offers again.
+    var done by rememberSaveable { mutableStateOf(false) }
+    // The answer is Android's to keep: a reminder checks it when it goes off. Several permissions' contract, as its empty
+    // answer tells a dialog taken down from a refusal.
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
+        answers[Manifest.permission.POST_NOTIFICATIONS]?.let { granted ->
+            scope.launch {
+                store.markAskedForNotifications()
+                if (granted) context.offerExactAlarms(store, offer)
+            }
+        }
     }
 
     LaunchedEffect(wanted, store) {
+        if (done) return@LaunchedEffect
         // Only once there is something to remind of.
         wanted.first { it }
         // Over the first screen, not over the launch screen that holds the window until then.
         gate.shown()
-        // Read after the wait: switching reminders on in settings may have asked meanwhile.
+        // Drive mode may have opened during that wait.
+        wanted.first { it }
+        // Read after the waits: switching reminders on in settings may have asked meanwhile.
         val permission = Manifest.permission.POST_NOTIFICATIONS
         val missing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED
         if (missing && !store.askedForNotifications()) {
-            // Marked before asking, so a dialog still up when the activity is recreated is not asked again.
-            store.markAskedForNotifications()
             // The answer goes on in ask's callback.
-            ask.launch(permission)
+            ask.launch(arrayOf(permission))
         } else {
             context.offerExactAlarms(store, offer)
         }
+        done = true
     }
 }
 

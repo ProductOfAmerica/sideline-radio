@@ -25,6 +25,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -120,7 +121,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val visitedTabs = rememberVisitedTabs(navigation)
     val driveOpen = navigation.driveOpen
     // Something to remind of: reminders switched on and a team starred.
-    val remindersWanted = remember(app) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams) }
+    val remindersWanted = remember(app, navigation) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams, snapshotFlow { navigation.driveOpen }) }
     ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore)
     // The player is a card the shell draws over the screens and under the bar; drive mode is a layer over both, and a
     // sheet is a window over all of it.
