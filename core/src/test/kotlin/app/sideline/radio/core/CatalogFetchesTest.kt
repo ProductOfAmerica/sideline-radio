@@ -9,6 +9,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -18,13 +19,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.UnknownHostException
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatalogFetchesTest {
 
-    private val reading = Instant.parse("2026-12-14T18:00:00Z")
+    private var reading = Instant.parse("2026-12-14T18:00:00Z")
     private val chicago = TimeZone.of("America/Chicago")
     private val clock = object : Clock {
         override fun now(): Instant = reading
@@ -89,6 +91,25 @@ class CatalogFetchesTest {
         assertEquals(listOf("today at $reading in $chicago", "today, revalidated, at $reading in $chicago"), source.asked)
         assertEquals(Load.Loaded(listOf(item("refreshed")), LastRefresh.Ok), refreshed.await().catalog.today.load)
         assertFalse(core.state.value.catalog.today.asking.underWay)
+    }
+
+    @Test
+    fun `a screen's list is needed as it comes on screen, and again as the date changes`() = runTest {
+        val source = Answers()
+        source.todays += { listOf(item("today")) }
+        source.todays += { listOf(item("tomorrow")) }
+        val core = core(source)
+        backgroundScope.launch { core.needAsDaysPass { listOf(CatalogList.Today) } }
+        runCurrent()
+        assertEquals(1, source.asked.size)
+
+        // Past midnight in Chicago; any event reads the clock again.
+        reading += 12.hours
+        core.post(CoreEvent.Attached(Host.Screen))
+        runCurrent()
+
+        assertEquals("today at $reading in $chicago", source.asked.last())
+        assertEquals(2, source.asked.size)
     }
 
     @Test

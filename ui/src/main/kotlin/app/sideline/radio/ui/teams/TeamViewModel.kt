@@ -20,6 +20,7 @@ import app.sideline.radio.data.api.replays
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.Answers
 import app.sideline.radio.ui.components.load
 import app.sideline.radio.ui.components.savedChip
 import app.sideline.radio.ui.components.savedName
@@ -68,6 +69,7 @@ class TeamViewModel(
 
     private val fetches = LatestWins<TeamFetch>(viewModelScope)
     private val surface = core.surface()
+    private val answers = Answers<TeamFetch>()
 
     init {
         addCloseable(AutoCloseable { core.post(SurfaceEvent.Lists(surface, listed = null)) })
@@ -97,9 +99,11 @@ class TeamViewModel(
     /**
      * For as long as the page is shown: the core wakes for today's rows at each moment one of them next reads
      * otherwise, with no request, and follows the live scores they want. A replay reads the same at any time.
-     * Returns only when cancelled.
+     * A list whose answer has gone stale is asked for again as the page comes on. Returns only when cancelled.
      */
     suspend fun whileShown() {
+        if (answers.isStale(TeamFetch.Today, clock.now())) fetchToday(api.revalidating)
+        if (answers.isStale(TeamFetch.Replays, clock.now())) fetchReplays(api.revalidating)
         core.shown(surface)
     }
 
@@ -117,6 +121,7 @@ class TeamViewModel(
             result
         }
         return fetches.run(TeamFetch.Today, fetch) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(TeamFetch.Today, clock.now())
             // Offline, the request fails a minute after the page was last shown, as the HTTP cache keeps it no longer.
             // Today's list in the catalog then stands in, as it does on Live, and the failure keeps it as maybe out of date.
             val stands = if (result is LoadEvent.LoadFailed && today.value is Load.Loading) savedDay() else null
@@ -153,7 +158,10 @@ class TeamViewModel(
             readSaved()
             result
         }
-        return fetches.run(TeamFetch.Replays, fetch) { result -> replays.update { held -> held.next(ReplaysEvent.Loaded(chip, result)) } }
+        return fetches.run(TeamFetch.Replays, fetch) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(TeamFetch.Replays, clock.now())
+            replays.update { held -> held.next(ReplaysEvent.Loaded(chip, result)) }
+        }
     }
 }
 

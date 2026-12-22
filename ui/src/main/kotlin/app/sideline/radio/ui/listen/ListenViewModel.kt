@@ -30,8 +30,10 @@ import app.sideline.radio.lists.offeredChips
 import app.sideline.radio.lists.startingFirstPage
 import app.sideline.radio.lists.withFirstPage
 import app.sideline.radio.rules.Load
+import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.Answers
 import app.sideline.radio.ui.components.failureReason
 import app.sideline.radio.ui.components.load
 import app.sideline.radio.ui.components.savedChip
@@ -47,6 +49,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.io.IOException
 
 // What saved state keeps of the listener's choices.
@@ -114,6 +117,10 @@ class ListenViewModel(
 
     private val fetches = LatestWins<ListenFetch>(viewModelScope)
     private var episodesAsked = false
+    private val answers = Answers<ListenFetch>()
+
+    // The chips whose replays have older pages loaded.
+    private val olderLoaded = mutableSetOf<Chip?>()
 
     init {
         // All's replays, which the chips are offered from; a chip and Podcasts chosen before the process ended too.
@@ -129,12 +136,14 @@ class ListenViewModel(
             ListenList.Replays -> Unit
             ListenList.Podcasts -> if (!episodesAsked) fetchEpisodes(api)
         }
+        refreshIfStale()
     }
 
     /** Shows the replays [chip] keeps (all of them for null), asking the server for them the first time. */
     fun choose(chip: Chip?) {
         chipName.value = chip.savedName
         if (chip !in replays.value) fetchReplays(chip, api)
+        refreshIfStale()
     }
 
     fun retry() {
@@ -155,6 +164,18 @@ class ListenViewModel(
         }
     }
 
+    /**
+     * For the screen coming on: asks again for the list shown when its answer has gone stale. Replays with older pages
+     * loaded are left for a pull, as a fresh first page that does not reach them would start the list again.
+     */
+    fun refreshIfStale() {
+        val stale = when (list) {
+            ListenList.Replays -> chip !in olderLoaded && answers.isStale(ListenFetch.FirstPage(chip), clock.now())
+            ListenList.Podcasts -> answers.isStale(ListenFetch.Podcasts, clock.now())
+        }
+        if (stale) viewModelScope.launch { refresh() }
+    }
+
     /** Asks for the page of the replays shown that comes before the oldest of them. */
     fun loadOlder() {
         val chip = chip
@@ -173,6 +194,7 @@ class ListenViewModel(
         fetches.cancel(ListenFetch.OlderPage(chip))
         replays.update { lists -> lists + (chip to (lists[chip]?.startingFirstPage() ?: Load.Loading)) }
         return fetches.run(ListenFetch.FirstPage(chip), fetch = { load { from.latestReplays(clock.now(), replayFilters(chip)) } }) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(ListenFetch.FirstPage(chip), clock.now())
             replays.update { lists -> lists + (chip to lists.getValue(chip).afterFirstPage(result)) }
         }
     }
@@ -188,6 +210,7 @@ class ListenViewModel(
             }
         }
         fetches.run(ListenFetch.OlderPage(chip), fetch) { event ->
+            if (event is OlderEvent.Arrived) olderLoaded += chip
             replays.update { lists -> lists + (chip to lists.getValue(chip).map { paged -> paged.next(event) }) }
         }
     }
@@ -195,6 +218,7 @@ class ListenViewModel(
     private fun fetchEpisodes(from: ContentApi): Job {
         episodesAsked = true
         return fetches.run(ListenFetch.Podcasts, fetch = { load { newestEpisodes(from, clock.now(), clock.zone()) } }) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(ListenFetch.Podcasts, clock.now())
             episodes.update { held -> held.next(result) }
         }
     }

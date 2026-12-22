@@ -2,6 +2,7 @@ package app.sideline.radio.ui.podcasts
 
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -36,6 +37,10 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
     entry<AllShowsRoute> {
         val model: AllShowsViewModel = viewModel(factory = viewModelFactory { initializer { AllShowsViewModel(app.contentApi, app.clock) } })
         val state by model.state.collectAsStateWithLifecycle()
+        LifecycleStartEffect(model) {
+            model.refreshIfStale()
+            onStopOrDispose {}
+        }
         AllShowsScreen(
             state = state,
             // close, not goBack: a second tap while the page slides away must not go back again.
@@ -50,6 +55,10 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
             factory = viewModelFactory { initializer { PodcastShowViewModel(app.contentApi, route.showUid, app.clock) } },
         )
         val state by model.state.collectAsStateWithLifecycle()
+        LifecycleStartEffect(model) {
+            model.refreshIfStale()
+            onStopOrDispose {}
+        }
         val loadedId by app.core.collectPlaying(NowPlaying::id)
         val playingId by app.core.collectPlaying(NowPlaying::pausableId)
         val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }

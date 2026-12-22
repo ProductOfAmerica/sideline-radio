@@ -10,6 +10,7 @@ import app.sideline.radio.data.api.savedPodcastShows
 import app.sideline.radio.data.toPodcastShow
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.invalidTransition
+import app.sideline.radio.ui.components.Answers
 import app.sideline.radio.ui.components.failureReason
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,8 @@ class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) :
     private val _state = MutableStateFlow<AllShowsState>(AllShowsState.Loading)
     val state: StateFlow<AllShowsState> = _state
 
+    private val answers = Answers<Unit>()
+
     init {
         load(api)
     }
@@ -63,6 +66,11 @@ class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) :
         }
     }
 
+    /** For the page coming on: asks again for a list whose answer has gone stale. */
+    fun refreshIfStale() {
+        if (answers.isStale(Unit, clock.now())) viewModelScope.launch { refresh() }
+    }
+
     private fun load(from: ContentApi): Job = viewModelScope.launch {
         when (_state.value) {
             AllShowsState.Loading -> from.savedPodcastShows(clock.now())?.let { saved -> send(AllShowsEvent.Saved(saved.map { item -> item.toPodcastShow() })) }
@@ -70,7 +78,7 @@ class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) :
         }
         send(
             try {
-                AllShowsEvent.Arrived(from.podcastShows(clock.now(), clock.zone()).map { it.toPodcastShow() })
+                AllShowsEvent.Arrived(from.podcastShows(clock.now(), clock.zone()).map { it.toPodcastShow() }).also { answers.answered(Unit, clock.now()) }
             } catch (unreachable: IOException) {
                 AllShowsEvent.LoadFailed(failureReason(unreachable))
             },

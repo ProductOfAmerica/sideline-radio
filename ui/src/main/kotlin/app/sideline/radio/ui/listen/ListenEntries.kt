@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.listen
 
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,6 +31,10 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
     entry<ListenRoute> {
         val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock, createSavedStateHandle()) } })
         val state by model.state.collectAsStateWithLifecycle()
+        LifecycleStartEffect(model) {
+            model.refreshIfStale()
+            onStopOrDispose {}
+        }
         val continueModel: ContinueListeningViewModel = viewModel(
             factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core, app.clock) } },
         )

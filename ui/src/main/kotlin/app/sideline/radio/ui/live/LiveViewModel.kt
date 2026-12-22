@@ -12,6 +12,7 @@ import app.sideline.radio.core.LatestWins
 import app.sideline.radio.core.Listed
 import app.sideline.radio.core.Listing
 import app.sideline.radio.core.SurfaceEvent
+import app.sideline.radio.core.needAsDaysPass
 import app.sideline.radio.core.present
 import app.sideline.radio.core.refresh
 import app.sideline.radio.core.shown
@@ -46,6 +47,7 @@ import app.sideline.radio.ui.components.savedName
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -229,10 +231,14 @@ class LiveViewModel(
     /**
      * For as long as the screen is shown: the core wakes for the rows at each moment one of them next reads otherwise
      * (a window opening, a game starting), so "1:00 pm" turns to "Pregame" and then to "On air" with no request, and
-     * follows the live scores the day shown wants. Returns only when cancelled.
+     * follows the live scores the day shown wants. It needs today's list, and the week once that was, as the screen
+     * comes on and as the date changes. Returns only when cancelled.
      */
     suspend fun whileShown() {
-        core.shown(surface)
+        coroutineScope {
+            launch { core.needAsDaysPass { listOfNotNull(CatalogList.Today, CatalogList.Week.takeIf { weekNeeded }) } }
+            core.shown(surface)
+        }
     }
 
     /**

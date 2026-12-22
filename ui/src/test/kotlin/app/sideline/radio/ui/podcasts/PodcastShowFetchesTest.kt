@@ -26,6 +26,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val TEXAS = "utexas:podcast-e5fbcb5e2607469da052aad5ec48a801"
@@ -52,7 +55,8 @@ class PodcastShowFetchesTest {
     private val older = fixture("episodes-older.json")
 
     // After the newest episode was published, which the page lists only once it is.
-    private val clock = Clock { Instant.parse("2026-12-05T12:00:00Z") }
+    private var now = Instant.parse("2026-12-05T12:00:00Z")
+    private val clock = Clock { now }
 
     @Before
     fun onMain() = Dispatchers.setMain(StandardTestDispatcher())
@@ -101,6 +105,32 @@ class PodcastShowFetchesTest {
         val refreshed = page.episodes()
         assertEquals(EPISODE_IDS, refreshed?.items?.map { it.contentUid })
         assertEquals(false, refreshed?.refreshing)
+        page.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `coming on screen asks again only once the answer is over a minute old, and never over older episodes`() = runTest {
+        val page = pageWithFirstEpisodes()
+        now += 1.minutes
+        page.refreshIfStale()
+        runCurrent()
+        assertEquals("fresh", 2, held.calls.size)
+
+        now += 1.seconds
+        page.refreshIfStale()
+        runCurrent()
+        assertEquals(4, held.calls.size)
+        answerShowAndEpisodes(since = 2)
+        runCurrent()
+
+        page.loadOlder()
+        runCurrent()
+        held.answer(held.made(since = 4) { url -> url.queryParameter("dateBefore") == OLDEST_EPISODE }, older)
+        runCurrent()
+        now += 1.hours
+        page.refreshIfStale()
+        runCurrent()
+        assertEquals("left for a pull", 5, held.calls.size)
         page.viewModelScope.cancel()
     }
 
