@@ -67,7 +67,7 @@ internal fun Below(
     val shown = listed || hasDetails
     if (follow == null && !shown) return
     Column(Modifier.fillMaxWidth().padding(bottom = BELOW_END)) {
-        follow?.let { FollowButton(it.offer, it.onTap, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) }
+        follow?.let { FollowButton(it.offer, it.tap, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) }
         if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, listedCrewTap(player, onChooseCrew, onPlayPause))
         game?.let { GameDetailsSection(it, onLink) }
         show?.let { ShowSection(it, onShow, onRetryShow) }

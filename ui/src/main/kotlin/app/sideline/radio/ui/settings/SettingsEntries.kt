@@ -39,6 +39,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             notificationsShown = notifications.shown,
             exactAlarmsAllowed = exactAlarms.allowed,
             onAllowExactAlarms = exactAlarms.allow,
+            onAllowNotifications = notifications.openSettings,
             // close, not goBack: a second tap while the page fades away must not go back again.
             onBack = { navigator.close(SettingsRoute) },
             onDismissReset = model::acknowledgeReset,

@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.Clock
-import app.sideline.radio.core.FollowOffer
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
@@ -43,6 +42,7 @@ import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberNow
 import app.sideline.radio.ui.components.rowStatus
+import app.sideline.radio.ui.follow.FollowTap
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.toLocalDateTime
 
@@ -64,7 +64,7 @@ fun GameScreen(
     onLink: (String) -> Unit,
     onListen: (GameBottom.Listen) -> Unit,
     onPause: () -> Unit,
-    onFollow: (FollowOffer) -> Unit,
+    followTap: FollowTap,
     onRetry: () -> Unit,
 ) {
     when (game) {
@@ -78,7 +78,7 @@ fun GameScreen(
             Scrolling(pinned = false) { RetryLine(game.reason, onRetry) }
         }
 
-        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen, onPause, onFollow)
+        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen, onPause, followTap)
     }
 }
 
@@ -91,7 +91,7 @@ private fun Game(
     onLink: (String) -> Unit,
     onListen: (GameBottom.Listen) -> Unit,
     onPause: () -> Unit,
-    onFollow: (FollowOffer) -> Unit,
+    followTap: FollowTap,
 ) {
     val row = detail.row
     var chosen by rememberSaveable { mutableStateOf(row.id) }
@@ -110,7 +110,7 @@ private fun Game(
                 row.game?.let { Details(it, onLink) }
             }
             val offered = (bottom as? GameBottom.Listen)?.playable?.id
-            PinnedBottom(bottom, detail.follow, playing = offered != null && offered == player.pausable, onListen, onPause, onFollow)
+            PinnedBottom(bottom, detail.follow, playing = offered != null && offered == player.pausable, onListen, onPause, followTap)
         }
     }
 }

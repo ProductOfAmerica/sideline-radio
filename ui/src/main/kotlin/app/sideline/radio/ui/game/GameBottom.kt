@@ -20,6 +20,7 @@ import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.follow.FollowButton
+import app.sideline.radio.ui.follow.FollowTap
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
@@ -69,13 +70,13 @@ internal fun PinnedBottom(
     playing: Boolean,
     onListen: (GameBottom.Listen) -> Unit,
     onPause: () -> Unit,
-    onFollow: (FollowOffer) -> Unit,
+    followTap: FollowTap,
 ) {
     val listen = bottom as? GameBottom.Listen
     if (listen == null && follow == null) return
     val pinned = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = LocalBottomChrome.current + 16.dp)
     Column(pinned, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        follow?.let { offer -> FollowButton(offer, onFollow) }
+        follow?.let { offer -> FollowButton(offer, followTap) }
         listen?.let { ListenPill(it, playing, onListen, onPause) }
     }
 }
