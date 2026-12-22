@@ -58,6 +58,7 @@ import app.sideline.radio.ui.components.REFRESH_FAILED
 import app.sideline.radio.ui.components.REFRESH_FAILED_KEY
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.announced
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rowMeta
@@ -248,12 +249,12 @@ private fun driveLine(row: DriveRow, onAir: Color): AnnotatedString {
 @Composable
 private fun Failure(reason: String, onRetry: () -> Unit) {
     Column {
-        Note(reason)
+        Note(reason, Modifier.announced())
         OutlineButton("Try again", onRetry, Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp), size = OutlineSize.Big, wide = true)
     }
 }
 
 @Composable
-private fun Note(text: String) {
-    BasicText(text, style = Sideline.type.message.copy(color = LocalMutedInk.current, fontSize = MESSAGE_SIZE, lineHeight = 27.sp), modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp))
+private fun Note(text: String, modifier: Modifier = Modifier) {
+    BasicText(text, style = Sideline.type.message.copy(color = LocalMutedInk.current, fontSize = MESSAGE_SIZE, lineHeight = 27.sp), modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp))
 }
