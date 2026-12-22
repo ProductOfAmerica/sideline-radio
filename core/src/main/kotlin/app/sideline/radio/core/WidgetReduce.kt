@@ -45,8 +45,7 @@ internal fun CoreState.after(event: WidgetEvent): CoreState = when (event) {
  * - The games of the rows that fit are kept, as they change in a score, a phase or a minute; for a process started again,
  *   with the snapshot ([written]).
  *
- * Removing the last widget cancels both alarms. The game-time service then stops itself once nothing else keeps it
- * ([gameTimeRuns]).
+ * Removing the last widget cancels both alarms, and the game-time service then stops itself ([gameTimeRuns]).
  */
 internal fun CoreTurn.widgeted(before: CoreState, event: CoreEvent): CoreTurn = if (event == WidgetEvent.Removed) {
     CoreTurn(state, steps + REMOVED)
