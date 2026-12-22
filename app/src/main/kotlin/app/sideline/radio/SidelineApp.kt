@@ -6,6 +6,7 @@ import android.net.Network
 import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
 import app.sideline.radio.cards.ScoreNotices
+import app.sideline.radio.core.CardSettling
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
@@ -99,6 +100,9 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     /** Carries out the reminders' plans the [core] hands on, and settles a receiver's or a job's refresh. */
     override val reminding: Reminding get() = wiring.reminding
+
+    /** Settles what a receiver asks of the followed games' cards. */
+    override val cards: CardSettling get() = wiring.cards
 
     override val scoreNotices: ScoreNotices by lazy { ScoreNotices(this, posted = { contentUid -> core.state.value.scoreCards.posted[contentUid] }) }
 

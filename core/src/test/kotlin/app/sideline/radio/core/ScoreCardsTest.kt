@@ -22,6 +22,7 @@ import app.sideline.radio.data.scores.liveList
 import app.sideline.radio.data.scores.okState
 import app.sideline.radio.data.scores.okStateGame
 import app.sideline.radio.data.scores.topicsOf
+import app.sideline.radio.rules.LoadEvent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.time.Duration.Companion.seconds
@@ -179,6 +180,58 @@ class ScoreCardsTest {
     }
 
     @Test
+    fun `with exact alarms the service waits for its alarm ten minutes before a followed game, and without them runs from the follow`() {
+        val early = state(START.minus(3600.seconds)).then(ReminderEvent.ExactAlarms(true))
+        val followed = early.turn(Followed(item))
+        assertEquals(listOf(ScoreCardStep.AlarmAt(START.minus(600.seconds))), followed.alarms)
+        assertEquals(false, scoreCardsRun(followed.state))
+        assertEquals(null, followed.state.serviceCard())
+        assertEquals(listOf(ScoreCardStep.AlarmAt(null)), followed.state.turn(Unfollowed(OK_STATE)).alarms)
+
+        // As the alarm comes, which a turn at that moment leaves be.
+        val due = reduce(followed.state, Woke, START.minus(600.seconds))
+        assertEquals(emptyList<ScoreCardStep.AlarmAt>(), due.alarms)
+        assertEquals(true, scoreCardsRun(due.state))
+        assertEquals(OK_STATE, due.state.serviceCard()?.contentUid)
+
+        val refused = state(START.minus(3600.seconds)).then(ReminderEvent.ExactAlarms(false)).turn(Followed(item))
+        assertEquals(emptyList<ScoreCardStep.AlarmAt>(), refused.alarms)
+        assertEquals(true, scoreCardsRun(refused.state))
+        assertEquals(OK_STATE, refused.state.serviceCard()?.contentUid)
+    }
+
+    @Test
+    fun `a follow is kept in the snapshot, and one unfollowed before the snapshot is read stays gone`() {
+        val followed = state(playing).turn(Followed(item))
+        assertEquals(listOf(listOf(item)), followed.persisted.map(Snapshot::followedGames))
+        assertEquals(listOf(emptyList<ContentItem>()), followed.state.turn(Unfollowed(OK_STATE)).persisted.map(Snapshot::followedGames))
+
+        // A process just started: the stores are read, the snapshot not yet.
+        val starting = stateAt(playing)
+        val read = CoreEvent.SnapshotRead(Snapshot(followedGames = listOf(item)))
+        val restored = starting.turn(read)
+        assertEquals(listOf(OK_STATE), restored.posted.map(ScoreCard::contentUid))
+        assertEquals("the copy read in is not written again", emptyList<Snapshot>(), restored.persisted)
+
+        val swiped = starting.then(Unfollowed(OK_STATE)).turn(read)
+        assertEquals(emptyList<ScoreCard>(), swiped.posted)
+        assertEquals(emptyList<ContentItem>(), swiped.state.scoreCards.games)
+        assertEquals(listOf(emptyList<ContentItem>()), swiped.persisted.map(Snapshot::followedGames))
+    }
+
+    @Test
+    fun `a moved start in today's list moves the followed game, its card and the alarm`() {
+        val followed = state(START.minus(3600.seconds)).then(ReminderEvent.ExactAlarms(true), Followed(item))
+        val later = START.plus(1800.seconds)
+        val moved = item.copy(game = item.game?.let { game -> game.copy(dateInfo = game.dateInfo?.copy(startDateTime = later)) })
+        val answered = followed.then(CoreEvent.Attached(Host.Screen), CatalogEvent.Needed(CatalogList.Today)).turn(CatalogEvent.TodayFetched(1, LoadEvent.Arrived(listOf(moved))))
+        assertEquals(listOf(moved), answered.state.scoreCards.games)
+        assertEquals(listOf("Starts at 8:00 pm"), answered.posted.map(ScoreCard::line))
+        assertEquals(listOf(ScoreCardStep.AlarmAt(later.minus(600.seconds))), answered.alarms)
+        assertEquals(listOf(listOf(moved)), answered.persisted.map(Snapshot::followedGames))
+    }
+
+    @Test
     fun `a game still to be played or in play can be followed, and one followed can be stopped from its row or a crew's`() {
         val state = state(playing)
         assertEquals(FollowOffer.Start, state.followOffer(okState(START.minus(7200.seconds))))
@@ -244,4 +297,8 @@ class ScoreCardsTest {
     private val CoreTurn.posted: List<ScoreCard> get() = steps.filterIsInstance<ScoreCardStep.Post>().map(ScoreCardStep.Post::card)
 
     private val CoreTurn.finished: List<ScoreCard> get() = steps.filterIsInstance<ScoreCardStep.Finish>().map(ScoreCardStep.Finish::card)
+
+    private val CoreTurn.alarms: List<ScoreCardStep.AlarmAt> get() = steps.filterIsInstance<ScoreCardStep.AlarmAt>()
+
+    private val CoreTurn.persisted: List<Snapshot> get() = steps.filterIsInstance<CoreStep.Persist>().map(CoreStep.Persist::snapshot)
 }

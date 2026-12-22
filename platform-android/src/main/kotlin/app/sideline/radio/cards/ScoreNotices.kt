@@ -14,6 +14,7 @@ import app.sideline.radio.core.ScoreCard
 import app.sideline.radio.core.ScoreCardStep
 import app.sideline.radio.platform.R
 import app.sideline.radio.reminders.notificationsPermitted
+import app.sideline.radio.widget.setGameTimeAlarm
 
 private const val TAG = "SidelineScores"
 
@@ -22,6 +23,9 @@ private const val CHANNEL = "followed_scores"
 
 // A reminder's notification has the same tag, with id 0.
 private const val FINISHED_ID = 2
+
+// Keeps the cards' alarm apart from the widget's, which starts the same service.
+private const val ACTION_SCORE_CARD = "app.sideline.radio.SCORE_CARD"
 
 /**
  * The followed games' notifications: carries out the core's [ScoreCardStep]s. Safe to use from any thread.
@@ -38,6 +42,7 @@ class ScoreNotices(
                 is ScoreCardStep.Post -> post(step.card)
                 is ScoreCardStep.Finish -> finish(step.card)
                 is ScoreCardStep.Cancel -> cancel(step.contentUid)
+                is ScoreCardStep.AlarmAt -> setGameTimeAlarm(context, step.at, ACTION_SCORE_CARD)
             }
         }
     }

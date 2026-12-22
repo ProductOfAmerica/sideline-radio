@@ -4,6 +4,7 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.scores.topicsOf
+import app.sideline.radio.reminders.LEAD
 import kotlin.time.Instant
 
 /**
@@ -12,10 +13,14 @@ import kotlin.time.Instant
  * is over, the feed turns out not to have it, scores are switched off, or the listener stops.
  */
 data class ScoreCards(
-    /** The followed broadcasts, in the order followed. */
+    /** The followed broadcasts, in the order followed; kept in the snapshot. */
     val games: List<ContentItem> = emptyList(),
+    /** Unfollowed in this process: left out of a snapshot read after that, as for a card swiped away as the process starts. */
+    val unfollowed: Set<String> = emptySet(),
     /** The cards last handed on, by contentUid. */
     val posted: Map<String, ScoreCard> = emptyMap(),
+    /** The alarm last handed on ([ScoreCardStep.AlarmAt]); null for none. */
+    val alarmAt: Instant? = null,
 )
 
 /** What one followed game's notification says. */
@@ -56,6 +61,12 @@ sealed interface ScoreCardStep : CoreStep {
 
     /** Remove the notification of [contentUid]'s game. */
     data class Cancel(val contentUid: String) : ScoreCardStep
+
+    /**
+     * Start the game-time service at [at] with an exact alarm, in place of the last one asked for; none when null. Only
+     * asked for while alarms may be exact, as only an exact one may start it with the app closed.
+     */
+    data class AlarmAt(val at: Instant?) : ScoreCardStep
 }
 
 /** What a game's sheet, or the player's page, offers for following its score. */
@@ -81,10 +92,16 @@ fun CoreState.followOffer(row: Matchup): FollowOffer? {
 }
 
 /** Whether a followed game keeps the game-time service running. */
-fun scoreCardsRun(state: CoreState): Boolean = state.choices.switches?.scores == true && state.scoreCards.games.isNotEmpty()
+fun scoreCardsRun(state: CoreState): Boolean = state.choices.switches?.scores == true && state.scoreCards.games.any(state::needsService)
 
-/** The card the game-time service's notification is: the first followed game's that has one; null for none. */
-fun CoreState.serviceCard(): ScoreCard? = scoreCards.games.firstNotNullOfOrNull { game -> scoreCards.posted[game.contentUid] }
+/** The card the game-time service's notification is: the first followed game's that needs the service; null for none. */
+fun CoreState.serviceCard(): ScoreCard? = scoreCards.games.firstOrNull(::needsService)?.let { game -> scoreCards.posted[game.contentUid] }
+
+/** When [item]'s game comes to be followed by the game-time service: [LEAD] before its start, as its card is promoted. */
+internal fun dueAt(item: ContentItem): Instant? = item.game?.dateInfo?.startDateTime?.minus(LEAD)
+
+// Without exact alarms nothing could start the service at a game with the app closed, so it runs from the follow on.
+private fun CoreState.needsService(item: ContentItem): Boolean = reminders.exact != true || dueAt(item)?.let { due -> due <= now } == true
 
 /** A game of two teams, still to be played or in play, of a sport the live scores have and with the clock time they find it by. */
 private fun Matchup.canBeFollowed(): Boolean {

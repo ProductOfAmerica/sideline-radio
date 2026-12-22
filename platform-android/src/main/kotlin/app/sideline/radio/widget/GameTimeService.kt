@@ -57,8 +57,9 @@ private const val NOTIFICATION_ID = 1
  * Keeps the widget's games and the followed games followed while the app is closed: it lists them in the core
  * ([Listed.Widget], [Listed.Cards]), which follows their live scores, for as long as [gameTimeRuns] says, with the socket
  * closed while the display is off. Its notification is a followed game's card ([serviceCard]), else the widget's. Started
- * by an exact alarm at a starred team's game, which the widget's plan sets ([setGameTimeAlarm]), or by the app on screen
- * while [gameTimeDue] says.
+ * by an exact alarm, at a starred team's game, which the widget's plan sets, or before a followed game, which the score
+ * cards set ([setGameTimeAlarm]); by the app on screen while [gameTimeDue] says; and after a restart or an update while a
+ * followed game needs it.
  */
 class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) : Service() {
     private val scope = CoroutineScope(SupervisorJob() + defaultDispatcher)
@@ -144,6 +145,9 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
         val ended = checkNotNull(following) { "A follow ended with none running" }
         following = ended.ended()
         if (following == null) {
+            // A card still posted, as when exact alarms have just been allowed for a game not yet due, stays without
+            // the service.
+            if (carded in graph.core.state.value.scoreCards.posted) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
             stopSelfResult(ended.newestStartId)
             return false
         }
@@ -206,12 +210,13 @@ fun startGameTime(context: Context) {
 
 /**
  * Starts the game-time service at [at] with an exact alarm, which Android lets start one with the app closed, as
- * the reminders' alarms are set; in place of any set before, and none when null, as the widget's plan hands it on
- * (WidgetStep.GameTimeAt), which gives none while exact alarms are not allowed.
+ * the reminders' alarms are set; in place of any set before with the same [action], and none when null. The widget's plan
+ * (WidgetStep.GameTimeAt, with no action) and the score cards (ScoreCardStep.AlarmAt) each keep their own, and give none
+ * while exact alarms are not allowed.
  */
-fun setGameTimeAlarm(context: Context, at: Instant?) {
+fun setGameTimeAlarm(context: Context, at: Instant?, action: String? = null) {
     val alarms = context.getSystemService(AlarmManager::class.java)
-    val start = Intent(context, GameTimeService::class.java)
+    val start = Intent(context, GameTimeService::class.java).setAction(action)
     if (at == null) {
         val operation = PendingIntent.getForegroundService(context, 0, start, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE) ?: return
         alarms.cancel(operation)

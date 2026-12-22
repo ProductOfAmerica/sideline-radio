@@ -1,6 +1,7 @@
 package app.sideline.radio
 
 import app.sideline.radio.cards.ScoreNotices
+import app.sideline.radio.core.CardSettling
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.Reminding
@@ -41,6 +42,7 @@ interface AppGraph : ListenerStores {
     val artworkAddresses: ArtworkAddresses
     val reminding: Reminding
     val scoreNotices: ScoreNotices
+    val cards: CardSettling
     val mediaClient: OkHttpClient
     val core: Core
 

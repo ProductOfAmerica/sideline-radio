@@ -42,6 +42,9 @@ class CoreWiring(
     /** Carries out the reminders' plans the [core] hands on, and settles a receiver's or a job's refresh. */
     val reminding: Reminding by lazy { Reminding(snapshots, ports(), scope, post = ::post) }
 
+    /** Settles what a receiver asks of the score cards. */
+    val cards: CardSettling by lazy { CardSettling(core, snapshots, scope) }
+
     private val catalogFetches: CatalogFetches by lazy { CatalogFetches(content(), LatestWins(scope), clock, post = ::post, failure = failure) }
 
     private val waker: Waker by lazy { Waker(scope, clock, post = ::post) }

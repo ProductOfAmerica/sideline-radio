@@ -26,7 +26,7 @@ fun reduce(state: CoreState, event: CoreEvent, now: Instant, zone: TimeZone = st
         is ScoreCardEvent -> at.after(event)
     }
     val woke = event == SurfaceEvent.Woke
-    return turn.reminded(before = state, event).clocked(before = state, woke).scored(before = state, woke).widgeted(before = state, event).carded().woken(before = state, woke)
+    return turn.reminded(before = state, event).refreshed(before = state).clocked(before = state, woke).scored(before = state, woke).widgeted(before = state, event).carded().woken(before = state, woke)
         .persisted(before = state).remindingLast()
 }
 
