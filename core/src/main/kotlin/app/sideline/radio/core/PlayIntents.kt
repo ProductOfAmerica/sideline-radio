@@ -90,9 +90,6 @@ internal fun CoreState.handingOn(): CoreTurn {
     return CoreTurn(handed, if (intent.from == PlayFrom.App) listOf(CoreStep.Play(picked.item)) else emptyList())
 }
 
-/** A tap on a screen picks with the item's own facts, which name no teams: the listed broadcast's stand in for them. */
-private fun Picked.listed(state: CoreState): Picked = if (facts.away != null) this else state.listedFacts(item.id)?.let { listed -> copy(facts = listed) } ?: this
-
 /**
  * This state with one [host] fewer. Leaving the app, the last screen's detach drops an intent from the app, unless
  * the screen is [rotating]. The media service's end ends what it was handed ([CoreState.picked]).
@@ -106,3 +103,6 @@ internal fun CoreState.detached(host: Host, rotating: Boolean): CoreState {
         else -> left
     }
 }
+
+/** A tap on a screen picks with the item's own facts, which name no teams: the listed broadcast's stand in for them. */
+private fun Picked.listed(state: CoreState): Picked = if (facts.away != null) this else state.listedFacts(item.id)?.let { listed -> copy(facts = listed) } ?: this

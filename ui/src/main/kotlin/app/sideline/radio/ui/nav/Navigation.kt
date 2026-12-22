@@ -38,12 +38,16 @@ data object ListenRoute : NavKey
 data object SearchRoute : NavKey
 
 /**
- * A route shown as a sheet over the screen below it, which its entry asks for with [SheetSceneStrategy.sheet].
- * [Navigator] keeps one only on top of a stack, and a state saved by another process comes back without it.
+ * A route shown over the screen below it: a sheet in a window of its own, which its entry asks for with
+ * [SheetSceneStrategy.sheet], or the player, which the shell draws. [Navigator] keeps one only on top of a stack, the
+ * player under its own sheets too ([OverPlayer]), and a state saved by another process comes back without them.
  */
 interface Sheet : NavKey
 
-/** The player, a full-height sheet over whichever tab is showing. */
+/** A small sheet of the open player's own, such as its sleep timer's choices: it opens over the player and leaves it there. */
+interface OverPlayer : Sheet
+
+/** The player, the card the shell draws over whichever tab is showing (ui/player/PlayerSurface.kt). */
 @Serializable
 data object PlayerRoute : Sheet
 
@@ -83,12 +87,15 @@ class NavigationState internal constructor(val startRoute: NavKey, topLevelRoute
     /** The route on screen. */
     val current: NavKey get() = backStacks.getValue(topLevelRoute).last()
 
+    /** Whether the player is open: on top of the current tab, or under only sheets of its own ([OverPlayer]). */
+    val playerOpen: Boolean get() = backStacks.getValue(topLevelRoute).lastOrNull { it !is OverPlayer } == PlayerRoute
+
     private val mutableStacks: Map<NavKey, NavBackStack<NavKey>> = stacks.mapValues { (_, stack) -> NavBackStack(stack.toMutableStateList()) }
 
-    /** Puts [route] on top of the current tab. What opens over a [Sheet] takes its place. */
+    /** Puts [route] on top of the current tab. What opens over a [Sheet] takes its place, but over the player its own sheet does not. */
     internal fun open(route: NavKey) {
         val stack = mutableStacks.getValue(topLevelRoute)
-        if (stack.last() is Sheet && stack.last() != route) stack.removeAt(stack.lastIndex)
+        while (stack.last().yieldsTo(route)) stack.removeAt(stack.lastIndex)
         // A second tap during the transition must not stack the same screen twice.
         if (stack.last() != route) stack.add(route)
     }
@@ -126,8 +133,8 @@ class Navigator(private val state: NavigationState) {
     /**
      * Switches tab when [route] is one, otherwise opens it on top of the current tab. What opens over
      * a [Sheet] takes its place, so a sheet is only ever on top: under a page, the page's back gesture
-     * would draw the sheet's window while it runs. Search's tab, its own screen on top, asks it for its
-     * field ([searchAsked]).
+     * would draw the sheet's window while it runs. The player stays under a sheet of its own
+     * ([OverPlayer]). Search's tab, its own screen on top, asks it for its field ([searchAsked]).
      */
     fun navigate(route: NavKey) {
         if (route in state.backStacks) {
@@ -146,6 +153,11 @@ class Navigator(private val state: NavigationState) {
      */
     fun close(route: NavKey) {
         if (state.current == route) goBack()
+    }
+
+    /** Closes the open player, and first any sheet of its own over it; nothing while it is not open. */
+    fun closePlayer() {
+        while (state.playerOpen) goBack()
     }
 }
 
@@ -199,4 +211,10 @@ private fun restoredRoute(saved: JsonElement): NavKey? = try {
     null
 } catch (_: SerializationException) {
     null
+}
+
+/** Whether this, on top of a stack, goes as [route] opens. */
+private fun NavKey.yieldsTo(route: NavKey): Boolean {
+    val staysUnder = this == PlayerRoute && route is OverPlayer
+    return this is Sheet && this != route && !staysUnder
 }

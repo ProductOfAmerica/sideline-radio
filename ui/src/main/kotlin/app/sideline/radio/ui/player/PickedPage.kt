@@ -20,7 +20,7 @@ internal fun Picked.covers(id: String?): Boolean = id != null && (item.id == id 
  */
 internal fun CoreState.loadedPick(last: Picked?): Picked? {
     val id = playing.item?.id ?: return last
-    if (last != null && last.facts.away != null && last.covers(id)) return last
+    if (last?.facts?.away != null && last.covers(id)) return last
     return picked?.takeIf { pick -> pick.item.id == id } ?: last?.takeIf { pick -> pick.item.id == id }
 }
 
@@ -43,4 +43,21 @@ internal fun namedTeams(pick: Picked?, player: NowPlaying): List<Side> {
     if (facts != null && away != null) return listOf(facts.home, away)
     val replay = player.item?.description as? ListenedItem.Replay ?: return emptyList()
     return listOfNotNull(replay.home, replay.away).map { team -> Side(name = team.name, logoUrl = team.logoUrl, score = null) }
+}
+
+/**
+ * The record while it describes [mediaId], with the logos [named] has for its teams; until it does, or when it cannot,
+ * [picked].
+ */
+internal fun PlayerPageState.orPicked(mediaId: String?, picked: PlayerPageState.Loaded?, named: List<Side>): PlayerPageState = shownFor(mediaId)?.withLogos(named) ?: picked?.takeIf { it.shownFor(mediaId) != null } ?: this
+
+// A record fetched by itself finds a logo only in itself: one found in a list, as the mini player draws it, stays.
+private fun PlayerPageState.Loaded.withLogos(named: List<Side>): PlayerPageState.Loaded = when (details) {
+    is PlayerDetails.Broadcast -> copy(details = PlayerDetails.Broadcast(details.row.copy(home = details.row.home.withLogo(named), away = details.row.away?.withLogo(named))))
+    is PlayerDetails.Episode -> this
+}
+
+private fun Side.withLogo(named: List<Side>): Side {
+    val logo = named.firstOrNull { it.name == name && it.name != null }?.logoUrl ?: return this
+    return copy(logoUrl = logo)
 }

@@ -119,10 +119,10 @@ class PickedPageTest {
 
     @Test
     fun `a replay the pick names no teams for has them from the listening history`() {
-        val replay = ListenedItem.Replay(home = ReplayTeam("Alabama", "alabama.png"), away = ReplayTeam("Auburn", "auburn.png"), title = "Alabama v Auburn", sport = "Football")
+        val replay = ListenedItem.Replay(home = ReplayTeam(name = "Alabama", logoUrl = "alabama.png"), away = ReplayTeam(name = "Auburn", logoUrl = "auburn.png"), title = "Alabama v Auburn", sport = "Football")
         val item = loaded("replay", isLive = false).copy(description = replay)
         val player = NowPlaying(item)
-        assertEquals(listOf(Side("Alabama", "alabama.png", score = null), Side("Auburn", "auburn.png", score = null)), namedTeams(item.picked(), player))
+        assertEquals(listOf(Side(name = "Alabama", logoUrl = "alabama.png", score = null), Side(name = "Auburn", logoUrl = "auburn.png", score = null)), namedTeams(item.picked(), player))
         assertEquals(PlayingArt.Teams(home = "alabama.png", away = "auburn.png"), heroArt(player, shown = null))
     }
 

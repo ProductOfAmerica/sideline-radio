@@ -77,13 +77,13 @@ internal fun PlayerControls(
 
 /** kit.css's .pbar: the close chevron, the status centered (in on-air green while on air), and drive mode. */
 @Composable
-internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit) {
+internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit, close: Modifier) {
     val colors = Sideline.colors
     Row(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(Icons.ChevronDown, "Close", onClose, size = 24.dp)
+        IconButton(Icons.ChevronDown, "Close", onClose, close, size = 24.dp)
         // Empty while a replay or an episode simply plays; the buttons keep the bar's height.
         BasicText(
             player.statusLine().orEmpty(),

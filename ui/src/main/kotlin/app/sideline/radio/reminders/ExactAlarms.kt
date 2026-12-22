@@ -33,7 +33,6 @@ import app.sideline.radio.exactAlarmsAllowed
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.OutlineButton
 import app.sideline.radio.ui.components.PrimaryPill
-import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.nav.SheetSceneStrategy
@@ -80,7 +79,7 @@ data object ExactAlarmsRoute : Sheet
 
 /** The sheet that offers exact alarms. Either button closes it, and so do Back and the scrim: the offer is made once. */
 fun EntryProviderScope<NavKey>.exactAlarmsEntries(navigator: Navigator) {
-    entry<ExactAlarmsRoute>(metadata = { SheetSceneStrategy.sheet(it, SheetHeight.Partial) }) { route ->
+    entry<ExactAlarmsRoute>(metadata = { SheetSceneStrategy.sheet(it) }) { route ->
         val activity = checkNotNull(LocalActivity.current) { "Android's page is opened from an activity" }
         ExactAlarmsOffer(
             onAllow = {

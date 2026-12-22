@@ -62,7 +62,7 @@ private val LINE_BOX = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHei
 @Immutable
 data class SidelineColors(
     /**
-     * Behind every screen, the status bar and a full-height sheet (the player). A screen with a subject washes its top
+     * Behind every screen, the status bar and the player. A screen with a subject washes its top
      * in the subject's colors (ui/components/Wash.kt); a screen with none draws none. A screen that draws one also puts
      * its top behind the status bar (PublishStatusStrip).
      */

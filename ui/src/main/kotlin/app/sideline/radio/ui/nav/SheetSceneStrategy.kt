@@ -13,7 +13,6 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.Sheet
-import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.components.SheetState
 import app.sideline.radio.ui.components.rememberSheetState
 
@@ -30,26 +29,23 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
 
     override fun SceneStrategyScope<NavKey>.calculateScene(entries: List<NavEntry<NavKey>>): Scene<NavKey>? {
         val entry = entries.lastOrNull()
-        val spec = entry?.metadata?.get(SheetKey)
-        if (entry == null || spec == null) return null
-        return SheetScene(entry = entry, under = entries.dropLast(1), spec = spec, navigation = navigation, navigator = navigator, notices = notices)
+        val route = entry?.metadata?.get(SheetKey)
+        if (entry == null || route == null) return null
+        return SheetScene(entry = entry, under = entries.dropLast(1), route = route, navigation = navigation, navigator = navigator, notices = notices)
     }
 
-    /** What an entry asks for. */
-    private data class SheetSpec(val route: Sheet, val height: SheetHeight)
-
-    private object SheetKey : NavMetadataKey<SheetSpec>
+    private object SheetKey : NavMetadataKey<Sheet>
 
     companion object {
-        /** An entry's metadata showing [route] as a sheet of [height]. */
-        fun sheet(route: Sheet, height: SheetHeight): Map<String, Any> = metadata { put(SheetKey, SheetSpec(route, height)) }
+        /** An entry's metadata showing [route] as a sheet. */
+        fun sheet(route: Sheet): Map<String, Any> = metadata { put(SheetKey, route) }
     }
 
     private class SheetScene(
         entry: NavEntry<NavKey>,
         /** The entries under the sheet, which stay on screen behind it. */
         under: List<NavEntry<NavKey>>,
-        spec: SheetSpec,
+        route: Sheet,
         navigation: NavigationState,
         navigator: Navigator,
         notices: Notices,
@@ -67,11 +63,10 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
             SideEffect { sheetState = state }
             Sheet(
                 state,
-                spec.height,
                 // Read here, where it recomposes, so the notice line moves between the shell and the sheet in one frame.
-                onTop = navigation.current == spec.route,
+                onTop = navigation.current == route,
                 notices = notices,
-                onClose = { navigator.close(spec.route) },
+                onClose = { navigator.close(route) },
             ) { entry.Content() }
         }
 

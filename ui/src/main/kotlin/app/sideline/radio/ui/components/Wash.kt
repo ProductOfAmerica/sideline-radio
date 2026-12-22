@@ -115,8 +115,8 @@ fun PublishStatusStrip(wash: () -> Wash) {
 
 /**
  * The wash [strip] holds, or the field, again over the screens behind the status bar: a list scrolled up under the
- * clock does not show through it. Drawn as the screen draws it, from the same top, so the two meet unseen. Sheets are
- * windows of their own, above this one.
+ * clock does not show through it. Drawn as the screen draws it, from the same top, so the two meet unseen. The player's
+ * card is drawn over it, and sheets are windows of their own above that.
  */
 internal fun Modifier.statusStrip(statusBar: WindowInsets, strip: MutableState<(() -> Wash)?>): Modifier = drawWithContent {
     drawContent()
@@ -127,7 +127,7 @@ internal fun Modifier.statusStrip(statusBar: WindowInsets, strip: MutableState<(
 }
 
 /** [wash] from the top of this scope, fading into [ground] down to [height]. */
-private fun DrawScope.drawWash(wash: Wash, height: Dp, ground: Color) {
+internal fun DrawScope.drawWash(wash: Wash, height: Dp, ground: Color) {
     val area = Size(size.width, height.toPx())
     when (wash) {
         Wash.None -> return

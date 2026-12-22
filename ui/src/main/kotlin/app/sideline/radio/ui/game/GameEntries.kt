@@ -15,7 +15,6 @@ import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.playback.pause
-import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -31,7 +30,7 @@ data class GameRoute(val contentUid: String) : Sheet
 
 /** The game sheet. */
 fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) {
-    entry<GameRoute>(metadata = { SheetSceneStrategy.sheet(it, SheetHeight.Partial) }) { route ->
+    entry<GameRoute>(metadata = { SheetSceneStrategy.sheet(it) }) { route ->
         val model: GameViewModel = viewModel(
             factory = viewModelFactory { initializer { GameViewModel(app.contentApi, app.core, app.favorites, route.contentUid, app.clock) } },
         )

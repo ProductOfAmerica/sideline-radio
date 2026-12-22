@@ -16,7 +16,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -49,9 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -78,8 +73,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 
 /**
- * Where a sheet's content puts a reader of its subject's wash, which the sheet draws from its top: the player's, the
- * game sheet's. Read as the sheet draws, so a wash that animates draws each frame without composing anew.
+ * Where a sheet's content, or the player's page, puts a reader of its subject's wash, which what holds it draws from its
+ * top. Read as that draws, so a wash that animates draws each frame without composing anew.
  */
 internal val LocalSheetWash = staticCompositionLocalOf<MutableState<(() -> Wash)?>?> { null }
 
@@ -93,29 +88,17 @@ private val WINDOW = DialogProperties(
 
 private val SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
-/** What shows at least of the screen under a sheet as tall as its content, below the status bar. */
+/** What shows at least of the screen under a sheet, below the status bar. */
 private val TOP_GAP = 12.dp
 
 /** kit.js's game sheets: wash(a, b, 340), shorter than a screen's, so it has faded into the sheet above its last rows. */
-private val PARTIAL_WASH_HEIGHT = 340.dp
+private val SHEET_WASH_HEIGHT = 340.dp
 
 private const val BACK_SHARE = 0.25f
 
-// A sheet over the screen it opened on (kit.css's .sheet, .scrim and .handle): a handle, rounded top
-// corners, and a dark scrim that follows the sheet as it is dragged. It is a window of its own, so it
-// covers the tab bar, the mini player and the notice line. ui/nav/SheetSceneStrategy.kt shows routes in one.
-
-/** How tall a sheet is. */
-enum class SheetHeight {
-    /**
-     * All of the screen, behind the status bar too, square, on the field (kit.css's .sheet.full, the player): its content
-     * starts below the status bar and can keep a part pinned to the bottom.
-     */
-    Full,
-
-    /** As tall as its content, up to [Full]'s height. */
-    Partial,
-}
+// A sheet over the screen it opened on (kit.css's .sheet, .scrim and .handle), as tall as its content: a handle, rounded
+// top corners, and a dark scrim that follows the sheet as it is dragged. It is a window of its own, so it covers the tab
+// bar, the player and the notice line. ui/nav/SheetSceneStrategy.kt shows routes in one.
 
 /** Where a sheet is. Its offset is how far below its place it is drawn. */
 internal enum class SheetPlace { Down, Up }
@@ -191,27 +174,31 @@ fun rememberSheetState(): SheetState {
 }
 
 /**
- * [content] on a sheet of [height] in a window of its own. [onClose] is asked for when the listener
- * taps the scrim, goes back or drags the sheet down; whoever removes the sheet then calls
- * [SheetState.hide]. [onTop] says this sheet is the one on top, which shows the app's [notices] over
- * itself: the shell's notice is behind the sheet's window. Inside, [LocalBottomChrome] is the system bar,
- * and the content hands up its wash through [LocalSheetWash].
+ * [content] on a sheet in a window of its own. [onClose] is asked for when the listener taps the
+ * scrim, goes back or drags the sheet down; whoever removes the sheet then calls [SheetState.hide].
+ * [onTop] says this sheet is the one on top, which shows the app's [notices] over itself: the shell's
+ * notice is behind the sheet's window. Inside, [LocalBottomChrome] is the system bar, and the content
+ * hands up its wash through [LocalSheetWash].
  */
 @Composable
-fun Sheet(state: SheetState, height: SheetHeight, onTop: Boolean, notices: Notices, onClose: () -> Unit, content: @Composable () -> Unit) {
+fun Sheet(state: SheetState, onTop: Boolean, notices: Notices, onClose: () -> Unit, content: @Composable () -> Unit) {
     val close by rememberUpdatedState(onClose)
     Dialog(onDismissRequest = { close() }, properties = WINDOW) {
         SheetWindow(touchable = !state.leaving)
         SheetClosing(state, close = { close() })
         Box(Modifier.fillMaxSize()) {
             Scrim(state, onClose = { close() })
-            val room = when (height) {
-                SheetHeight.Full -> Modifier
-                SheetHeight.Partial -> Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = TOP_GAP)
-            }
-            Box(Modifier.fillMaxSize().then(room)) { SheetPanel(state, height, onTop, content) }
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(top = TOP_GAP)) { SheetPanel(state, onTop, content) }
             if (onTop) NoticeLine(notices, noticePlace())
         }
+    }
+}
+
+/** The bar at the top of a sheet and of the player, kit.css's .handle, [top] below the top. */
+@Composable
+internal fun Handle(top: Dp) {
+    Box(Modifier.fillMaxWidth().padding(top = top), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 36.dp, height = 4.dp).background(Sideline.colors.handle, CircleShape))
     }
 }
 
@@ -239,41 +226,31 @@ private fun SheetClosing(state: SheetState, close: () -> Unit) {
 
 /** The sheet itself, at the bottom of the window: dragged while it is on top, [content] under its handle. */
 @Composable
-private fun BoxScope.SheetPanel(state: SheetState, height: SheetHeight, onTop: Boolean, content: @Composable () -> Unit) {
+private fun BoxScope.SheetPanel(state: SheetState, onTop: Boolean, content: @Composable () -> Unit) {
     val settle = AnchoredDraggableDefaults.flingBehavior(state.place, animationSpec = SLIDE)
     val fling = remember(state, settle) { LandingFling(settle, state) }
     val connection = remember(state, fling) { SheetScroll(state.place, fling) }
-    val look = when (height) {
-        SheetHeight.Full -> SheetLook(Modifier.fillMaxSize(), RectangleShape, Sideline.colors.field, belowStatusBar = true, washHeight = WASH_HEIGHT)
-        SheetHeight.Partial -> SheetLook(Modifier.fillMaxWidth(), SHAPE, Sideline.colors.sheet, belowStatusBar = false, washHeight = PARTIAL_WASH_HEIGHT)
-    }
+    val fill = Sideline.colors.sheet
     val handedUp = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the sheet.
-    val washed = remember(handedUp, look.fill, look.washHeight) { Modifier.wash(height = look.washHeight, ground = look.fill) { handedUp.value?.invoke() ?: Wash.None } }
+    val washed = remember(handedUp, fill) { Modifier.wash(height = SHEET_WASH_HEIGHT, ground = fill) { handedUp.value?.invoke() ?: Wash.None } }
     Column(
         Modifier
             .align(Alignment.BottomCenter)
-            .then(look.size)
+            .fillMaxWidth()
             .sheetPlace(state)
             // A sheet on its way out takes no drags.
             .then(if (onTop) Modifier.nestedScroll(connection) else Modifier)
             .anchoredDraggable(state.place, Orientation.Vertical, enabled = onTop, flingBehavior = fling)
-            .clip(look.shape)
-            .background(look.fill, look.shape)
+            .clip(SHAPE)
+            .background(fill, SHAPE)
             .then(washed),
     ) {
-        if (look.belowStatusBar) Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-        Handle(top = if (look.belowStatusBar) 0.dp else 8.dp)
+        Handle(top = 8.dp)
         val bottomChrome = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalSheetWash provides handedUp) {
-            // A full sheet is bounded, so the content can fill it and pin a part to its bottom.
-            if (height == SheetHeight.Full) Box(Modifier.weight(1f)) { content() } else content()
-        }
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalSheetWash provides handedUp) { content() }
     }
 }
-
-/** What a [SheetHeight] sets about the panel: its [size], [shape] and [fill], and whether it reaches behind the status bar. */
-private data class SheetLook(val size: Modifier, val shape: Shape, val fill: Color, val belowStatusBar: Boolean, val washHeight: Dp)
 
 /**
  * The dialog window's own settings that [DialogProperties] does not reach. A window that is not [touchable] is only
@@ -314,14 +291,6 @@ private fun Scrim(state: SheetState, onClose: () -> Unit) {
                 }
             },
     )
-}
-
-/** The bar at the top of a sheet, kit.css's .handle, [top] below the sheet's top. */
-@Composable
-private fun Handle(top: Dp) {
-    Box(Modifier.fillMaxWidth().padding(top = top), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(width = 36.dp, height = 4.dp).background(Sideline.colors.handle, CircleShape))
-    }
 }
 
 /** Sets the sheet's places from its measured height and draws it at its offset. */

@@ -14,15 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -36,33 +33,28 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sideline.radio.core.Clock
-import app.sideline.radio.core.Core
-import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.core.NowPlaying.Status
+import app.sideline.radio.core.Picked
 import app.sideline.radio.data.CrewFacts
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.schoolAmong
-import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
-import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.washTone
 import app.sideline.radio.ui.theme.Sideline
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 
-// kit.css's .mini: 58 dp tall with 10 dp corners, a faint white ring inside its edge, and a shadow cast upward only,
-// 0 -8px 24px -6px rgba(0, 0, 0, .55), so it lifts off what scrolls under it but not off the bottom bar.
-private val HEIGHT = 58.dp
-private val CORNER = 10.dp
-private val BarShape = RoundedCornerShape(CORNER)
-private val BarShadow = Shadow(radius = 24.dp, color = Color.Black, spread = (-6).dp, offset = DpOffset(x = 0.dp, y = (-8).dp), alpha = 0.55f)
+// kit.css's .mini: 58 dp tall with 10 dp corners, 6 dp in from each side of the bar it sits on, a faint white ring inside
+// its edge, and a shadow cast upward only, 0 -8px 24px -6px rgba(0, 0, 0, .55), so it lifts off what scrolls under it
+// but not off the bottom bar.
+internal val MINI_HEIGHT = 58.dp
+internal val MINI_CORNER = 10.dp
+internal val MINI_INSET = 6.dp
+internal val BarShape = RoundedCornerShape(MINI_CORNER)
+internal val BarShadow = Shadow(radius = 24.dp, color = Color.Black, spread = (-6).dp, offset = DpOffset(x = 0.dp, y = (-8).dp), alpha = 0.55f)
 private val RING = Color(0x17FFFFFF)
 
 // kit.css's .mini parts: the play or pause control's 44 dp target (the art's are MiniArt.kt's).
@@ -87,34 +79,14 @@ private const val VIEWING_FLARE = 0.05f
 
 private const val COLOR_TRANSITION_MS = 220
 
-/**
- * The bar above the tabs while something is loaded. It reads what is playing itself, from [core], so
- * the shell around it does not recompose whenever playback changes. Its button acts through [connection]. A score's
- * time is written in the zone [clock] gives.
- */
-@Composable
-fun MiniPlayer(core: Core, clock: Clock, connection: PlayerConnection, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val player by core.collectPlaying()
-    when (player.status) {
-        Status.Idle -> Unit
-
-        Status.Loading, Status.Playing, Status.Pregame, Status.Postgame, Status.Paused, Status.Ended, Status.Failed, Status.NotOnAir, Status.NoLongerOnAir -> {
-            val game by core.collectPlayingGame(LocalSchoolColors.current)
-            MiniPlayerBar(player, game, clock, onOpen, onMainAction = { connection.perform(player) }, modifier)
-        }
-    }
-}
-
 /** The playing game's two teams as the mini player draws them, home first: their logos, and their colors when known. */
 internal data class MiniGame(val homeLogo: String?, val awayLogo: String?, val homeColor: ArgbColor?, val awayColor: ArgbColor?)
 
 /**
- * The game this state plays, from the facts its play intent handed on ([CoreState.picked]): the away side's color is a
- * crew's of its school ([schoolAmong]), else its school's in [schoolColors]. Null for an episode or a show, and for an
- * item no play intent of this process put there.
+ * The game of this pick's facts: the away side's color is a crew's of its school ([schoolAmong]), else its school's in
+ * [schoolColors]. Null for facts with no teams: an episode's, a show's, or a pick of the item alone.
  */
-internal fun CoreState.playingGame(schoolColors: Map<Int, ArgbColor>): MiniGame? {
-    val facts = picked?.takeIf { it.item.id == playing.item?.id }?.facts ?: return null
+internal fun Picked.miniGame(schoolColors: Map<Int, ArgbColor>): MiniGame? {
     val away = facts.away ?: return null
     val crewColor = away.schoolAmong(facts.crews.mapNotNull(CrewFacts::school))?.color
     return MiniGame(homeLogo = facts.home.logoUrl, awayLogo = away.logoUrl, homeColor = facts.school?.color, awayColor = crewColor ?: away.schoolId?.let(schoolColors::get))
@@ -155,30 +127,46 @@ internal fun contrastRatio(first: Color, second: Color): Float {
     return (maxOf(firstLuminance, secondLuminance) + VIEWING_FLARE) / (minOf(firstLuminance, secondLuminance) + VIEWING_FLARE)
 }
 
-/** [playingGame] of what is playing with [schoolColors] ([LocalSchoolColors]), while the caller's lifecycle is started, each change once. */
-@Composable
-private fun Core.collectPlayingGame(schoolColors: Map<Int, ArgbColor>): State<MiniGame?> = remember(this, schoolColors) { state.map { it.playingGame(schoolColors) }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = state.value.playingGame(schoolColors))
+/** The mini player's colors, each fading to the palette's as that changes. The card's ground draws [start] and [end]. */
+@Stable
+internal data class MiniColors(val start: State<Color>, val end: State<Color>, val ink: State<Color>, val secondary: State<Color>, val onAir: State<Color>)
 
-/** kit.css's .mini: the playing item's art, its title over its status, and its play or pause control, on the game's colors. */
 @Composable
-private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onOpen: () -> Unit, onMainAction: () -> Unit, modifier: Modifier) {
-    val palette = miniPlayerPalette(home = game?.homeColor ?: player.item?.color, away = game?.awayColor)
-    val start by animateColorAsState(palette.start, tween(COLOR_TRANSITION_MS), label = "miniPlayerStart")
-    val end by animateColorAsState(palette.end, tween(COLOR_TRANSITION_MS), label = "miniPlayerEnd")
-    val ink by animateColorAsState(palette.ink, tween(COLOR_TRANSITION_MS), label = "miniPlayerInk")
-    val secondary by animateColorAsState(palette.secondary, tween(COLOR_TRANSITION_MS), label = "miniPlayerSecondary")
-    val onAir by animateColorAsState(palette.onAir, tween(COLOR_TRANSITION_MS), label = "miniPlayerOnAir")
+internal fun rememberMiniColors(palette: MiniPlayerPalette): MiniColors {
+    val start = animateColorAsState(palette.start, tween(COLOR_TRANSITION_MS), label = "miniPlayerStart")
+    val end = animateColorAsState(palette.end, tween(COLOR_TRANSITION_MS), label = "miniPlayerEnd")
+    val ink = animateColorAsState(palette.ink, tween(COLOR_TRANSITION_MS), label = "miniPlayerInk")
+    val secondary = animateColorAsState(palette.secondary, tween(COLOR_TRANSITION_MS), label = "miniPlayerSecondary")
+    val onAir = animateColorAsState(palette.onAir, tween(COLOR_TRANSITION_MS), label = "miniPlayerOnAir")
+    return remember(start, end, ink, secondary, onAir) { MiniColors(start = start, end = end, ink = ink, secondary = secondary, onAir = onAir) }
+}
+
+/**
+ * kit.css's .mini, the card's lower end: the playing item's art, its title over its status, and its play or pause
+ * control. Its ground and its shadow are the card's (PlayerSurface), in its [colors] and [palette]'s press shade.
+ * [clock] gives the zone a score's time is written in.
+ */
+@Composable
+internal fun MiniPlayerRow(
+    player: NowPlaying,
+    game: MiniGame?,
+    palette: MiniPlayerPalette,
+    colors: MiniColors,
+    clock: Clock,
+    onOpen: () -> Unit,
+    onMainAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ink by colors.ink
+    val secondary by colors.secondary
+    val onAir by colors.onAir
 
     Row(
         modifier
             .fillMaxWidth()
-            .height(HEIGHT)
-            .dropShadow(BarShape, BarShadow)
-            .clip(BarShape)
-            // kit.css's 100 degrees is all but level on a bar this low.
-            .drawBehind { drawRect(Brush.horizontalGradient(listOf(start, end))) }
-            .outline(RING, corner = CORNER)
-            .clickable(interactionSource = null, indication = CornerIndication(CORNER, palette.press), onClick = onOpen)
+            .height(MINI_HEIGHT)
+            .outline(RING, corner = MINI_CORNER)
+            .clickable(interactionSource = null, indication = CornerIndication(MINI_CORNER, palette.press), onClick = onOpen)
             .padding(start = 12.dp, end = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
