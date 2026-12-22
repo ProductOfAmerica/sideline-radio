@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.components
 
+import android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
@@ -85,6 +86,9 @@ private val WINDOW = DialogProperties(
     // The sheet draws its own, which follows it as it is dragged.
     scrimAlpha = 0f,
 )
+
+/** The flags of a window that is only drawn. */
+private const val PASSING = FLAG_NOT_TOUCHABLE or FLAG_NOT_FOCUSABLE
 
 private val SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
@@ -256,7 +260,7 @@ private fun BoxScope.SheetPanel(state: SheetState, onTop: Boolean, content: @Com
 
 /**
  * The dialog window's own settings that [DialogProperties] does not reach. A window that is not [touchable] is only
- * drawn: touches reach the screen under it.
+ * drawn: touches and Back reach the screen under it.
  */
 @Composable
 private fun SheetWindow(touchable: Boolean) {
@@ -271,8 +275,9 @@ private fun SheetWindow(touchable: Boolean) {
             isAppearanceLightNavigationBars = false
         }
     }
-    // The window covers the screen, so the screen under a sheet sliding away would else take no touch until it is gone.
-    SideEffect { if (touchable) window.clearFlags(FLAG_NOT_TOUCHABLE) else window.addFlags(FLAG_NOT_TOUCHABLE) }
+    // The window covers the screen, so the screen under a sheet sliding away would else take no touch, nor Back, until it
+    // is gone.
+    SideEffect { if (touchable) window.clearFlags(PASSING) else window.addFlags(PASSING) }
 }
 
 /** Darkens the screen under the sheet as the sheet comes up. A tap on it closes the sheet. */
