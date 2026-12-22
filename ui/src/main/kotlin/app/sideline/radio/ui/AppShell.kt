@@ -27,9 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -53,8 +51,10 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.reminders.exactAlarmsEntries
 import app.sideline.radio.ui.components.DoubleTapGuard
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.LastFocus
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalDoubleTapGuard
+import app.sideline.radio.ui.components.LocalLastFocus
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
@@ -130,7 +130,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     SideEffect { motion.follow(wanted, atOnce = driveOpen) }
     val drive = rememberDriveCover(driveOpen)
     val guard = remember { DoubleTapGuard() }
-    val underFocus = remember { FocusRequester() }
+    val lastFocus = remember { LastFocus() }
     val statusBar = WindowInsets.statusBars
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
@@ -143,13 +143,13 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
         CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard) {
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
-                UnderPlayer(motion, underStatusBar.focusRequester(underFocus)) {
-                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalStatusStrip provides strip) {
+                UnderPlayer(motion, underStatusBar) {
+                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalStatusStrip provides strip, LocalLastFocus provides lastFocus) {
                         VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
                     }
                     ScreenNotice(navigation, notices)
                 }
-                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), underFocus, underDrive = driveOpen)
+                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen)
                 // A tap on a tab while the player is open would change the screen it covers.
                 TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
@@ -220,7 +220,7 @@ private fun PlayerCardOver(
     wanted: PlayerPlace,
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
-    underFocus: FocusRequester,
+    lastFocus: LastFocus,
     underDrive: Boolean,
 ) {
     PlayerSurface(
@@ -232,7 +232,7 @@ private fun PlayerCardOver(
         wanted = wanted,
         gate = gate,
         entry = entry,
-        underFocus = underFocus,
+        lastFocus = lastFocus,
         barHeight = BAR_HEIGHT,
         underDrive = underDrive,
     ) { player, page, scroll, handles ->

@@ -40,6 +40,7 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.FirstFrameGate
+import app.sideline.radio.ui.components.LastFocus
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -58,7 +59,7 @@ private val MIN_FLING = 125.dp
  * The player as one card in the window, between the mini player and the whole screen ([motion]): the mini player is its
  * one end, the page its other, and between them the card grows from the one to the other. The shell draws it over the
  * screens and under the tab bar, [barHeight] tall above the system's. [underDrive] says drive mode is over all of it. [page] draws the player page; [entry] is the
- * player route's while it is on a stack, whose content keeps the page's model; [underFocus] holds the screens under it.
+ * player route's while it is on a stack, whose content keeps the page's model; [lastFocus] is what of the screens under it last had focus.
  */
 @Composable
 internal fun PlayerSurface(
@@ -70,7 +71,7 @@ internal fun PlayerSurface(
     wanted: PlayerPlace,
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
-    underFocus: FocusRequester,
+    lastFocus: LastFocus,
     barHeight: Dp,
     underDrive: Boolean,
     page: @Composable (player: NowPlaying, page: PlayerPageState, scroll: ScrollState, handles: PageHandles) -> Unit,
@@ -86,7 +87,7 @@ internal fun PlayerSurface(
     PlayerBack(motion, enabled = open && !underDrive, close)
     val miniFocus = remember { MiniFocus() }
     val chevron = remember { FocusRequester() }
-    FocusWithCard(open, motion, miniFocus, chevron, underFocus)
+    FocusWithCard(open, motion, miniFocus, chevron, lastFocus)
     val flight = remember(motion) { PlayerFlight(motion) }
     val handles = remember(flight, chevron) { PageHandles(art = { slot, url -> flight.place(ArtEnd.Hero, slot, url) }, close = Modifier.focusRequester(chevron)) }
     val wash = remember { mutableStateOf<(() -> Wash)?>(null) }
@@ -232,19 +233,21 @@ private fun PlayerBack(motion: PlayerMotion, enabled: Boolean, close: () -> Unit
 }
 
 /**
- * Focus goes with the card: into the page, its [chevron] first, as it opens, and back to where it was, [mini] or a screen
- * [under] it, as it closes with a keyboard in use.
+ * Focus goes with the card: into the page, its [chevron] first, as it opens, and back to where it was, [mini] or the
+ * screens' [last] focused, as it closes with a keyboard in use.
  */
 @Composable
-private fun FocusWithCard(open: Boolean, motion: PlayerMotion, mini: MiniFocus, chevron: FocusRequester, under: FocusRequester) {
+private fun FocusWithCard(open: Boolean, motion: PlayerMotion, mini: MiniFocus, chevron: FocusRequester, last: LastFocus) {
     val focus = LocalFocusManager.current
     val input = LocalInputModeManager.current
     // Whether the mini player had focus as the player opened; null while it has not opened.
     var fromMini by remember { mutableStateOf<Boolean?>(null) }
+    var fromScreens by remember { mutableStateOf<FocusRequester?>(null) }
     LaunchedEffect(open) {
         if (open) {
             fromMini = mini.focused
-            if (!mini.focused) under.saveFocusedChild()
+            // Read before focus is cleared, which with a keyboard in use puts it on a screen's first item for a moment.
+            fromScreens = last.requester
             // A field under the player loses focus, and its keyboard goes with it.
             focus.clearFocus()
             snapshotFlow { motion.pageShown }.first { it }
@@ -257,7 +260,7 @@ private fun FocusWithCard(open: Boolean, motion: PlayerMotion, mini: MiniFocus, 
             if (input.inputMode != InputMode.Keyboard) return@LaunchedEffect
             snapshotFlow { motion.covering }.first { !it }
             withFrameNanos {}
-            if (wasMini) mini.requester.requestFocus() else under.restoreFocusedChild()
+            if (wasMini) mini.requester.requestFocus() else fromScreens?.requestFocus()
         }
     }
 }
