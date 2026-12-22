@@ -50,10 +50,21 @@ fun EntryProviderScope<NavKey>.playerEntries(app: AppGraph, navigator: Navigator
 /** The player sheet: [PlayerScreen] wired to what the core says is playing, the player's commands, the listener's teams and the page's own record. */
 @Composable
 private fun PlayerPage(app: AppGraph, navigator: Navigator) {
+    var pick by remember { mutableStateOf(app.core.state.value.loadedPick(null)) }
+    var pickedPage by remember { mutableStateOf(app.core.state.value.pickedPage(pick)) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            app.core.state.collect { state ->
+                pick = state.loadedPick(pick)
+                if (state.playing.item != null) pickedPage = state.pickedPage(pick)
+            }
+        }
+    }
     val model: PlayerViewModel = viewModel(
-        factory = viewModelFactory { initializer { PlayerViewModel(app.contentApi, app.core.playing.map { playing -> playing.id }, app.settings.liveScores, app.shownBoard, app.clock) } },
+        factory = viewModelFactory { initializer { PlayerViewModel(app.contentApi, app.core.playing.map { playing -> playing.id?.let { pick.recordId(it) } }, app.settings.liveScores, app.shownBoard, app.clock) } },
     )
-    val page by model.state.collectAsStateWithLifecycle()
+    val record by model.state.collectAsStateWithLifecycle()
     // Stop unloads the item while the sheet is still sliding away: keep drawing the item it showed.
     val player by remember { app.core.playing.filter { playing -> playing.id != null } }
         .collectAsStateWithLifecycle(initialValue = app.core.playingNow)
@@ -74,7 +85,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
     val position = rememberPosition(app.player, seekable = player.duration != null, commands)
     PlayerScreen(
         player = player,
-        page = page,
+        page = record.orPicked(player.id, pickedPage, namedTeams(pick, player)),
         schoolColors = LocalSchoolColors.current,
         clock = app.clock,
         position = position.value ?: Duration.ZERO,

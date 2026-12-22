@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.data.BroadcastStatus
+import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.School
 import app.sideline.radio.data.Side
@@ -45,6 +46,7 @@ import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
+import app.sideline.radio.ui.components.LockupCenter
 import app.sideline.radio.ui.components.LockupMiddle
 import app.sideline.radio.ui.components.LockupSize
 import app.sideline.radio.ui.components.MatchupLockup
@@ -92,7 +94,8 @@ private const val WASH_TRANSITION_MS = 220
  * The Now Playing page for [player]: a top bar with the status, the hero centered in the room the crew switch, the title,
  * the timeline and the transport leave under it, and what lies below (other crews, the game's or the show's details)
  * peeking in at the bottom. A game washes its top with its two teams' colors, the away side's from [schoolColors] (by
- * school id) where no crew of its school gives it; anything else with its school's. [page] is what has loaded about it.
+ * school id) where no crew of its school gives it; anything else with its school's. [page] is what is known about it:
+ * its record, or until that has come what named it ([orPicked]).
  */
 @Composable
 fun PlayerScreen(
@@ -140,6 +143,9 @@ fun PlayerScreen(
         if (row != null && id != player.id) crewPlayable(row, id, clock.now())?.let(onPlayCrew)
     }
 
+    // A replay known only from the listening history is headed by its teams too, and its record will put details under them.
+    val headedByTeams = row?.away != null || (shown == null && heroArt(player, shown) is PlayingArt.Teams)
+
     // The wash behind a player page shown on its own, where no sheet draws it. It is read where it is drawn, so its
     // animation redraws without composing this again. Remembered as the compiler remembers a lambda written inline: a
     // new one each composition would redraw the page.
@@ -152,11 +158,13 @@ fun PlayerScreen(
                 Stage(
                     viewport = maxHeight,
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    expectsBelow = headedByTeams && shown == null,
                     hero = { room -> Hero(player, shown, room, clock, starred, onStar) },
                     controls = {
                         PlayerControls(
                             player = player,
                             shown = shown,
+                            headedByTeams = headedByTeams,
                             crews = crewOptions,
                             onChooseCrew = chooseCrew,
                             position = position,
@@ -188,6 +196,12 @@ internal fun playerWash(player: NowPlaying, shown: PlayerPageState.Loaded?, scho
 }
 
 /**
+ * The art that heads [player]'s page: the teams of the game [shown] holds, else what the mini player draws with no game
+ * ([playingArt]), so the two ends of the card show one thing.
+ */
+internal fun heroArt(player: NowPlaying, shown: PlayerPageState.Loaded?): PlayingArt = playingArt(player, (shown?.details as? PlayerDetails.Broadcast)?.row?.let(::teamsOf))
+
+/**
  * [row]'s lockup middle on the player, its days and times written from [today], without what the top bar already
  * says: "On air" over a game on air, and "Pregame" under one about to start.
  */
@@ -208,13 +222,15 @@ private enum class StagePart { Hero, Controls, Below }
 
 /**
  * The page under the top bar, [viewport] tall before it scrolls: [hero] centered in the room [controls] leave above
- * them, and [below] under them, up to [PEEK] of it showing, or [NO_PEEK] kept clear when it is empty. [hero] is told
+ * them, and [below] under them, up to [PEEK] of it showing, or [NO_PEEK] kept clear when it is empty and nothing is
+ * expected there; [expectsBelow] while details are on their way, so they do not move the hero as they come. [hero] is told
  * its room. On a screen too short for the hero and the controls, the page grows and scrolls rather than squeezing them.
  */
 @Composable
 private fun Stage(
     viewport: Dp,
     modifier: Modifier,
+    expectsBelow: Boolean,
     hero: @Composable (room: DpSize) -> Unit,
     controls: @Composable () -> Unit,
     below: @Composable () -> Unit,
@@ -226,7 +242,11 @@ private fun Stage(
         val controlParts = subcompose(StagePart.Controls, controls).map { part -> part.measure(free) }
         val belowHeight = belowParts.sumOf { part -> part.height }
         val controlsHeight = controlParts.sumOf { part -> part.height }
-        val under = if (belowHeight == 0) NO_PEEK.roundToPx() else minOf(PEEK.roundToPx(), belowHeight)
+        val under = when {
+            belowHeight > 0 -> minOf(PEEK.roundToPx(), belowHeight)
+            expectsBelow -> PEEK.roundToPx()
+            else -> NO_PEEK.roundToPx()
+        }
         val room = (viewport.roundToPx() - controlsHeight - under).coerceAtLeast(0)
         val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width = width.toDp(), height = room.toDp())) }.map { part -> part.measure(free) }
         val stage = heroParts.fold(room) { tallest, part -> maxOf(tallest, part.height) }
@@ -242,16 +262,41 @@ private fun Stage(
     }
 }
 
-/** What heads the page: a game's two teams, each with its star, else the artwork, sized to its [room]. */
+/** What heads the page: a game's two teams, each with its star, else the art ([heroArt]), sized to its [room]. */
 @Composable
 private fun Hero(player: NowPlaying, shown: PlayerPageState.Loaded?, room: DpSize, clock: Clock, starred: Set<String>, onStar: (School) -> Unit) {
     val row = (shown?.details as? PlayerDetails.Broadcast)?.row
     val away = row?.away
     if (row != null && away != null) {
         GameHero(row, away, clock, starred, onStar)
-    } else {
-        ArtworkHero(player.item?.artworkUrl, isLive = player.isLive, cover = shown?.details is PlayerDetails.Episode, side = coverSide(room))
+        return
     }
+    val side = coverSide(room)
+    when (val art = heroArt(player, shown)) {
+        // Teams with no game shown are a replay's, from the listening history.
+        is PlayingArt.Teams -> HistoryHero(checkNotNull(player.item?.description as? ListenedItem.Replay) { "Only a replay's history names two teams with no game" })
+
+        is PlayingArt.Team -> LogoHero(art.logo, player.isLive, side)
+
+        is PlayingArt.Crest -> LogoHero(art.url, player.isLive, side)
+
+        is PlayingArt.Cover -> CoverHero(art.url, player.isLive, side)
+    }
+}
+
+/** A replay's two teams as the listening history names them, laid out as its record will be, with no score yet. */
+@Composable
+private fun HistoryHero(replay: ListenedItem.Replay) {
+    val away = checkNotNull(replay.away) { "A replay of a game has two teams" }
+    MatchupLockup(
+        home = Side(name = replay.home.name, logoUrl = replay.home.logoUrl, score = null),
+        away = Side(name = away.name, logoUrl = away.logoUrl, score = null),
+        middle = LockupMiddle(over = null, center = LockupCenter.Unknown, under = null),
+        disc = HERO_DISC,
+        modifier = Modifier.padding(horizontal = HERO_SIDES),
+        context = replay.sport,
+        size = LockupSize.Player,
+    )
 }
 
 /** [row]'s teams, a star beside each whose school one of its broadcasts names, its days and times in the zone [clock] gives. */
@@ -276,21 +321,25 @@ private fun starBeside(school: School?, starred: Set<String>, onStar: (School) -
     { TeamStar(starred = known.id in starred, name = known.name, onClick = { onStar(known) }) }
 }
 
-/**
- * The artwork that heads what has no teams to show, with no card behind it: an episode's [cover] of [side], cropped and
- * shadowed; a show's school crest on its white square; a ring with the radio (or headphones, for what is not live) when
- * there is none.
- */
+// What heads a page with no teams to show, with no card behind it.
+
+/** A show's school crest or one team's logo on its white square, or the ring with none. */
 @Composable
-private fun ArtworkHero(url: String?, isLive: Boolean, cover: Boolean, side: Dp) {
-    when {
-        url == null -> Box(Modifier.size(COVERLESS).outline(), contentAlignment = Alignment.Center) {
-            Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(COVERLESS_ICON))
-        }
+private fun LogoHero(url: String?, isLive: Boolean, side: Dp) {
+    if (url == null) Coverless(isLive) else ShowLogo(url, side)
+}
 
-        cover -> Box(Modifier.dropShadow(CoverShape, CoverShadow)) { Artwork(url = url, size = side, corner = COVER_CORNER) }
+/** An episode's cover of [side], cropped and shadowed, or the ring with none. */
+@Composable
+private fun CoverHero(url: String?, isLive: Boolean, side: Dp) {
+    if (url == null) Coverless(isLive) else Box(Modifier.dropShadow(CoverShape, CoverShadow)) { Artwork(url = url, size = side, corner = COVER_CORNER) }
+}
 
-        else -> ShowLogo(url, side)
+/** A ring with the radio, or headphones for what is not live, for what has no artwork. */
+@Composable
+private fun Coverless(isLive: Boolean) {
+    Box(Modifier.size(COVERLESS).outline(), contentAlignment = Alignment.Center) {
+        Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(COVERLESS_ICON))
     }
 }
 

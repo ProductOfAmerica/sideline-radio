@@ -14,7 +14,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
@@ -46,6 +48,12 @@ private const val TODAY = "Today"
 
 /** kit.css's .tn: the gap between a team's name and its star. */
 private val TRAILING_GAP = 6.dp
+
+/** kit.css's .score: between the two. */
+private val SCORE_GAP = 16.dp
+
+/** A score of two digits, whose room [LockupCenter.Unknown] takes: with figures of one width, any two take as much. */
+private const val TWO_DIGITS = "00"
 
 /** kit.css's .team line-height. */
 private const val TEAM_LINE_HEIGHT = 1.2f
@@ -114,6 +122,9 @@ sealed interface LockupCenter {
 
     /** No score yet: "vs". */
     data object Versus : LockupCenter
+
+    /** The score is not known yet: nothing is drawn or said, in the room two scores of two digits take. */
+    data object Unknown : LockupCenter
 }
 
 /** The middle of a [MatchupLockup]: a small line [over] the [center] and one [under] it, each when there is one. */
@@ -287,11 +298,15 @@ private fun Center(center: LockupCenter, size: LockupSize) {
     val type = Sideline.type
     val muted = LocalMutedInk.current
     val clock = type.clock.copy(color = colors.ink, fontSize = size.clock, lineHeight = size.clock)
+    val score = type.bigScore.copy(fontSize = size.score, letterSpacing = size.scoreTracking, lineHeight = size.score, fontFeatureSettings = "tnum")
     when (center) {
-        is LockupCenter.Score -> Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            val style = type.bigScore.copy(fontSize = size.score, letterSpacing = size.scoreTracking, lineHeight = size.score, fontFeatureSettings = "tnum")
-            BasicText(center.home, style = style.copy(color = if (center.homeFull) colors.ink else muted), maxLines = 1)
-            BasicText(center.away, style = style.copy(color = if (center.awayFull) colors.ink else muted), maxLines = 1)
+        is LockupCenter.Score -> Row(horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
+            BasicText(center.home, style = score.copy(color = if (center.homeFull) colors.ink else muted), maxLines = 1)
+            BasicText(center.away, style = score.copy(color = if (center.awayFull) colors.ink else muted), maxLines = 1)
+        }
+
+        LockupCenter.Unknown -> Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
+            repeat(2) { BasicText(TWO_DIGITS, style = score.copy(color = Color.Transparent), maxLines = 1) }
         }
 
         is LockupCenter.Start -> Row {

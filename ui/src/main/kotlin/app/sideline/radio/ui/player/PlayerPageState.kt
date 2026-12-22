@@ -3,6 +3,7 @@ package app.sideline.radio.ui.player
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.School
+import app.sideline.radio.data.Side
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
@@ -73,6 +74,23 @@ internal fun PlayerPageState.failedShow(): String? = when (this) {
 internal fun PlayerPageState.shownFor(mediaId: String?): PlayerPageState.Loaded? = when (this) {
     is PlayerPageState.Loaded -> takeIf { it.mediaId == mediaId || mediaId in crewOrder }
     PlayerPageState.Loading, PlayerPageState.Failed -> null
+}
+
+/**
+ * The record while it describes [mediaId], with the logos [named] has for its teams; until it does, or when it cannot,
+ * [picked].
+ */
+internal fun PlayerPageState.orPicked(mediaId: String?, picked: PlayerPageState.Loaded?, named: List<Side>): PlayerPageState = shownFor(mediaId)?.withLogos(named) ?: picked?.takeIf { it.shownFor(mediaId) != null } ?: this
+
+// A record fetched by itself finds a logo only in itself: one found in a list, as the mini player draws it, stays.
+private fun PlayerPageState.Loaded.withLogos(named: List<Side>): PlayerPageState.Loaded = when (details) {
+    is PlayerDetails.Broadcast -> copy(details = PlayerDetails.Broadcast(details.row.copy(home = details.row.home.withLogo(named), away = details.row.away?.withLogo(named))))
+    is PlayerDetails.Episode -> this
+}
+
+private fun Side.withLogo(named: List<Side>): Side {
+    val logo = named.firstOrNull { it.name == name && it.name != null }?.logoUrl ?: return this
+    return copy(logoUrl = logo)
 }
 
 // Another crew of the game on screen changes nothing but the switch's selection, which follows the

@@ -29,12 +29,13 @@ import kotlin.time.Duration
 
 /**
  * What sits under the stage: the switch between [crews] when it holds them, an episode's or a show's title with its
- * star (a game's teams are in the hero), the timeline and the transport.
+ * star (not under a hero [headedByTeams], which names what plays), the timeline and the transport.
  */
 @Composable
 internal fun PlayerControls(
     player: NowPlaying,
     shown: PlayerPageState.Loaded?,
+    headedByTeams: Boolean,
     crews: List<CrewOption>,
     onChooseCrew: (String) -> Unit,
     position: Duration,
@@ -51,7 +52,7 @@ internal fun PlayerControls(
     val action = player.mainAction()
     Column(Modifier.fillMaxWidth()) {
         if (crewsInSwitch(crews)) CrewSwitch(crews, selected = player.id, onChoose = onChooseCrew, modifier = Modifier.padding(horizontal = 16.dp))
-        if (!shown.isGame()) {
+        if (!headedByTeams) {
             MetadataRow(
                 title = playerTitle(player, shown?.details),
                 subtitle = playerSubtitle(player, shown?.details),
@@ -117,9 +118,6 @@ internal fun playerSubtitle(player: NowPlaying, details: PlayerDetails?): String
 
     null -> player.item?.subtitle
 }
-
-/** Whether the page shows a game of two teams, whose hero names them. */
-private fun PlayerPageState.Loaded?.isGame(): Boolean = (this?.details as? PlayerDetails.Broadcast)?.row?.away != null
 
 /** kit.css's .meta: an episode's or a show's [title] over its [subtitle], and the star of its [school] at the end. */
 @Composable
