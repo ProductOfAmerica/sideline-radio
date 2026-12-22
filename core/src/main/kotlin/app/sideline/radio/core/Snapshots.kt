@@ -1,6 +1,5 @@
 package app.sideline.radio.core
 
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -34,18 +33,11 @@ class Snapshots(private val store: SnapshotStore, private val scope: CoroutineSc
     }
 
     /**
-     * Writes [snapshot] in its turn, unless null, then runs [then] with whether it was written (true for none). A
-     * snapshot is handed on from the [Core]'s loop only, so in the order of the steps.
+     * Writes [snapshot] in its turn, unless null, then runs [then] with whether it was written (true for none). Called
+     * from the [Core]'s loop only, so in the order of the steps.
      */
     fun after(snapshot: Snapshot?, then: suspend (written: Boolean) -> Unit) {
         jobs.trySend(Job.Then(snapshot, then))
-    }
-
-    /** Waits until every snapshot handed on so far is written, or could not be. */
-    suspend fun written() {
-        val reached = CompletableDeferred<Unit>()
-        after(snapshot = null) { reached.complete(Unit) }
-        reached.await()
     }
 
     private fun queued(): List<Job> = generateSequence { jobs.tryReceive().getOrNull() }.toList()

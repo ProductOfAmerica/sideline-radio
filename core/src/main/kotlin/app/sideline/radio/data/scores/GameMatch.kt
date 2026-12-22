@@ -69,9 +69,6 @@ fun FeedKey.matchIn(events: List<FeedEvent>): FeedMatch? {
 /** As [matchIn] all of [games]' events, reading only those starting near this key's start. */
 fun FeedKey.matchIn(games: GamesByStart): FeedMatch? = matchNear(games.near(start))
 
-/** Whether the feed was heard since this game was due and has no such game; false while a topic of it waits, is refused or was never read. */
-fun FeedKey.isMissing(board: Board, hold: HeldGame?): Boolean = scoreOn(board, hold) == null && topicsOf(sport).all { topic -> board.lacks(topic, this, since = start - START_WINDOW) }
-
 /**
  * [events] in the order they start, so that [matchIn] reads only the games starting near a key's: each row of a board
  * then costs what those few games do, not what the whole topic does.

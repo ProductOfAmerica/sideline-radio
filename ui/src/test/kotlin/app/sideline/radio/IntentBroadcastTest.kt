@@ -71,21 +71,12 @@ class IntentBroadcastTest {
     }
 
     @Test
-    fun `a score card shows the player for what is loaded and the game's sheet otherwise, and never plays`() {
-        val item = Playable(id = "loaded", streamUrl = "https://example.com/a", title = null, subtitle = null, artworkUrl = null, isLive = true, description = null)
-        val state = stateAt(inItsPregame).copy(playing = NowPlaying(item = item, status = NowPlaying.Status.Playing))
-
-        assertEquals(Arrival.Player, state.arrivalFor(shownGame = "loaded", openPlayer = false))
-        assertEquals(Arrival.Game("other", notice = null), state.arrivalFor(shownGame = "other", openPlayer = false))
-    }
-
-    @Test
     fun `the media card opens the player only while something is loaded`() {
         val item = Playable(id = "loaded", streamUrl = "https://example.com/a", title = null, subtitle = null, artworkUrl = null, isLive = true, description = null)
 
-        assertEquals(Arrival.Player, stateAt(inItsPregame).copy(playing = NowPlaying(item = item)).arrivalFor(shownGame = null, openPlayer = true))
-        assertNull(stateAt(inItsPregame).arrivalFor(shownGame = null, openPlayer = true))
-        assertNull(stateAt(inItsPregame).arrivalFor(shownGame = null, openPlayer = false))
+        assertEquals(Arrival.Player, stateAt(inItsPregame).copy(playing = NowPlaying(item = item)).arrivalFor(openPlayer = true))
+        assertNull(stateAt(inItsPregame).arrivalFor(openPlayer = true))
+        assertNull(stateAt(inItsPregame).copy(playing = NowPlaying(item = item)).arrivalFor(openPlayer = false))
     }
 
     @Test

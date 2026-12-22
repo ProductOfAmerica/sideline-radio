@@ -10,8 +10,8 @@ import kotlin.time.Instant
 
 /**
  * [this] with [snapshot], read in at process start, or none: today's copy in the catalog ([restoredWith]), the
- * reminders' known broadcasts, the widget's next redraw and the games it last drew, the followed games, and what is kept
- * from then on. Only the first read counts: what is kept may have been written over since.
+ * reminders' known broadcasts, the widget's next redraw and the games it last drew, and what is kept from then on.
+ * Only the first read counts: what is kept may have been written over since.
  */
 internal fun CoreState.restored(snapshot: Snapshot?): CoreState {
     if (this.snapshot != null) return this
@@ -21,14 +21,13 @@ internal fun CoreState.restored(snapshot: Snapshot?): CoreState {
         snapshot = read,
         reminders = reminders.copy(known = read.starred),
         widget = widget.copy(redrawAt = read.widget.redrawAt, kept = read.widget.drawn),
-        scoreCards = scoreCards.restored(read.followedGames),
     )
 }
 
 /**
  * [this] turn with a [CoreStep.Persist] when what is kept on this device is to change since [before]: today's list
- * answered, the reminders' known broadcasts changed, the board's scores moved ([movedFrom]), the games the widget
- * keeps moved ([written]), or the followed games changed. Never before the snapshot is read in, so that a write cannot replace it unread, and never for
+ * answered, the reminders' known broadcasts changed, the board's scores moved ([movedFrom]), or the games the widget
+ * keeps moved ([written]). Never before the snapshot is read in, so that a write cannot replace it unread, and never for
  * the copy read in, which is kept already. A write takes the board's scores as they are then ([lastScores]), and keeps
  * those it has for the topics the board holds none of; and the widget's games and next redraw as they are then, the
  * redraw alone writing nothing, as it moves at each change of a score the widget shows.
@@ -39,10 +38,9 @@ internal fun CoreTurn.persisted(before: CoreState): CoreTurn {
     val starred = state.reminders.known ?: kept.starred
     val widget = state.widget
     val widgetMoved = widget.kept !== kept.widget.drawn && widget.kept.written() != kept.widget.drawn.written()
-    val followed = state.scoreCards.games
-    val moved = today !== kept.today || starred !== kept.starred || state.board.movedFrom(before.board) || widgetMoved || followed !== kept.followedGames
+    val moved = today !== kept.today || starred !== kept.starred || state.board.movedFrom(before.board) || widgetMoved
     val snapshot = if (moved) {
-        Snapshot(today = today, scores = kept.scores + state.board.lastScores(state.now), starred = starred, widget = KeptWidget(widget.redrawAt, widget.kept), followedGames = followed)
+        Snapshot(today = today, scores = kept.scores + state.board.lastScores(state.now), starred = starred, widget = KeptWidget(widget.redrawAt, widget.kept))
     } else {
         kept
     }

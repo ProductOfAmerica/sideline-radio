@@ -6,9 +6,8 @@ import kotlin.time.Instant
 
 /**
  * What the core keeps on this device for the next process: today's list as last answered, the last scores, the
- * starred teams' broadcasts the reminders know, the widget's plan and the followed games. Read in at process start
- * ([CoreEvent.SnapshotRead]) and written by [CoreStep.Persist] or before a [CoreStep.Remind], as one document with a
- * version ([snapshotText]).
+ * starred teams' broadcasts the reminders know, and the widget's plan. Read in at process start ([CoreEvent.SnapshotRead]) and written by
+ * [CoreStep.Persist] or before a [CoreStep.Remind], as one document with a version ([snapshotText]).
  */
 data class Snapshot(
     val today: KeptToday? = null,
@@ -17,8 +16,6 @@ data class Snapshot(
     /** The reminders' known broadcasts ([RemindersPlan.known]). */
     val starred: List<ContentItem> = emptyList(),
     val widget: KeptWidget = KeptWidget(),
-    /** The followed games ([ScoreCards.games]). */
-    val followedGames: List<ContentItem> = emptyList(),
 )
 
 /** Today's list as answered at [savedAt], whole: a restore leaves out what is too old or has ended ([restoredWith]). */

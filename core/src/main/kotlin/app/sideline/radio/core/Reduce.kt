@@ -24,12 +24,10 @@ fun reduce(state: CoreState, event: CoreEvent, now: Instant, zone: TimeZone = st
         is ReminderEvent -> CoreTurn(at.after(event))
         is ScoreEvent -> at.after(event)
         is WidgetEvent -> CoreTurn(at.after(event))
-        is ScoreCardEvent -> at.after(event)
     }
     val woke = event == SurfaceEvent.Woke
-    return turn.copy(state = turn.state.withResultShown()).reminded(before = state, event).refreshed(before = state).clocked(before = state, woke)
-        .scored(before = state, woke).widgeted(before = state, event).carded().woken(before = state, woke)
-        .persisted(before = state).remindingLast()
+    return turn.copy(state = turn.state.withResultShown()).reminded(before = state, event).clocked(before = state, woke).scored(before = state, woke)
+        .widgeted(before = state, event).woken(before = state, woke).persisted(before = state).remindingLast()
 }
 
 /** This state with [host] attached: the lists it was waiting for asked for now one can fetch them, and an intent that waited for it handed on. */

@@ -65,7 +65,7 @@ class ArrivalsTest {
     }
 
     @Test
-    fun `a score card's refused game says nothing`() {
+    fun `a refused game with no notice says nothing`() {
         receive(Arrival.Tapped)
         tap.movedOn()
         receive(Arrival.Game("game", notice = null))

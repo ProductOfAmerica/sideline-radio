@@ -19,11 +19,7 @@ sealed interface Arrival {
 }
 
 /**
- * What a tap on a followed game's card, for [shownGame], or on the media card, with [openPlayer], shows; null for a tap
- * that names nothing. Neither starts audio.
+ * What a tap on the media card or the pinned score, with [openPlayer], shows; null for a tap that names nothing. It
+ * starts no audio.
  */
-fun CoreState.arrivalFor(shownGame: String?, openPlayer: Boolean): Arrival? = when {
-    shownGame != null -> if (loadedFor(shownGame) != null) Arrival.Player else Arrival.Game(shownGame, notice = null)
-    openPlayer && nowPlaying(this).id != null -> Arrival.Player
-    else -> null
-}
+fun CoreState.arrivalFor(openPlayer: Boolean): Arrival? = Arrival.Player.takeIf { openPlayer && nowPlaying(this).id != null }

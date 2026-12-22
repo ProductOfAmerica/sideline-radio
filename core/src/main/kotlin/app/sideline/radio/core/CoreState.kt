@@ -64,8 +64,6 @@ data class CoreState(
     val reminders: RemindersPlan = RemindersPlan(),
     /** The home screen widget's plan: what it draws, when it is drawn again, the games it last drew, and the game-time service's alarm. */
     val widget: WidgetPlan = WidgetPlan(),
-    /** The followed games and their notifications. */
-    val scoreCards: ScoreCards = ScoreCards(),
 )
 
 data class CoreTurn(val state: CoreState, val steps: List<CoreStep> = emptyList())

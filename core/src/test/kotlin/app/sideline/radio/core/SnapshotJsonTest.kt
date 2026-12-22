@@ -78,15 +78,6 @@ class SnapshotJsonTest {
     }
 
     @Test
-    fun `the followed games read back, and a snapshot with none is written as before they were kept`() {
-        val snapshot = Snapshot(followedGames = answered)
-        assertEquals(snapshot, snapshotFrom(snapshotText(snapshot)))
-        // So an older document, without the key, reads under the same version.
-        assertEquals(false, snapshotText(Snapshot()).contains("followedGames"))
-        assertEquals(Snapshot(), snapshotFrom("""{"version":3}"""))
-    }
-
-    @Test
     fun `none kept reads back as none kept`() {
         assertEquals(Snapshot(), snapshotFrom(snapshotText(Snapshot())))
     }

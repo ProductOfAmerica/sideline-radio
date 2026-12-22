@@ -66,7 +66,7 @@ internal fun fromOutside(world: World): List<Move> = buildList {
         add(Move("media notification tapped", outside = true) { it.arrive(PlayerRoute) })
     }
     add(Move("widget row or reminder for a broadcast", load = Loaded.Live, outside = true) { it.arrive(PlayerRoute) })
-    add(Move("score card or not-started row", outside = true) { it.arrive(GAME) })
+    add(Move("game with nothing to play, or not-started row", outside = true) { it.arrive(GAME) })
     if (!world.offered) add(Move("offer of exact alarms arrives", offer = true))
 }
 

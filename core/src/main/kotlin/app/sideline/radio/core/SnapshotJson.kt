@@ -32,9 +32,9 @@ import kotlinx.serialization.json.intOrNull
 import kotlin.time.Instant
 
 // The snapshot as it is written: a document of its own classes, so that a change to the content API's model changes
-// what is kept only where these say so.
+// what is kept only where these say so, with SNAPSHOT_VERSION raised.
 
-/** The version [snapshotText] writes. Raise it with a change an older document does not read with: every snapshot of another version is thrown away. */
+/** The version [snapshotText] writes. Raise it with any change to what these classes write. */
 internal const val SNAPSHOT_VERSION = 3
 
 // The reified calls, not StoredSnapshot.serializer(): detekt's analysis runs without the serialization compiler
@@ -62,8 +62,6 @@ private data class StoredSnapshot(
     val scores: Map<String, StoredTopic> = emptyMap(),
     val starred: List<StoredItem> = emptyList(),
     val widget: StoredWidget = StoredWidget(),
-    // Left out of the document while none is followed, as every default is.
-    val followedGames: List<StoredItem> = emptyList(),
 ) {
     constructor(snapshot: Snapshot) : this(
         version = SNAPSHOT_VERSION,
@@ -71,7 +69,6 @@ private data class StoredSnapshot(
         scores = snapshot.scores.mapValues { (_, last) -> StoredTopic(last) },
         starred = snapshot.starred.map(::StoredItem),
         widget = StoredWidget(snapshot.widget),
-        followedGames = snapshot.followedGames.map(::StoredItem),
     )
 
     fun snapshot(): Snapshot = Snapshot(
@@ -79,7 +76,6 @@ private data class StoredSnapshot(
         scores = scores.mapValues { (_, topic) -> topic.last() },
         starred = starred.map(StoredItem::item),
         widget = widget.kept(),
-        followedGames = followedGames.map(StoredItem::item),
     )
 }
 

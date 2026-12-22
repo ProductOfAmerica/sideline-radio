@@ -41,10 +41,10 @@ class ArtworkProvider : ContentProvider() {
         val context = context ?: throw FileNotFoundException("No context")
         val app = context.applicationContext as AppGraph
         val url = issuedAddress(uri, app.artworkAddresses)
-        val name = artworkName(url)
+        val name = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
         val file = try {
             // The notification and the car can ask for the same image at once.
-            val download: suspend () -> (OutputStream) -> Unit = { { out -> downloadArtwork(app.mediaClient, url, out) } }
+            val download: suspend () -> (OutputStream) -> Unit = { { out -> download(app.mediaClient, url, out) } }
             // An image not on the device is fetched for the car that asked for it; an old one is
             // fetched again only while a screen is attached, never for the car alone.
             runBlocking { app.artworkFiles.get(name, make = download, remake = download.takeIf { app.core.state.value.hosts.remakesOldFiles }) }
@@ -59,6 +59,14 @@ class ArtworkProvider : ContentProvider() {
     private fun issuedAddress(uri: Uri, artwork: ArtworkAddresses): String = addressOf(uri, artwork)
         ?: throw FileNotFoundException("Not an artwork address this app gave out: $uri")
 
+    /** Downloads [url] with [client] straight into [out]. */
+    private fun download(client: OkHttpClient, url: String, out: OutputStream) {
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) throw FileNotFoundException("$url answered ${response.code}")
+            response.body.byteStream().copyTo(out)
+        }
+    }
+
     companion object {
         private const val AUTHORITY = "app.sideline.radio.artwork"
 
@@ -69,16 +77,5 @@ class ArtworkProvider : ContentProvider() {
 
         /** The address [uriFor] made [uri] for, signed by [artwork]; null for any other URI. */
         fun addressOf(uri: Uri, artwork: ArtworkAddresses): String? = uri.pathSegments.singleOrNull()?.let(artwork::addressOf)
-    }
-}
-
-/** The name the image at [url] is kept under in the artwork files. */
-internal fun artworkName(url: String): String = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
-
-/** Downloads [url] with [client] straight into [out]. */
-internal fun downloadArtwork(client: OkHttpClient, url: String, out: OutputStream) {
-    client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-        if (!response.isSuccessful) throw FileNotFoundException("$url answered ${response.code}")
-        response.body.byteStream().copyTo(out)
     }
 }

@@ -26,7 +26,6 @@ import app.sideline.radio.core.gameTimeDue
 import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.core.play
 import app.sideline.radio.core.restored
-import app.sideline.radio.core.scoreCardsRun
 import app.sideline.radio.core.todayAnsweredAt
 import app.sideline.radio.core.todayListed
 import app.sideline.radio.data.api.item
@@ -129,12 +128,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** On screen, the app may start the game-time service; once closed, only an exact alarm, a restart or an update can. */
+    /** On screen, the app may start the game-time service; once closed, only an exact alarm can. */
     private fun keepGameTimeStarted() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // As today's list is answered, a widget is found placed as the process starts, or a followed game comes to need it.
-                val changes = app.core.state.map { state -> listOf(state.todayAnsweredAt, state.widget.placed, scoreCardsRun(state)) }.distinctUntilChanged()
+                // As today's list is answered, or a widget is found placed as the process starts.
+                val changes = app.core.state.map { state -> state.todayAnsweredAt to state.widget.placed }.distinctUntilChanged()
                 gameTimeAsks(app.core.state.mapNotNull { state -> state.choices.switches?.scores }, changes).collect { if (gameTimeDue(app.core.state.value)) withStarted { startGameTime(app) } }
             }
         }
@@ -158,7 +157,7 @@ class MainActivity : ComponentActivity() {
         val state = app.core.state.value
         val broadcast = intent.getStringExtra(EXTRA_CONTENT_UID)
         val loaded = broadcast?.let(state::loadedFor)
-        val shown = state.arrivalFor(intent.getStringExtra(EXTRA_SHOWN_GAME), openPlayer = intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false))
+        val shown = state.arrivalFor(openPlayer = intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false))
         val arrival = if (loaded == null) shown else Arrival.Player
         if (broadcast != null || arrival != null) arrivals.trySend(Arrival.Tapped)
         arrival?.let(arrivals::trySend)

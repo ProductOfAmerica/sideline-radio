@@ -50,8 +50,8 @@ private fun CoreState.contentLists(): List<ContentList> {
             // Today's list lends a search's rows their logos, as it does on screen.
             is Listed.Found -> ContentList(surface.items, logos = surface.items + today)
 
-            // Each shows the catalog's lists, and a followed game's card plays nothing.
-            is Listed.Widget, is Listed.Cards, Listed.Today, is Listed.Live -> null
+            // Each shows the catalog's lists.
+            is Listed.Widget, Listed.Today, is Listed.Live -> null
         }
     }
     return listOf(ContentList(today), ContentList(week), ContentList(starred)) + surfaces
