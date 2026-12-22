@@ -14,13 +14,17 @@ import app.sideline.radio.core.Core
 import app.sideline.radio.core.FollowOffer
 import app.sideline.radio.core.event
 import app.sideline.radio.core.followOffer
+import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.reminders.ReminderStore
 import app.sideline.radio.reminders.rememberNotificationAsk
 import app.sideline.radio.ui.components.InfoLine
 import app.sideline.radio.ui.components.OutlineButton
+import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.player.PlayerDetails
 import app.sideline.radio.ui.player.PlayerPageState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -64,14 +68,28 @@ internal fun rememberFollowTap(store: ReminderStore, contentUid: String?, follow
 data class PlayerFollow(val offer: FollowOffer, val tap: FollowTap)
 
 /**
- * The [PlayerFollow] of the broadcast the page shows ([shown]), which [broadcast] gives as the API answered it; null when
- * the page shows none, or nothing is offered for its game.
+ * What the player's page offers of [offer] for [row]'s game, and the [item] a Start follows: [fetched] only where it is
+ * that row's broadcast or one of its crews'. Start waits for it; Stop needs none. Null when there is nothing to offer.
+ */
+internal fun followable(offer: FollowOffer?, row: Matchup?, fetched: ContentItem?): Followable? {
+    val item = fetched?.takeIf { row?.isPlaying(it.contentUid) == true }
+    return offer?.takeIf { it is FollowOffer.Stop || item != null }?.let { Followable(it, item) }
+}
+
+/** See [followable]. */
+internal data class Followable(val offer: FollowOffer, val item: ContentItem?)
+
+/**
+ * The [PlayerFollow] of the broadcast the page shows ([shown]), with [broadcast] the one last fetched as the API answered
+ * it (none without the page's model); null when the page shows none, or nothing is offered for its game ([followable]).
  */
 @Composable
-internal fun rememberPlayerFollow(core: Core, store: ReminderStore, shown: PlayerPageState.Loaded?, broadcast: () -> ContentItem?): PlayerFollow? {
+internal fun rememberPlayerFollow(core: Core, store: ReminderStore, shown: PlayerPageState.Loaded?, broadcast: StateFlow<ContentItem?>?): PlayerFollow? {
     val row = (shown?.details as? PlayerDetails.Broadcast)?.row
     val offers = remember(core, row) { core.state.map { state -> row?.let(state::followOffer) }.distinctUntilChanged() }
     val offer by offers.collectAsStateWithLifecycle(initialValue = row?.let(core.state.value::followOffer))
-    val tap = rememberFollowTap(store, row?.id) { tapped -> tapped.event(broadcast())?.let(core::post) }
-    return offer?.let { PlayerFollow(it, tap) }
+    val fetched by remember(broadcast) { broadcast ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
+    val follow = followable(offer, row, fetched)
+    val tap = rememberFollowTap(store, row?.id) { tapped -> tapped.event(follow?.item)?.let(core::post) }
+    return follow?.let { PlayerFollow(it.offer, tap) }
 }

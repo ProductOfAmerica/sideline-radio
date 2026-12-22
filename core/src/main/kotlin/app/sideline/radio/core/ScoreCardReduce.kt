@@ -50,6 +50,9 @@ internal fun ScoreCards.restored(kept: List<ContentItem>): ScoreCards {
 }
 
 private fun CoreState.follow(item: ContentItem): CoreState {
+    // A card is made from the feed's key and two teams; a show, or a game with no clock time, has none.
+    val facts = item.facts()
+    if (facts.feedKey == null || facts.away == null) return this
     val followed = scoreCards.games.any { game -> game.contentUid == item.contentUid }
     val games = if (followed) scoreCards.games else scoreCards.games + item
     // Posted again even when followed already, as its card may no longer be showing.

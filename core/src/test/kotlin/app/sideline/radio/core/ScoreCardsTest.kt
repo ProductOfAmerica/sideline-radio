@@ -69,6 +69,14 @@ class ScoreCardsTest {
     }
 
     @Test
+    fun `a broadcast with no game to find in the feed is not followed`() {
+        val turn = state(playing).turn(Followed(item.copy(game = null)))
+
+        assertEquals(emptyList<ContentItem>(), turn.state.scoreCards.games)
+        assertEquals(emptyList<ScoreCard>(), turn.posted)
+    }
+
+    @Test
     fun `a game not started says when it starts, and from ten minutes before it asks to be a Live Update that counts down`() {
         val early = state(START.minus(3600.seconds)).turn(Followed(item)).posted.single()
         assertEquals(

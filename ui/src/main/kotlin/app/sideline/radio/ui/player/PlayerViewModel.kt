@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -59,8 +60,11 @@ class PlayerViewModel(
         combine(fetched, fetchedBroadcast, liveScores, boards) { page, broadcast, scoresOn, board -> page.presented(broadcast, board, scoresOn) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, PlayerPageState.Loading)
 
-    /** The broadcast last fetched, as the API answered it: what following the score of the game on the page keeps. */
-    val broadcast: ContentItem? get() = fetchedBroadcast.value?.item
+    /**
+     * The broadcast last fetched, as the API answered it: what following the score of the game on the page keeps. It
+     * stays while the next item's is fetched, and after that fetch fails, so it may be another row's than the page's.
+     */
+    val broadcast: StateFlow<ContentItem?> = fetchedBroadcast.map { last -> last?.item }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** A second look for the episode's show, after a failed one. */
     private var showRetry: Job? = null

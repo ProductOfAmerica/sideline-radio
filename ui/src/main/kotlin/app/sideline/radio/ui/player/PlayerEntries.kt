@@ -136,7 +136,7 @@ internal fun PlayerPage(
         onLink = links::openUri,
         onShow = { showId -> navigator.navigate(PodcastShowRoute(showId)) },
         onRetryShow = { session.model?.retryShow() },
-        follow = rememberPlayerFollow(app.core, app.reminderStore, page.shownFor(player.id)) { session.model?.broadcast },
+        follow = rememberPlayerFollow(app.core, app.reminderStore, page.shownFor(player.id), session.model?.broadcast),
     )
 }
 
