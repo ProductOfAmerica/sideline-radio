@@ -88,6 +88,8 @@ class PlaybackService : MediaLibraryService() {
     /** Whether the service holds the foreground for a play button, with nothing loaded yet ([holdForeground]). */
     private var holding = false
 
+    private val resumptions = Resumptions()
+
     override fun onCreate() {
         super.onCreate()
         graph.core.post(CoreEvent.Attached(Host.Playback))
@@ -212,12 +214,12 @@ class PlaybackService : MediaLibraryService() {
         val report = NowPlayingReporter(player, graph.artworkAddresses, graph.core.state, post = graph.core::post)
         player.addListener(report)
         val reconnector = Reconnector(this, player, board) { error, notOnAir ->
-            if (notOnAir) {
+            val reason = error?.takeUnless { notOnAir }?.let(board::stopReason)
+            report.gaveUp(GivenUp(errorAt = error?.timestampMs?.milliseconds, reason))
+            if (notOnAir && error != null) {
                 val current = session()
                 current.sessionExtras = Bundle(current.sessionExtras).apply { putLong(EXTRA_NOT_ON_AIR_ERROR, error.timestampMs) }
                 report.notOnAir(error.timestampMs.milliseconds)
-            } else {
-                board.stopReason(error)?.let { reason -> report.stopped(StoppedError(error.timestampMs.milliseconds, reason)) }
             }
         }
         player.addListener(reconnector)
@@ -345,11 +347,14 @@ class PlaybackService : MediaLibraryService() {
             // Only an outside button resumes: in the app a broadcast starts by a tap on it.
             if (controller.connectionHints.getBoolean(FROM_APP_SCREEN)) throw IOException("The app's screens start nothing by themselves")
             if (!isForPlayback) return@answer starts.offered()
+            // Bug fix: on Android 12, Media3 sees an empty player just before this and takes the service out of the foreground.
+            if (holding) holding = holdForeground()
             var found = false
+            resumptions.began()
             try {
                 starts.resume().also { found = true }
             } finally {
-                endHold(abandoned = !found && mediaSession.player.mediaItemCount == 0)
+                resumptions.ended(found, loaded = mediaSession.player.mediaItemCount > 0)?.let(::endHold)
             }
         }
 
@@ -378,6 +383,22 @@ class PlaybackService : MediaLibraryService() {
             return future
         }
     }
+}
+
+/**
+ * The lookups a play button has under way. A second press while the first still looks up starts another, which wins, so
+ * only the last to end says what becomes of the hold on the foreground. Main thread only.
+ */
+internal class Resumptions {
+
+    private var underWay = 0
+
+    fun began() {
+        underWay++
+    }
+
+    /** One is over, having [found] something to play or not. Null while another is under way, else whether the button is abandoned: nothing found, nothing [loaded]. */
+    fun ended(found: Boolean, loaded: Boolean): Boolean? = if (--underWay > 0) null else !found && !loaded
 }
 
 /**

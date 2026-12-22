@@ -23,7 +23,7 @@ internal fun NowPlaying.statusLine(): String? = when (status) {
     Status.Loading -> when (trouble) {
         StreamTrouble.Dropped -> "Reconnecting"
         StreamTrouble.NoInternet -> "No internet, still trying"
-        StreamTrouble.StationSilent, null -> "Connecting"
+        StreamTrouble.StationUnreachable, null -> "Connecting"
     }
 
     Status.Playing -> playingLine()

@@ -102,8 +102,8 @@ enum class StreamTrouble {
     /** The phone cannot reach the internet. */
     NoInternet,
 
-    /** The phone is online and a live broadcast's station gave no stream. */
-    StationSilent,
+    /** The phone is online and got no stream of a live broadcast from its station; which side is at fault it cannot tell. */
+    StationUnreachable,
 }
 
 /**
@@ -113,7 +113,7 @@ enum class StreamTrouble {
 fun NowPlaying.stoppedLine(): String? = when (status) {
     Status.Failed -> when (trouble) {
         StreamTrouble.NoInternet -> "Stopped: no internet"
-        StreamTrouble.StationSilent -> "Stopped: station not answering"
+        StreamTrouble.StationUnreachable -> "Stopped: can't reach the station"
         StreamTrouble.Dropped, null -> "Playback stopped after an error"
     }
 

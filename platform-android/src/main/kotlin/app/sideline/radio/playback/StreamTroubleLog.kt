@@ -22,7 +22,7 @@ internal fun stoppedBy(errorCode: Int, offline: Boolean, isLive: Boolean): Strea
     errorCode in AUDIO_OUTPUT -> null
     errorCode != PlaybackException.ERROR_CODE_TIMEOUT && !mayHealOnRestart(errorCode, isLive) -> null
     offline -> StreamTrouble.NoInternet
-    isLive -> StreamTrouble.StationSilent
+    isLive -> StreamTrouble.StationUnreachable
     else -> null
 }
 

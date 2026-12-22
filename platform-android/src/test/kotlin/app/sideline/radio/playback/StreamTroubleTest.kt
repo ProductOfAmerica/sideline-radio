@@ -74,21 +74,20 @@ class StreamTroubleTest {
         val network = PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
         assertEquals(StreamTrouble.NoInternet, stoppedBy(network, offline = true, isLive = true))
         assertEquals(StreamTrouble.NoInternet, stoppedBy(network, offline = true, isLive = false))
-        assertEquals(StreamTrouble.StationSilent, stoppedBy(network, offline = false, isLive = true))
-        assertEquals(StreamTrouble.StationSilent, stoppedBy(PlaybackException.ERROR_CODE_TIMEOUT, offline = false, isLive = true))
+        assertEquals(StreamTrouble.StationUnreachable, stoppedBy(network, offline = false, isLive = true))
+        assertEquals(StreamTrouble.StationUnreachable, stoppedBy(PlaybackException.ERROR_CODE_TIMEOUT, offline = false, isLive = true))
         assertNull(stoppedBy(network, offline = false, isLive = false))
         assertNull(stoppedBy(PlaybackException.ERROR_CODE_DECODING_FAILED, offline = false, isLive = true))
         assertNull(stoppedBy(PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED, offline = false, isLive = true))
     }
 
     @Test
-    fun `a reason is told while connecting, and after stopping only of the error it was given for`() {
-        val stopped = StoppedError(errorAt = 7.seconds, reason = StreamTrouble.StationSilent)
-        fun shown(status: NowPlaying.Status, errorAt: Int? = 7) = troubleShown(status, StreamTrouble.Dropped, stopped, errorAt?.seconds)
+    fun `a reason is told while connecting, and after stopping the reason of the give-up`() {
+        val givenUp = GivenUp(errorAt = 7.seconds, reason = StreamTrouble.StationUnreachable)
+        fun shown(status: NowPlaying.Status) = troubleShown(status, StreamTrouble.Dropped, givenUp)
 
         assertEquals(StreamTrouble.Dropped, shown(NowPlaying.Status.Loading))
-        assertEquals(StreamTrouble.StationSilent, shown(NowPlaying.Status.Failed))
-        assertNull(shown(NowPlaying.Status.Failed, errorAt = 8))
+        assertEquals(StreamTrouble.StationUnreachable, shown(NowPlaying.Status.Failed))
         assertNull(shown(NowPlaying.Status.Playing))
         assertNull(shown(NowPlaying.Status.Paused))
     }
