@@ -134,7 +134,7 @@ private fun MacrobenchmarkScope.openAndCloseGameSheet() {
     device.findObjects(GAME).minBy { abs(it.visibleCenter.y - device.displayHeight / 2) }.click()
     device.await(CLOSE)
     SystemClock.sleep(SETTLE_MILLIS)
-    // Its visible part is the screen above the sheet, where a tap closes it.
-    device.await(CLOSE).click()
+    // Not by a tap on the scrim: a long sheet leaves little of it but what lies under the status bar, which takes the tap.
+    device.pressBack()
     device.awaitGone(CLOSE)
 }

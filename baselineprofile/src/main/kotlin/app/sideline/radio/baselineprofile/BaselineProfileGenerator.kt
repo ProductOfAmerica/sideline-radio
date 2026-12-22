@@ -6,6 +6,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** How often each journey is played at most: with the library's own limit it replayed them for a quarter of an hour (2026-12-22). */
+private const val PASSES = 3
+
 /** Writes the baseline profile and the startup profile that :app's release and share builds carry. */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -16,10 +19,10 @@ class BaselineProfileGenerator {
 
     /** A cold start, which alone orders the DEX files: it is in the startup profile as well as the baseline one. */
     @Test
-    fun startup() = rule.collect(packageName = TARGET_PACKAGE, outputFilePrefix = "startup", includeInStartupProfile = true) { coldStartOnLive() }
+    fun startup() = rule.collect(packageName = TARGET_PACKAGE, maxIterations = PASSES, outputFilePrefix = "startup", includeInStartupProfile = true) { coldStartOnLive() }
 
     @Test
-    fun listening() = rule.collect(packageName = TARGET_PACKAGE, outputFilePrefix = "listening") {
+    fun listening() = rule.collect(packageName = TARGET_PACKAGE, maxIterations = PASSES, outputFilePrefix = "listening") {
         coldStartOnLive()
         scrollDownAndBack()
         browseUpcoming()
