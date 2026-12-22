@@ -50,6 +50,16 @@
         </service>
 
 
+        <!-- A headset's, a car's or the lock screen's play button with the app closed: resumes what was played last.
+             Exported for Android to send it. -->
+        <receiver
+            android:name=".playback.ResumeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
         <!-- Follows the widget's and the followed games' live scores while the app is closed and a game is in play or due. -->
         <service
             android:name=".widget.GameTimeService"
