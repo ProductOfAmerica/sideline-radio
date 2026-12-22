@@ -214,7 +214,8 @@ fun RingPlay(playing: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 fun RingPlayButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    RingPlay(playing, modifier.roundClickable(onClick).semantics { contentDescription = if (playing) "Pause" else "Play" })
+    val toggle = hapticClick({ toggleHaptic(turnsOn = !playing) }, onClick)
+    RingPlay(playing, modifier.roundClickable(toggle).semantics { contentDescription = if (playing) "Pause" else "Play" })
 }
 
 private fun outlineStyle(size: OutlineSize, ink: OutlineInk): TextStyle {

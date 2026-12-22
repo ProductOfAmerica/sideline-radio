@@ -29,13 +29,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
 
@@ -49,15 +50,17 @@ private const val FULL_SWEEP = 300f
 
 /**
  * Pull the list in [content] down from its top to run [onRefresh]. A small spinner fades in as
- * the finger pulls and turns until [onRefresh] returns. Compose Foundation has none of its own.
+ * the finger pulls and turns until [onRefresh] returns. The hand feels the pull reach where letting
+ * go refreshes. Compose Foundation has none of its own.
  */
 @Composable
 fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val refresh by rememberUpdatedState(onRefresh)
     val threshold = with(LocalDensity.current) { THRESHOLD.toPx() }
+    val haptics = LocalHapticFeedback.current
     var pull by remember { mutableStateOf<Pull>(Pull.Idle) }
-    val connection = remember(threshold) {
+    val connection = remember(threshold, haptics) {
         object : NestedScrollConnection {
             // Moving back up while pulling takes back the pull before the list scrolls.
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -72,7 +75,10 @@ fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, 
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 val draggedDown = source == NestedScrollSource.UserInput && available.y > 0f
                 if (!draggedDown || pull == Pull.Refreshing) return Offset.Zero
-                pull = pull.next(PullEvent.Dragged(available.y * RESISTANCE))
+                val next = pull.next(PullEvent.Dragged(available.y * RESISTANCE))
+                // Once a crossing: a pull taken back under and over again is felt again.
+                if (pull.crosses(threshold, next)) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                pull = next
                 return Offset(0f, available.y)
             }
 
@@ -156,54 +162,4 @@ private fun Spinner(sweep: Float, turn: Float, alpha: Float, modifier: Modifier)
             style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
         )
     }
-}
-
-private sealed interface Pull {
-    data object Idle : Pull
-
-    /** [distance] is the pull so far in pixels, after [RESISTANCE]; always more than 0. */
-    data class Pulling(val distance: Float) : Pull
-    data object Refreshing : Pull
-}
-
-private sealed interface PullEvent {
-    /** The pull grows or shrinks [by] pixels. */
-    data class Dragged(val by: Float) : PullEvent
-
-    /** The finger lifted. A pull of at least [threshold] pixels refreshes. */
-    data class Released(val threshold: Float) : PullEvent
-    data object Finished : PullEvent
-}
-
-private fun Pull.next(event: PullEvent): Pull = when (this) {
-    is Pull.Idle -> nextWhileIdle(event)
-    is Pull.Pulling -> continued(event)
-    is Pull.Refreshing -> nextWhileRefreshing(event)
-}
-
-private fun Pull.Idle.nextWhileIdle(event: PullEvent): Pull = when (event) {
-    // Only a drag down starts a pull; one that rounds to nothing leaves it idle.
-    is PullEvent.Dragged -> if (event.by > 0f) Pull.Pulling(event.by) else Pull.Idle
-
-    // Every lift of the finger, also when the list simply scrolled.
-    is PullEvent.Released -> Pull.Idle
-
-    PullEvent.Finished -> invalidTransition(this, event)
-}
-
-private fun Pull.Refreshing.nextWhileRefreshing(event: PullEvent): Pull = when (event) {
-    is PullEvent.Dragged -> invalidTransition(this, event)
-
-    // A scroll or fling of the list while it refreshes.
-    is PullEvent.Released -> Pull.Refreshing
-
-    PullEvent.Finished -> Pull.Idle
-}
-
-private fun pulledTo(distance: Float): Pull = if (distance > 0f) Pull.Pulling(distance) else Pull.Idle
-
-private fun Pull.Pulling.continued(event: PullEvent): Pull = when (event) {
-    is PullEvent.Dragged -> pulledTo(distance + event.by)
-    is PullEvent.Released -> if (distance >= event.threshold) Pull.Refreshing else Pull.Idle
-    PullEvent.Finished -> invalidTransition(this, event)
 }

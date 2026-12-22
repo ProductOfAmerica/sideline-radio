@@ -23,6 +23,7 @@ import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.TOUCH_TARGET
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.roundClickable
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration.Companion.seconds
@@ -82,7 +83,7 @@ internal fun TransportRow(
 private fun MainDisc(action: MainAction, onPlayPause: () -> Unit, onRetry: () -> Unit) {
     when (action) {
         MainAction.Retry -> PrimaryDisc(Icons.Retry, action.label, onRetry, MAIN_DISC)
-        MainAction.Play, MainAction.Pause -> PrimaryDisc(action.icon, action.label, onPlayPause, MAIN_DISC)
+        MainAction.Play, MainAction.Pause -> PrimaryDisc(action.icon, action.label, hapticClick(action::haptic, onPlayPause), MAIN_DISC)
     }
 }
 

@@ -49,6 +49,7 @@ import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.LocalSchoolColors
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.washTone
 import app.sideline.radio.ui.theme.Sideline
@@ -193,7 +194,7 @@ private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onO
         Box(
             Modifier
                 .size(CONTROL)
-                .clickable(interactionSource = null, indication = CornerIndication(corner = null, palette.press), role = Role.Button, onClick = onMainAction),
+                .clickable(interactionSource = null, indication = CornerIndication(corner = null, palette.press), role = Role.Button, onClick = hapticClick(action::haptic, onMainAction)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(action.icon, ink, Modifier.size(CONTROL_ICON), contentDescription = action.label)

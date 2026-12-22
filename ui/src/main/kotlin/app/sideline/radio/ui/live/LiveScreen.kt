@@ -18,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.core.Clock
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.playableAt
 import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
@@ -40,7 +42,9 @@ import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.isPlaying
+import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.screenPadding
@@ -100,7 +104,7 @@ fun LiveScreen(
                     }
                     if (todayShown != null && hero != null) {
                         item(key = "hero", contentType = "hero") {
-                            Hero(hero, todayShown.today, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), onListen, onPause)
+                            Hero(hero, todayShown.today, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), rows.clock, onListen, onPause)
                         }
                     }
                     when (state.day) {
@@ -116,28 +120,29 @@ fun LiveScreen(
 /**
  * [row] as Live's hero, its start written from [today], its teams in discs of [teamDisc], and a white pill: Pause while
  * it [playing], else Listen, which [onListen] plays, or opens the player for when it is [loaded]. isPlaying matches an id
- * against the row and its crews, as a row's tap does.
+ * against the row and its crews, as a row's tap does. [clock] says at a tap whether the game can play yet.
  */
 @Composable
-private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolean, loaded: Boolean, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
+private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
     val away = checkNotNull(row.away) { "Live's hero is a game" }
     val middle = remember(row, today) { lockupMiddle(row, today) }
     val context = remember(row) { heroContext(row) }
     // kit.css's .hero.lead.
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         MatchupLockup(row.home, away, middle, teamDisc, context = context)
-        if (row.streamUrl != null) HeroPill(row, playing, loaded, onListen, onPause)
+        if (row.streamUrl != null) HeroPill(row, playing, loaded, clock, onListen, onPause)
     }
 }
 
 /** The hero's white pill: Pause while it [playing], else Listen, said as what it does when the player has it [loaded]. */
 @Composable
-private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
+private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
     val pill = Modifier.padding(top = 16.dp)
+    val haptic = { listenHaptic(playing, loaded, playable = row.playableAt(clock.now()) != null) }
     if (playing) {
-        PrimaryPill("Pause", onPause, pill, icon = Icons.Pause)
+        PrimaryPill("Pause", hapticClick(haptic, onPause), pill, icon = Icons.Pause)
     } else {
-        PrimaryPill("Listen", { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
+        PrimaryPill("Listen", hapticClick(haptic) { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
     }
 }
 

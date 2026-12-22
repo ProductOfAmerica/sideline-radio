@@ -106,7 +106,8 @@ private fun Game(
                 bottom.crewStartsLine(crew)?.let { line -> MessageLine(line) }
                 row.game?.let { Details(it, onLink) }
             }
-            PinnedBottom(bottom, playing = bottom is GameBottom.Listen && bottom.playable.id == player.pausable, onListen, onPause)
+            val offered = (bottom as? GameBottom.Listen)?.playable?.id
+            PinnedBottom(bottom, playing = offered != null && offered == player.pausable, loaded = offered != null && offered == player.loaded, onListen, onPause)
         }
     }
 }

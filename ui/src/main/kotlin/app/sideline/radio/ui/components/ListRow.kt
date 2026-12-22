@@ -85,7 +85,8 @@ fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, below:
 /** The favorite toggle of the school [name], its own target so it never opens what it sits on. [ink] draws it in one color, starred or not. */
 @Composable
 fun StarButton(starred: Boolean, name: String, onClick: () -> Unit, ink: Color? = null) {
-    Box(Modifier.size(TOUCH_TARGET).roundClickable(onClick), contentAlignment = Alignment.Center) {
+    val toggle = hapticClick({ toggleHaptic(turnsOn = !starred) }, onClick)
+    Box(Modifier.size(TOUCH_TARGET).roundClickable(toggle), contentAlignment = Alignment.Center) {
         StarIcon(starred, name, ink, Modifier.size(20.dp))
     }
 }
@@ -96,7 +97,7 @@ fun StarButton(starred: Boolean, name: String, onClick: () -> Unit, ink: Color? 
  */
 @Composable
 fun TeamStar(starred: Boolean, name: String, onClick: () -> Unit) {
-    StarIcon(starred, name, ink = null, Modifier.size(16.dp).roundClickable(onClick))
+    StarIcon(starred, name, ink = null, Modifier.size(16.dp).roundClickable(hapticClick({ toggleHaptic(turnsOn = !starred) }, onClick)))
 }
 
 /** How far into its item a listener is, [fraction] from 0 to 1, under a row's texts: kit.css's .bar. */

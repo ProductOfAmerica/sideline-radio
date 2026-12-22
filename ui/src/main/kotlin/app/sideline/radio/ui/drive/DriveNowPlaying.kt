@@ -35,9 +35,11 @@ import app.sideline.radio.ui.components.PillSize
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.ShowLogo
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.player.MainAction
 import app.sideline.radio.ui.player.PlayingArt
 import app.sideline.radio.ui.player.Transport
+import app.sideline.radio.ui.player.haptic
 import app.sideline.radio.ui.player.isBehindLive
 import app.sideline.radio.ui.player.isOnAir
 import app.sideline.radio.ui.player.mainAction
@@ -158,7 +160,7 @@ private fun RetryControls(onMain: () -> Unit, onStop: () -> Unit) {
 private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: () -> Unit, onStop: () -> Unit, onSeekBack: () -> Unit, onGoToLive: () -> Unit) {
     val transport = player.transport()
     Column(Modifier.padding(top = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        PrimaryDisc(action.icon, action.label, onMain, size = MAIN_SIZE)
+        PrimaryDisc(action.icon, action.label, hapticClick(action::haptic, onMain), size = MAIN_SIZE)
     }
     // The player page's transport without its seek bar and forward 30: back 10 for a stream that can be seeked and,
     // on a live window behind its edge, "Jump to live".

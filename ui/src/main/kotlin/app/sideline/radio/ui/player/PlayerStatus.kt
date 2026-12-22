@@ -1,12 +1,14 @@
 package app.sideline.radio.ui.player
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.withoutLiveMark
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.toggleHaptic
 import kotlin.time.Duration
 
 // What the player page and the mini player say and offer in each playback status. Every `when`
@@ -79,6 +81,13 @@ internal fun NowPlaying.mainAction(): MainAction = when (status) {
     Status.Ended -> if (isLive) MainAction.Retry else MainAction.Play
 
     Status.Failed, Status.NotOnAir, Status.NoLongerOnAir -> MainAction.Retry
+}
+
+/** What a tap on the main button is felt as: on as it starts playing, off as it pauses; trying again is neither. */
+internal fun MainAction.haptic(): HapticFeedbackType? = when (this) {
+    MainAction.Play -> toggleHaptic(turnsOn = true)
+    MainAction.Pause -> toggleHaptic(turnsOn = false)
+    MainAction.Retry -> null
 }
 
 /** Does what the main button drawn from [shown] offers. */

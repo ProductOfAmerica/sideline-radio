@@ -14,6 +14,8 @@ import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.PillSize
 import app.sideline.radio.ui.components.PrimaryPill
+import app.sideline.radio.ui.components.hapticClick
+import app.sideline.radio.ui.components.listenHaptic
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
@@ -53,16 +55,16 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
 
 /**
  * [bottom] kept at the bottom of the sheet, above the system bar: a white pill for Listen, [GameBottom.Listen] saying
- * Pause while its broadcast is [playing]. A broadcast not open yet or with no stream has no button: the hero, or for a
- * crew [crewStartsLine], says when it starts.
+ * Pause while its broadcast is [playing]. A Listen for the broadcast already [loaded] opens the player. A broadcast not
+ * open yet or with no stream has no button: the hero, or for a crew [crewStartsLine], says when it starts.
  */
 @Composable
-internal fun PinnedBottom(bottom: GameBottom, playing: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
+internal fun PinnedBottom(bottom: GameBottom, playing: Boolean, loaded: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
     if (bottom !is GameBottom.Listen) return
     val pinned = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = LocalBottomChrome.current + 16.dp)
     PrimaryPill(
         text = bottom.label(playing),
-        onClick = if (playing) onPause else ({ onListen(bottom) }),
+        onClick = hapticClick({ listenHaptic(playing, loaded) }, if (playing) onPause else ({ onListen(bottom) })),
         modifier = pinned,
         icon = if (playing) Icons.Pause else Icons.Play,
         size = PillSize.Tall,

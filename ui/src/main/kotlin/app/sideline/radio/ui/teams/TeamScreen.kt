@@ -39,7 +39,9 @@ import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.broadcastRows
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.isPlaying
+import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
@@ -189,10 +191,13 @@ private fun Actions(
         Spacer(Modifier.weight(1f))
         // isPlaying matches an id against the row and its crews, as isLoadedIn does.
         featured?.let { row ->
+            val playing = row.isPlaying(player.pausable)
+            val loaded = row.isPlaying(player.loaded)
+            val haptic = { listenHaptic(playing, loaded) }
             when {
-                row.isPlaying(player.pausable) -> PrimaryDisc(Icons.Pause, "Pause ${row.title}", onClick = onPause, size = ACTION_DISC)
-                row.isPlaying(player.loaded) -> PrimaryDisc(Icons.Play, "Open the player for ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
-                else -> PrimaryDisc(Icons.Play, "Play ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
+                playing -> PrimaryDisc(Icons.Pause, "Pause ${row.title}", onClick = hapticClick(haptic, onPause), size = ACTION_DISC)
+                loaded -> PrimaryDisc(Icons.Play, "Open the player for ${row.title}", onClick = { onListen(row) }, size = ACTION_DISC)
+                else -> PrimaryDisc(Icons.Play, "Play ${row.title}", onClick = hapticClick(haptic) { onListen(row) }, size = ACTION_DISC)
             }
         }
     }

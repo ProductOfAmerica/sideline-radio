@@ -47,6 +47,8 @@ import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.failure
+import app.sideline.radio.ui.components.hapticClick
+import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.schoolWash
@@ -168,10 +170,11 @@ private fun ShowHero(
 @Composable
 private fun NewestPill(episode: PodcastEpisode, playing: Boolean, loaded: Boolean, onPlay: (PodcastEpisode) -> Unit, onPause: () -> Unit) {
     val pill = Modifier.padding(top = 16.dp)
+    val haptic = { listenHaptic(playing, loaded) }
     if (playing) {
-        PrimaryPill("Pause", onPause, pill, icon = Icons.Pause)
+        PrimaryPill("Pause", hapticClick(haptic, onPause), pill, icon = Icons.Pause)
     } else {
-        PrimaryPill("Play newest", { onPlay(episode) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
+        PrimaryPill("Play newest", hapticClick(haptic) { onPlay(episode) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
     }
 }
 
