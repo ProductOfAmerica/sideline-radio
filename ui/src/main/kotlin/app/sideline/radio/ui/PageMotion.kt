@@ -18,11 +18,15 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -33,6 +37,9 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import app.sideline.radio.ui.components.LocalStatusStrip
+import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.NavigationState
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -126,8 +133,8 @@ internal fun rememberTabPages(stack: List<NavKey>, decorated: List<NavEntry<NavK
 }
 
 /**
- * One page as it moves. Once it is leaving it takes no touches, and once it has faded out it is not placed, so that a
- * touch reaches the page under it.
+ * One page as it moves. It takes its status bar strip, with its own wash, with it. Once it is leaving it takes no
+ * touches, and once it has faded out it is not placed, so that a touch reaches the page under it.
  *
  * Back before a page is all the way in turns it round: Compose then fades the two pages by springs at once, over each
  * other, so the page going back fades itself out fast.
@@ -146,6 +153,8 @@ internal fun PageLayer(content: @Composable () -> Unit) {
         label = "presence",
     ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
     val gone by remember(presence) { derivedStateOf { presence.value == 0f } }
+    val statusBar = WindowInsets.statusBars
+    val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     Box(
         Modifier
             .fillMaxSize()
@@ -154,9 +163,10 @@ internal fun PageLayer(content: @Composable () -> Unit) {
                 layout(width = placeable.width, height = placeable.height) { if (!gone) placeable.place(0, 0) }
             }
             .then(if (leaving) Modifier.takingNoTouches() else Modifier)
-            .graphicsLayer { alpha = if (turnedBack) presence.value.coerceIn(0f, 1f) else 1f },
+            .graphicsLayer { alpha = if (turnedBack) presence.value.coerceIn(0f, 1f) else 1f }
+            .statusStrip(statusBar, strip),
     ) {
-        content()
+        CompositionLocalProvider(LocalStatusStrip provides strip, content = content)
     }
 }
 

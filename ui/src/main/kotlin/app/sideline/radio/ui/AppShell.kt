@@ -10,14 +10,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -49,15 +47,12 @@ import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalSchoolColors
-import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.SquareIndication
-import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.schoolColorsOf
-import app.sideline.radio.ui.components.statusStrip
 import app.sideline.radio.ui.drive.driveEntries
 import app.sideline.radio.ui.game.gameEntries
 import app.sideline.radio.ui.listen.listenEntries
@@ -120,10 +115,6 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val drive = rememberDriveCover(driveOpen)
     val guard = remember { DoubleTapGuard() }
     val underFocus = remember { FocusRequester() }
-    val statusBar = WindowInsets.statusBars
-    val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
-    // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
-    val underStatusBar = remember(statusBar, strip) { Modifier.statusStrip(statusBar, strip) }
     // Read once here for every screen's washes, the sheets' too, and the mini player's colors.
     val schoolColors by remember(app) { schoolColorsOf(app.contentApi.schoolList) }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
@@ -132,8 +123,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
         CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard) {
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
-                UnderPlayer(motion, underStatusBar.focusRequester(underFocus)) {
-                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalStatusStrip provides strip) {
+                UnderPlayer(motion, Modifier.focusRequester(underFocus)) {
+                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded)) {
                         VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
                     }
                     ScreenNotice(navigation, notices)

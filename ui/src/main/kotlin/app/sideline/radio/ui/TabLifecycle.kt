@@ -13,8 +13,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 /**
  * A tab's lifecycle: its parent's, capped at [maxLifecycle] as the frame that composes the cap is applied, so the tab
  * shown is resumed, and the one hidden paused, before that frame is drawn. rememberLifecycleOwner caps it in a
- * LaunchedEffect, which runs after the frame is drawn: for that frame the status bar kept the hidden tab's wash
- * (PublishStatusStrip) over the tab shown.
+ * LaunchedEffect, which runs after the frame is drawn.
  */
 @Composable
 internal fun rememberTabLifecycleOwner(maxLifecycle: Lifecycle.State): LifecycleOwner {
