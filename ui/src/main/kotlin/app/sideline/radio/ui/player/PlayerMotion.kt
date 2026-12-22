@@ -5,15 +5,21 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Velocity
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -69,6 +75,9 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
      * on from one fades it from there.
      */
     val pageProgress: Float get() = (position / solidFrom).coerceIn(0f, 1f)
+
+    /** Whether a finger is down on the card, moving it or not, as the card tells it. */
+    var touched = false
 
     val moving by derivedStateOf { held || settling }
 
@@ -245,9 +254,9 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
  * its top, as a sheet's does (components/Sheet.kt, SheetScroll). [letGo] settles the card.
  */
 internal class PlayerScroll(private val motion: PlayerMotion, private val letGo: (velocity: Float) -> Unit) : NestedScrollConnection {
-    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset = if (available.y < 0f && source == NestedScrollSource.UserInput) Offset(0f, motion.drag(available.y)) else Offset.Zero
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset = if (available.y < 0f) drag(available.y, source) else Offset.Zero
 
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = if (source == NestedScrollSource.UserInput && available.y != 0f) Offset(0f, motion.drag(available.y)) else Offset.Zero
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = if (available.y != 0f) drag(available.y, source) else Offset.Zero
 
     override suspend fun onPreFling(available: Velocity): Velocity { // Let go short of open while moving up: the card settles, and the page does not fling.
         val cardFirst = motion.held && motion.progress < 1f
@@ -261,6 +270,12 @@ internal class PlayerScroll(private val motion: PlayerMotion, private val letGo:
         if (!motion.held) return Velocity.Zero
         letGo(available.y)
         return available
+    }
+
+    // A screen reader scrolls with no finger, and nothing then lets the card go: the page scrolls, and the card stays.
+    private fun drag(pixels: Float, source: NestedScrollSource): Offset {
+        val byFinger = source == NestedScrollSource.UserInput && (motion.touched || motion.held)
+        return if (byFinger) Offset(0f, motion.drag(pixels)) else Offset.Zero
     }
 }
 
@@ -284,4 +299,23 @@ internal fun letGo(motion: PlayerMotion, navigator: Navigator, velocity: Float, 
             PlayerPlace.Gone -> true
         }
     }
+}
+
+/** Tells [motion] while a finger is down on this, taking nothing from what is under or in it. */
+internal fun Modifier.touches(motion: PlayerMotion): Modifier = pointerInput(motion) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        motion.touched = true
+        try {
+            awaitAllUp()
+        } finally {
+            motion.touched = false
+        }
+    }
+}
+
+private suspend fun AwaitPointerEventScope.awaitAllUp() {
+    do {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+    } while (event.changes.any { it.pressed })
 }

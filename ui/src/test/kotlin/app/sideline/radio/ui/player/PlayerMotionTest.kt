@@ -2,6 +2,8 @@ package app.sideline.radio.ui.player
 
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.ui.FRAME
@@ -182,6 +184,17 @@ class PlayerMotionTest {
         frames(TO_THE_END)
         assertEquals(1f, motion.progress, 0f)
         assertTrue(navigation.playerOpen)
+    }
+
+    @Test
+    fun `a scroll with no finger leaves the card alone, and a finger's moves it`() = card(PlayerPlace.Open) {
+        val scroll = PlayerScroll(motion) {}
+        val down = Offset(x = 0f, y = 500f)
+        assertEquals(Offset.Zero, scroll.onPostScroll(consumed = Offset.Zero, available = down, source = NestedScrollSource.UserInput))
+        assertFalse(motion.held)
+        motion.touched = true
+        assertEquals(down, scroll.onPostScroll(consumed = Offset.Zero, available = down, source = NestedScrollSource.UserInput))
+        assertTrue(motion.held)
     }
 
     @Test
