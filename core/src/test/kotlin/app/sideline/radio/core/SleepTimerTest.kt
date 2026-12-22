@@ -4,6 +4,7 @@ import app.sideline.radio.core.CoreEvent.SleepTimerChanged
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.scores.FeedEvent
 import app.sideline.radio.data.scores.FeedTeam
+import app.sideline.radio.data.scores.HeldGame
 import app.sideline.radio.data.scores.LastSeen
 import app.sideline.radio.data.scores.Phase
 import app.sideline.radio.data.scores.TopicState
@@ -50,6 +51,14 @@ class SleepTimerTest {
         assertNull("no game", playing(loaded("talk"), board(Phase.In)).endingGame())
         assertNull("Scores off", playing(live, board(Phase.In), scores = false).endingGame())
         assertNull("nothing loaded", stateAt(now, board = board(Phase.In)).endingGame())
+    }
+
+    @Test
+    fun `behind live it goes by the game as the listener is shown it, so a final not yet heard is not told`() {
+        val behind = playing(live, board(Phase.Post)).copy(hold = HeldGame("mbball", game(Phase.In)))
+
+        assertEquals(key, behind.endingGame())
+        assertNull("held after the game was over", behind.copy(hold = HeldGame("mbball", game(Phase.Post))).endingGame())
     }
 
     private fun playing(item: Playable, board: Board, scores: Boolean = true): CoreState = stateAt(now, scores = scores, board = board).copy(playing = NowPlaying(item))

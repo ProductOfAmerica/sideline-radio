@@ -11,6 +11,7 @@ import app.sideline.radio.core.SleepTimer
 import app.sideline.radio.core.Switches
 import app.sideline.radio.core.picked
 import app.sideline.radio.data.scores.FeedKey
+import app.sideline.radio.data.scores.HeldGame
 import app.sideline.radio.data.scores.Listening
 import app.sideline.radio.data.scores.Phase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -173,6 +174,22 @@ class SleepTimerRunnerTest {
         pass(10.seconds)
         assertEquals(1, fake.pauses)
         assertEquals(1f, fake.volume)
+    }
+
+    @Test
+    fun `set behind live after the feed's final, it still waits for the listener to hear it`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        fake.timeline = LiveWindow(defaultPosition = 40.minutes)
+        fake.position = 35.minutes
+        state.value = state.value.copy(listening = Listening(window = true), board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)), hold = HeldGame("mbball", game(OKLAHOMA_STATE_HOSTS)))
+
+        runner.set(SleepChoice.EndOfGame)
+        pass(5.minutes + 59.seconds)
+
+        assertEquals(0, fake.pauses)
+        pass(3.seconds)
+        assertEquals(1, fake.pauses)
     }
 
     @Test

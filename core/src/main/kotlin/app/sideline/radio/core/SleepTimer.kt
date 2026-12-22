@@ -26,12 +26,13 @@ sealed interface SleepChoice {
 data class SleepTimer(val choice: SleepChoice, val endsAt: Instant?)
 
 /**
- * The game [SleepChoice.EndOfGame] would wait for now: the loaded live item's, while the feed holds it and has not
- * called it final. Null for anything else, and with Scores off, as the feed is then not followed.
+ * The game [SleepChoice.EndOfGame] would wait for now: the loaded live item's, while the feed holds it and the listener
+ * is not shown it as over. A listener behind live is shown it as it was ([CoreState.hold]), so that what is offered
+ * never tells of a final they have not heard. Null for anything else, and with Scores off, as the feed is then not
+ * followed.
  */
 fun CoreState.endingGame(): FeedKey? {
     val item = playing.item?.takeIf { loaded -> loaded.isLive } ?: return null
     val key = item.feedKey?.takeIf { choices.switches?.scores == true } ?: return null
-    // With no hold: the feed's own state, which the hold of a listener behind live freezes.
-    return key.takeIf { board.toHold(key) != null && key.scoreOn(board)?.state != ScoreState.Final }
+    return key.takeIf { board.toHold(key) != null && key.scoreOn(board, hold)?.state != ScoreState.Final }
 }
