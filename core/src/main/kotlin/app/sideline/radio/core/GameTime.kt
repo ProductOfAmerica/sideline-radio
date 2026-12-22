@@ -17,9 +17,9 @@ private val NO_BOARD = Board()
  * needing it ([scoreCardsRun]). Null until the switches and the snapshot are read and the widget's games listed.
  */
 fun gameTimeRuns(state: CoreState, surface: Int): Boolean? {
-    val switches = state.choices.switches
+    val switches = state.choices.switches?.takeIf { state.snapshot != null }
     val listed = state.listed[surface] as? Listed.Widget
-    if (switches == null || listed == null || state.snapshot == null) return null
+    if (switches == null || listed == null) return null
     return switches.scores && ((state.widget.placed != false && state.keepsGameTime()) || scoreCardsRun(state))
 }
 

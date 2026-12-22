@@ -66,7 +66,7 @@ class CardSettlingTest {
         return Process(core, snapshots, CardSettling(core, snapshots, backgroundScope))
     }
 
-    private class Process(val core: Core, val snapshots: Snapshots, val settling: CardSettling)
+    private data class Process(val core: Core, val snapshots: Snapshots, val settling: CardSettling)
 
     /** A store that holds [kept], and whose writes wait for [write]. */
     private class HeldStore(private val kept: String) : SnapshotStore {

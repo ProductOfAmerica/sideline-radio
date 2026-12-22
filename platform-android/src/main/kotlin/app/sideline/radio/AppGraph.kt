@@ -32,17 +32,24 @@ interface ListenerStores {
     val listeningHistory: ListeningHistory
 }
 
+/** What the followed games' notifications take from the application. */
+interface FollowedScores {
+    val scoreNotices: ScoreNotices
+    val cards: CardSettling
+}
+
 /**
- * What the services, receivers and screens take from the application, with [ListenerStores]. [SidelineApp] in `:app`
+ * What the services, receivers and screens take from the application, with [ListenerStores] and [FollowedScores].
+ * [SidelineApp] in `:app`
  * implements it; the libraries, which cannot name that class, reach it as `application as AppGraph`.
  */
-interface AppGraph : ListenerStores {
+interface AppGraph :
+    ListenerStores,
+    FollowedScores {
     val contentApi: ContentApi
     val player: PlayerConnection
     val artworkAddresses: ArtworkAddresses
     val reminding: Reminding
-    val scoreNotices: ScoreNotices
-    val cards: CardSettling
     val mediaClient: OkHttpClient
     val core: Core
 

@@ -40,9 +40,6 @@ fun List<Matchup>.wants(board: Board, now: Instant, hold: HeldGame? = null): Wan
     return Wants(topics, changesAt)
 }
 
-/** Whether the feed was heard since this game was due and has no such game; false while a topic of it waits, is refused or was never read. */
-fun FeedKey.isMissing(board: Board, hold: HeldGame?): Boolean = scoreOn(board, hold) == null && topicsOf(sport).all { topic -> board.lacks(topic, this, since = start - START_WINDOW) }
-
 /** The topics this game wants at [now] while the media service plays it live ([app.sideline.radio.core.Followed.playing]): as its row wants them, open. */
 fun FeedKey.wants(board: Board, now: Instant, hold: HeldGame? = null): Wants {
     val due = start - START_WINDOW
@@ -95,6 +92,13 @@ fun Demand.topics(): Set<String> = if (scoresOn) wanters.values.flatten().toSet(
 /** When the next lingering topic is let go; null with none. */
 fun Demand.lingerEnds(): Instant? = lingering.values.minOrNull()
 
+/** Whether [topic] was current, at or after [since], without [key]'s game: the feed has no such game. */
+internal fun Board.lacks(topic: String, key: FeedKey, since: Instant): Boolean = when (val state = topics[topic]) {
+    is TopicState.Current -> key.matchIn(gamesOn(topic)) == null
+    is TopicState.Stale -> state.last.at >= since && key.matchIn(gamesOn(topic)) == null
+    TopicState.Waiting, is TopicState.Missing, null -> false
+}
+
 /**
  * A topic no wanter wants any more lingers from [at]; one wanted again stops lingering. With scores off none
  * lingers, as none is followed: switching them on then follows only what is wanted.
@@ -125,11 +129,4 @@ private fun Matchup.endsAt(): Instant? = when (val status = status) {
 private fun Matchup.dueAt(key: FeedKey): Instant? = when (status) {
     is BroadcastStatus.Pregame, is BroadcastStatus.OnAir -> key.start - START_WINDOW
     is BroadcastStatus.StartsAt, is BroadcastStatus.Final, is BroadcastStatus.Untimed, is BroadcastStatus.Replay -> null
-}
-
-/** Whether [topic] was current, at or after [since], without [key]'s game: the feed has no such game. */
-private fun Board.lacks(topic: String, key: FeedKey, since: Instant): Boolean = when (val state = topics[topic]) {
-    is TopicState.Current -> key.matchIn(gamesOn(topic)) == null
-    is TopicState.Stale -> state.last.at >= since && key.matchIn(gamesOn(topic)) == null
-    TopicState.Waiting, is TopicState.Missing, null -> false
 }

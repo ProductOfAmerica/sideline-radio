@@ -46,6 +46,14 @@ private val playing = START.plus(300.seconds)
 /** The followed games' cards, as the core makes them, and whether the game-time service runs for them. */
 class ScoreCardsTest {
 
+    private val CoreTurn.posted: List<ScoreCard> get() = steps.filterIsInstance<ScoreCardStep.Post>().map(ScoreCardStep.Post::card)
+
+    private val CoreTurn.finished: List<ScoreCard> get() = steps.filterIsInstance<ScoreCardStep.Finish>().map(ScoreCardStep.Finish::card)
+
+    private val CoreTurn.alarms: List<ScoreCardStep.AlarmAt> get() = steps.filterIsInstance<ScoreCardStep.AlarmAt>()
+
+    private val CoreTurn.persisted: List<Snapshot> get() = steps.filterIsInstance<CoreStep.Persist>().map(CoreStep.Persist::snapshot)
+
     @Test
     fun `following a game posts its card, and unfollowing cancels it`() {
         val followed = state(playing).turn(Followed(item))
@@ -238,7 +246,7 @@ class ScoreCardsTest {
         assertEquals(FollowOffer.Start, state.followOffer(okState(START.minus(60.seconds))))
         assertEquals(FollowOffer.Start, state.followOffer(okState(playing)))
         // Over by Varsity Network's result, a replay, or with scores off.
-        assertEquals(null, state.followOffer(okState(playing, result = GameResult("71", "64", "W"))))
+        assertEquals(null, state.followOffer(okState(playing, result = GameResult(teamScore = "71", opponentScore = "64", status = "W"))))
         assertEquals(null, state.followOffer(okState(playing, live = false)))
         assertEquals(null, state(playing, scores = false).followOffer(okState(playing)))
         // No opponent, or a sport the live scores do not have.
@@ -293,12 +301,4 @@ class ScoreCardsTest {
     private fun CoreState.card(): ScoreCard = scoreCards.posted.getValue(OK_STATE)
 
     private fun scored(game: FeedEvent, home: String, away: String): List<FeedTeam> = listOf(game.teams[0].copy(score = home), game.teams[1].copy(score = away))
-
-    private val CoreTurn.posted: List<ScoreCard> get() = steps.filterIsInstance<ScoreCardStep.Post>().map(ScoreCardStep.Post::card)
-
-    private val CoreTurn.finished: List<ScoreCard> get() = steps.filterIsInstance<ScoreCardStep.Finish>().map(ScoreCardStep.Finish::card)
-
-    private val CoreTurn.alarms: List<ScoreCardStep.AlarmAt> get() = steps.filterIsInstance<ScoreCardStep.AlarmAt>()
-
-    private val CoreTurn.persisted: List<Snapshot> get() = steps.filterIsInstance<CoreStep.Persist>().map(CoreStep.Persist::snapshot)
 }

@@ -53,10 +53,6 @@ internal fun CoreTurn.clocked(before: CoreState, woke: Boolean): CoreTurn {
     return CoreTurn(after.copy(changesAt = changesAt, followed = followed), steps)
 }
 
-/** Whether what the surfaces' rows are made from changed since [before]: the catalog's lists, the followed games, or the widget placed or removed. */
-private fun CoreState.rowsMoved(before: CoreState): Boolean = catalog.today !== before.catalog.today || catalog.week !== before.catalog.week ||
-    scoreCards.games !== before.scoreCards.games || widget.placed != before.widget.placed
-
 /**
  * [this] turn with the one wake worked out again: the soonest of the next change of what a surface on screen or the
  * player shows ([CoreState.changesAt]), the next wait of the live scores to end ([Scores.dueAt]) and the next change of
@@ -74,6 +70,10 @@ internal fun Load<List<ContentItem>>.listed(): List<ContentItem> = when (this) {
     Load.Loading, is Load.Failed -> emptyList()
     is Load.Loaded -> value
 }
+
+/** Whether what the surfaces' rows are made from changed since [before]: the catalog's lists, the followed games, or the widget placed or removed. */
+private fun CoreState.rowsMoved(before: CoreState): Boolean = catalog.today !== before.catalog.today || catalog.week !== before.catalog.week ||
+    scoreCards.games !== before.scoreCards.games || widget.placed != before.widget.placed
 
 /** The next moment after [state]'s time at which what the surface shows reads otherwise with nothing else changed: what the clock wakes for. */
 private fun Listed.nextChange(state: CoreState): Instant? {

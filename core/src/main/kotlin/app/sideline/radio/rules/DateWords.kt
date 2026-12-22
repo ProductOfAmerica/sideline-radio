@@ -92,15 +92,10 @@ fun dayAndUntimed(status: BroadcastStatus.Untimed, today: LocalDate): String = o
 fun notStartedNotice(row: Matchup, now: Instant, zone: TimeZone): String? {
     val today = now.toLocalDateTime(zone).date
     return when (val status = row.status) {
-        is BroadcastStatus.StartsAt -> startsAtNotice(status, now, today, zone)
+        is BroadcastStatus.StartsAt -> status.takeIf { it.opens > now }?.let { startsWords(shownStart(it), today, zone) }
         is BroadcastStatus.UntimedNotOpen -> untimedNotice(status, now, today)
         is BroadcastStatus.Pregame, is BroadcastStatus.UntimedOpen, is BroadcastStatus.OnAir, is BroadcastStatus.Final, is BroadcastStatus.Replay -> null
     }
-}
-
-private fun startsAtNotice(status: BroadcastStatus.StartsAt, now: Instant, today: LocalDate, zone: TimeZone): String? {
-    if (status.opens <= now) return null
-    return startsWords(shownStart(status), today, zone)
 }
 
 // Without "Starts", which does not read before it.
