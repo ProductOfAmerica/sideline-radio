@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -46,7 +47,8 @@ internal data class Tab(val route: NavKey, val icon: ImageVector, val label: Str
 @Composable
 internal fun BoxScope.TabBar(motion: PlayerMotion, tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit) {
     PlacedWhile({ !motion.covering }, Modifier.align(Alignment.BottomCenter)) {
-        BottomBar(tabs, selected, onSelect)
+        // Out of the card's way as it opens, its top the card's bottom edge all the way.
+        Box(Modifier.graphicsLayer { translationY = motion.progress * size.height }) { BottomBar(tabs, selected, onSelect) }
     }
 }
 
