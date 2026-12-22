@@ -15,9 +15,12 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -102,6 +105,7 @@ class PlaybackService : MediaLibraryService() {
         val game = PlayingGame(graph.core, graph.clock, scope)
         player.addListener(game)
         scope.launch { graph.core.state.showScores(sessionPlayer, graph.clock) }
+        scope.launch { graph.core.state.showStopped(sessionPlayer) }
         player.addAnalyticsListener(game.loads)
         val sleepTimer = SleepTimerRunner(player, graph.core.state, graph.clock, scope, graph.core::post)
         player.addListener(sleepTimer)
@@ -191,12 +195,18 @@ class PlaybackService : MediaLibraryService() {
         scope.launch { graph.settings.playbackSpeed.catch { failure -> if (failure !is IOException) throw failure }.collect(speed::choose) }
         val report = NowPlayingReporter(player, graph.artworkAddresses, graph.core.state, post = graph.core::post)
         player.addListener(report)
-        val reconnector = Reconnector(this, player, board) { error ->
-            val current = session()
-            current.sessionExtras = Bundle(current.sessionExtras).apply { putLong(EXTRA_NOT_ON_AIR_ERROR, error.timestampMs) }
-            report.notOnAir(error.timestampMs.milliseconds)
+        val reconnector = Reconnector(this, player, board) { error, notOnAir ->
+            if (notOnAir) {
+                val current = session()
+                current.sessionExtras = Bundle(current.sessionExtras).apply { putLong(EXTRA_NOT_ON_AIR_ERROR, error.timestampMs) }
+                report.notOnAir(error.timestampMs.milliseconds)
+            } else {
+                board.stopReason(error)?.let { reason -> report.stopped(StoppedError(error.timestampMs.milliseconds, reason)) }
+            }
         }
         player.addListener(reconnector)
+        player.addAnalyticsListener(mediaArrivals(board))
+        scope.launch { board.troubles.trouble.collect(report::retrying) }
         val history = HistoryWriter(player, listeningHistory, graph.core.state, graph.clock)
         player.addListener(history)
         return Listening(report, reconnector, history)
@@ -391,6 +401,13 @@ internal fun keepOnTaskRemoved(
     isPlaybackOngoing &&
     playWhenReady &&
     (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING || isReconnecting)
+
+/** Tells [board] of each part of a stream that arrives. */
+private fun mediaArrivals(board: ReconnectBoard): AnalyticsListener = object : AnalyticsListener {
+    override fun onLoadCompleted(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData) {
+        if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA) board.troubles.clear()
+    }
+}
 
 /** The player's default renderers, whose audio sink also runs [SilentChannelFillProcessor]. */
 private class FillingRenderersFactory(context: Context) : DefaultRenderersFactory(context) {

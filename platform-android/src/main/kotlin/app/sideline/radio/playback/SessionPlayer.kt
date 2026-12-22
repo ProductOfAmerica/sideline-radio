@@ -14,6 +14,7 @@ import app.sideline.radio.rules.detail
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.TimeZone
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -54,6 +55,16 @@ internal class SessionPlayer(
     private val speedChosen: (Float) -> Unit,
 ) : ForwardingSimpleBasePlayer(player) {
 
+    /**
+     * That playback of an item was given up on: its line goes on the current metadata's second line, over the score's,
+     * while the item is loaded; null takes it out. Set on the main thread only.
+     */
+    var stopped: StoppedCard? = null
+        set(value) {
+            field = value
+            invalidateState()
+        }
+
     /** The playing game's score and the item it is for, as [show] last gave it. */
     private var shown: ShownScore? = null
 
@@ -62,11 +73,12 @@ internal class SessionPlayer(
         val own = super.getState()
         val offered = if (item == null) own else own.buildUpon().setAvailableCommands(own.availableCommands.forItem(isLive = state.value.isLive(item), isRadio = isRadio(item))).build()
         // Only for the item it is for: a new item's first state comes before the service hears of it.
-        val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score ?: return offered
-        val metadata = offered.currentMetadata.buildUpon()
-            .setTitle(score.title)
-            .setArtist(score.detail(state.value.zone))
-            .build()
+        val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score
+        val line = stopped?.takeIf { it.mediaId == item?.mediaId }?.line
+        val text = cardText(score, line, state.value.zone) ?: return offered
+        val card = offered.currentMetadata.buildUpon().setArtist(text.artist)
+        text.title?.let(card::setTitle)
+        val metadata = card.build()
         return offered.buildUpon().setPlaylist(offered.timeline, offered.currentTracks, metadata).build()
     }
 
@@ -158,6 +170,21 @@ internal class SessionPlayer(
 
 /** The [score] of the game the item [mediaId] plays live, as [SessionPlayer.show] takes it. */
 internal data class ShownScore(val mediaId: String, val score: PlayingScore)
+
+/** The [line] the media card shows once playback of the item [mediaId] was given up on, as [SessionPlayer.stopped] takes it. */
+internal data class StoppedCard(val mediaId: String, val line: String)
+
+/** What goes over the media card's [title], null leaving the item's own, and over its second line, [artist]. */
+internal data class CardText(val title: String?, val artist: String)
+
+/**
+ * The card's text with the playing game's [score] and the line saying playback [stopped], which takes the score's
+ * second line and leaves its title; null while there is neither. A score's time is written in [zone].
+ */
+internal fun cardText(score: PlayingScore?, stopped: String?, zone: TimeZone): CardText? {
+    val artist = stopped ?: score?.detail(zone)
+    return artist?.let { CardText(title = score?.title, artist = it) }
+}
 
 /**
  * Whether stepping forward by [increment] from [position] on a live window reaches or passes its

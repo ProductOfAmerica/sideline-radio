@@ -4,6 +4,7 @@ package app.sideline.radio.playback
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -19,6 +20,7 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.StreamTrouble
 import app.sideline.radio.core.loadedFacts
 import app.sideline.radio.playback.ReconnectTracker.Decision
 import app.sideline.radio.playback.ReconnectTracker.Failure
@@ -138,6 +140,9 @@ internal class LoaderGrants {
  */
 internal class ReconnectBoard(context: Context, private val state: StateFlow<CoreState>, private val clock: Clock) {
 
+    /** What stands in the way while a failed stream is being brought back, and over once a part of it arrives. */
+    val troubles = StreamTroubleLog()
+
     /** The item [itemSet] last gave, read from any thread: null when there is none. */
     val loaded: LoadedItem? get() = loadedItem.get()
 
@@ -158,10 +163,18 @@ internal class ReconnectBoard(context: Context, private val state: StateFlow<Cor
         val uri = item?.localConfiguration?.uri?.toString()
         loadedItem.set(item?.let { media -> LoadedItem(uri, endsAt = facts?.endsAt, isLive = isLive, isRadio = media.isRadioStream(isLive)) })
         tracker.onItemSet(item?.let { media -> Pick(mediaId = media.mediaId, uri = uri, live = isLive) })
+        troubles.itemSet(item?.mediaId)
     }
 
     /** What to do about a failed load or an ended radio stream, [cause] its error, if any. */
-    fun decide(cause: Throwable?): Decision = tracker.onDropped(now = ElapsedRealtime.markNow(), endsIn = endsIn(), failure = failureOf(cause))
+    fun decide(cause: Throwable?): Decision {
+        val now = ElapsedRealtime.markNow()
+        troubles.failed(offline = connectivity.isOffline(cause), now = now)
+        return tracker.onDropped(now = now, endsIn = endsIn(), failure = failureOf(cause))
+    }
+
+    /** Why playback stops for good on [error] ([stoppedBy]). */
+    fun stopReason(error: PlaybackException): StreamTrouble? = stoppedBy(error.errorCode, offline = connectivity.isOffline(error), isLive = loaded?.isLive == true)
 
     /** What to do about [error], which stopped [item] while the listener wanted audio. [isLive] as [loaded] has it. */
     fun decisionFor(error: PlaybackException, item: MediaItem, isLive: Boolean): Decision {
@@ -174,7 +187,15 @@ internal class ReconnectBoard(context: Context, private val state: StateFlow<Cor
     }
 
     /** What the listener gets is now [listening]. */
-    fun listeningChanged(listening: Listening) = tracker.onListeningChanged(listening, ElapsedRealtime.markNow())
+    fun listeningChanged(listening: Listening) {
+        val now = ElapsedRealtime.markNow()
+        tracker.onListeningChanged(listening, now)
+        when (listening) {
+            Listening.Playing -> troubles.playing()
+            Listening.Waiting -> troubles.waiting(now)
+            Listening.Paused -> Unit
+        }
+    }
 
     /** Records a [delay] retry for [uri] granted now ([LoaderGrants.onRetryGranted]): the wait the loader takes, or null when the reconnector waits instead. */
     fun retryGranted(uri: String, isRadioRoot: Boolean, delay: Duration): Duration? = grants.onRetryGranted(uri, isRadioRoot, now = ElapsedRealtime.markNow(), delay = delay)
@@ -182,6 +203,7 @@ internal class ReconnectBoard(context: Context, private val state: StateFlow<Cor
     fun reset() {
         tracker.reset()
         grants.reset()
+        troubles.clear()
     }
 
     /** A wait [decide] granted earlier, starting only now. */
@@ -331,8 +353,8 @@ internal class Reconnector(
     context: Context,
     private val player: Player,
     private val board: ReconnectBoard,
-    /** Tells the controllers that the player's error ended playback because the broadcast is not on air yet. */
-    private val reportNotOnAir: (PlaybackException) -> Unit,
+    /** Playback is being given up on the player's error, because the broadcast is not on air yet when notOnAir. */
+    private val givingUp: (error: PlaybackException, notOnAir: Boolean) -> Unit,
 ) : Player.Listener {
 
     /** True between the end of playback and the fresh start that answers it, while the player sits idle. */
@@ -417,8 +439,9 @@ internal class Reconnector(
     /** Stops asking for audio. The error, or the ended state, stays on the player for the screens to show. */
     private fun giveUp(notOnAir: Boolean, error: PlaybackException?) {
         wait.cancel()
+        // Said before the pause, so that the screens never read the failure without its reason.
+        if (error != null) givingUp(error, notOnAir)
         player.pause()
-        if (notOnAir && error != null) reportNotOnAir(error)
     }
 
     /** Positions the item as [rejoin] says and prepares it, then tells [on] the restart has gone out. */
@@ -497,4 +520,11 @@ private fun rejoinFor(rejoinLive: Boolean, isRadio: Boolean): Rejoin = when {
     rejoinLive && isRadio -> Rejoin.FreshRadioItem
     rejoinLive -> Rejoin.LiveEdge
     else -> Rejoin.InPlace
+}
+
+/** No network, one Android has not found the internet on, or a name it could not look up as [cause] tells it. */
+private fun ConnectivityManager.isOffline(cause: Throwable?): Boolean {
+    val network = activeNetwork ?: return true
+    val online = getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    return !online || generateSequence(cause) { it.cause }.any { it is UnknownHostException }
 }

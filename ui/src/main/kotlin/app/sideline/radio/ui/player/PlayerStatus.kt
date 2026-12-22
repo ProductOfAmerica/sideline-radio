@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
+import app.sideline.radio.core.StreamTrouble
+import app.sideline.radio.core.stoppedLine
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.withoutLiveMark
@@ -18,7 +20,11 @@ import kotlin.time.Duration
 internal fun NowPlaying.statusLine(): String? = when (status) {
     Status.Idle -> null
 
-    Status.Loading -> "Connecting"
+    Status.Loading -> when (trouble) {
+        StreamTrouble.Dropped -> "Reconnecting"
+        StreamTrouble.NoInternet -> "No internet, still trying"
+        StreamTrouble.StationSilent, null -> "Connecting"
+    }
 
     Status.Playing -> playingLine()
 
@@ -31,11 +37,7 @@ internal fun NowPlaying.statusLine(): String? = when (status) {
 
     Status.Ended -> if (isLive) "Broadcast ended" else "Finished"
 
-    Status.Failed -> "Playback stopped after an error"
-
-    Status.NotOnAir -> "Not on air yet"
-
-    Status.NoLongerOnAir -> "No longer on air"
+    Status.Failed, Status.NotOnAir, Status.NoLongerOnAir -> stoppedLine()
 }
 
 /** A line of explanation under the status, for the player page, which has room for it. */
