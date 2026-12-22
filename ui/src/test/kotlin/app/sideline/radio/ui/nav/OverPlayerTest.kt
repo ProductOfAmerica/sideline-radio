@@ -1,10 +1,12 @@
 package app.sideline.radio.ui.nav
 
 import androidx.navigation3.runtime.NavKey
+import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.settings.SettingsRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -90,6 +92,17 @@ class OverPlayerTest {
         navigator.navigate(DriveRoute)
         navigator.closePlayer()
         assertEquals(listOf(LiveRoute, PlayerRoute, DriveRoute), stack)
+    }
+
+    @Test
+    fun `what is tapped outside goes under an unanswered offer, which then has a sheet under it`() {
+        navigator.navigate(ExactAlarmsRoute)
+        assertEquals(emptyList<NavKey>(), state.sheetsUnder(ExactAlarmsRoute))
+        navigator.arrive(game)
+        assertEquals(listOf(LiveRoute, game, ExactAlarmsRoute), stack)
+        assertEquals(listOf<NavKey>(game), state.sheetsUnder(ExactAlarmsRoute))
+        navigator.close(ExactAlarmsRoute)
+        assertNull("sliding away, it is on no stack", state.sheetsUnder(ExactAlarmsRoute))
     }
 
     @Test

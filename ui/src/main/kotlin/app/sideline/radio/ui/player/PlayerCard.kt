@@ -136,6 +136,7 @@ internal fun PlayerCard(motion: PlayerMotion, letGo: (velocity: Float) -> Unit, 
                 clip = true
                 shape = CardShape(cardAt(motion, size), MINI_CORNER.toPx() * (1 - motion.progress))
             }
+            .touches(motion)
             .nestedScroll(scrolls)
             .draggable(
                 state = drags,

@@ -100,10 +100,16 @@ private fun Walk.open(node: Node, move: Move, opened: World) {
     val opener = screenOf(world)
     when {
         opened.current == DriveRoute -> drive(node, move, opened)
-        opened.current is Sheet -> if (opener != Screen.Drive && opened.stack.size > world.stack.size) sheet(node, move.name, opened)
+        opened.current is Sheet -> if (opensSheet(world, opened)) sheet(node, move.name, opened)
         opened.current == PlayerRoute -> if (opener != Screen.Drive && opener != Screen.Player) player(node, move.name, opened)
         opener != Screen.Window -> page(node, move.name, opened)
     }
+}
+
+/** Whether [opened] has a sheet on top that closes back: one stacked, or the offer, over anything but drive mode. */
+private fun opensSheet(from: World, opened: World): Boolean {
+    val stacked = opened.stack.size > from.stack.size || opened.current is Offer
+    return stacked && screenOf(from) != Screen.Drive
 }
 
 private fun Walk.drive(node: Node, move: Move, opened: World) {
@@ -174,10 +180,15 @@ private fun Walk.arrival(node: Node, move: Move) {
         check("an unanswered offer stays up whatever arrives", ExactAlarmsRoute in after.stacks.getValue(after.tab), node, move.name, after)
     }
     when {
-        world.current != DriveRoute -> if (move.outside) shown(node, move.name, after)
+        world.current != DriveRoute -> if (move.outside) shown(node, move.name, after) else offerOver(node, move.name, after)
         move.outside -> uncovered(node, move.name, after)
         else -> offerWaits(node, move.name, after)
     }
+}
+
+private fun Walk.offerOver(node: Node, did: String, after: World) {
+    val over = if (node.world.offered) node.world.stack else node.world.stack + ExactAlarmsRoute
+    check("the offer opens over what is there and takes nothing off", after.stack == over, node, did, after)
 }
 
 private fun Walk.uncovered(node: Node, did: String, after: World) {

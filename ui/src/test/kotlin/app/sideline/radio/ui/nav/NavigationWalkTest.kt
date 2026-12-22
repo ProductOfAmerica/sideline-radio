@@ -45,7 +45,9 @@ class NavigationWalkTest {
         val walk = Walk()
         walk(start(offered = true), { world -> world }) { node ->
             walk.invariants(node)
-            (onScreen(node.world) + listOfNotNull(backOf(node.world))).filter { move -> move.name in PAGE_MOVES }
+            val moves = (onScreen(node.world) + listOfNotNull(backOf(node.world))).filter { move -> move.name in PAGE_MOVES }
+            moves.filter(::opensShow).forEach { move -> walk.keepsAll(node, move) }
+            moves
         }
         walk.report()
     }
@@ -63,6 +65,16 @@ class NavigationWalkTest {
             moves.filter { move -> move.name in CAR_MOVES } + markMoves(node.world)
         }
         walk.report()
+    }
+
+    private fun opensShow(move: Move) = move.name == "About the show" || move.name.startsWith("show ")
+
+    /** A page opened takes nothing off, but for the player closing onto the page right under it. */
+    private fun Walk.keepsAll(node: Node, move: Move) {
+        val before = node.world
+        val after = step(before, move)
+        val closedOnto = before.stack.getOrNull(before.stack.lastIndex - 1)?.shows(after.current) == true
+        check("opening a page takes nothing off", closedOnto || after.stack.containsAll(before.stack), node, move.name, after)
     }
 
     private fun start(offered: Boolean) = World(LiveRoute, TABS.associateWith { listOf(it) }, CarDrive.Away, bluetooth = false, loaded = Loaded.None, offered = offered)

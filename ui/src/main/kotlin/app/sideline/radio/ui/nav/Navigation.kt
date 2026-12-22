@@ -129,6 +129,12 @@ class NavigationState internal constructor(val startRoute: NavKey, topLevelRoute
 
     private val stack: List<NavKey> get() = backStacks.getValue(topLevelRoute)
 
+    /** The sheets under [sheet] on the current tab, from the bottom up, or null while [sheet] is not on it. */
+    fun sheetsUnder(sheet: NavKey): List<NavKey>? {
+        val at = stack.indexOf(sheet)
+        return if (at < 0) null else stack.take(at).filterIsInstance<Sheet>()
+    }
+
     /**
      * Puts [route] on top of the current tab. Nothing is lost by opening: what it opens over is there when it closes,
      * but for a sheet's window, which a page or the player takes the place of. A stack holds a page once, and all the
@@ -283,9 +289,12 @@ class Navigator(private val state: NavigationState) {
     /**
      * Goes back only while [route] is the screen on top. A screen keeps taking taps while it
      * animates out, so a second close, or one after a system back, then leaves the screen below alone.
+     * False when something else is on top, and so nothing closed.
      */
-    fun close(route: NavKey) {
-        if (state.current == route) goBack()
+    fun close(route: NavKey): Boolean {
+        if (state.current != route) return false
+        goBack()
+        return true
     }
 
     /** Closes the open player, first any sheet of its own over it; nothing while something else is over it. */

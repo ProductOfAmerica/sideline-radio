@@ -87,7 +87,7 @@ internal fun PlayerSurface(
     val composed = rememberComposed(wanted, motion, gate)
 
     val open = wanted == PlayerPlace.Open
-    val close = { navigator.close(PlayerRoute) }
+    val close: () -> Unit = { navigator.close(PlayerRoute) }
     val acted = LocalListenerActed.current
     PlayerBack(motion, enabled = open && !underDrive) {
         acted()
@@ -271,14 +271,5 @@ private fun FocusWithCard(open: Boolean, motion: PlayerMotion, mini: MiniFocus, 
             withFrameNanos {}
             if (wasMini) mini.requester.requestFocus() else fromScreens?.requestFocus()
         }
-    }
-}
-
-/** The finger lets go: the card settles ([PlayerMotion.release]) and the route follows where it goes. */
-private fun letGo(motion: PlayerMotion, navigator: Navigator, velocity: Float, minFling: Float, slop: Float) {
-    when (motion.release(velocity, minFling, slop)) {
-        PlayerPlace.Open -> navigator.navigate(PlayerRoute)
-        PlayerPlace.Mini -> navigator.close(PlayerRoute)
-        PlayerPlace.Gone, null -> Unit
     }
 }

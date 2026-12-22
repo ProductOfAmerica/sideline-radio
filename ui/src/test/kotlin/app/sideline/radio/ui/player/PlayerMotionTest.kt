@@ -2,8 +2,16 @@ package app.sideline.radio.ui.player
 
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.ui.FRAME
+import app.sideline.radio.ui.nav.DriveRoute
+import app.sideline.radio.ui.nav.LiveRoute
+import app.sideline.radio.ui.nav.NavigationState
+import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.nav.PlayerRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.runBlocking
@@ -163,6 +171,30 @@ class PlayerMotionTest {
         assertTrue(motion.progress < 0.75f)
         frames(TO_THE_END)
         assertEquals(0f, motion.progress, 0f)
+    }
+
+    @Test
+    fun `a card let go low under drive mode, which the route cannot follow, goes back up`() = card(PlayerPlace.Open) {
+        val navigation = NavigationState(LiveRoute, LiveRoute, mapOf<NavKey, List<NavKey>>(LiveRoute to listOf(LiveRoute, PlayerRoute)))
+        val navigator = Navigator(navigation)
+        motion.grab()
+        motion.drag(0.8f * MINI_TOP)
+        navigator.navigate(DriveRoute)
+        letGo(motion, navigator, velocity = 0f, minFling = MIN_FLING, slop = SLOP)
+        frames(TO_THE_END)
+        assertEquals(1f, motion.progress, 0f)
+        assertTrue(navigation.playerOpen)
+    }
+
+    @Test
+    fun `a scroll with no finger leaves the card alone, and a finger's moves it`() = card(PlayerPlace.Open) {
+        val scroll = PlayerScroll(motion) {}
+        val down = Offset(x = 0f, y = 500f)
+        assertEquals(Offset.Zero, scroll.onPostScroll(consumed = Offset.Zero, available = down, source = NestedScrollSource.UserInput))
+        assertFalse(motion.held)
+        motion.touched = true
+        assertEquals(down, scroll.onPostScroll(consumed = Offset.Zero, available = down, source = NestedScrollSource.UserInput))
+        assertTrue(motion.held)
     }
 
     @Test
