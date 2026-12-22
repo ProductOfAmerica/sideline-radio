@@ -6,27 +6,28 @@ import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.scores.keepsGameTime
 
-// The game-time service: a host that follows the widget's games with the app closed ([Host.GameTime]).
+// The game-time service: a host that follows the widget's games and the followed games with the app closed ([Host.GameTime]).
 
 // Shared so that its caches (Board.gamesOf) fill once, not once for each row.
 private val NO_BOARD = Board()
 
 /**
- * The game-time service's selector: whether it runs on at [state]'s time for the widget's games that [surface] lists
- * ([Listed.Widget]), the scores switch on and [keepsGameTime] over their rows. Null until the switches are read and
- * the games listed.
+ * The game-time service's selector: whether it runs on at [state]'s time, the scores switch on and either a widget not
+ * removed with [keepsGameTime] over the rows of the games that [surface] lists ([Listed.Widget]), or a followed game
+ * needing it ([scoreCardsRun]). Null until the switches and the snapshot are read and the widget's games listed.
  */
 fun gameTimeRuns(state: CoreState, surface: Int): Boolean? {
     val switches = state.choices.switches
     val listed = state.listed[surface] as? Listed.Widget
-    return if (switches == null || listed == null) null else switches.scores && state.keepsGameTime()
+    if (switches == null || listed == null || state.snapshot == null) return null
+    return switches.scores && ((state.widget.placed != false && state.keepsGameTime()) || scoreCardsRun(state))
 }
 
 /**
- * Whether the game-time service would run now: a widget placed, the scores switch on, and [keepsGameTime] over the
- * widget's rows. Asked by the app on screen, which may start it.
+ * Whether the game-time service would run now: the scores switch on, and either a widget placed with [keepsGameTime] over
+ * its rows, or a followed game needing it ([scoreCardsRun]). Asked by the app on screen, which may start it.
  */
-fun gameTimeDue(state: CoreState): Boolean = state.widget.placed == true && state.choices.switches?.scores == true && state.keepsGameTime()
+fun gameTimeDue(state: CoreState): Boolean = state.choices.switches?.scores == true && ((state.widget.placed == true && state.keepsGameTime()) || scoreCardsRun(state))
 
 /** The widget's games: today's list as the widget lists it ([widgetShown]). */
 internal fun CoreState.widgetGames(): List<ContentItem> = catalog.todayListed(now).orEmpty()

@@ -71,6 +71,9 @@ fun replayDate(date: Instant, today: LocalDate, zone: TimeZone): String = publis
 /** [day] with its year outside the year of [today]: replays and episodes run back years, and without it a team's "Mar 21" (2025) under "Mar 20" (2026) reads as out of order. */
 internal fun publishedOn(day: LocalDate, today: LocalDate): String = (if (day.year == today.year) REPLAY_DATE else REPLAY_DATE_AND_YEAR).format(day)
 
+/** "Starts at 8:30 pm", or "Starts Sat 8:30 pm" when [start] is not on [today], in [zone]. */
+internal fun startsWords(start: Instant, today: LocalDate, zone: TimeZone): String = if (start.toLocalDateTime(zone).date == today) "Starts at ${startTime(start, zone)}" else "Starts ${dayAndTime(start, today, zone)}"
+
 /** In the place of a start time, for a game with none. */
 fun untimedLabel(kind: BroadcastStatus.Untimed.Kind): String = when (kind) {
     BroadcastStatus.Untimed.Kind.TimeTbd -> "Time TBD"
@@ -97,8 +100,7 @@ fun notStartedNotice(row: Matchup, now: Instant, zone: TimeZone): String? {
 
 private fun startsAtNotice(status: BroadcastStatus.StartsAt, now: Instant, today: LocalDate, zone: TimeZone): String? {
     if (status.opens <= now) return null
-    val start = shownStart(status)
-    return if (start.toLocalDateTime(zone).date == today) "Starts at ${startTime(start, zone)}" else "Starts ${dayAndTime(start, today, zone)}"
+    return startsWords(shownStart(status), today, zone)
 }
 
 // Without "Starts", which does not read before it.

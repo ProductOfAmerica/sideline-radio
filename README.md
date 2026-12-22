@@ -51,7 +51,7 @@ All of a game's broadcasts together, to choose the call you hear.
 <td valign="top">
 <img src=".github/assets/icons/scoreboard.svg" width="28" height="28" alt=""><br>
 <b>Live scores</b><br>
-In the player, and on a home screen widget with today's broadcasts.
+In the player, on a home screen widget with today's broadcasts, and in a notification for a game you follow.
 </td>
 <td valign="top">
 <img src=".github/assets/icons/star.svg" width="28" height="28" alt=""><br>

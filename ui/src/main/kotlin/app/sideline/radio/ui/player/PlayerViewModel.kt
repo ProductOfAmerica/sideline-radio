@@ -59,6 +59,9 @@ class PlayerViewModel(
         combine(fetched, fetchedBroadcast, liveScores, boards) { page, broadcast, scoresOn, board -> page.presented(broadcast, board, scoresOn) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, PlayerPageState.Loading)
 
+    /** The broadcast last fetched, as the API answered it: what following the score of the game on the page keeps. */
+    val broadcast: ContentItem? get() = fetchedBroadcast.value?.item
+
     /** A second look for the episode's show, after a failed one. */
     private var showRetry: Job? = null
 
@@ -97,7 +100,7 @@ class PlayerViewModel(
             val now = clock.now()
             val zone = clock.zone()
             val facts = item.facts()
-            fetchedBroadcast.value = FetchedBroadcast(mediaId, facts, now, zone)
+            fetchedBroadcast.value = FetchedBroadcast(mediaId, item, facts, now, zone)
             // Scores off until state presents it, so a row it does not present gives no result away.
             publish(PlayerPageEvent.Fetched(mediaId, PlayerDetails.Broadcast(present(facts, now, zone, Board(), scoresOn = false))))
         } else {
@@ -119,8 +122,8 @@ class PlayerViewModel(
     private fun publish(event: PlayerPageEvent) = fetched.update { it.on(event) }
 }
 
-/** The broadcast fetched for [mediaId], its [facts], and the moment [at] and the [zone] its row's status is read in: the fetch's. */
-private data class FetchedBroadcast(val mediaId: String, val facts: BroadcastFacts, val at: Instant, val zone: TimeZone)
+/** The broadcast [item] fetched for [mediaId], its [facts], and the moment [at] and the [zone] its row's status is read in: the fetch's. */
+private data class FetchedBroadcast(val mediaId: String, val item: ContentItem, val facts: BroadcastFacts, val at: Instant, val zone: TimeZone)
 
 /** Built field by field: the order stays, and a broadcast's record shows as its rows do, [fetched] presented with [board] and [scoresOn]. */
 private fun PlayerPageState.presented(fetched: FetchedBroadcast?, board: ShownBoard, scoresOn: Boolean): PlayerPageState = when (this) {

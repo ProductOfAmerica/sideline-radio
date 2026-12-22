@@ -17,6 +17,7 @@ import app.sideline.radio.core.playTapped
 import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.components.playerIds
+import app.sideline.radio.ui.follow.rememberFollowTap
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.nav.Sheet
@@ -41,6 +42,7 @@ fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) 
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying(::playerIds)
         val links = LocalUriHandler.current
+        val follow = rememberFollowTap(app.reminderStore, model::follow)
         GameScreen(
             game = game,
             player = player,
@@ -59,6 +61,7 @@ fun EntryProviderScope<NavKey>.gameEntries(app: AppGraph, navigator: Navigator) 
             },
             // As Live's hero pauses.
             onPause = app.player::pause,
+            onFollow = follow,
             onRetry = model::retry,
         )
     }

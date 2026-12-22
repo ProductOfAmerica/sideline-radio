@@ -26,12 +26,14 @@ class CoreWiring(
     private val play: (Playable) -> Unit,
     /** Carries out a [WidgetStep]. Called from the core's loop. */
     private val widget: (WidgetStep) -> Unit,
+    /** Carries out a [ScoreCardStep]. Called from the core's loop. */
+    private val scoreCards: (ScoreCardStep) -> Unit,
     /** Sees each [ScoreStep] before the score link carries it out. */
     private val logScoreStep: (ScoreStep) -> Unit = {},
     /** The words a failed list shows for the failure. */
     private val failure: (IOException) -> String = { exception -> reasonFor(requestFailure(exception)) },
 ) {
-    /** Hands each of its steps to the performer for it, or to [play] or [widget]. */
+    /** Hands each of its steps to the performer for it, or to [play], [widget] or [scoreCards]. */
     val core: Core by lazy { Core(clock, scope, ::perform) }
 
     /** Reads the snapshot kept into the [core] ([Snapshots.restore]), and keeps the ones it hands on. */
@@ -64,6 +66,8 @@ class CoreWiring(
             is CoreStep.Play -> play(step.item)
 
             is WidgetStep -> widget(step)
+
+            is ScoreCardStep -> scoreCards(step)
         }
     }
 

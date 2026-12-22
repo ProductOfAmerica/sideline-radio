@@ -1,6 +1,7 @@
 package app.sideline.radio.reminders
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -62,41 +63,55 @@ fun TipOffReminders(wanted: Flow<Boolean>, store: ReminderStore, gate: FirstFram
     }
 }
 
-/** Whether reminders can be seen, and what lets them be: see [rememberNotifications]. */
+/** Whether notifications of a kind can be seen, and what lets them be: see [rememberNotificationAsk]. */
 data class Notifications(
-    /** [reminderNotificationsShown], read again each time the app comes back on screen. */
+    /** Whether they are shown, read again each time the app comes back on screen. */
     val shown: Boolean,
-    /** For reminders being switched on: asks Android when they cannot be seen, or opens its settings when it no longer asks. */
+    /**
+     * For something that wants them: asks Android when they cannot be seen, or opens its settings when it no longer asks,
+     * and goes on once they can be.
+     */
     val allow: () -> Unit,
 )
 
 /**
- * [offer] shows the offer of exact alarms, made once notifications are shown as reminders are switched on
- * ([offerExactAlarms]). [store] keeps that notifications were asked for, and that exact alarms were offered.
+ * The reminders' notifications, for reminders being switched on: once they are shown, offers exact alarms once
+ * ([offerExactAlarms], which [offer] shows). [store] keeps that notifications were asked for, and that exact alarms were
+ * offered.
  */
 @Composable
-fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notifications {
+fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notifications = rememberNotificationAsk(store, shown = Activity::reminderNotificationsShown) { activity -> activity.offerExactAlarms(store, offer) }
+
+/**
+ * The notifications that [shown] says can be seen: [Notifications.allow] asks for them, and calls [onAllowed] once they
+ * can be seen, at once when they already can. [store] keeps that notifications were asked for.
+ */
+@Composable
+fun rememberNotificationAsk(store: ReminderStore, shown: (Activity) -> Boolean, onAllowed: suspend (Activity) -> Unit): Notifications {
     val activity = checkNotNull(LocalActivity.current) { "Notifications are asked for from an activity" }
     val permission = Manifest.permission.POST_NOTIFICATIONS
-    var shown by remember { mutableStateOf(activity.reminderNotificationsShown()) }
+    var seen by remember { mutableStateOf(shown(activity)) }
     // They may have been allowed or switched off in Android's settings meanwhile. Its dialog is an
     // activity too, so this also follows the answer to it.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { shown = activity.reminderNotificationsShown() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { seen = shown(activity) }
     var asking by rememberSaveable { mutableStateOf(NotificationAsking.Idle) }
     val refusedOnce = { ActivityCompat.shouldShowRequestPermissionRationale(activity, permission) }
     val openSettings = {
         activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName))
     }
     val scope = rememberCoroutineScope()
+    suspend fun goOn() {
+        if (shown(activity)) onAllowed(activity)
+    }
     // Several permissions' contract, as its empty answer tells a cancelled request from a refusal.
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
-        shown = activity.reminderNotificationsShown()
+        seen = shown(activity)
         val answer = when (answers[permission]) {
             null -> PermissionAnswer.Cancelled
             true -> PermissionAnswer.Granted
             false -> PermissionAnswer.Refused
         }
-        if (answer == PermissionAnswer.Granted) scope.launch { activity.offerExactAlarms(store, offer) }
+        if (answer == PermissionAnswer.Granted) scope.launch { goOn() }
         val turn = asking.after(AskingEvent.Answered(answer, refusedOnce()))
         asking = turn.asking
         when (turn.step) {
@@ -105,21 +120,21 @@ fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notification
             AskingStep.Ask -> error("${turn.step} after $answer: an answer never asks again")
         }
     }
-    return Notifications(shown) {
+    return Notifications(seen) {
         scope.launch {
             val permissionMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(activity, permission) != PackageManager.PERMISSION_GRANTED
             val askedBefore = store.askedForNotifications()
-            // After that read, with no suspension until the request is out: a second switch-on
+            // After that read, with no suspension until the request is out: a second ask
             // finds this one's request out and leaves it to answer.
-            val turn = asking.after(AskingEvent.SwitchedOn(activity.reminderNotificationsShown(), permissionMissing, askedBefore, refusedOnce()))
+            val turn = asking.after(AskingEvent.SwitchedOn(shown(activity), permissionMissing, askedBefore, refusedOnce()))
             asking = turn.asking
             when (turn.step) {
-                // Shown already, or a request is out, whose answer offers them if it allows notifications.
-                AskingStep.Nothing -> activity.offerExactAlarms(store, offer)
+                // Shown already, or a request is out, whose answer goes on if it allows notifications.
+                AskingStep.Nothing -> goOn()
 
-                // Asked as the listener switches reminders on, under the row saying what they are:
-                // the context the guidance asks for, so no screen of its own explains it first.
+                // Asked as the listener switches reminders on or follows a score, under the control saying what
+                // it does: the context the guidance asks for, so no screen of its own explains it first.
                 AskingStep.Ask -> {
                     ask.launch(arrayOf(permission))
                     // So the first-launch ask never asks by itself after this.

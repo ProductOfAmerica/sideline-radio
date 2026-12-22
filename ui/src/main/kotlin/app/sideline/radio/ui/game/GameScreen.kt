@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.Clock
+import app.sideline.radio.core.FollowOffer
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
@@ -51,8 +52,8 @@ private val TEAM_DISC = 68.dp
 /**
  * A game's sheet: its matchup lockup on a wash of its teams' colors, a star beside each of our schools in it (a show
  * keeps its title and one school row), the crew switch when crews are linked, the details the API gives, and, kept at
- * the bottom, Listen or Pause for the chosen crew. [player] says what the player has: the broadcast heard, which the
- * hero of a show says, and the one playing, whose pill says Pause.
+ * the bottom, the follow control of a game that offers one, and Listen or Pause for the chosen crew. [player] says what
+ * the player has: the broadcast heard, which the hero of a show says, and the one playing, whose pill says Pause.
  */
 @Composable
 fun GameScreen(
@@ -63,6 +64,7 @@ fun GameScreen(
     onLink: (String) -> Unit,
     onListen: (GameBottom.Listen) -> Unit,
     onPause: () -> Unit,
+    onFollow: (FollowOffer) -> Unit,
     onRetry: () -> Unit,
 ) {
     when (game) {
@@ -76,7 +78,7 @@ fun GameScreen(
             Scrolling(pinned = false) { RetryLine(game.reason, onRetry) }
         }
 
-        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen, onPause)
+        is Load.Loaded -> Game(game.value, player, clock, onStar, onLink, onListen, onPause, onFollow)
     }
 }
 
@@ -89,6 +91,7 @@ private fun Game(
     onLink: (String) -> Unit,
     onListen: (GameBottom.Listen) -> Unit,
     onPause: () -> Unit,
+    onFollow: (FollowOffer) -> Unit,
 ) {
     val row = detail.row
     var chosen by rememberSaveable { mutableStateOf(row.id) }
@@ -99,7 +102,7 @@ private fun Game(
     HandUpWash(wash)
     CompositionLocalProvider(LocalMutedInk provides Sideline.colors.mutedOnWash) {
         Column(Modifier.fillMaxWidth()) {
-            Scrolling(pinned = bottom is GameBottom.Listen, Modifier.weight(1f, fill = false)) {
+            Scrolling(pinned = bottom is GameBottom.Listen || detail.follow != null, Modifier.weight(1f, fill = false)) {
                 Hero(row, player.listening, detail, onStar)
                 if (row.away == null) ShowSchools(row, detail.starred, onStar)
                 if (row.crews.isNotEmpty()) CrewSwitch(row, chosen, onChoose = { chosen = it })
@@ -107,7 +110,7 @@ private fun Game(
                 row.game?.let { Details(it, onLink) }
             }
             val offered = (bottom as? GameBottom.Listen)?.playable?.id
-            PinnedBottom(bottom, playing = offered != null && offered == player.pausable, loaded = offered != null && offered == player.loaded, onListen, onPause)
+            PinnedBottom(bottom, detail.follow, playing = offered != null && offered == player.pausable, loaded = offered != null && offered == player.loaded, onListen, onPause, onFollow)
         }
     }
 }
@@ -122,7 +125,7 @@ private fun HandUpWash(wash: Wash) {
     }
 }
 
-/** The sheet's scrolling part, clear of the system bar unless [pinned] keeps the pill under it. */
+/** The sheet's scrolling part, clear of the system bar unless [pinned] keeps controls under it. */
 @Composable
 private fun Scrolling(pinned: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(

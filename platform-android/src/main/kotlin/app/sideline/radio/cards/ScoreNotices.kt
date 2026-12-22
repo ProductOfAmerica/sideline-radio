@@ -1,0 +1,111 @@
+package app.sideline.radio.cards
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import app.sideline.radio.MAIN_ACTIVITY
+import app.sideline.radio.core.ScoreCard
+import app.sideline.radio.core.ScoreCardStep
+import app.sideline.radio.platform.R
+import app.sideline.radio.reminders.notificationsPermitted
+
+private const val TAG = "SidelineScores"
+
+// Apart from "Live scores", so that silencing the widget service's notification keeps these.
+private const val CHANNEL = "followed_scores"
+
+/**
+ * The followed games' notifications: carries out the core's [ScoreCardStep]s. Safe to use from any thread.
+ */
+class ScoreNotices(
+    private val context: Context,
+    /** The card the core has for a followed game now, to post again. */
+    private val posted: (String) -> ScoreCard?,
+) {
+    /** Carries out [step]. */
+    fun perform(step: ScoreCardStep) {
+        synchronized(this) {
+            when (step) {
+                is ScoreCardStep.Post -> post(step.card)
+                is ScoreCardStep.Cancel -> cancel(step.contentUid)
+            }
+        }
+    }
+
+    /** Posts the card of [contentUid] again as the core has it now, or removes it when the core has none. */
+    fun repost(contentUid: String) {
+        // Read and posted under the lock a Cancel takes, so that a card just removed is not posted again.
+        synchronized(this) { posted(contentUid)?.let(::post) ?: cancel(contentUid) }
+    }
+
+    /** [card] as its notification, in the channel this makes: also what the game-time service shows as its own. */
+    fun notification(card: ScoreCard): Notification {
+        makeChannel()
+        val open = PendingIntent.getActivity(context, 0, Intent().setClassName(context, MAIN_ACTIVITY), PendingIntent.FLAG_IMMUTABLE)
+        val builder = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_sideline)
+            .setContentTitle(card.title)
+            .setContentText(card.line)
+            .setContentIntent(open)
+            // A score is not private: the lock screen shows it.
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(card.startsAt != null)
+            .setOngoing(true)
+            .setRequestPromotedOngoing(card.promoted)
+            .setShortCriticalText(card.chip)
+            // Else Android 12 and later may hold the service's notification back for ten seconds.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        card.startsAt?.let { start -> builder.setWhen(start.toEpochMilliseconds()) }
+        val unfollow = unfollow(card.contentUid)
+        return builder.setDeleteIntent(unfollow).addAction(0, "Unpin", unfollow).build()
+    }
+
+    private fun post(card: ScoreCard) {
+        if (!context.notificationsPermitted()) return
+        val notification = notification(card)
+        NotificationManagerCompat.from(context).notify(cardNotificationId(card.contentUid), notification)
+        Log.i(TAG, "card ${card.contentUid}: ${card.title} | ${card.line} | promotable=${NotificationCompat.hasPromotableCharacteristics(notification)}")
+    }
+
+    private fun cancel(contentUid: String) {
+        NotificationManagerCompat.from(context).cancel(cardNotificationId(contentUid))
+    }
+
+    private fun makeChannel() {
+        val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
+            .setName("Followed games")
+            .build()
+        NotificationManagerCompat.from(context).createNotificationChannel(channel)
+    }
+
+    // The broadcast is in the data, which tells one game's intent from another's.
+    private fun unfollow(contentUid: String): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, UnfollowReceiver::class.java).setData(Uri.fromParts("sideline-card", contentUid, null)),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+}
+
+/**
+ * The notification id of the followed game [contentUid]'s card: apart from the game-time service's (1) and the media
+ * service's (1001).
+ */
+fun cardNotificationId(contentUid: String): Int = 0x40000000 or (contentUid.hashCode() and 0x3FFFFFFF)
+
+/**
+ * Whether a followed game's card posted now would be seen: notifications allowed for the app (the permission, from
+ * Android 13) and the cards' channel not switched off in Android's settings.
+ */
+fun Context.followNotificationsShown(): Boolean {
+    val manager = NotificationManagerCompat.from(this)
+    // Null until the first card makes the channel, and a channel not made yet is not switched off.
+    return notificationsPermitted() && manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(CHANNEL)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+}

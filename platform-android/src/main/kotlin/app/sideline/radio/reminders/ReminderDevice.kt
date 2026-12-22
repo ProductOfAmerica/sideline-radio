@@ -185,6 +185,10 @@ class DailyWork(private val context: Context) : DailyRefresh {
         .build()
 }
 
+/** Whether the notification permission is granted, which Android asks for from 13. */
+internal fun Context.notificationsPermitted(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
 /** The reminder an alarm carries, as [AlarmsOnDevice] set it, and as 0.3 did. */
 internal fun Intent.toReminder(): Reminder {
     require(hasExtra(EXTRA_STARTS_AT)) { "A reminder alarm carries its start time" }
@@ -198,8 +202,5 @@ internal fun Intent.toReminder(): Reminder {
         sourceUids = getStringArrayExtra(EXTRA_SOURCES).orEmpty().toList(),
     )
 }
-
-private fun Context.notificationsPermitted(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 private fun reminderUri(contentUid: String): Uri = Uri.fromParts("sideline-reminder", contentUid, null)

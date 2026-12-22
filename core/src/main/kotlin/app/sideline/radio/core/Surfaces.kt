@@ -20,6 +20,9 @@ sealed interface Listed {
      */
     data class Widget(val wantsScores: Boolean) : Listed
 
+    /** The followed games ([ScoreCards.games]): the game-time service. Their live scores are followed only while [wantsScores]. */
+    data class Cards(val wantsScores: Boolean) : Listed
+
     /** What a search found, [items], with today's list as the catalog keeps it ([todayListed]) lending their logos: Search. */
     data class Found(val items: List<ContentItem>) : Listed
 

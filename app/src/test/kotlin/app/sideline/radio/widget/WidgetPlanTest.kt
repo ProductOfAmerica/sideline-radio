@@ -290,9 +290,13 @@ class WidgetPlanTest {
     }
 
     @Test
-    fun `removing the last widget cancels its alarms and stops the service, and nothing more is drawn`() {
-        val removed = placed().then(WidgetEvent.Asked(fits = FITS)).turn(WidgetEvent.Removed)
-        assertEquals(listOf(WidgetStep.RedrawAt(null, exact = false), WidgetStep.GameTimeAt(null), WidgetStep.StopGameTime), removed.widgetSteps)
+    fun `removing the last widget cancels its alarms, lets the service stop, and nothing more is drawn`() {
+        val listed = placed().then(SurfaceEvent.Lists(SURFACE, Listed.Widget(wantsScores = true)), SurfaceEvent.Shown(SURFACE, shown = true), WidgetEvent.Asked(fits = FITS))
+        assertEquals(true, gameTimeRuns(listed, SURFACE))
+        val removed = listed.turn(WidgetEvent.Removed)
+        assertEquals(listOf(WidgetStep.RedrawAt(null, exact = false), WidgetStep.GameTimeAt(null)), removed.widgetSteps)
+        assertEquals(false, gameTimeRuns(removed.state, SURFACE))
+        assertEquals("its games are no longer followed", emptyList<Matchup>(), removed.state.followed.rows)
         assertEquals(emptyList<WidgetStep>(), removed.state.boardTurn(board(inPlay), at).widgetSteps)
         assertEquals(emptyList<WidgetStep>(), removed.state.turn(CatalogEvent.Needed(CatalogList.Today)).widgetSteps)
     }

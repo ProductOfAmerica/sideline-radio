@@ -1,9 +1,12 @@
 package app.sideline.radio.ui.game
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.core.FollowOffer
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Crew
 import app.sideline.radio.data.Matchup
@@ -16,6 +19,7 @@ import app.sideline.radio.ui.components.PillSize
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.listenHaptic
+import app.sideline.radio.ui.follow.FollowButton
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
@@ -26,7 +30,7 @@ sealed interface GameBottom {
 
     /**
      * Not open yet: [line] says when it starts, in the words a tap on its row shows, until [opens]. The sheet draws no
-     * button for it, and says [line] for a crew only ([crewStartsLine]): its hero says when the row's own broadcast starts.
+     * pill for it, and says [line] for a crew only ([crewStartsLine]): its hero says when the row's own broadcast starts.
      */
     data class NotOpen(val line: String, val opens: Instant) : GameBottom
 
@@ -54,22 +58,28 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
 }
 
 /**
- * [bottom] kept at the bottom of the sheet, above the system bar: a white pill for Listen, [GameBottom.Listen] saying
- * Pause while its broadcast is [playing]. A Listen for the broadcast already [loaded] opens the player. A broadcast not
- * open yet or with no stream has no button: the hero, or for a crew [crewStartsLine], says when it starts.
+ * What the sheet keeps at its bottom, above the system bar: the [follow] control when there is one, and under it a white
+ * pill for Listen, [GameBottom.Listen] saying Pause while its broadcast is [playing]. A Listen for the broadcast already
+ * [loaded] opens the player. A broadcast not open yet or with no stream has no pill: the hero, or for a crew
+ * [crewStartsLine], says when it starts.
  */
 @Composable
-internal fun PinnedBottom(bottom: GameBottom, playing: Boolean, loaded: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
-    if (bottom !is GameBottom.Listen) return
+internal fun PinnedBottom(
+    bottom: GameBottom,
+    follow: FollowOffer?,
+    playing: Boolean,
+    loaded: Boolean,
+    onListen: (GameBottom.Listen) -> Unit,
+    onPause: () -> Unit,
+    onFollow: (FollowOffer) -> Unit,
+) {
+    val listen = bottom as? GameBottom.Listen
+    if (listen == null && follow == null) return
     val pinned = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = LocalBottomChrome.current + 16.dp)
-    PrimaryPill(
-        text = bottom.label(playing),
-        onClick = hapticClick({ listenHaptic(playing, loaded) }, if (playing) onPause else ({ onListen(bottom) })),
-        modifier = pinned,
-        icon = if (playing) Icons.Pause else Icons.Play,
-        size = PillSize.Tall,
-        wide = true,
-    )
+    Column(pinned, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        follow?.let { offer -> FollowButton(offer, onFollow) }
+        listen?.let { ListenPill(it, playing, loaded, onListen, onPause) }
+    }
 }
 
 /**
@@ -80,6 +90,17 @@ internal fun GameBottom.crewStartsLine(crew: Crew?): String? = (this as? GameBot
 
 /** What its pill says: "Listen · Georgia crew", or "Listen" alone for a crew with no name; "Pause" for the same when [playing]. */
 internal fun GameBottom.Listen.label(playing: Boolean = false): String = listOfNotNull(if (playing) "Pause" else "Listen", crew).joinToString(" · ")
+
+@Composable
+private fun ListenPill(listen: GameBottom.Listen, playing: Boolean, loaded: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
+    PrimaryPill(
+        text = listen.label(playing),
+        onClick = hapticClick({ listenHaptic(playing, loaded) }, if (playing) onPause else ({ onListen(listen) })),
+        icon = if (playing) Icons.Pause else Icons.Play,
+        size = PillSize.Tall,
+        wide = true,
+    )
+}
 
 /** The tap line of a row with [status], in [zone], or nothing once [opens] has passed with no stream to play. */
 private fun Matchup.notOpen(status: BroadcastStatus, opens: Instant, now: Instant, zone: TimeZone): GameBottom = notStartedNotice(copy(status = status), now, zone)?.let { GameBottom.NotOpen(it, opens) } ?: GameBottom.NoStream

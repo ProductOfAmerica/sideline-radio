@@ -24,6 +24,7 @@ import app.sideline.radio.core.PlayFrom
 import app.sideline.radio.core.gameTimeDue
 import app.sideline.radio.core.play
 import app.sideline.radio.core.restored
+import app.sideline.radio.core.scoreCardsRun
 import app.sideline.radio.core.todayAnsweredAt
 import app.sideline.radio.core.todayListed
 import app.sideline.radio.data.api.item
@@ -120,12 +121,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** On screen, the app may start the game-time service; once closed, only an exact alarm can. */
+    /** On screen, the app may start the game-time service; once closed, only an exact alarm, a restart or an update can. */
     private fun keepGameTimeStarted() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // As today's list is answered, or a widget is found placed as the process starts.
-                val changes = app.core.state.map { state -> state.todayAnsweredAt to state.widget.placed }.distinctUntilChanged()
+                // As today's list is answered, a widget is found placed as the process starts, or a followed game comes to need it.
+                val changes = app.core.state.map { state -> listOf(state.todayAnsweredAt, state.widget.placed, scoreCardsRun(state)) }.distinctUntilChanged()
                 gameTimeAsks(app.core.state.mapNotNull { state -> state.choices.switches?.scores }, changes).collect { if (gameTimeDue(app.core.state.value)) withStarted { startGameTime(app) } }
             }
         }

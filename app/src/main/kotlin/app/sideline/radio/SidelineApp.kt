@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
+import app.sideline.radio.cards.ScoreNotices
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
@@ -99,6 +100,8 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
     /** Carries out the reminders' plans the [core] hands on, and settles a receiver's or a job's refresh. */
     override val reminding: Reminding get() = wiring.reminding
 
+    override val scoreNotices: ScoreNotices by lazy { ScoreNotices(this, posted = { contentUid -> core.state.value.scoreCards.posted[contentUid] }) }
+
     override val listeningHistory: ListeningHistory by lazy { ListeningHistory(this, scope) }
 
     private val apiClient: OkHttpClient by lazy {
@@ -166,6 +169,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         // The link is the main thread's. A screen's stop that releases it first drops the command, as one sent then does.
         play = { item -> ContextCompat.getMainExecutor(this).execute { player.play(item) } },
         widget = { step -> widgetUpdates.perform(step) },
+        scoreCards = { step -> scoreNotices.perform(step) },
         logScoreStep = ::logScoreStep,
         failure = ::failureReason,
     )

@@ -19,13 +19,16 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.sideline.radio.AppGraph
 import app.sideline.radio.MAIN_ACTIVITY
+import app.sideline.radio.cards.cardNotificationId
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.Host
 import app.sideline.radio.core.Listed
+import app.sideline.radio.core.ScoreCard
 import app.sideline.radio.core.SurfaceEvent
 import app.sideline.radio.core.gameTimeDue
 import app.sideline.radio.core.gameTimeRuns
+import app.sideline.radio.core.serviceCard
 import app.sideline.radio.core.shown
 import app.sideline.radio.platform.R
 import kotlinx.coroutines.CoroutineDispatcher
@@ -51,16 +54,20 @@ private const val CHANNEL = "live_scores"
 private const val NOTIFICATION_ID = 1
 
 /**
- * Keeps the widget's games followed while the app is closed: it lists them in the core ([Listed.Widget]), which follows
- * their live scores, for as long as [gameTimeRuns] says, with the socket closed while the display is off. Started by an
- * exact alarm at a starred team's game, which the widget's plan sets ([setGameTimeAlarm]), or by the app on screen
- * with a widget placed ([gameTimeDue]); the widget's removal stops it.
+ * Keeps the widget's games and the followed games followed while the app is closed: it lists them in the core
+ * ([Listed.Widget], [Listed.Cards]), which follows their live scores, for as long as [gameTimeRuns] says, with the socket
+ * closed while the display is off. Its notification is a followed game's card ([serviceCard]), else the widget's. Started
+ * by an exact alarm at a starred team's game, which the widget's plan sets ([setGameTimeAlarm]), or by the app on screen
+ * while [gameTimeDue] says.
  */
 class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) : Service() {
     private val scope = CoroutineScope(SupervisorJob() + defaultDispatcher)
 
     // Main thread only, where the starts come. Null while no follow runs.
     private var following: GameTimeFollow? = null
+
+    // Main thread only. The followed game whose card is the service's notification; null while the widget's is.
+    private var carded: String? = null
 
     /** Whether the device is interactive, which its display being on stands for (see PowerManager.isInteractive). */
     private val interactive = MutableStateFlow(true)
@@ -87,7 +94,7 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // At each start, as Android requires of startForegroundService, even when already running.
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        show(graph.core.state.value.serviceCard())
         val running = following
         following = running.started(startId)
         if (running == null) {
@@ -105,7 +112,23 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
         super.onDestroy()
     }
 
-    /** Follows the widget's games, then follows them again or stops, as [GameTimeFollow.ended] says. */
+    /** Makes [card] the service's notification, or with none the widget's. */
+    private fun show(card: ScoreCard?) {
+        val before = carded
+        carded = card?.contentUid
+        val id = card?.let { cardNotificationId(it.contentUid) } ?: NOTIFICATION_ID
+        val shown = card?.let(graph.scoreNotices::notification) ?: notification(this)
+        ServiceCompat.startForeground(this, id, shown, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (before != carded) leave(before)
+    }
+
+    // What was the service's notification is one of its own again: a followed game's card stays, anything else goes. Done
+    // here, so that it does not depend on what Android does with the service's last notification.
+    private fun leave(before: String?) {
+        if (before == null) NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID) else graph.scoreNotices.repost(before)
+    }
+
+    /** Follows the games, then follows them again or stops, as [GameTimeFollow.ended] says. */
     private fun startFollowing() {
         scope.launch {
             do {
@@ -116,7 +139,7 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
         }
     }
 
-    /** Ends the follow that ran: true when a start came during it, so the widget's games are followed again; else the service stops. */
+    /** Ends the follow that ran: true when a start came during it, so the games are followed again; else the service stops. */
     private fun followsAgain(): Boolean {
         val ended = checkNotNull(following) { "A follow ended with none running" }
         following = ended.ended()
@@ -124,28 +147,47 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
             stopSelfResult(ended.newestStartId)
             return false
         }
-        Log.i(TAG, "a start came during the follow: following the widget's games again")
+        Log.i(TAG, "a start came during the follow: following the games again")
         return true
     }
 
     /**
-     * Follows the widget's games until [gameTimeRuns] says no more: the core wakes at each moment one of their rows reads
-     * otherwise, whatever the display, and follows their live scores while it is on.
+     * Follows the widget's games and the followed games until [gameTimeRuns] says no more: the core wakes at each moment one
+     * of their rows reads otherwise, whatever the display, and follows their live scores while it is on.
      */
     private suspend fun follow(core: Core) {
         val surface = core.surface()
+        val cards = core.surface()
         try {
             coroutineScope {
-                launch { interactive.collect { on -> core.after(SurfaceEvent.Lists(surface, Listed.Widget(wantsScores = on))) } }
-                launch { interactive.collect { on -> Log.i(TAG, if (on) "display on: following the widget's games" else "display off: letting the widget's games go") } }
+                launch {
+                    interactive.collect { on ->
+                        core.post(SurfaceEvent.Lists(cards, Listed.Cards(wantsScores = on)))
+                        core.after(SurfaceEvent.Lists(surface, Listed.Widget(wantsScores = on)))
+                    }
+                }
+                launch { interactive.collect { on -> Log.i(TAG, if (on) "display on: following the games" else "display off: letting the games go") } }
                 launch { core.shown(surface) }
+                launch { core.shown(cards) }
+                launch { showCards(core, surface) }
                 core.state.first { state -> gameTimeRuns(state, surface) == false }
                 // The listing, the log and the showing, which never end of themselves.
                 coroutineContext.cancelChildren()
             }
         } finally {
             core.post(SurfaceEvent.Lists(surface, listed = null))
+            core.post(SurfaceEvent.Lists(cards, listed = null))
         }
+    }
+
+    /** Keeps the service's notification the card the core names ([serviceCard]) as that changes. */
+    private suspend fun showCards(core: Core, surface: Int) {
+        core.state
+            // Once nothing keeps the service running its notification goes with it, and none is put in its place.
+            .filter { state -> gameTimeRuns(state, surface) != false }
+            .map { state -> state.serviceCard()?.contentUid }
+            .distinctUntilChanged()
+            .collect { withContext(Dispatchers.Main) { show(core.state.value.serviceCard()) } }
     }
 }
 
@@ -158,11 +200,6 @@ fun gameTimeAsks(scoresOn: Flow<Boolean>, changes: Flow<*>): Flow<Unit> = combin
 /** Starts the game-time service, from the app on screen. */
 fun startGameTime(context: Context) {
     ContextCompat.startForegroundService(context, Intent(context, GameTimeService::class.java))
-}
-
-/** Stops the game-time service, if it runs. */
-fun stopGameTime(context: Context) {
-    context.stopService(Intent(context, GameTimeService::class.java))
 }
 
 /**

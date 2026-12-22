@@ -57,6 +57,7 @@ import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.rememberNow
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.wash
+import app.sideline.radio.ui.follow.PlayerFollow
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
 
@@ -116,6 +117,7 @@ fun PlayerScreen(
     onLink: (String) -> Unit,
     onShow: (String) -> Unit,
     onRetryShow: () -> Unit,
+    follow: PlayerFollow?,
 ) {
     val colors = Sideline.colors
     val field = colors.field
@@ -171,7 +173,7 @@ fun PlayerScreen(
                             onGoToLive = onGoToLive,
                         )
                     },
-                    below = { Below(crewOptions, player, chooseCrew, shown?.details, onLink, onShow, onRetryShow) },
+                    below = { Below(crewOptions, player, chooseCrew, shown?.details, onLink, onShow, onRetryShow, follow) },
                 )
             }
         }
