@@ -1,8 +1,6 @@
 package app.sideline.radio.ui.player
 
 import androidx.compose.ui.graphics.Color
-import app.sideline.radio.core.CoreState
-import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.Picked
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
@@ -16,6 +14,7 @@ import app.sideline.radio.data.toPodcastShow
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -89,19 +88,19 @@ class MiniPlayerColorsTest {
         val now = Instant.parse("2026-12-05T19:05:00Z")
         val oklahoma = items.first { it.contentUid == "oklahoma:allaccess-Live-2617" }
         val item = checkNotNull(oklahoma.rowAt(now).toPlayable())
-        val state = CoreState(now = now, playing = NowPlaying(item), picked = Picked(item, oklahoma.facts()))
+        val pick = Picked(item, oklahoma.facts())
 
-        val game = checkNotNull(state.playingGame(schoolColors = emptyMap()))
+        val game = checkNotNull(pick.miniGame(schoolColors = emptyMap()))
         assertEquals(ArgbColor(0xFF880000.toInt()), game.homeColor)
         assertEquals(ArgbColor(0xFF01274C.toInt()), game.awayColor)
         // With no crew of Michigan's linked, the school list's color for its school id.
         val listed = ArgbColor(0xFF00274C.toInt())
-        val alone = CoreState(now = now, playing = NowPlaying(item), picked = Picked(item, oklahoma.copy(alternates = emptyList()).facts()))
-        assertEquals(listed, alone.playingGame(schoolColors = mapOf(MICHIGAN_SCHOOL_ID to listed))?.awayColor)
-        assertNull(alone.playingGame(schoolColors = emptyMap())?.awayColor)
+        val alone = Picked(item, oklahoma.copy(alternates = emptyList()).facts())
+        assertEquals(listed, alone.miniGame(schoolColors = mapOf(MICHIGAN_SCHOOL_ID to listed))?.awayColor)
+        assertNull(alone.miniGame(schoolColors = emptyMap())?.awayColor)
         // Another item loaded since: nothing of the one picked before.
         val other = checkNotNull(items.first { it.contentUid == "rhodeisland:allaccess-Live-539" }.rowAt(now).toPlayable())
-        assertNull(state.copy(playing = NowPlaying(other)).playingGame(schoolColors = emptyMap()))
+        assertFalse(pick.covers(other.id))
     }
 
     @Test

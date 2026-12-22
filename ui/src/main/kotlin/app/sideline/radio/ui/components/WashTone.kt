@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.luminance
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.math.abs
-import kotlin.math.max
 
 // A school color made into a wash's: lifted as kit.js's tone() lifts it, laid over the field, and capped for legibility.
 
@@ -51,7 +50,8 @@ internal fun washTone(color: ArgbColor?): Color {
         green -> (blue - red) / spread + GREEN_SIXTH
         else -> (red - green) / spread + BLUE_SIXTH
     }
-    return Color.hsl(hue = sixth * DEGREES_PER_SIXTH, saturation = max(a = saturation, b = TONE_SATURATION), lightness = lightness.coerceIn(TONE_DARKEST, TONE_LIGHTEST))
+    // A fully saturated color can come out a float's rounding past 1, which hsl() refuses.
+    return Color.hsl(hue = sixth * DEGREES_PER_SIXTH, saturation = saturation.coerceIn(TONE_SATURATION, 1f), lightness = lightness.coerceIn(TONE_DARKEST, TONE_LIGHTEST))
 }
 
 /**

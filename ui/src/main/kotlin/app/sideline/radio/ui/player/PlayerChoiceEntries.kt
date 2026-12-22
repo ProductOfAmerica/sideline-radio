@@ -15,7 +15,6 @@ import app.sideline.radio.core.endingGame
 import app.sideline.radio.playback.setSleepTimer
 import app.sideline.radio.playback.setSpeed
 import app.sideline.radio.ui.components.ChoiceSheet
-import app.sideline.radio.ui.components.SheetHeight
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -24,10 +23,10 @@ import kotlin.time.Duration
 
 /** The sheets of the listener's choices of how the loaded item plays. */
 internal fun EntryProviderScope<NavKey>.playerChoiceEntries(app: AppGraph, navigator: Navigator) {
-    entry<PlaybackSpeedRoute>(metadata = { SheetSceneStrategy.sheet(it, SheetHeight.Partial) }) { route ->
+    entry<PlaybackSpeedRoute>(metadata = { SheetSceneStrategy.sheet(it) }) { route ->
         PlaybackSpeedSheet(app, close = { navigator.close(route) })
     }
-    entry<SleepTimerRoute>(metadata = { SheetSceneStrategy.sheet(it, SheetHeight.Partial) }) { route ->
+    entry<SleepTimerRoute>(metadata = { SheetSceneStrategy.sheet(it) }) { route ->
         SleepTimerSheet(app, close = { navigator.close(route) })
     }
 }

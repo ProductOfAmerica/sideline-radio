@@ -14,7 +14,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
@@ -46,6 +48,12 @@ private const val TODAY = "Today"
 
 /** kit.css's .tn: the gap between a team's name and its star. */
 private val TRAILING_GAP = 6.dp
+
+/** kit.css's .score: between the two. */
+private val SCORE_GAP = 16.dp
+
+/** A score of two digits, whose room [LockupCenter.Unknown] takes: with figures of one width, any two take as much. */
+private const val TWO_DIGITS = "00"
 
 /** kit.css's .team line-height. */
 private const val TEAM_LINE_HEIGHT = 1.2f
@@ -114,6 +122,9 @@ sealed interface LockupCenter {
 
     /** No score yet: "vs". */
     data object Versus : LockupCenter
+
+    /** The score is not known yet: nothing is drawn or said, in the room two scores of two digits take. */
+    data object Unknown : LockupCenter
 }
 
 /** The middle of a [MatchupLockup]: a small line [over] the [center] and one [under] it, each when there is one. */
@@ -154,7 +165,7 @@ fun lockupMiddle(row: Matchup, today: ListenerDay): LockupMiddle {
  * A game as a hero: [home]'s and [away]'s logos on white discs of [disc] with their names under them, [middle] between
  * them, and the [context] line under it all. No ground of its own: it sits on the screen's wash. [homeTrailing] and
  * [awayTrailing] follow a team's name, such as its [TeamStar], without moving the name off the middle of its disc unless
- * they would not fit. [size] sets its type sizes and spacing.
+ * they would not fit. [size] sets its type sizes and spacing; [homeDisc] and [awayDisc] go to each team's disc.
  */
 @Composable
 fun MatchupLockup(
@@ -167,13 +178,15 @@ fun MatchupLockup(
     homeTrailing: (@Composable () -> Unit)? = null,
     awayTrailing: (@Composable () -> Unit)? = null,
     size: LockupSize = LockupSize.Hero,
+    homeDisc: Modifier = Modifier,
+    awayDisc: Modifier = Modifier,
 ) {
     // Read as one by a screen reader: "Michigan, On air, 58, 51, 2nd 8:42, Louisville".
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            LockupTeam(home, disc, homeTrailing, size, Modifier.weight(1f))
+            LockupTeam(home, disc, homeTrailing, size, logo = homeDisc, modifier = Modifier.weight(1f))
             Middle(middle, disc, size)
-            LockupTeam(away, disc, awayTrailing, size, Modifier.weight(1f))
+            LockupTeam(away, disc, awayTrailing, size, logo = awayDisc, modifier = Modifier.weight(1f))
         }
         context?.let {
             BasicText(
@@ -224,10 +237,10 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
 }
 
 @Composable
-private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, size: LockupSize, modifier: Modifier) {
+private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, size: LockupSize, logo: Modifier, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(size.nameGap)) {
         // As kit.css's .disc (flex: none): a wide score narrows a team's column, and the disc reaches past it, still round.
-        LogoDisc(side.logoUrl, disc, Modifier.requiredSize(disc), image = HERO_LOGO)
+        LogoDisc(side.logoUrl, disc, Modifier.requiredSize(disc).then(logo), image = HERO_LOGO)
         val style = Sideline.type.team.copy(color = Sideline.colors.ink, fontSize = size.team, lineHeight = size.team * TEAM_LINE_HEIGHT, textAlign = TextAlign.Center)
         NameAndTrailing(side.name.orEmpty(), style, trailing)
     }
@@ -287,11 +300,15 @@ private fun Center(center: LockupCenter, size: LockupSize) {
     val type = Sideline.type
     val muted = LocalMutedInk.current
     val clock = type.clock.copy(color = colors.ink, fontSize = size.clock, lineHeight = size.clock)
+    val score = type.bigScore.copy(fontSize = size.score, letterSpacing = size.scoreTracking, lineHeight = size.score, fontFeatureSettings = "tnum")
     when (center) {
-        is LockupCenter.Score -> Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            val style = type.bigScore.copy(fontSize = size.score, letterSpacing = size.scoreTracking, lineHeight = size.score, fontFeatureSettings = "tnum")
-            BasicText(center.home, style = style.copy(color = if (center.homeFull) colors.ink else muted), maxLines = 1)
-            BasicText(center.away, style = style.copy(color = if (center.awayFull) colors.ink else muted), maxLines = 1)
+        is LockupCenter.Score -> Row(horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
+            BasicText(center.home, style = score.copy(color = if (center.homeFull) colors.ink else muted), maxLines = 1)
+            BasicText(center.away, style = score.copy(color = if (center.awayFull) colors.ink else muted), maxLines = 1)
+        }
+
+        LockupCenter.Unknown -> Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
+            repeat(2) { BasicText(TWO_DIGITS, style = score.copy(color = Color.Transparent), maxLines = 1) }
         }
 
         is LockupCenter.Start -> Row {

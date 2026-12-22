@@ -23,6 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -89,6 +90,19 @@ fun Artwork(url: String?, size: Dp, corner: Dp) {
 @Composable
 fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(Icons.ChevronLeft, "Back", onClick, modifier, size = 24.dp)
+}
+
+/** [content] measured always and placed only while [shown], which is read as this places: not placed, it is not drawn, hit, focused or read out. */
+@Composable
+internal fun PlacedWhile(shown: () -> Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val placeables = measurables.map { measurable -> measurable.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val width = placeables.fold(constraints.minWidth) { widest, placeable -> maxOf(widest, placeable.width) }
+        val height = placeables.fold(constraints.minHeight) { tallest, placeable -> maxOf(tallest, placeable.height) }
+        layout(width, height) {
+            if (shown()) placeables.forEach { placeable -> placeable.place(x = 0, y = 0) }
+        }
+    }
 }
 
 /** A divider across the whole width: between two details ([KeyValueRow]), a panel's parts, and over the player's dock. */

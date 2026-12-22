@@ -7,7 +7,6 @@ import app.sideline.radio.data.BroadcastWindow
 import app.sideline.radio.data.Side
 import app.sideline.radio.data.StatusFacts
 import app.sideline.radio.data.api.DateInfo
-import app.sideline.radio.data.api.Scheduled
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.ScoreState
@@ -15,7 +14,6 @@ import app.sideline.radio.data.scores.scoreOn
 import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.PlayingScore
-import app.sideline.radio.rules.map
 import app.sideline.radio.rules.playingScore
 import app.sideline.radio.time.EPOCH
 import kotlin.time.Duration
@@ -172,22 +170,6 @@ private fun CoreState.statusOf(item: Playable): BroadcastStatus {
     // Until the switches are read, as with scores off: nothing from the board can give a result away.
     val row = present(held?.row ?: factsOf(item), now, zone, board, scoresOn = choices.switches?.scores == true, hold)
     return held?.crew?.let { crew -> row.crews.single { listed -> listed.id == crew }.status } ?: row.status
-}
-
-/** The facts of the row that holds a broadcast, and [crew], its id, when it is one of the row's crews rather than the row's own. */
-private class Held(val row: BroadcastFacts, val crew: String?) {
-    /** What the broadcast's own status is read from. */
-    val statusFacts: StatusFacts get() = crew?.let { id -> row.crews.single { listed -> listed.id == id }.statusFacts } ?: row.statusFacts
-}
-
-/** Where the catalog holds the broadcast [id]: in today's list or the week's, as an item, or failing that as a crew of one. Null when it holds none. */
-private fun Catalog.held(id: String): Held? {
-    val items = today.load.listed().asSequence() + week.load.map(Scheduled::items).listed().asSequence()
-    items.firstOrNull { item -> item.contentUid == id }?.let { item -> return Held(item.facts(), crew = null) }
-    return items.filter { item -> item.alternates.any { alternate -> alternate.contentUid == id } }
-        .map { item -> item.facts() }
-        .firstOrNull { facts -> facts.crews.any { crew -> crew.id == id } }
-        ?.let { facts -> Held(facts, crew = id) }
 }
 
 /**

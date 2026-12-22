@@ -66,6 +66,13 @@ class WashTest {
     }
 
     @Test
+    fun `a fully saturated color washes, though its saturation rounds past 1`() {
+        // Charlotte's green, whose saturation comes to 1.0000001 in floats.
+        val tone = washTone(ArgbColor(0xFF005035.toInt()))
+        assertTrue("$tone", tone.green > tone.red && tone.green > tone.blue)
+    }
+
+    @Test
     fun `a black, grey or colorless school washes in the neutral grey, as one with no color`() {
         // Providence's black and Omaha's near black in the school list on 2026-12-12.
         val none = schoolWash(null)
