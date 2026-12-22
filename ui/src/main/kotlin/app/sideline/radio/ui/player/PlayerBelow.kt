@@ -29,6 +29,8 @@ import app.sideline.radio.ui.components.RingPlay
 import app.sideline.radio.ui.components.RowTexts
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.hapticCrewChoice
+import app.sideline.radio.ui.follow.FollowButton
+import app.sideline.radio.ui.follow.PlayerFollow
 import app.sideline.radio.ui.game.Details
 import app.sideline.radio.ui.game.hasShownDetails
 import app.sideline.radio.ui.theme.Sideline
@@ -40,9 +42,9 @@ private val BELOW_END = 24.dp
 private val SHOW_ART_CORNER = 8.dp
 
 /**
- * What lies under the controls, flat on the field: the [crews] when there are more than the switch holds, then the
- * game's details or the episode's show, from [details]. Nothing while none of them has anything to show, so the page
- * keeps no room for it.
+ * What lies under the controls, flat on the field: the [follow] control of the game played, then the [crews] when there
+ * are more than the switch holds, then the game's details or the episode's show, from [details]. Nothing while none of
+ * them has anything to show, so the page keeps no room for it.
  */
 @Composable
 internal fun Below(
@@ -53,14 +55,17 @@ internal fun Below(
     onLink: (String) -> Unit,
     onShow: (String) -> Unit,
     onRetryShow: () -> Unit,
+    follow: PlayerFollow?,
 ) {
     val listed = crews.isNotEmpty() && !crewsInSwitch(crews)
     val game = (details as? PlayerDetails.Broadcast)?.row?.game?.takeIf { it.hasShownDetails(withEvent = false) }
     // Nothing until the lookup answers: only this part of the page waits on it.
     val show = (details as? PlayerDetails.Episode)?.show?.show?.takeIf { it !is Load.Loading }
     val hasDetails = game != null || show != null
-    if (!listed && !hasDetails) return
+    val shown = listed || hasDetails
+    if (follow == null && !shown) return
     Column(Modifier.fillMaxWidth().padding(bottom = BELOW_END)) {
+        follow?.let { FollowButton(it.offer, it.onTap, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) }
         if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, hapticCrewChoice(player.id, onChooseCrew))
         game?.let { GameDetailsSection(it, onLink) }
         show?.let { ShowSection(it, onShow, onRetryShow) }

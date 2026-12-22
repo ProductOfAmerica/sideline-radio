@@ -12,6 +12,7 @@ import app.sideline.radio.data.scores.Board
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.lists.keptBy
 import app.sideline.radio.lists.nextUpcomingPass
+import app.sideline.radio.reminders.LEAD
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.map
 import kotlinx.datetime.TimeZone
@@ -41,8 +42,7 @@ internal fun CoreState.after(event: SurfaceEvent): CoreState = when (event) {
  */
 internal fun CoreTurn.clocked(before: CoreState, woke: Boolean): CoreTurn {
     val after = state
-    val moved = woke || after.listed !== before.listed || after.shown !== before.shown || after.catalog.today !== before.catalog.today ||
-        after.catalog.week !== before.catalog.week || after.zone != before.zone
+    val moved = woke || after.listed !== before.listed || after.shown !== before.shown || after.zone != before.zone || after.rowsMoved(before)
     val playerMoved = after.playing.item != before.playing.item || after.picked !== before.picked
     if (!moved && !playerMoved) return this
     val onScreen = after.shown.mapNotNull { surface -> after.listed[surface] }
@@ -72,6 +72,10 @@ internal fun Load<List<ContentItem>>.listed(): List<ContentItem> = when (this) {
     is Load.Loaded -> value
 }
 
+/** Whether what the surfaces' rows are made from changed since [before]: the catalog's lists, the followed games, or the widget placed or removed. */
+private fun CoreState.rowsMoved(before: CoreState): Boolean = catalog.today !== before.catalog.today || catalog.week !== before.catalog.week ||
+    scoreCards.games !== before.scoreCards.games || widget.placed != before.widget.placed
+
 /** The next moment after [state]'s time at which what the surface shows reads otherwise with nothing else changed: what the clock wakes for. */
 private fun Listed.nextChange(state: CoreState): Instant? {
     val catalog = state.catalog
@@ -82,6 +86,8 @@ private fun Listed.nextChange(state: CoreState): Instant? {
         is Listed.Found -> listOfNotNull(items.nextStatusChange(now), catalog.todayListedChange(now)).minOrNull()
 
         is Listed.Widget -> listOfNotNull(state.widgetGames().nextStatusChange(now), catalog.todayListedChange(now)).minOrNull()
+
+        is Listed.Cards -> state.cardsChange()
 
         Listed.Today -> catalog.today.load.listed().nextStatusChange(now)
 
@@ -98,7 +104,10 @@ private fun Listed.followed(state: CoreState): List<Matchup> = when (this) {
 
     is Listed.Found -> items.unscored(state)
 
-    is Listed.Widget -> if (wantsScores) state.widgetGames().unscored(state) else emptyList()
+    // With the widget removed, the game-time service may still run for the followed games.
+    is Listed.Widget -> if (wantsScores && state.widget.placed != false) state.widgetGames().unscored(state) else emptyList()
+
+    is Listed.Cards -> if (wantsScores) state.scoreCards.games.unscored(state) else emptyList()
 
     Listed.Today -> state.catalog.today.load.listed().unscored(state)
 
@@ -106,6 +115,12 @@ private fun Listed.followed(state: CoreState): List<Matchup> = when (this) {
         LiveDay.Today -> state.catalog.today.load.listed().unscored(state).keptBy(todayChip)
         LiveDay.Upcoming -> state.catalog.week.load.map(Scheduled::items).listed().unscored(state).keptBy(weekChip)
     }
+}
+
+/** The next moment after the state's time at which a followed game's card reads otherwise by time alone: a change of its row, or [LEAD] before its start. */
+private fun CoreState.cardsChange(): Instant? {
+    val leads = scoreCards.games.mapNotNull { item -> item.game?.dateInfo?.startDateTime?.minus(LEAD) }.filter { lead -> lead > now }
+    return (listOfNotNull(scoreCards.games.nextStatusChange(now)) + leads).minOrNull()
 }
 
 // The zone decides only the day of a game with no clock time, which the live scores never read.

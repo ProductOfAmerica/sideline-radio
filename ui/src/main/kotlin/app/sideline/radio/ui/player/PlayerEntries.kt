@@ -26,6 +26,7 @@ import app.sideline.radio.core.playTapped
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.SheetHeight
+import app.sideline.radio.ui.follow.rememberPlayerFollow
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -109,6 +110,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
         onLink = links::openUri,
         onShow = { showId -> navigator.navigate(PodcastShowRoute(showId)) },
         onRetryShow = model::retryShow,
+        follow = rememberPlayerFollow(app.core, app.reminderStore, page.shownFor(player.id)) { model.broadcast },
     )
 }
 

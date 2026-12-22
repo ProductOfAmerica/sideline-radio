@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Tip-off reminders: the notification, an alarm on time even while the phone idles, and setting the alarms again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- A followed game's score notification asks to be a Live Update. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- Exact alarms: the listener allows or refuses them in Android's "Alarms & reminders" settings, and from Android 14
          a new install starts without them; refused, each alarm is inexact and may come late. Also turns the widget's start
          times to "On air" on time, and starts the game-time service at a game. See
@@ -48,14 +50,14 @@
         </service>
 
 
-        <!-- Follows the widget's live scores while the app is closed and a game is in play or due. -->
+        <!-- Follows the widget's and the followed games' live scores while the app is closed and a game is in play or due. -->
         <service
             android:name=".widget.GameTimeService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the live scores on the home screen widget current while a game it lists is in play" />
+                android:value="Keeps live scores current while a game the widget lists or the listener follows is in play" />
         </service>
 
         <!-- Tells Android Auto this is a media app. -->
@@ -82,6 +84,11 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- Unpin, or a swipe, on a followed game's notification. -->
+        <receiver
+            android:name=".cards.UnfollowReceiver"
+            android:exported="false" />
 
         <!-- The home screen widget. -->
         <receiver

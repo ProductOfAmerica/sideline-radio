@@ -117,6 +117,7 @@ class RemindersAfterV030Test {
             zlib = JavaZlibInflater,
             play = {},
             widget = {},
+            scoreCards = {},
         )
         val core = wiring.core
         wiring.snapshots.restore()

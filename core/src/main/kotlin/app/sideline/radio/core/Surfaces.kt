@@ -20,6 +20,9 @@ sealed interface Listed {
      */
     data class Widget(val wantsScores: Boolean) : Listed
 
+    /** The followed games ([ScoreCards.games]): the game-time service. Their live scores are followed only while [wantsScores]. */
+    data class Cards(val wantsScores: Boolean) : Listed
+
     /** What a search found, [items], with today's list as the catalog keeps it ([todayListed]) lending their logos: Search. */
     data class Found(val items: List<ContentItem>) : Listed
 
@@ -38,7 +41,7 @@ sealed interface SurfaceEvent : CoreEvent {
     /** Surface [surface] is on screen, or for a host its list wanted, from now on: [shown] or not. */
     data class Shown(val surface: Int, val shown: Boolean) : SurfaceEvent
 
-    /** The moment the last [CoreStep.WakeAt] named has come. */
+    /** The moment the last [CoreStep.WakeAt] named has come, or the phone woke, having maybe slept through it. */
     data object Woke : SurfaceEvent
 }
 

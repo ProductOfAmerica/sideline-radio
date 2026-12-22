@@ -41,8 +41,6 @@ class WidgetUpdates(
             is WidgetStep.RedrawAt -> redrawAt(step.at, step.exact)
 
             is WidgetStep.GameTimeAt -> setGameTimeAlarm(app, step.at)
-
-            WidgetStep.StopGameTime -> stopGameTime(app)
         }
     }
 

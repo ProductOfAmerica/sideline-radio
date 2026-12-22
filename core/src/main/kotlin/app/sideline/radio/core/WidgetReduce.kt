@@ -14,7 +14,7 @@ import app.sideline.radio.time.truncatedTo
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-private val REMOVED = listOf(WidgetStep.RedrawAt(null, exact = false), WidgetStep.GameTimeAt(null), WidgetStep.StopGameTime)
+private val REMOVED = listOf(WidgetStep.RedrawAt(null, exact = false), WidgetStep.GameTimeAt(null))
 
 /** [event] recorded in the widget's plan. What it leads to is worked out after, in [widgeted]. */
 internal fun CoreState.after(event: WidgetEvent): CoreState = when (event) {
@@ -45,7 +45,8 @@ internal fun CoreState.after(event: WidgetEvent): CoreState = when (event) {
  * - The games of the rows that fit are kept, as they change in a score, a phase or a minute; for a process started again,
  *   with the snapshot ([written]).
  *
- * Removing the last widget cancels both alarms and stops the game-time service.
+ * Removing the last widget cancels both alarms. The game-time service then stops itself once nothing else keeps it
+ * ([gameTimeRuns]).
  */
 internal fun CoreTurn.widgeted(before: CoreState, event: CoreEvent): CoreTurn = if (event == WidgetEvent.Removed) {
     CoreTurn(state, steps + REMOVED)

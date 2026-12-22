@@ -112,7 +112,7 @@ class CatalogFetchesTest {
         core = Core(clock, scope) { step ->
             when (step) {
                 is CoreStep.FetchList -> fetches.perform(step)
-                is CoreStep.WakeAt, is CoreStep.Persist, is CoreStep.Play, is CoreStep.Remind, is ScoreStep, is WidgetStep -> Unit
+                is CoreStep.WakeAt, is CoreStep.Persist, is CoreStep.Play, is CoreStep.Remind, is ScoreStep, is WidgetStep, is ScoreCardStep -> Unit
             }
         }
         core.post(CoreEvent.Attached(Host.Screen))

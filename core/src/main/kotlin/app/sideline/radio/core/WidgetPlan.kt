@@ -82,9 +82,6 @@ sealed interface WidgetStep : CoreStep {
      * exact alarm may start it with the app closed, so none is handed on while alarms may not be exact.
      */
     data class GameTimeAt(val at: Instant?) : WidgetStep
-
-    /** Stop the game-time service, if it runs. */
-    data object StopGameTime : WidgetStep
 }
 
 /**

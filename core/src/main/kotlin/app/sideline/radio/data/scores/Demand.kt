@@ -92,6 +92,13 @@ fun Demand.topics(): Set<String> = if (scoresOn) wanters.values.flatten().toSet(
 /** When the next lingering topic is let go; null with none. */
 fun Demand.lingerEnds(): Instant? = lingering.values.minOrNull()
 
+/** Whether [topic] was current, at or after [since], without [key]'s game: the feed has no such game. */
+internal fun Board.lacks(topic: String, key: FeedKey, since: Instant): Boolean = when (val state = topics[topic]) {
+    is TopicState.Current -> key.matchIn(gamesOn(topic)) == null
+    is TopicState.Stale -> state.last.at >= since && key.matchIn(gamesOn(topic)) == null
+    TopicState.Waiting, is TopicState.Missing, null -> false
+}
+
 /**
  * A topic no wanter wants any more lingers from [at]; one wanted again stops lingering. With scores off none
  * lingers, as none is followed: switching them on then follows only what is wanted.
@@ -122,11 +129,4 @@ private fun Matchup.endsAt(): Instant? = when (val status = status) {
 private fun Matchup.dueAt(key: FeedKey): Instant? = when (status) {
     is BroadcastStatus.Pregame, is BroadcastStatus.OnAir -> key.start - START_WINDOW
     is BroadcastStatus.StartsAt, is BroadcastStatus.Final, is BroadcastStatus.Untimed, is BroadcastStatus.Replay -> null
-}
-
-/** Whether [topic] was current, at or after [since], without [key]'s game: the feed has no such game. */
-private fun Board.lacks(topic: String, key: FeedKey, since: Instant): Boolean = when (val state = topics[topic]) {
-    is TopicState.Current -> key.matchIn(gamesOn(topic)) == null
-    is TopicState.Stale -> state.last.at >= since && key.matchIn(gamesOn(topic)) == null
-    TopicState.Waiting, is TopicState.Missing, null -> false
 }
