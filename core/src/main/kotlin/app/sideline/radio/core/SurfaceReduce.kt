@@ -4,6 +4,7 @@ import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.Scheduled
 import app.sideline.radio.data.api.endOfLocalDay
+import app.sideline.radio.data.changes
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.nextStatusChange
 import app.sideline.radio.data.present
@@ -109,3 +110,12 @@ private fun Listed.followed(state: CoreState): List<Matchup> = when (this) {
 
 // The zone decides only the day of a game with no clock time, which the live scores never read.
 private fun List<ContentItem>.unscored(state: CoreState): List<Matchup> = facts().map { facts -> present(facts, state.now, TimeZone.UTC, NO_BOARD, scoresOn = true) }
+
+/**
+ * The next moment after the state's time at which the loaded broadcast's phase reads otherwise with nothing else
+ * changed: as for a row, from its status by Varsity Network alone ([changes]). Null when none will, or nothing is loaded.
+ */
+private fun CoreState.playingChange(): Instant? {
+    val item = playing.item ?: return null
+    return statusFactsOf(item).at(now, zone).changes().filter { it > now }.minOrNull()
+}

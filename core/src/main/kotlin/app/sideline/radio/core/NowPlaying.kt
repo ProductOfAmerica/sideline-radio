@@ -8,9 +8,9 @@ import app.sideline.radio.data.Side
 import app.sideline.radio.data.StatusFacts
 import app.sideline.radio.data.api.DateInfo
 import app.sideline.radio.data.api.Scheduled
-import app.sideline.radio.data.changes
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.present
+import app.sideline.radio.data.scores.ScoreState
 import app.sideline.radio.data.scores.scoreOn
 import app.sideline.radio.rules.LiveEdge
 import app.sideline.radio.rules.Playable
@@ -19,7 +19,6 @@ import app.sideline.radio.rules.map
 import app.sideline.radio.rules.playingScore
 import app.sideline.radio.time.EPOCH
 import kotlin.time.Duration
-import kotlin.time.Instant
 
 /**
  * What the player has loaded and how it plays. The item's facts are the ones it was loaded with, never looked up in the
@@ -113,15 +112,8 @@ fun nowPlaying(state: CoreState): NowPlaying {
     return playing.copy(status = status, score = state.scoreOf(item))
 }
 
-/**
- * The next moment after the state's time at which the loaded broadcast's phase reads otherwise with nothing else
- * changed: as for a row, from its status by Varsity Network alone ([changes]). Null when none will, or nothing is loaded.
- */
-internal fun CoreState.playingChange(): Instant? {
-    val item = playing.item ?: return null
-    val facts = catalog.held(item.id)?.statusFacts ?: factsOf(item).statusFacts
-    return facts.at(now, zone).changes().filter { it > now }.minOrNull()
-}
+/** What the status of the loaded [item] is read from by Varsity Network alone: the catalog's facts, else those it was picked with. */
+internal fun CoreState.statusFactsOf(item: Playable): StatusFacts = catalog.held(item.id)?.statusFacts ?: factsOf(item).statusFacts
 
 /**
  * The loaded item [id] with the facts the listening state holds of it: as the play intent that handed it on picked it
@@ -152,11 +144,12 @@ fun Playable.picked(): Picked = Picked(this, ownFacts())
 /**
  * The game a live [item] plays, by its feed key, as a row of it on air shows it with the state's board: the feed's
  * score in play or its final, the state's hold included. Null for any other item, before the game starts, while the board holds
- * nothing of it, and with scores off or not read yet.
+ * nothing of it, with scores off or not read yet, and in play once its row reads Final by Varsity Network's result.
  */
 private fun CoreState.scoreOf(item: Playable): PlayingScore? {
     val key = item.feedKey?.takeIf { item.isLive && choices.switches?.scores == true } ?: return null
-    return key.scoreOn(board, hold)?.let(key::playingScore)
+    val score = key.scoreOn(board, hold)?.takeUnless { score -> score.state != ScoreState.Final && statusOf(item) is BroadcastStatus.Final }
+    return score?.let(key::playingScore)
 }
 
 /** How a broadcast whose row shows [this] status is heard while it plays. */

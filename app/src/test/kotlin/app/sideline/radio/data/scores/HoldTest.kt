@@ -245,7 +245,8 @@ class HoldTest {
             // Paused: held, as heard.
             heard(CoreEvent.Listened(ListenEvent.Playing(playing = false, at(30.seconds)))),
         ).map { state -> state.hold }
-        assertEquals(listOf(HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), null, HeldGame("mbball", later)), holds)
+        // With the lag not measured the game reads as held, though the listener is live: a result posted then shows.
+        assertEquals(listOf(HeldGame("mbball", inPlay), HeldGame("mbball", inPlay), HeldGame("mbball", inPlay, hidesResult = false), null, HeldGame("mbball", later)), holds)
     }
 
     @Test
