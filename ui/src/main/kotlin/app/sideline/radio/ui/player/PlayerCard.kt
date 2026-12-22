@@ -166,6 +166,9 @@ internal fun CardGround(motion: PlayerMotion, colors: MiniColors, wash: State<((
             .graphicsLayer {
                 translationY = (1 - motion.progress) * motion.miniTop
                 alpha = if (motion.progress > 0f) 1f else 0f
+                // Its gradients are blended once, into an image that each frame only moves: on a Galaxy A16 this took a
+                // third off the GPU's work in the move.
+                compositingStrategy = CompositingStrategy.Offscreen
             }
             .drawBehind { drawWash(wash.value?.invoke() ?: Wash.None, WASH_HEIGHT, field) },
     )
