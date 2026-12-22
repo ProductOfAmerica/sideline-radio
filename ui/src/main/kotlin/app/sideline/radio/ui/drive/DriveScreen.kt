@@ -112,7 +112,7 @@ fun DriveScreen(
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {
-            // Below the status bar, where the shell paints the wash's top color.
+            // Below the status bar, where the drive layer paints the wash's top color.
             Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
             val list = rememberLazyListState()
             val scope = rememberCoroutineScope()

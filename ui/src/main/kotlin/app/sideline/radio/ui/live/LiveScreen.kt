@@ -100,7 +100,7 @@ fun LiveScreen(
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            // From the top of the screen, as the shell paints the same behind the status bar.
+            // From the top of the screen, as its page paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)

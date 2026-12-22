@@ -97,7 +97,7 @@ fun PodcastShowScreen(
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {
-            // From the top of the screen, as the shell paints the same behind the status bar.
+            // From the top of the screen, as its page paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
@@ -147,7 +147,7 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedI
  * pauses [newest] while it is [playingId] and otherwise plays it ([onPlay]), and
  * the show's [links] as outline pills.
  */
-// What the page's centre holds, each from its own source: the show, its newest, what plays and loads, and the two taps.
+// What the page's centre holds, each from its own source: the show, its newest, what plays, and the two taps.
 @Suppress("LongParameterList")
 @Composable
 private fun ShowHero(

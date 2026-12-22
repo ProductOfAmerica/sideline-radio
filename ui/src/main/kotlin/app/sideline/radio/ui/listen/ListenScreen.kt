@@ -80,7 +80,7 @@ fun ListenScreen(
 
     CompositionLocalProvider(LocalMutedInk provides if (washed) colors.mutedOnWash else colors.secondary) {
         Box(Modifier.fillMaxSize()) {
-            // From the top of the screen, as the shell paints the same behind the status bar.
+            // From the top of the screen, as its page paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
             val list = rememberLazyListState()
             ScrollToTopWhenAsked(asked, list)

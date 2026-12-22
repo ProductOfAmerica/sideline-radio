@@ -165,7 +165,7 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
 
     /**
      * Pauses or plays as the main button drawn from [shown] offered, which is what the listener chose,
-     * and counts it the same way. The player can have moved on: the player sheet keeps drawing an item
+     * and counts it the same way. The player can have moved on: the player's card keeps drawing an item
      * Stop unloaded while it slides away, and a command waits for the controller to connect. So the
      * controller, when it runs the step, decides only how to play.
      */
