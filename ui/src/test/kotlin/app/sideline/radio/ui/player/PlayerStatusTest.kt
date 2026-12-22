@@ -51,7 +51,7 @@ class PlayerStatusTest {
             (Status.Loading to StreamTrouble.NoInternet) to ("No internet, still trying" to "No internet, still trying"),
             (Status.Failed to null) to ("Playback stopped after an error" to "Playback stopped after an error"),
             (Status.Failed to StreamTrouble.NoInternet) to ("Stopped: no internet" to "Stopped: no internet"),
-            (Status.Failed to StreamTrouble.StationSilent) to ("Stopped: station not answering" to "Stopped: station not answering"),
+            (Status.Failed to StreamTrouble.StationUnreachable) to ("Stopped: can't reach the station" to "Stopped: can't reach the station"),
             (Status.NotOnAir to null) to ("Not on air yet" to "Not on air yet"),
             (Status.NoLongerOnAir to null) to ("No longer on air" to "No longer on air"),
             (Status.Ended to null) to ("Finished" to "Finished"),

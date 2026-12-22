@@ -169,12 +169,12 @@ internal class ReconnectBoard(context: Context, private val state: StateFlow<Cor
     /** What to do about a failed load or an ended radio stream, [cause] its error, if any. */
     fun decide(cause: Throwable?): Decision {
         val now = ElapsedRealtime.markNow()
-        troubles.failed(offline = connectivity.isOffline(cause), now = now)
+        troubles.failed(offline = connectivity.isOffline(), now = now)
         return tracker.onDropped(now = now, endsIn = endsIn(), failure = failureOf(cause))
     }
 
     /** Why playback stops for good on [error] ([stoppedBy]). */
-    fun stopReason(error: PlaybackException): StreamTrouble? = stoppedBy(error.errorCode, offline = connectivity.isOffline(error), isLive = loaded?.isLive == true)
+    fun stopReason(error: PlaybackException): StreamTrouble? = stoppedBy(error.errorCode, offline = connectivity.isOffline(), isLive = loaded?.isLive == true)
 
     /** What to do about [error], which stopped [item] while the listener wanted audio. [isLive] as [loaded] has it. */
     fun decisionFor(error: PlaybackException, item: MediaItem, isLive: Boolean): Decision {
@@ -522,9 +522,8 @@ private fun rejoinFor(rejoinLive: Boolean, isRadio: Boolean): Rejoin = when {
     else -> Rejoin.InPlace
 }
 
-/** No network, one Android has not found the internet on, or a name it could not look up as [cause] tells it. */
-private fun ConnectivityManager.isOffline(cause: Throwable?): Boolean {
+/** No network, or one Android has not found the internet on. A name that fails to resolve may be the station's own, so it does not count. */
+private fun ConnectivityManager.isOffline(): Boolean {
     val network = activeNetwork ?: return true
-    val online = getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-    return !online || generateSequence(cause) { it.cause }.any { it is UnknownHostException }
+    return getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) != true
 }
