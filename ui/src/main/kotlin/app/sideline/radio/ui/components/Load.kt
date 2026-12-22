@@ -2,7 +2,6 @@ package app.sideline.radio.ui.components
 
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -94,16 +93,10 @@ fun RetryLine(reason: String, onRetry: () -> Unit, modifier: Modifier = Modifier
  * for what on screen may be out of date or was reset.
  */
 @Composable
-fun InfoLine(
-    text: String,
-    modifier: Modifier = Modifier,
-    action: String? = null,
-    onAction: () -> Unit = {},
-    padding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-) {
+fun InfoLine(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
     val colors = Sideline.colors
     Row(
-        modifier.fillMaxWidth().padding(padding),
+        modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
