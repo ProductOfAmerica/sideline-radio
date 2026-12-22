@@ -73,8 +73,8 @@ fun EntryProviderScope<NavKey>.playerEntries(app: AppGraph, navigator: Navigator
 
 /**
  * The player's page: [PlayerScreen] wired to the player's commands, the listener's teams and the page's model. [page] is
- * what is known about [player]'s item; [shown], read as it changes, while any of the
- * page shows.
+ * what is known about [player]'s item; [shown], read as it changes, while any of the page shows, and [onTop] while
+ * nothing lies over it.
  */
 @Composable
 internal fun PlayerPage(
@@ -83,6 +83,7 @@ internal fun PlayerPage(
     player: NowPlaying,
     page: PlayerPageState,
     shown: () -> Boolean,
+    onTop: () -> Boolean,
     scroll: ScrollState,
     handles: PageHandles,
 ) {
@@ -94,8 +95,8 @@ internal fun PlayerPage(
     // The page takes taps while the card moves; this does nothing once the player is no longer on top.
     val close = navigator::closePlayer
 
-    // Felt while any of the page shows, not while it waits under the mini player or drive mode.
-    ScoreTick((page.shownFor(player.id)?.details as? PlayerDetails.Broadcast)?.row?.shownScore(), watched = shown)
+    // Felt while the score is in sight, not under the mini player, drive mode or a sheet.
+    ScoreTick((page.shownFor(player.id)?.details as? PlayerDetails.Broadcast)?.row?.shownScore(), watched = { shown() && onTop() })
 
     // Every transport command can move the playhead (play after the end and retry start over).
     var commands by remember { mutableIntStateOf(0) }
