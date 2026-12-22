@@ -102,7 +102,8 @@ internal fun PlayerSurface(
                 Scrim(motion, open)
                 Box(Modifier.fillMaxSize().passingWhile { motion.leaving }.graphicsLayer { translationY = motion.away * (size.height - motion.miniTop) }) {
                     MiniShadow(motion)
-                    PlayerCard(motion, minFling, letGo, ground = cardGround(motion, mini.colors, wash)) {
+                    PlayerCard(motion, minFling, letGo) {
+                        CardGround(motion, mini.colors, wash)
                         PageEnd(motion, flight, open, close, wash) {
                             if (composed.page) page(card.player, shownPage, scroll, handles)
                         }

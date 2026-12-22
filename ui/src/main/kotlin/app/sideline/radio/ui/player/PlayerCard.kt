@@ -26,10 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -56,6 +59,7 @@ import app.sideline.radio.ui.components.drawWash
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.theme.Sideline
+import kotlin.math.roundToInt
 
 // The parts of the player's card, which PlayerSurface puts together: each reads where the card is as it lays out, draws
 // or sets its layer, so that a move composes nothing.
@@ -80,7 +84,7 @@ internal fun Scrim(motion: PlayerMotion, open: Boolean) {
         Box(
             Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(color, alpha = motion.progress * (1 - motion.away)) }
+                .drawBehind { drawAround(cardAt(motion, size), corner = MINI_CORNER.toPx() * (1 - motion.progress), motion, color) }
                 .then(if (open) Modifier.pointerInput(Unit) {} else Modifier),
         )
     }
@@ -117,11 +121,11 @@ internal fun MiniShadow(motion: PlayerMotion) {
 }
 
 /**
- * The card: the whole window, clipped to where it is between its ends, drawn on [ground], dragged and caught by the
- * finger, with the page's scroll handed on to it ([PlayerScroll]). [letGo] settles it.
+ * The card: the whole window, clipped to where it is between its ends, dragged and caught by the finger, with the page's
+ * scroll handed on to it ([PlayerScroll]). [letGo] settles it.
  */
 @Composable
-internal fun PlayerCard(motion: PlayerMotion, minFling: Float, letGo: (velocity: Float) -> Unit, ground: Modifier, content: @Composable () -> Unit) {
+internal fun PlayerCard(motion: PlayerMotion, minFling: Float, letGo: (velocity: Float) -> Unit, content: @Composable () -> Unit) {
     val settle by rememberUpdatedState(letGo)
     val scrolls = remember(motion, minFling) { PlayerScroll(motion, minFling) { velocity -> settle(velocity) } }
     val drags = rememberDraggableState { motion.drag(it) }
@@ -141,33 +145,43 @@ internal fun PlayerCard(motion: PlayerMotion, minFling: Float, letGo: (velocity:
                 startDragImmediately = motion.moving,
                 onDragStarted = { motion.grab() },
                 onDragStopped = { velocity -> settle(velocity) },
-            )
-            .then(ground),
+            ),
     ) { content() }
 }
 
 /**
  * The card's ground as [motion] has it: the field and the page's [wash] from the card's top, coming in under the mini
- * player's gradient of [colors] as that goes.
+ * player's gradient of [colors] as that goes. Each is a layer of its own, so a move changes where it lies and how clear
+ * it is, and draws nothing anew.
  */
 @Composable
-internal fun cardGround(motion: PlayerMotion, colors: MiniColors, wash: State<(() -> Wash)?>): Modifier {
+internal fun CardGround(motion: PlayerMotion, colors: MiniColors, wash: State<(() -> Wash)?>) {
     val field = Sideline.colors.field
-    return remember(motion, colors, wash, field) {
-        Modifier.drawBehind {
-            val progress = motion.progress
-            val bounds = cardAt(motion, size)
-            // At the mini player's end its gradient alone: anything under it would show through at the rounded corners.
-            if (progress > 0f) {
-                drawRect(field)
-                translate(top = bounds.top) { drawWash(wash.value?.invoke() ?: Wash.None, WASH_HEIGHT, field) }
+    // At the mini player's end its gradient alone: anything under it would show through at the rounded corners.
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (motion.progress > 0f) 1f else 0f }.drawBehind { drawRect(field) })
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(WASH_HEIGHT)
+            .graphicsLayer {
+                translationY = (1 - motion.progress) * motion.miniTop
+                alpha = if (motion.progress > 0f) 1f else 0f
             }
-            if (progress < 1f) {
-                val gradient = Brush.horizontalGradient(listOf(colors.start.value, colors.end.value), startX = bounds.left, endX = bounds.right)
-                drawRect(gradient, topLeft = bounds.topLeft, size = bounds.size, alpha = 1f - progress)
+            .drawBehind { drawWash(wash.value?.invoke() ?: Wash.None, WASH_HEIGHT, field) },
+    )
+    Box(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = 1f - motion.progress
+                compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-        }
-    }
+            .drawBehind {
+                // From one side of the mini player to the other, which the card's outline covers at every point after.
+                val inset = MINI_INSET.roundToPx().toFloat()
+                drawRect(Brush.horizontalGradient(listOf(colors.start.value, colors.end.value), startX = inset, endX = size.width - inset))
+            },
+    )
 }
 
 /**
@@ -239,6 +253,24 @@ internal fun MiniEnd(motion: PlayerMotion, flight: PlayerFlight, look: MiniLook,
                 .then(focus),
         )
     }
+}
+
+/**
+ * [color] over what the card at [card], with corners of [corner], leaves in sight, as dark as the card is open and on
+ * screen: under the card it would be blended for nothing.
+ */
+private fun DrawScope.drawAround(card: Rect, corner: Float, motion: PlayerMotion, color: Color) {
+    val alpha = motion.progress * (1 - motion.away)
+    // To whole pixels as the card's outline is, and moved off the screen as the card is.
+    val shift = motion.away * (size.height - motion.miniTop)
+    val left = card.left.roundToInt().toFloat()
+    val right = card.right.roundToInt().toFloat()
+    val top = (card.top + shift + corner).roundToInt().toFloat()
+    val bottom = (card.bottom + shift - corner).roundToInt().toFloat().coerceIn(top, maxOf(top, size.height))
+    drawRect(color, size = Size(size.width, top), alpha = alpha)
+    drawRect(color, topLeft = Offset(x = 0f, y = top), size = Size(left, bottom - top), alpha = alpha)
+    drawRect(color, topLeft = Offset(x = right, y = top), size = Size(size.width - right, bottom - top), alpha = alpha)
+    drawRect(color, topLeft = Offset(x = 0f, y = bottom), size = Size(size.width, size.height - bottom), alpha = alpha)
 }
 
 /** The card's bounds in a surface of [size] where [motion] has it ([cardBounds]). */

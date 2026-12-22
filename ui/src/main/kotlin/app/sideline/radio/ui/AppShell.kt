@@ -28,11 +28,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -58,7 +63,6 @@ import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
-import app.sideline.radio.ui.components.PlacedWhile
 import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.noticePlace
@@ -184,12 +188,25 @@ private fun bottomChrome(showBar: Boolean, loaded: Boolean): Dp {
     return BAR_HEIGHT + navigationBar + if (loaded) MINI_HEIGHT else 0.dp
 }
 
-/** The screens and what belongs to them, under the player's card: under an open player at rest they are not placed, so not drawn, touched or read out. */
+/**
+ * The screens and what belongs to them, under the player's card. Under an open player at rest they are not drawn, read out
+ * or focused. They stay placed, so that the first frame of a close does not record them anew.
+ */
 @Composable
 private fun UnderPlayer(motion: PlayerMotion, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
-    PlacedWhile({ !motion.covering }) {
-        Box(Modifier.fillMaxSize().then(modifier).focusGroup(), content = content)
-    }
+    val covered = motion.covering
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawWithContent { if (!motion.covering) drawContent() }
+            // While the card moves over them they are drawn into a layer of their own once, and it each frame.
+            .graphicsLayer { compositingStrategy = if (motion.moving) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
+            .then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)
+            .focusProperties { onEnter = { if (motion.covering) cancelFocusChange() } }
+            .then(modifier)
+            .focusGroup(),
+        content = content,
+    )
 }
 
 /** What belongs to the screens and lies over them: drive mode's ground under the system bar, and the notice. */
