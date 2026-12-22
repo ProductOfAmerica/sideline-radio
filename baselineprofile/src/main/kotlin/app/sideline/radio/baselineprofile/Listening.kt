@@ -70,6 +70,17 @@ internal fun MacrobenchmarkScope.closePlayer() {
     SystemClock.sleep(SETTLE_MILLIS)
 }
 
+/** Drags the player up out of the mini player, and back down into it. */
+internal fun MacrobenchmarkScope.dragPlayerOpenAndShut() {
+    val title = (device.displayWidth * MINI_PLAYER_TITLE).toInt()
+    device.swipe(title, awaitMiniPlayerButton().visibleCenter.y, title, (device.displayHeight * SWIPE_HIGH).toInt(), DRAG_STEPS)
+    device.await(PLAYER)
+    SystemClock.sleep(SETTLE_MILLIS)
+    swipeUpOrDown(from = SWIPE_HIGH, to = SWIPE_LOW, steps = DRAG_STEPS)
+    device.awaitGone(PLAYER)
+    SystemClock.sleep(SETTLE_MILLIS)
+}
+
 private fun MacrobenchmarkScope.awaitMiniPlayerButton(): UiObject2 = device.await("the mini player") { ui ->
     ui.findObjects(PLAY_OR_PAUSE).firstOrNull { button -> button.visibleCenter.y > ui.displayHeight * MINI_PLAYER_BELOW }
 }

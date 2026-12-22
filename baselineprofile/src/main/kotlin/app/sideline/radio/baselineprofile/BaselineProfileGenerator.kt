@@ -30,5 +30,6 @@ class BaselineProfileGenerator {
         seekInPlayer()
         scrollPlayer()
         closePlayer()
+        dragPlayerOpenAndShut()
     }
 }
