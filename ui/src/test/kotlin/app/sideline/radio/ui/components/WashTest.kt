@@ -99,10 +99,13 @@ class WashTest {
     }
 
     @Test
-    fun `a game with one side's color unknown is that school's wash, and a colorless side is grey`() {
+    fun `a game with one side's color unknown rests as that school's wash, and a colorless side is grey`() {
         val crimson = ArgbColor(0xFF990000.toInt())
-        assertEquals(schoolWash(crimson), gameWash(home = crimson, away = null))
-        assertEquals(schoolWash(crimson), gameWash(home = null, away = crimson))
+        assertEquals(schoolWash(crimson), gameWash(home = crimson, away = null).copy(teams = null))
+        assertEquals(schoolWash(crimson), gameWash(home = null, away = crimson).copy(teams = null))
+        // Each side still has a tone to swell toward as it scores: its own color, or grey.
+        assertEquals(TeamTones(home = washTone(crimson), away = washTone(null)), gameWash(home = crimson, away = null).teams)
+        assertEquals(TeamTones(home = washTone(null), away = washTone(crimson)), gameWash(home = null, away = crimson).teams)
         val withBlack = gameWash(home = crimson, away = ArgbColor(0xFF000000.toInt()))
         assertEquals(gameWash(home = crimson, away = ArgbColor(0xFF808080.toInt())).right, withBlack.right)
         assertEquals(schoolWash(crimson).left, withBlack.left)
@@ -116,7 +119,7 @@ class WashTest {
         val row = game(home, awaySchoolId = 7)
 
         assertEquals(gameWash(home = home, away = blue), matchupWash(row, schoolColors = mapOf(7 to blue)))
-        assertEquals(schoolWash(home), matchupWash(row, schoolColors = emptyMap()))
+        assertEquals(gameWash(home = home, away = null), matchupWash(row, schoolColors = emptyMap()))
         val called = row.copy(crews = listOf(Crew("crew", label = null, school = School(id = "oas-9", name = "Tulane", fullName = "Tulane University", logoUrl = null, color = green), BroadcastStatus.OnAir(null), null)))
         assertEquals(gameWash(home = home, away = green), matchupWash(called, schoolColors = mapOf(7 to blue)))
     }

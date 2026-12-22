@@ -76,13 +76,16 @@ fun schoolWash(color: ArgbColor?): Wash.Edges = washTone(color).let { tone -> Wa
 
 /**
  * A game's wash from its two teams' colors: [home]'s from the left edge and [away]'s from the right. With only one
- * side's color known, that school's wash ([schoolWash]).
+ * side's color known, that school's wash ([schoolWash]). Either way it holds both teams' tones, grey for a color not
+ * known, so that each side's edge flashes as it scores.
  */
-fun gameWash(home: ArgbColor?, away: ArgbColor?): Wash.Edges = if (home == null || away == null) {
-    schoolWash(home ?: away)
-} else {
+fun gameWash(home: ArgbColor?, away: ArgbColor?): Wash.Edges {
     val teams = TeamTones(home = washTone(home), away = washTone(away))
-    Wash.Edges(left = edgeColor(teams.home, FIRST_SIDE), right = edgeColor(teams.away, SECOND_SIDE), teams = teams)
+    return if (home == null || away == null) {
+        schoolWash(home ?: away).copy(teams = teams)
+    } else {
+        Wash.Edges(left = edgeColor(teams.home, FIRST_SIDE), right = edgeColor(teams.away, SECOND_SIDE), teams = teams)
+    }
 }
 
 /**
