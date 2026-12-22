@@ -124,7 +124,7 @@ internal fun PlayerScreen(
                 Stage(
                     viewport = maxHeight,
                     modifier = Modifier.fillMaxWidth().verticalScroll(scroll),
-                    expectsBelow = headedByTeams && shown == null,
+                    expectsBelow = headedByTeams && shown == null && page != PlayerPageState.Failed,
                     hero = { room -> Hero(player, shown, room, clock, starred, onStar, handles.art) },
                     controls = {
                         PlayerControls(
