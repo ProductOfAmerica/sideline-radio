@@ -115,6 +115,19 @@ class RedesignApiTest {
     }
 
     @Test
+    fun `a school's next game is looked for from the start of today to a year on, in one request`() = runTest {
+        respond("[]")
+
+        api.nextGames(measured, chicago, listOf(ContextFilter(sourceUids = listOf("oas-1047"))))
+
+        assertEquals(
+            "/content?includeParentContent=1&type=av&streamType=audio&order=publishDate&orderDirection=ASC&isLive=true" +
+                "&dateAfter=2026-12-05T06%3A00%3A00Z&dateBefore=2027-12-05T06%3A00%3A00Z&take=200&contexts=sourceUid%3Doas-1047",
+            server.takeRequest().url.pathAndQuery(),
+        )
+    }
+
+    @Test
     fun `replays of every school are asked for a page of fifty before the hour after now`() = runTest {
         respond(fixture("content-replays-page1.json"))
 

@@ -21,3 +21,6 @@ private suspend fun ContentApi.upcoming(now: Instant, zone: TimeZone, filters: L
 
 /** As [upcoming], whole: up to [WEEK_TAKE], cut and reported as there should a week ever hold more. */
 suspend fun ContentApi.upcomingWeek(now: Instant, zone: TimeZone, filters: List<ContextFilter> = emptyList()): Scheduled = upcoming(now, zone, filters, WEEK_TAKE)
+
+/** What a school's page looks for its next game in ([nextGameRequest]). */
+suspend fun ContentApi.nextGames(now: Instant, zone: TimeZone, filters: List<ContextFilter>): List<ContentItem> = get(nextGameRequest(now, zone, filters))
