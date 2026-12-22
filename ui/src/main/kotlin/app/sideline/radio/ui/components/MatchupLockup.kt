@@ -1,14 +1,11 @@
 package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -184,7 +181,7 @@ fun MatchupLockup(
             away = LockupTeam(away, awayDisc, awayTrailing),
             disc = disc,
             size = size,
-            middle = { Middle(middle, disc, size) },
+            middle = { Middle(middle, size) },
         )
         context?.let {
             BasicText(
@@ -230,23 +227,21 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
     )
 }
 
-/** kit.css's .mid: as tall as a disc, its lines centred on the discs' middle however far they reach past it. */
+/** kit.css's .mid: its lines, which [LockupTeams] centers on the discs' middle however far they reach past it. */
 @Composable
-private fun Middle(middle: LockupMiddle, disc: Dp, size: LockupSize) {
+private fun Middle(middle: LockupMiddle, size: LockupSize) {
     val colors = Sideline.colors
     val type = Sideline.type
     val muted = LocalMutedInk.current
-    Box(Modifier.height(disc).widthIn(min = size.middleMinWidth).padding(horizontal = size.middleSides), contentAlignment = Alignment.Center) {
-        Column(Modifier.wrapContentHeight(unbounded = true), horizontalAlignment = Alignment.CenterHorizontally) {
-            middle.over?.let { line ->
-                val modifier = Modifier.padding(bottom = 6.dp)
-                if (line.onAir) DotLabel(line.text, colors.onAir, type.over, modifier) else BasicText(line.text.uppercase(), style = type.over.copy(color = muted), maxLines = 1, modifier = modifier)
-            }
-            Center(middle.center, size)
-            middle.under?.let { line ->
-                val modifier = Modifier.padding(top = size.underTop)
-                if (line.onAir) DotLabel(line.text, colors.onAir, type.tag, modifier) else BasicText(line.text, style = type.under.copy(color = muted, fontSize = size.under), maxLines = 1, modifier = modifier)
-            }
+    Column(Modifier.widthIn(min = size.middleMinWidth).padding(horizontal = size.middleSides), horizontalAlignment = Alignment.CenterHorizontally) {
+        middle.over?.let { line ->
+            val modifier = Modifier.padding(bottom = 6.dp)
+            if (line.onAir) DotLabel(line.text, colors.onAir, type.over, modifier) else BasicText(line.text.uppercase(), style = type.over.copy(color = muted), maxLines = 1, modifier = modifier)
+        }
+        Center(middle.center, size)
+        middle.under?.let { line ->
+            val modifier = Modifier.padding(top = size.underTop)
+            if (line.onAir) DotLabel(line.text, colors.onAir, type.tag, modifier) else BasicText(line.text, style = type.under.copy(color = muted, fontSize = size.under), maxLines = 1, modifier = modifier)
         }
     }
 }

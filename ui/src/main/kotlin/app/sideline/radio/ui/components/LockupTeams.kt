@@ -53,9 +53,12 @@ internal fun LockupTeams(home: LockupTeam, away: LockupTeam, disc: Dp, size: Loc
         val gap = TRAILING_GAP.roundToPx()
         val left = measureTeam(homeParts, NameRoom(center = column / 2, column = column, room = room, needs = homeNeeds, gap = gap))
         val right = measureTeam(awayParts, NameRoom(center = room - column / 2, column = column, room = room, needs = awayNeeds, gap = gap))
-        val namesTop = disc.roundToPx() + size.nameGap.roundToPx()
+        val discHeight = disc.roundToPx()
+        val underDiscs = discHeight + size.nameGap.roundToPx()
+        // With large text the middle hangs below the discs, where a name that reaches under it would run into it.
+        val namesTop = if (left.nameEnd > column || right.nameStart < room - column) maxOf(underDiscs, (discHeight + between.height) / 2) else underDiscs
         layout(width, height = namesTop + maxOf(left.nameHeight, right.nameHeight)) {
-            between.place(x = column, y = 0)
+            between.place(x = column, y = (discHeight - between.height) / 2)
             place(left, from = 0, namesTop = namesTop)
             place(right, from = width - room, namesTop = namesTop)
         }
@@ -98,10 +101,11 @@ private data class NameRoom(val center: Int, val column: Int, val room: Int, val
     fun widthBeside(trailing: Int): Int = maxOf(column - trailing, needs).coerceAtMost(room - trailing).coerceAtLeast(0)
 }
 
-/** A team's parts as measured, with where its name starts and what follows it ends in its [room]. */
+/** A team's parts as measured, with where in its [room] its name starts and what follows the name ends. */
 private class MeasuredTeam(val disc: Placeable, val name: Placeable, val after: Placeable?, val trailing: Int, val room: NameRoom) {
     val nameHeight: Int get() = if (after == null) name.height else maxOf(name.height, after.height)
     val nameStart: Int get() = nameStart(center = room.center, name = name.width, trailing = trailing, room = room.room)
+    val nameEnd: Int get() = nameStart + name.width + trailing
 }
 
 private fun measureTeam(parts: List<Measurable>, room: NameRoom): MeasuredTeam {
