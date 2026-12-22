@@ -17,7 +17,7 @@ import kotlin.time.Instant
  *   inside the item ([ListenEvent.Connecting]). A resume from buffered audio, or from audio still arriving on the same
  *   connection, keeps its stall, and so its hold.
  *
- * Live, a change still waits until the audio that was newest when it arrived has played: [earLag] after it.
+ * Live, a change still waits until its play has been heard: [earLag] after it arrived.
  */
 data class Listening(
     /** The live item's game; null for anything else, which is never held. */
@@ -36,8 +36,9 @@ data class Listening(
     val edge: LiveEdge = LiveEdge.Unknown,
     val holdSince: Instant? = null,
     /**
-     * How far the ear is behind the newest audio, as last measured; null while not known: not yet measured since the
-     * item, a stop, a new connection or a seek.
+     * How far the ear is behind the score feed: the newest audio not yet played, as last measured, and how much later
+     * than the feed the station's audio comes. Null while not known: not yet measured since the item, a stop, a new
+     * connection or a seek.
      */
     val earLag: Duration? = null,
 )
@@ -61,7 +62,7 @@ sealed interface ListenEvent {
      */
     data class Connecting(val at: Instant) : ListenEvent
 
-    /** How far the ear is behind the newest audio, as [Listening.earLag] has it. No hold rule reads it. */
+    /** How far the ear is behind the score feed, as [Listening.earLag] has it. No hold rule reads it. */
     data class EarLag(val lag: Duration?, val at: Instant) : ListenEvent
 }
 

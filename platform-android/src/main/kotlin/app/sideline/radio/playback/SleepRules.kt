@@ -25,7 +25,7 @@ internal fun fadeVolume(remaining: Duration): Float {
 }
 
 /**
- * How far behind the live broadcast the listener is at [now]: how far the ear is behind the newest audio, as measured
+ * How far behind the live broadcast the listener is at [now]: how far the ear is behind the score feed, as measured
  * ([Listening.earLag]). While that is not known, in a live window how far [position] trails [defaultPosition], where the
  * player joins it; on a radio stream the audio it holds and has not played, as [listening] counts it, with the stall
  * under way while it has played and now does not.

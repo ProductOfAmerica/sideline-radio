@@ -8,16 +8,16 @@ data class Unheard(val game: HeldGame, val at: Instant)
 
 /**
  * The playing game as far as its listener has heard it: [shown], the newest the audio has caught up with; [unheard],
- * what the board has had since, oldest first; and [key], whose game these are. A change is heard once the audio that
- * was newest when it arrived has played. What the board had as the game began to play was on screen already, so it is
- * [shown] at once, as is the first the board ever has: nothing shown is taken back. [resultShown] once the listener has
- * been shown Varsity Network's result of the game, which no hold hides from then on.
+ * what the board has had since, oldest first; and [key], whose game these are. A change is heard once the ear has caught
+ * up with when it arrived ([Listening.earLag]). What the board had as the game began to play was on screen already, so it
+ * is [shown] at once, as is the first the board ever has: nothing shown is taken back. [resultShown] once the listener
+ * has been shown Varsity Network's result of the game, which no hold hides from then on.
  */
 data class Heard(val key: FeedKey? = null, val shown: HeldGame? = null, val unheard: List<Unheard> = emptyList(), val resultShown: Boolean = false)
 
 /**
  * This at [now]: [playing] the key of the game played (null for none), [board] that game as the board has it (null
- * while its topics hold none), and the audio that arrived [earLag] ago now heard. With [earLag] null nothing more is.
+ * while its topics hold none), and what arrived [earLag] ago now heard. With [earLag] null nothing more is.
  * [resultPosted] says whether Varsity Network has the game's result: one it has as the game begins to play was on screen
  * already.
  */

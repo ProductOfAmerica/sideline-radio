@@ -24,8 +24,8 @@ import kotlin.time.Instant
 /**
  * The playing game in the service: tells the [core] how the player is heard ([CoreEvent.Listened]), from which the core
  * holds the game while the listener is behind live ([app.sideline.radio.core.CoreState.hold]). While a game plays it
- * measures, in [scope], how far the ear is behind the newest audio ([EarLagMeter]), so that the core shows each change
- * of the game once it is heard. Its score is the core's
+ * measures, in [scope], how far the ear is behind the newest audio ([EarLagMeter]), and adds how late that audio is
+ * ([lateAudio]), so that the core shows each change of the game once it is heard. Its score is the core's
  * ([app.sideline.radio.core.nowPlaying]), and so are its topics, followed while the listener wants it heard
  * ([app.sideline.radio.core.Followed.playing]). The item's game and whether it is live are the facts the core's listening
  * state holds of it ([loadedFacts]). Each event carries the time [clock] gives. A listener on the raw player, as
@@ -56,6 +56,9 @@ internal class PlayingGame(private val core: Core, private val clock: Clock, pri
     /** Whether the item plays a game live: only then is the ear's lag measured. */
     private var hasGame = false
     private val meter = EarLagMeter()
+
+    /** How much later than the score feed the item's newest audio is. */
+    private var late = Duration.ZERO
     private var measuring: Job? = null
 
     /** What the core was last told of the ear's lag. */
@@ -72,6 +75,7 @@ internal class PlayingGame(private val core: Core, private val clock: Clock, pri
             hasLiveWindow = item != null && !item.isRadioStream(facts?.isLive == true)
             edge = LiveEdge.Unknown
             hasGame = game != null
+            late = lateAudio(item?.localConfiguration?.uri?.host)
             hear(ListenEvent.Item(game, hasLiveWindow, now))
         }
         // Before the edge and playing, so that a hold they release does not go by a lag measured before a seek.
@@ -100,7 +104,7 @@ internal class PlayingGame(private val core: Core, private val clock: Clock, pri
     private suspend fun measure(player: Player) {
         while (true) {
             delay(EAR_SAMPLE)
-            val lag = meter.sample(clock.now(), player.unplayed(hasLiveWindow))
+            val lag = meter.sample(clock.now(), player.unplayed(hasLiveWindow))?.plus(late)
             if (lag != null && lag != lagTold) {
                 lagTold = lag
                 hear(ListenEvent.EarLag(lag, clock.now()))
