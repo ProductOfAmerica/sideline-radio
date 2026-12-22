@@ -31,10 +31,12 @@ internal fun fadeVolume(remaining: Duration): Float {
  * under way while it has played and now does not.
  */
 internal fun behindLive(listening: Listening, position: Duration, defaultPosition: Duration?, now: Instant): Duration {
-    listening.earLag?.let { measured -> return measured }
-    if (listening.window) return ((defaultPosition ?: position) - position).coerceAtLeast(Duration.ZERO)
     val stoppedAt = listening.notPlayingSince?.takeIf { listening.played }
-    return listening.stalled + (stoppedAt?.let { now - it } ?: Duration.ZERO)
+    return listening.earLag ?: if (listening.window) {
+        ((defaultPosition ?: position) - position).coerceAtLeast(Duration.ZERO)
+    } else {
+        listening.stalled + (stoppedAt?.let { now - it } ?: Duration.ZERO)
+    }
 }
 
 /**
