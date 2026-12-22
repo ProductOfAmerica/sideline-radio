@@ -3,7 +3,6 @@
 package app.sideline.radio.playback
 
 import android.app.PendingIntent
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -28,7 +27,6 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import app.sideline.radio.AppGraph
-import app.sideline.radio.MAIN_ACTIVITY
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.Host
 import app.sideline.radio.core.Picked
@@ -36,6 +34,7 @@ import app.sideline.radio.core.PlayEvent
 import app.sideline.radio.core.PlayFrom
 import app.sideline.radio.core.play
 import app.sideline.radio.data.resumeAt
+import app.sideline.radio.openPlayerIntent
 import app.sideline.radio.platform.R
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
@@ -230,12 +229,10 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun buildSession(sessionPlayer: SessionPlayer): MediaLibrarySession {
-        // The same intent a launcher sends, so the open app comes forward as it is. Anything
-        // else, a package name included, stacks a second copy on top before Android 14.
-        val launch = Intent.makeMainActivity(ComponentName(this, MAIN_ACTIVITY))
-        val openApp = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE)
+        // MainActivity is singleTask, so the open app comes forward and no second copy stacks on it.
+        val openPlayer = PendingIntent.getActivity(this, 0, openPlayerIntent(this), PendingIntent.FLAG_IMMUTABLE)
         return MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
-            .setSessionActivity(openApp)
+            .setSessionActivity(openPlayer)
             .build()
     }
 
