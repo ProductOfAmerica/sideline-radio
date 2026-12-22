@@ -49,7 +49,7 @@ private val SET_GAP = 16.dp
 
 /**
  * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, today's
- * reminders, and "Clear listening history". [cars] are the car rows, null until read.
+ * reminders, "Clear listening history", "Report a problem" and the version. [cars] are the car rows, null until read.
  */
 @Composable
 internal fun SettingsScreen(
@@ -73,20 +73,23 @@ internal fun SettingsScreen(
     onClearHistory: () -> Unit,
     cars: List<CarRow>?,
     onToggleCar: (String) -> Unit,
+    /** The app's version name, as it was built. */
+    version: String,
+    onReport: () -> Unit,
 ) {
-    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar)
+    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
             SettingsPage.Reading -> Unit
-            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty()), clock, actions)
+            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version), clock, actions)
         }
     }
 }
 
 /** What a tap on the settings does. */
-private data class SettingsActions(
+internal data class SettingsActions(
     val onAllowExactAlarms: () -> Unit,
     val onAllowNotifications: () -> Unit,
     val onLiveScores: (Boolean) -> Unit,
@@ -94,18 +97,20 @@ private data class SettingsActions(
     val onDriveMode: () -> Unit,
     val onClearHistory: () -> Unit,
     val onToggleCar: (String) -> Unit,
+    val onReport: () -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows and whether reset notices already head the list. */
-private data class SettingsFacts(
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list and the app's version. */
+internal data class SettingsFacts(
     val notificationsShown: Boolean,
     val exactAlarmsAllowed: Boolean,
     val historyRow: HistoryRow,
     val cars: List<CarRow>?,
     val noticesAbove: Boolean,
+    val version: String,
 )
 
-private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
+internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
     // As the sheet that offers them: a late reminder matters only where one would be seen.
     val reminderMayComeLate = page.tipOffReminders && facts.notificationsShown && !facts.exactAlarmsAllowed
     if (reminderMayComeLate) {
@@ -123,6 +128,8 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     carRowItems(facts.cars, actions.onToggleCar)
     scheduledGroup(page.scheduledToday, clock)
     item(key = "clear-history") { ClearHistoryRow(facts.historyRow, actions.onClearHistory) }
+    item(key = "report") { ReportRow(actions.onReport) }
+    item(key = "version") { QuietLine("Version ${facts.version}") }
 }
 
 @Composable
@@ -149,6 +156,20 @@ private fun DriveModeRow(onClick: () -> Unit) {
         Icon(Icons.Car, colors.ink, Modifier.size(SET_ICON))
         SettingText("Drive mode", line = null, Modifier.weight(1f))
         Icon(Icons.ChevronRight, colors.secondary, Modifier.size(20.dp))
+    }
+}
+
+/** A row that leaves the app for the browser, so it ends with the mark of a link out. */
+@Composable
+private fun ReportRow(onClick: () -> Unit) {
+    val colors = Sideline.colors
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingText("Report a problem", line = null, Modifier.weight(1f))
+        Icon(Icons.ExternalLink, colors.secondary, Modifier.size(20.dp))
     }
 }
 
@@ -204,15 +225,15 @@ private fun ClearHistoryRow(row: HistoryRow, onClear: () -> Unit) {
         if (row != HistoryRow.Clearing) Icon(Icons.ChevronRight, colors.secondary, Modifier.size(20.dp))
     }
     when (row) {
-        HistoryRow.Failed -> ResultLine("It could not be cleared.")
-        HistoryRow.Cleared -> ResultLine("Listening history cleared")
+        HistoryRow.Failed -> QuietLine("It could not be cleared.")
+        HistoryRow.Cleared -> QuietLine("Listening history cleared")
         HistoryRow.Offered, HistoryRow.Clearing -> Unit
     }
 }
 
-/** A quiet line under a row that says what came of it: kit's msg with no top padding, at 13 px. */
+/** A quiet line under a row, as what came of it: kit's msg with no top padding, at 13 px. */
 @Composable
-private fun ResultLine(text: String) {
+private fun QuietLine(text: String) {
     BasicText(text, style = Sideline.type.message.copy(color = Sideline.colors.secondary, fontSize = 13.sp), modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp))
 }
 

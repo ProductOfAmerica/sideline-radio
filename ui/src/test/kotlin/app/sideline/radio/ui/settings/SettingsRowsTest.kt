@@ -1,0 +1,45 @@
+package app.sideline.radio.ui.settings
+
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
+import app.sideline.radio.core.Clock
+import kotlinx.datetime.TimeZone
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import kotlin.time.Instant
+
+/** The rows Settings lists, by their keys: nothing is drawn. */
+class SettingsRowsTest {
+
+    private val clock = object : Clock {
+        override fun now(): Instant = Instant.parse("2026-12-22T18:00:00Z")
+
+        override fun zone(): TimeZone = TimeZone.UTC
+    }
+
+    @Test
+    fun `the page ends with Report a problem and the version, after Clear listening history`() {
+        assertEquals(
+            listOf("top-gap", "scores", "tip-off", "drive-mode", "scheduled-label", "scheduled-none", "clear-history", "report", "version"),
+            keys(),
+        )
+    }
+
+    private fun keys(): List<Any?> {
+        val keys = mutableListOf<Any?>()
+        val list = object : LazyListScope {
+            override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
+                keys += key
+            }
+
+            override fun items(count: Int, key: ((index: Int) -> Any)?, contentType: (index: Int) -> Any?, itemContent: @Composable LazyItemScope.(index: Int) -> Unit) {
+                repeat(count) { index -> keys += key?.invoke(index) }
+            }
+        }
+        val page = SettingsPage.Read(liveScores = true, tipOffReminders = true, scheduledToday = Today.Listed(emptyList()))
+        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0")
+        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}))
+        return keys
+    }
+}

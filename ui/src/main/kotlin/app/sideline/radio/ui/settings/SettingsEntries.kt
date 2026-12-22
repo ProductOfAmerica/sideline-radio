@@ -1,8 +1,13 @@
 package app.sideline.radio.ui.settings
 
+import android.content.Context
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -32,6 +37,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
         val cars by model.cars.collectAsStateWithLifecycle()
         val notifications = rememberNotifications(app.reminderStore, offer = { navigator.navigate(ExactAlarmsRoute) })
         val exactAlarms = rememberExactAlarms()
+        val context = LocalContext.current
+        val version = remember(context) { context.versionName() }
+        val links = LocalUriHandler.current
         SettingsScreen(
             page = page,
             clock = app.clock,
@@ -53,6 +61,8 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             onClearHistory = model::clearHistory,
             cars = cars,
             onToggleCar = model::toggleCar,
+            version = version,
+            onReport = { links.openUri(reportUrl(version, android = Build.VERSION.RELEASE, model = Build.MODEL)) },
         )
     }
 }
@@ -62,3 +72,6 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
 fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(Icons.Sliders, "Settings", onClick, modifier)
 }
+
+/** As the installed app was built: "0.5.0", or a longer name between releases. */
+private fun Context.versionName(): String = checkNotNull(packageManager.getPackageInfo(packageName, 0).versionName) { "Every build names its version" }
