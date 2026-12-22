@@ -1,7 +1,6 @@
 package app.sideline.radio.reminders
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -25,9 +24,6 @@ import app.sideline.radio.ui.FirstFrameGate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-/** What the reminders' asks are for: reminders are on or off whatever the screen shows. */
-private const val REMINDERS = "reminders"
 
 /**
  * Asks for the notification permission by itself once, when there is first something to remind of ([wanted] true) and
@@ -76,13 +72,13 @@ fun TipOffReminders(wanted: Flow<Boolean>, store: ReminderStore, gate: FirstFram
     }
 }
 
-/** Whether notifications of a kind can be seen, and what lets them be: see [rememberNotificationAsk]. */
+/** Whether reminders can be seen, and what lets them be: see [rememberNotifications]. */
 data class Notifications(
-    /** Whether they are shown, read again each time the app comes back on screen. */
+    /** [reminderNotificationsShown], read again each time the app comes back on screen. */
     val shown: Boolean,
-    /** Whether the last [allow] for what is on screen could not show them, which is when to say they are off. */
+    /** Whether the last [allow] could not show them, which is when to say they are off. */
     val saysOff: Boolean,
-    /** For something that wants them: asks Android when they cannot be seen, and goes on once they can be. */
+    /** For reminders being switched on: asks Android when they cannot be seen, and goes on once they can be. */
     val allow: () -> Unit,
     /** For an Allow the listener taps: opens Android's settings, and goes on if they are shown on the way back. */
     val openSettings: () -> Unit,
@@ -94,52 +90,45 @@ data class Notifications(
  * offered.
  */
 @Composable
-fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notifications = rememberNotificationAsk(store, shown = Activity::reminderNotificationsShown, wantedBy = REMINDERS) { activity -> activity.offerExactAlarms(store, offer) }
-
-/**
- * The notifications that [shown] says can be seen: [Notifications.allow] asks for them, and calls [onAllowed] once they
- * can be seen, at once when they already can. [wantedBy] names what on screen wants them, null while nothing does: an
- * answer from Android's settings goes on only if it is still on screen. [store] keeps that notifications were asked for.
- */
-@Composable
-fun rememberNotificationAsk(store: ReminderStore, shown: (Activity) -> Boolean, wantedBy: String?, onAllowed: suspend (Activity) -> Unit): Notifications {
+fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notifications {
     val activity = checkNotNull(LocalActivity.current) { "Notifications are asked for from an activity" }
     val permission = Manifest.permission.POST_NOTIFICATIONS
-    var seen by remember { mutableStateOf(shown(activity)) }
-    // What the ask that could not show them was for, and what Android's settings were opened for. Saved, as Android's
+    var seen by remember { mutableStateOf(activity.reminderNotificationsShown()) }
+    // Whether the last ask could not show them, and whether Android's settings were opened for them. Saved, as Android's
     // answer and the way back can reach an activity made again.
-    var offFor by rememberSaveable { mutableStateOf<String?>(null) }
-    var awaited by rememberSaveable { mutableStateOf<String?>(null) }
+    var off by rememberSaveable { mutableStateOf(false) }
+    var awaited by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val goOn: () -> Unit = { scope.launch { activity.offerExactAlarms(store, offer) } }
     // They may have been allowed or switched off in Android's settings meanwhile. Its dialog is an
     // activity too, so this also follows the answer to it.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        seen = shown(activity)
-        // Dropped on the first way back, so allowing them later for something else does not go on with this.
+        seen = activity.reminderNotificationsShown()
+        // Dropped on the first way back, so allowing them later does not go on with this.
         val wanted = awaited
-        awaited = null
-        if (goesOnAfterSettings(awaited = wanted, onScreen = wantedBy, shown = seen)) scope.launch { onAllowed(activity) }
+        awaited = false
+        if (wanted && seen) goOn()
     }
     fun take(step: AskingStep) {
-        offFor = if (step == AskingStep.SayOff) wantedBy else null
+        off = step == AskingStep.SayOff
         when (step) {
             AskingStep.Nothing, AskingStep.SayOff -> Unit
-            AskingStep.GoOn -> scope.launch { onAllowed(activity) }
+            AskingStep.GoOn -> goOn()
             AskingStep.Ask -> error("$step is launched by the tap")
         }
     }
     // Several permissions' contract, as its empty answer tells a cancelled request from a refusal.
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
-        seen = shown(activity)
+        seen = activity.reminderNotificationsShown()
         take(askingAnswered(granted = answers[permission], shown = seen))
     }
     val allow: () -> Unit = {
         val permissionMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(activity, permission) != PackageManager.PERMISSION_GRANTED
-        val step = askingTapped(shown = shown(activity), permissionMissing = permissionMissing)
+        val step = askingTapped(shown = activity.reminderNotificationsShown(), permissionMissing = permissionMissing)
         if (step == AskingStep.Ask) {
-            // Asked as the listener switches reminders on or follows a score, under the control saying what
-            // it does: the context the guidance asks for, so no screen of its own explains it first.
+            // Asked as the listener switches reminders on, under the row saying what they are:
+            // the context the guidance asks for, so no screen of its own explains it first.
             ask.launch(arrayOf(permission))
             // So the first-launch ask never asks by itself after this.
             scope.launch { store.markAskedForNotifications() }
@@ -148,8 +137,8 @@ fun rememberNotificationAsk(store: ReminderStore, shown: (Activity) -> Boolean, 
         }
     }
     val openSettings = {
-        awaited = wantedBy
+        awaited = true
         activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName))
     }
-    return Notifications(seen, saysOff = !seen && offFor != null && offFor == wantedBy, allow, openSettings)
+    return Notifications(seen, saysOff = !seen && off, allow, openSettings)
 }

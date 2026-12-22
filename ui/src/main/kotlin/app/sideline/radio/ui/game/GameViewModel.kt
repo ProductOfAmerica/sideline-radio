@@ -5,11 +5,8 @@ import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreState
-import app.sideline.radio.core.FollowOffer
 import app.sideline.radio.core.Listed
 import app.sideline.radio.core.SurfaceEvent
-import app.sideline.radio.core.event
-import app.sideline.radio.core.followOffer
 import app.sideline.radio.core.present
 import app.sideline.radio.core.restored
 import app.sideline.radio.core.shown
@@ -37,11 +34,8 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * A game's sheet: its [row], the listener's teams, which its stars show, [today], which a start on another day is named
- * from, and what [follow] offers for its score, null for nothing.
- */
-data class GameDetail(val row: Matchup, val starred: Set<String>, val today: ListenerDay, val follow: FollowOffer?)
+/** A game's sheet: its [row], the listener's teams, which its stars show, and [today], which a start on another day is named from. */
+data class GameDetail(val row: Matchup, val starred: Set<String>, val today: ListenerDay)
 
 /**
  * Finds the broadcast [contentUid] in today's list as the [core]'s catalog holds it at the time [clock] gives, or else
@@ -81,11 +75,6 @@ class GameViewModel(
         viewModelScope.launch { favorites.toggle(school.id) }
     }
 
-    /** Follows the game's score, or stops, as [offer] says. */
-    fun follow(offer: FollowOffer) {
-        offer.event((found.value as? Load.Loaded)?.value)?.let(core::post)
-    }
-
     /**
      * For as long as the sheet is shown: the core wakes for its row when it would next read otherwise, such as its window
      * opening, and follows its game's live score while it wants it.
@@ -112,8 +101,5 @@ class GameViewModel(
 /** The sheet of the broadcast [found], as [state] has the listener shown it. Null until the stars and the switches are read. */
 internal fun gameSheet(state: CoreState, found: Load<ContentItem>): Load<GameDetail>? {
     val shownAs = state.shownAs ?: return null
-    return found.map { item ->
-        val row = shownAs.present(item.facts(), state)
-        GameDetail(row, shownAs.starred, ListenerDay(state.now, state.zone), state.followOffer(row))
-    }
+    return found.map { item -> GameDetail(shownAs.present(item.facts(), state), shownAs.starred, ListenerDay(state.now, state.zone)) }
 }

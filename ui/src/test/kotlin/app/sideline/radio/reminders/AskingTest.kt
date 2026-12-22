@@ -1,8 +1,6 @@
 package app.sideline.radio.reminders
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AskingTest {
@@ -21,14 +19,5 @@ class AskingTest {
         assertEquals(AskingStep.SayOff, askingAnswered(granted = false, shown = false))
         assertEquals(AskingStep.SayOff, askingAnswered(granted = true, shown = false))
         assertEquals(AskingStep.Nothing, askingAnswered(granted = null, shown = false))
-    }
-
-    @Test
-    fun `back from Android's settings, it goes on only once allowed and for what is still on screen`() {
-        assertTrue(goesOnAfterSettings(awaited = "game", onScreen = "game", shown = true))
-        assertFalse(goesOnAfterSettings(awaited = "game", onScreen = "game", shown = false))
-        assertFalse(goesOnAfterSettings(awaited = "game", onScreen = "another", shown = true))
-        // Nothing was waited for, as after a first way back without allowing them.
-        assertFalse(goesOnAfterSettings(awaited = null, onScreen = null, shown = true))
     }
 }

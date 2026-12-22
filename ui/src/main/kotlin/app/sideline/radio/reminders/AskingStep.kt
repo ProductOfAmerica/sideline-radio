@@ -1,6 +1,6 @@
 package app.sideline.radio.reminders
 
-/** What something that wants notifications does next. Nothing here opens Android's settings: only a tap on Allow does. */
+/** What reminders being switched on do next. Nothing here opens Android's settings: only a tap on Allow does. */
 internal enum class AskingStep {
     Nothing,
 
@@ -34,9 +34,3 @@ internal fun askingAnswered(granted: Boolean?, shown: Boolean): AskingStep = whe
     shown -> AskingStep.GoOn
     else -> AskingStep.SayOff
 }
-
-/**
- * Whether what Android's settings page was opened for ([awaited]) goes on as the app comes back: notifications can be
- * [shown] by now, and the screen still shows the same thing ([onScreen]).
- */
-internal fun goesOnAfterSettings(awaited: String?, onScreen: String?, shown: Boolean): Boolean = shown && awaited != null && awaited == onScreen
