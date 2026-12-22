@@ -1,7 +1,10 @@
 package app.sideline.radio.ui.listen
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -20,29 +23,39 @@ import app.sideline.radio.ui.nav.ListenRoute
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.podcasts.AllShowsRoute
 import app.sideline.radio.ui.settings.SettingsRoute
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<ListenRoute> {
-        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock) } })
+        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock, createSavedStateHandle()) } })
         val state by model.state.collectAsStateWithLifecycle()
+        LifecycleStartEffect(model) {
+            model.refreshIfStale()
+            onStopOrDispose {}
+        }
         val continueModel: ContinueListeningViewModel = viewModel(
             factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core, app.clock) } },
         )
         val continueCard by continueModel.state.collectAsStateWithLifecycle()
         val player by app.core.collectPlaying(::playerIds)
+        val asked = remember(navigator) { navigator.reselected.filter { tab -> tab == ListenRoute }.map { _ -> } }
         val pause: () -> Unit = app.player::pause
+        val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         ListenScreen(
             state = state,
+            asked = asked,
             continueCard = continueCard,
             player = player,
             actions = ListenActions(
                 onList = model::show,
                 onChip = model::choose,
                 // As on Live: a first tap plays the replay, a tap on the one already loaded opens the player.
-                rows = RowActions(app.clock, onPause = pause) { row, tap ->
+                rows = RowActions(app.clock, onPause = pause, onPlayLoaded = playLoaded) { row, tap ->
                     tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
                 },
                 // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.

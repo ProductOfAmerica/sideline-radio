@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
@@ -40,6 +42,7 @@ import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.flow.Flow
 
 private const val LOADING_KEY = "loading"
 private const val EMPTY_KEY = "empty"
@@ -62,6 +65,7 @@ private val CHIPS_BELOW = 10.dp
 @Composable
 fun ListenScreen(
     state: ListenState,
+    asked: Flow<Unit>,
     continueCard: ContinueCard,
     player: PlayerIds,
     actions: ListenActions,
@@ -78,11 +82,13 @@ fun ListenScreen(
         Box(Modifier.fillMaxSize()) {
             // From the top of the screen, as the shell paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
+            val list = rememberLazyListState()
+            ScrollToTopWhenAsked(asked, list)
             PullToRefresh(actions.onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") {
-                        ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, onPause = actions.onPause, onDismissReset = actions.onDismissReset)
+                        ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, rows = actions.rows, onDismissReset = actions.onDismissReset)
                     }
                     item(key = "lists", contentType = "segment") {
                         val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
@@ -147,7 +153,11 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, player: 
     when (podcasts) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading the latest episodes")
 
-        is Load.Failed -> failure(what = "Could not load the latest episodes", reason = podcasts.reason, onRetry = actions.onRetry)
+        is Load.Failed -> {
+            failure(what = "Could not load the latest episodes", reason = podcasts.reason, onRetry = actions.onRetry)
+            // Every show is a list of its own, which may load.
+            allShows(actions.onAllShows)
+        }
 
         is Load.Loaded -> {
             refreshNotice(podcasts.lastRefresh)
@@ -159,9 +169,13 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, player: 
 private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     if (episodes.isEmpty()) message(key = EMPTY_KEY, text = "No episodes right now") else item(key = "label", contentType = "label") { SectionLabel("Latest episodes") }
     items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { latest ->
-        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == player.pausable, loaded = latest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause)
+        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == player.pausable, loaded = latest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause, onPlayLoaded = actions.rows.onPlayLoaded)
     }
-    item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", actions.onAllShows) }
+    allShows(actions.onAllShows)
+}
+
+private fun LazyListScope.allShows(onAllShows: () -> Unit) {
+    item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", onAllShows) }
 }
 
 private fun listName(list: ListenList): String = when (list) {

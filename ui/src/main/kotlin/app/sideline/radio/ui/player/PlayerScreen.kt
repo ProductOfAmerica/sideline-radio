@@ -140,7 +140,7 @@ internal fun PlayerScreen(
                             onGoToLive = onGoToLive,
                         )
                     },
-                    below = { Below(crewOptions, player, chooseCrew, shown?.details, onLink, onShow, onRetryShow, follow) },
+                    below = { Below(crewOptions, player, chooseCrew, onPlayPause, shown?.details, onLink, onShow, onRetryShow, follow) },
                 )
             }
         }

@@ -23,11 +23,10 @@ class HapticsTest {
     }
 
     @Test
-    fun `a listen control is felt as playback starting or pausing, not as the player opening or a game not open yet`() {
-        assertEquals(HapticFeedbackType.ToggleOff, listenHaptic(playing = true, loaded = true))
-        assertEquals(HapticFeedbackType.ToggleOn, listenHaptic(playing = false, loaded = false))
-        assertNull(listenHaptic(playing = false, loaded = true))
-        assertNull(listenHaptic(playing = false, loaded = false, playable = false))
+    fun `a listen control is felt as playback starting or pausing, not as a game not open yet`() {
+        assertEquals(HapticFeedbackType.ToggleOff, listenHaptic(playing = true))
+        assertEquals(HapticFeedbackType.ToggleOn, listenHaptic(playing = false))
+        assertNull(listenHaptic(playing = false, playable = false))
     }
 
     @Test

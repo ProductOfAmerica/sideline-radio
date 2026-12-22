@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.listen
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
 import app.sideline.radio.data.api.HeldCalls
@@ -95,11 +96,26 @@ class ListenFetchesTest {
         listen.viewModelScope.cancel()
     }
 
+    @Test
+    fun `the list and the chip chosen before the process ended are shown again and asked for`() = runTest {
+        val saved = SavedStateHandle(mapOf("list" to "Podcasts", "chip" to "sport:football"))
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, saved = saved, defaultDispatcher = dispatcher)
+        val shown = listen.state.first { it.list == ListenList.Podcasts }
+        runCurrent()
+
+        assertEquals(Load.Loading, shown.podcasts)
+        // All's replays, which the chips come from, the chip's, and the podcasts'.
+        assertTrue(held.calls.any { call -> "football" in call.request().url.toString() })
+        assertTrue(held.calls.size >= 3)
+        listen.viewModelScope.cancel()
+    }
+
     /** Listen as it opens, its first page of replays answered with [page1] and shown. */
     private suspend fun TestScope.listenWithFirstPage(): ListenViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         // As a new install has them: no team starred, live scores on.
-        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, defaultDispatcher = dispatcher)
+        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, saved = SavedStateHandle(), defaultDispatcher = dispatcher)
         runCurrent()
         held.answer(held.calls.single(), page1)
         val shown = listen.state.first { it.shownReplays() != null }.shownReplays()

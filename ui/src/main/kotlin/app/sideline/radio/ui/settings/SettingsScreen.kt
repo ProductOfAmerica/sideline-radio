@@ -62,6 +62,7 @@ internal fun SettingsScreen(
     /** Whether the reminders' alarms may be exact: refused, Android can hold them back. */
     exactAlarmsAllowed: Boolean,
     onAllowExactAlarms: () -> Unit,
+    onAllowNotifications: () -> Unit,
     onBack: () -> Unit,
     onDismissReset: (ResetStore) -> Unit,
     onLiveScores: (Boolean) -> Unit,
@@ -72,7 +73,7 @@ internal fun SettingsScreen(
     cars: List<CarRow>?,
     onToggleCar: (String) -> Unit,
 ) {
-    val actions = SettingsActions(onAllowExactAlarms, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar)
+    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
@@ -86,6 +87,7 @@ internal fun SettingsScreen(
 /** What a tap on the settings does. */
 private data class SettingsActions(
     val onAllowExactAlarms: () -> Unit,
+    val onAllowNotifications: () -> Unit,
     val onLiveScores: (Boolean) -> Unit,
     val onTipOffReminders: (Boolean) -> Unit,
     val onDriveMode: () -> Unit,
@@ -112,9 +114,9 @@ private fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsF
     if (!reminderMayComeLate && !facts.noticesAbove) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
     item(key = "scores") { SettingsSwitch(title = "Scores", line = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores) }
     item(key = "tip-off") { SettingsSwitch(title = "Tip-off reminders", line = "A notification before your teams go on air", on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
-    // Switched on, yet nothing would appear. Switching it on again asks for notifications.
+    // Switched on, yet nothing would appear.
     if (page.tipOffReminders && !facts.notificationsShown) {
-        item(key = "notifications-off") { InfoLine("Notifications are off, so no reminder can appear.") }
+        item(key = "notifications-off") { InfoLine("Notifications are off, so no reminder can appear.", action = "Allow", onAction = actions.onAllowNotifications) }
     }
     item(key = "drive-mode") { DriveModeRow(actions.onDriveMode) }
     carRowItems(facts.cars, actions.onToggleCar)

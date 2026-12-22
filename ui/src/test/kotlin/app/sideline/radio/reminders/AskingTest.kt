@@ -1,53 +1,34 @@
 package app.sideline.radio.reminders
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AskingTest {
 
     @Test
-    fun `never asked, or refused once, asks and leaves a refusal alone`() {
-        for (event in listOf(switchedOn(askedBefore = false, refusedOnce = false), switchedOn(askedBefore = true, refusedOnce = true))) {
-            val asked = NotificationAsking.Idle.after(event)
-            assertEquals(AskingTurn(NotificationAsking.Answerable, AskingStep.Ask), asked)
-            // Refused for the second time in the dialog: no reason to give any more, and still no settings.
-            assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.Nothing), asked.asking.after(AskingEvent.Answered(PermissionAnswer.Refused, refusedOnce = false)))
-        }
+    fun `a tap goes on where notifications show, asks where Android has not granted them, and else says they are off`() {
+        assertEquals(AskingStep.GoOn, askingTapped(shown = true, permissionMissing = false))
+        assertEquals(AskingStep.Ask, askingTapped(shown = false, permissionMissing = true))
+        // Allowed, but switched off in Android's settings: said, and its page is not opened by itself.
+        assertEquals(AskingStep.SayOff, askingTapped(shown = false, permissionMissing = false))
     }
 
     @Test
-    fun `asked before with no reason to give, a refusal that leaves none opens the settings`() {
-        val asked = NotificationAsking.Idle.after(switchedOn(askedBefore = true, refusedOnce = false))
-
-        assertEquals(AskingTurn(NotificationAsking.MaybeUnseen, AskingStep.Ask), asked)
-        assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.OpenSettings), asked.asking.after(AskingEvent.Answered(PermissionAnswer.Refused, refusedOnce = false)))
-        // The dialog showed after all, and was refused: that answer stands.
-        assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.Nothing), asked.asking.after(AskingEvent.Answered(PermissionAnswer.Refused, refusedOnce = true)))
-        assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.Nothing), asked.asking.after(AskingEvent.Answered(PermissionAnswer.Granted, refusedOnce = false)))
+    fun `a refusal says they are off, and a dialog backed out of or taken down says nothing`() {
+        assertEquals(AskingStep.GoOn, askingAnswered(granted = true, shown = true))
+        assertEquals(AskingStep.SayOff, askingAnswered(granted = false, shown = false))
+        assertEquals(AskingStep.SayOff, askingAnswered(granted = true, shown = false))
+        assertEquals(AskingStep.Nothing, askingAnswered(granted = null, shown = false))
     }
 
     @Test
-    fun `switching on again while a request is out asks nothing more, and a cancelled request opens nothing`() {
-        for (out in listOf(NotificationAsking.Answerable, NotificationAsking.MaybeUnseen)) {
-            assertEquals(AskingTurn(out, AskingStep.Nothing), out.after(switchedOn(askedBefore = true, refusedOnce = false)))
-            assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.Nothing), out.after(AskingEvent.Answered(PermissionAnswer.Cancelled, refusedOnce = false)))
-        }
+    fun `back from Android's settings, it goes on only once allowed and for what is still on screen`() {
+        assertTrue(goesOnAfterSettings(awaited = "game", onScreen = "game", shown = true))
+        assertFalse(goesOnAfterSettings(awaited = "game", onScreen = "game", shown = false))
+        assertFalse(goesOnAfterSettings(awaited = "game", onScreen = "another", shown = true))
+        // Nothing was waited for, as after a first way back without allowing them.
+        assertFalse(goesOnAfterSettings(awaited = null, onScreen = null, shown = true))
     }
-
-    @Test
-    fun `allowed but switched off in Android's settings opens them, and shown already does nothing`() {
-        val offThere = switchedOn(askedBefore = true, refusedOnce = false, permissionMissing = false)
-        val shown = switchedOn(askedBefore = true, refusedOnce = false, shown = true, permissionMissing = false)
-
-        assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.OpenSettings), NotificationAsking.Idle.after(offThere))
-        assertEquals(AskingTurn(NotificationAsking.Idle, AskingStep.Nothing), NotificationAsking.Idle.after(shown))
-    }
-
-    @Test
-    fun `an answer with no request out is a fault`() {
-        assertThrows(IllegalStateException::class.java) { NotificationAsking.Idle.after(AskingEvent.Answered(PermissionAnswer.Refused, refusedOnce = false)) }
-    }
-
-    private fun switchedOn(askedBefore: Boolean, refusedOnce: Boolean, shown: Boolean = false, permissionMissing: Boolean = true) = AskingEvent.SwitchedOn(shown, permissionMissing, askedBefore, refusedOnce)
 }

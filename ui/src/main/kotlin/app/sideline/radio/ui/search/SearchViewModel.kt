@@ -2,6 +2,7 @@ package app.sideline.radio.ui.search
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.CatalogEvent
@@ -55,17 +56,22 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+// What saved state keeps of the field.
+private const val QUERY = "query"
+
 class SearchViewModel(
     private val api: ContentApi,
     private val core: Core,
     private val favorites: Favorites,
     /** What the service is asked at. */
     private val clock: Clock,
+    /** Keeps the query past the end of the process, from which its results are asked for again. */
+    savedState: SavedStateHandle,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     /** The search field. Schools are matched on the phone as it changes; see SearchQuery.kt for when the service is asked. */
-    val search = TextFieldState()
+    val search = savedState.get<String>(QUERY)?.let { query -> TextFieldState(query) } ?: TextFieldState()
 
     private val text = snapshotFlow { search.text.toString() }
     private val searched = MutableStateFlow<Searched>(Searched.None)
@@ -90,6 +96,7 @@ class SearchViewModel(
         // Listed before anything is found too, as the school list finds logos in today's list.
         core.post(SurfaceEvent.Lists(surface, Listed.Found(emptyList())))
         core.post(CatalogEvent.Needed(CatalogList.Schools))
+        viewModelScope.launch { text.collect { query -> savedState[QUERY] = query } }
         viewModelScope.launch {
             merge(
                 text.map { Settling(searchTerm(it), Trigger.Typing) }.distinctUntilChanged(),

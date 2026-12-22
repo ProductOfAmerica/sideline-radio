@@ -12,12 +12,11 @@ fun toggleHaptic(turnsOn: Boolean): HapticFeedbackType = if (turnsOn) HapticFeed
 
 /**
  * What a tap on a Listen or Pause control is felt as: off while it is [playing], as it pauses, and on as it starts
- * playback. Null when it starts none: it opens the player for what is already [loaded], or, not [playable] yet, says
- * when it starts.
+ * playback. Null when, not [playable] yet, it says when it starts.
  */
-fun listenHaptic(playing: Boolean, loaded: Boolean, playable: Boolean = true): HapticFeedbackType? = when {
+fun listenHaptic(playing: Boolean, playable: Boolean = true): HapticFeedbackType? = when {
     playing -> toggleHaptic(turnsOn = false)
-    loaded || !playable -> null
+    !playable -> null
     else -> toggleHaptic(turnsOn = true)
 }
 

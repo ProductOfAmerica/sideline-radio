@@ -21,6 +21,7 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.Answers
 import app.sideline.radio.ui.components.failureReason
 import app.sideline.radio.ui.components.load
 import kotlinx.coroutines.Job
@@ -29,6 +30,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.io.IOException
 
 /** A show's page: the show, its description, and its episodes, newest first, as far as they have loaded, dated from [today]. */
@@ -43,12 +45,16 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
     // The first page and the older page are fetched under keys of their own: a first-page refresh cancels
     // any older page under way, while Load older cannot cancel an in-flight pull to refresh.
     private val fetches = LatestWins<ShowFetch>(viewModelScope)
+    private val answers = Answers<ShowFetch>()
+    private var olderLoaded = false
 
     init {
         fetch(api)
     }
 
     fun retry() {
+        // Here only, not in fetch: a refresh keeps the page on screen.
+        if (_state.value is Load.Failed) _state.value = Load.Loading
         fetch(api)
     }
 
@@ -58,6 +64,14 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
      */
     suspend fun refresh() {
         fetch(api.revalidating).join()
+    }
+
+    /**
+     * For the page coming on: asks again when its answer has gone stale. A page with older episodes loaded is left for a
+     * pull, as fresh newest episodes that do not reach them would start the list again.
+     */
+    fun refreshIfStale() {
+        if (!olderLoaded && answers.isStale(ShowFetch.Page, clock.now())) viewModelScope.launch { refresh() }
     }
 
     /** Asks for the episodes published before the oldest shown. */
@@ -87,6 +101,7 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
             }
         }
         return fetches.run(ShowFetch.Page, fetch) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(ShowFetch.Page, clock.now())
             _state.update { shown ->
                 val settled = when (result) {
                     is LoadEvent.LoadFailed -> shown.map(ShowPage::afterFailedRefresh)
@@ -108,7 +123,10 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
                 OlderEvent.LoadFailed(failureReason(unreachable))
             }
         }
-        fetches.run(ShowFetch.OlderPage, fetch) { event -> updateEpisodes(event) }
+        fetches.run(ShowFetch.OlderPage, fetch) { event ->
+            if (event is OlderEvent.Arrived) olderLoaded = true
+            updateEpisodes(event)
+        }
     }
 
     private fun updateEpisodes(event: OlderEvent) = _state.update { shown -> shown.map { page -> page.copy(episodes = page.episodes.next(event)) } }

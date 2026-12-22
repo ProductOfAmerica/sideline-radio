@@ -25,12 +25,14 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,6 +66,7 @@ import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.ignoringSecondTaps
@@ -124,7 +127,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val visitedTabs = rememberVisitedTabs(navigation)
     val driveOpen = navigation.driveOpen
     // Something to remind of: reminders switched on and a team starred.
-    val remindersWanted = remember(app) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams) }
+    val remindersWanted = remember(app, navigation) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams, snapshotFlow { navigation.driveOpen }) }
     val tap = viewModel<OutsideTap>(factory = viewModelFactory { initializer { OutsideTap() } })
     ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore, arrivals, tap, notices)
     // The player is a card the shell draws over the screens and under the bar; drive mode is a layer over both, and a
@@ -138,6 +141,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val drive = rememberDriveCover(driveOpen)
     val guard = remember(tap) { DoubleTapGuard(onPress = tap::movedOn) }
     val lastFocus = remember { LastFocus() }
+    val uriHandler = LocalUriHandler.current
+    val links = remember(uriHandler, notices) { NoticingUriHandler(uriHandler, notices) }
     val statusBar = WindowInsets.statusBars
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
@@ -147,7 +152,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
 
     Box(Modifier.fillMaxSize().ignoringSecondTaps(guard).background(Sideline.colors.field)) {
         // Every plain clickable under the shell, the sheets' too, whose windows take the locals with them.
-        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard, LocalListenerActed provides tap::movedOn) {
+        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard, LocalListenerActed provides tap::movedOn, LocalUriHandler provides links) {
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion, underStatusBar) {

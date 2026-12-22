@@ -9,6 +9,7 @@ import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.Listed
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.SurfaceEvent
+import app.sideline.radio.core.needAsDaysPass
 import app.sideline.radio.core.present
 import app.sideline.radio.core.refresh
 import app.sideline.radio.core.shown
@@ -26,6 +27,7 @@ import app.sideline.radio.rules.map
 import app.sideline.radio.ui.components.isLoadedIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 
 /** What drive mode offers: broadcasts that can be played now and have a stream, one per game, split as Live splits them. */
@@ -72,9 +75,12 @@ class DriveViewModel(
         core.post(CatalogEvent.Needed(CatalogList.Today))
     }
 
-    /** For as long as drive mode is shown: the core wakes for its tiles when one would next read otherwise, such as a pregame opening, and follows their live scores. */
+    /** For as long as drive mode is shown: the core wakes for its tiles when one would next read otherwise, such as a pregame opening, and follows their live scores, and needs today's list as it comes on and as the date changes. */
     suspend fun whileShown() {
-        core.shown(surface)
+        coroutineScope {
+            launch { core.needAsDaysPass { listOf(CatalogList.Today) } }
+            core.shown(surface)
+        }
     }
 
     fun retry() {

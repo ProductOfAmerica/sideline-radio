@@ -42,6 +42,12 @@ class PlayerStatusTest {
     }
 
     @Test
+    fun `a button that says Listen or Play acts unless what is loaded already plays or tries to`() {
+        val stopped = Status.entries.filter { status -> NowPlaying(loaded("ep"), status = status).isStopped() }
+        assertEquals(listOf(Status.Idle, Status.Paused, Status.Ended, Status.Failed, Status.NotOnAir, Status.NoLongerOnAir), stopped)
+    }
+
+    @Test
     fun `only a broadcast behind its live edge is behind live`() {
         assertEquals(
             mapOf(LiveEdge.Unknown to false, LiveEdge.AtEdge to false, LiveEdge.Behind to true),

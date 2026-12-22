@@ -69,12 +69,16 @@ internal sealed interface ReplaysEvent {
     /** Another chip than the one shown is chosen. */
     data class Chosen(val chip: Chip?) : ReplaysEvent
 
+    /** The chip's replays, which failed, are asked for again. */
+    data object Retried : ReplaysEvent
+
     data class Loaded(val chip: Chip?, val event: LoadEvent<List<ContentItem>>) : ReplaysEvent
 }
 
 /** The only place [ChipReplays] changes. Replays come only for the chip chosen: a fetch for another is cancelled. */
 internal fun ChipReplays.next(event: ReplaysEvent): ChipReplays = when (event) {
     is ReplaysEvent.Chosen -> if (event.chip != chip) ChipReplays(event.chip, Load.Loading) else invalidTransition(this, event)
+    ReplaysEvent.Retried -> if (replays is Load.Failed) copy(replays = Load.Loading) else invalidTransition(this, event)
     is ReplaysEvent.Loaded -> if (event.chip == chip) copy(replays = replays.next(event.event)) else invalidTransition(this, event)
 }
 

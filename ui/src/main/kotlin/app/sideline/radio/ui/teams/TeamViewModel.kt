@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.teams
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
@@ -19,7 +20,10 @@ import app.sideline.radio.data.api.replays
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.Answers
 import app.sideline.radio.ui.components.load
+import app.sideline.radio.ui.components.savedChip
+import app.sideline.radio.ui.components.savedName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -33,6 +37,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
+// What saved state keeps of the listener's choice.
+private const val CHIP = "chip"
+
 /**
  * A school's page, a national show's too. On opening it asks for today's broadcasts and the latest
  * replays of every entry of the school ([Favorites.sameSchool]), one request for each list, and reads the school
@@ -44,10 +51,12 @@ class TeamViewModel(
     private val favorites: Favorites,
     private val sourceUid: String,
     private val clock: Clock,
+    /** Keeps the chip chosen past the end of the process. */
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
     private val today = MutableStateFlow<Load<SchoolDay>>(Load.Loading)
-    private val replays = MutableStateFlow(ChipReplays(chip = null, replays = Load.Loading))
+    private val replays = MutableStateFlow(ChipReplays(chip = savedChip(savedState[CHIP]), replays = Load.Loading))
 
     /** Today's list as the core's catalog holds it, read again before each list goes up: see schoolPage. */
     private val saved = MutableStateFlow<List<ContentItem>>(emptyList())
@@ -60,6 +69,7 @@ class TeamViewModel(
 
     private val fetches = LatestWins<TeamFetch>(viewModelScope)
     private val surface = core.surface()
+    private val answers = Answers<TeamFetch>()
 
     init {
         addCloseable(AutoCloseable { core.post(SurfaceEvent.Lists(surface, listed = null)) })
@@ -70,14 +80,21 @@ class TeamViewModel(
     /** Narrows the page to [chip]'s sport, or shows all for null: today's rows on the phone, the replays by a request. */
     fun choose(chip: Chip?) {
         if (chip == replays.value.chip) return
+        savedState[CHIP] = chip.savedName
         replays.update { it.next(ReplaysEvent.Chosen(chip)) }
         fetchReplays(api)
     }
 
     /** Asks again for what failed with nothing to show. */
     fun retry() {
-        if (today.value is Load.Failed) fetchToday(api)
-        if (replays.value.replays is Load.Failed) fetchReplays(api)
+        if (today.value is Load.Failed) {
+            today.value = Load.Loading
+            fetchToday(api)
+        }
+        if (replays.value.replays is Load.Failed) {
+            replays.update { it.next(ReplaysEvent.Retried) }
+            fetchReplays(api)
+        }
     }
 
     /** For a pull to refresh: asks the server again, and returns once the answers are shown. */
@@ -88,9 +105,11 @@ class TeamViewModel(
     /**
      * For as long as the page is shown: the core wakes for today's rows at each moment one of them next reads
      * otherwise, with no request, and follows the live scores they want. A replay reads the same at any time.
-     * Returns only when cancelled.
+     * A list whose answer has gone stale is asked for again as the page comes on. Returns only when cancelled.
      */
     suspend fun whileShown() {
+        if (answers.isStale(TeamFetch.Today, clock.now())) fetchToday(api.revalidating)
+        if (answers.isStale(TeamFetch.Replays, clock.now())) fetchReplays(api.revalidating)
         core.shown(surface)
     }
 
@@ -108,6 +127,7 @@ class TeamViewModel(
             result
         }
         return fetches.run(TeamFetch.Today, fetch) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(TeamFetch.Today, clock.now())
             // Offline, the request fails a minute after the page was last shown, as the HTTP cache keeps it no longer.
             // Today's list in the catalog then stands in, as it does on Live, and the failure keeps it as maybe out of date.
             val stands = if (result is LoadEvent.LoadFailed && today.value is Load.Loading) savedDay() else null
@@ -144,7 +164,10 @@ class TeamViewModel(
             readSaved()
             result
         }
-        return fetches.run(TeamFetch.Replays, fetch) { result -> replays.update { held -> held.next(ReplaysEvent.Loaded(chip, result)) } }
+        return fetches.run(TeamFetch.Replays, fetch) { result ->
+            if (result is LoadEvent.Arrived) answers.answered(TeamFetch.Replays, clock.now())
+            replays.update { held -> held.next(ReplaysEvent.Loaded(chip, result)) }
+        }
     }
 }
 

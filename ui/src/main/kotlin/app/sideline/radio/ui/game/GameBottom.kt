@@ -20,6 +20,7 @@ import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.follow.FollowButton
+import app.sideline.radio.ui.follow.FollowTap
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
@@ -59,8 +60,7 @@ fun Matchup.bottomFor(crew: Crew?, now: Instant, zone: TimeZone): GameBottom {
 
 /**
  * What the sheet keeps at its bottom, above the system bar: the [follow] control when there is one, and under it a white
- * pill for Listen, [GameBottom.Listen] saying Pause while its broadcast is [playing]. A Listen for the broadcast already
- * [loaded] opens the player. A broadcast not open yet or with no stream has no pill: the hero, or for a crew
+ * pill for Listen, [GameBottom.Listen] saying Pause while its broadcast is [playing]. A broadcast not open yet or with no stream has no pill: the hero, or for a crew
  * [crewStartsLine], says when it starts.
  */
 @Composable
@@ -68,17 +68,16 @@ internal fun PinnedBottom(
     bottom: GameBottom,
     follow: FollowOffer?,
     playing: Boolean,
-    loaded: Boolean,
     onListen: (GameBottom.Listen) -> Unit,
     onPause: () -> Unit,
-    onFollow: (FollowOffer) -> Unit,
+    followTap: FollowTap,
 ) {
     val listen = bottom as? GameBottom.Listen
     if (listen == null && follow == null) return
     val pinned = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = LocalBottomChrome.current + 16.dp)
     Column(pinned, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        follow?.let { offer -> FollowButton(offer, onFollow) }
-        listen?.let { ListenPill(it, playing, loaded, onListen, onPause) }
+        follow?.let { offer -> FollowButton(offer, followTap) }
+        listen?.let { ListenPill(it, playing, onListen, onPause) }
     }
 }
 
@@ -92,10 +91,10 @@ internal fun GameBottom.crewStartsLine(crew: Crew?): String? = (this as? GameBot
 internal fun GameBottom.Listen.label(playing: Boolean = false): String = listOfNotNull(if (playing) "Pause" else "Listen", crew).joinToString(" · ")
 
 @Composable
-private fun ListenPill(listen: GameBottom.Listen, playing: Boolean, loaded: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
+private fun ListenPill(listen: GameBottom.Listen, playing: Boolean, onListen: (GameBottom.Listen) -> Unit, onPause: () -> Unit) {
     PrimaryPill(
         text = listen.label(playing),
-        onClick = hapticClick({ listenHaptic(playing, loaded) }, if (playing) onPause else ({ onListen(listen) })),
+        onClick = hapticClick({ listenHaptic(playing) }, if (playing) onPause else ({ onListen(listen) })),
         icon = if (playing) Icons.Pause else Icons.Play,
         size = PillSize.Tall,
         wide = true,

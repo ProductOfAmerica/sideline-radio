@@ -3,10 +3,12 @@ package app.sideline.radio.ui.live
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -33,13 +35,16 @@ import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.nav.SearchRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.settings.SettingsRoute
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 /** Live's screen. Its first frame is the one [gate] holds the launch screen for: see [holdForRows]. */
 fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, notices: Notices, gate: FirstFrameGate) {
     entry<LiveRoute> {
-        val model: LiveViewModel = viewModel(factory = viewModelFactory { initializer { LiveViewModel(app.contentApi, app.core, app.clock) } })
+        val model: LiveViewModel = viewModel(factory = viewModelFactory { initializer { LiveViewModel(app.contentApi, app.core, app.clock, createSavedStateHandle()) } })
         val selected by model.state.collectAsStateWithLifecycle()
         val frame by gate.frame.collectAsStateWithLifecycle()
         val context = LocalContext.current.applicationContext
@@ -53,22 +58,30 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying(::playerIds)
+        val asked = remember(navigator) { navigator.reselected.filter { tab -> tab == LiveRoute }.map { _ -> } }
         val pause: () -> Unit = app.player::pause
+        val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         LiveScreen(
             state = state,
+            asked = asked,
             player = player,
             onDay = model::show,
             onChip = model::choose,
-            rows = RowActions(app.clock, onPause = pause) { row, tap ->
+            rows = RowActions(app.clock, onPause = pause, onPlayLoaded = playLoaded) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
-            // A first tap tunes in, or says when the game starts; a tap on the game already tuned opens the player.
+            // A first tap tunes in, or says when the game starts; a tap on the game already tuned plays it and opens the player.
             onListen = { row ->
-                if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
+                if (row.isLoadedIn(app.core.playingNow)) {
+                    playLoaded()
+                    navigator.navigate(PlayerRoute)
+                } else {
+                    tuneIn(row, app.core, notices, app.clock)
+                }
             },
             onPause = pause,
-            // Teams are starred on Search.
-            onEdit = { navigator.navigate(SearchRoute) },
+            // Teams are starred on Search's own screen.
+            onEdit = { navigator.openTab(SearchRoute) },
             // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.
             onPlayEpisode = { latest ->
                 if (latest.episode.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else latest.toPlayable()?.let(app.core::playTapped)

@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.live
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.CatalogEvent
@@ -11,6 +12,7 @@ import app.sideline.radio.core.LatestWins
 import app.sideline.radio.core.Listed
 import app.sideline.radio.core.Listing
 import app.sideline.radio.core.SurfaceEvent
+import app.sideline.radio.core.needAsDaysPass
 import app.sideline.radio.core.present
 import app.sideline.radio.core.refresh
 import app.sideline.radio.core.shown
@@ -40,9 +42,12 @@ import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
 import app.sideline.radio.ui.components.load
 import app.sideline.radio.ui.components.rowLogos
+import app.sideline.radio.ui.components.savedChip
+import app.sideline.radio.ui.components.savedName
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -59,6 +64,11 @@ import kotlin.time.Instant
 
 // A handful: Live is about what is on air, and Listen's Podcasts has the rest.
 private const val EPISODES_SHOWN = 5
+
+// What saved state keeps of the listener's choices.
+private const val DAY = "day"
+private const val TODAY_CHIP = "todayChip"
+private const val WEEK_CHIP = "weekChip"
 
 /**
  * What Live shows: the list chosen, and each list as far as it has loaded. [scoresCannotConnect] says the
@@ -122,14 +132,17 @@ class LiveViewModel(
     private val core: Core,
     /** What the latest episodes are asked for at. */
     private val clock: Clock,
+    /** Keeps the list and the chips chosen past the end of the process. */
+    saved: SavedStateHandle,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
-    private val day = MutableStateFlow(LiveDay.Today)
+    private val dayName = saved.getMutableStateFlow(key = DAY, initialValue = LiveDay.Today.name)
+    private val day: LiveDay get() = LiveDay.valueOf(dayName.value)
 
     // Each list keeps its own chip, as each offers only what it holds.
-    private val todayChip = MutableStateFlow<Chip?>(null)
-    private val weekChip = MutableStateFlow<Chip?>(null)
+    private val todayChip = saved.getMutableStateFlow<String?>(key = TODAY_CHIP, initialValue = null)
+    private val weekChip = saved.getMutableStateFlow<String?>(key = WEEK_CHIP, initialValue = null)
 
     private val episodes = MutableStateFlow<Load<List<LatestEpisode>>>(Load.Loading)
 
@@ -137,14 +150,14 @@ class LiveViewModel(
     // sent: rows are made from them at the core's time as it moves, so a row's status follows the clock.
     private val facts = LiveFacts()
 
-    private val chosen = combine(day, todayChip, weekChip) { day, todayChip, weekChip -> Chosen(day, todayChip, weekChip) }
+    private val chosen = combine(dayName, todayChip, weekChip) { day, todayChip, weekChip -> Chosen(day = LiveDay.valueOf(day), todayChip = savedChip(todayChip), weekChip = savedChip(weekChip)) }
 
     // About 440 broadcasts in the week: made off the main thread.
     val state: StateFlow<LiveState> =
         combine(core.state, chosen, episodes) { state, chosen, episodes -> live(state, chosen, episodes, facts) }
             .filterNotNull()
             .flowOn(defaultDispatcher)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LiveState(LiveDay.Today, Load.Loading, Load.Loading, scoresCannotConnect = false))
+            .stateIn(viewModelScope, SharingStarted.Eagerly, LiveState(day, Load.Loading, Load.Loading, scoresCannotConnect = false))
 
     private var weekNeeded = false
 
@@ -157,6 +170,8 @@ class LiveViewModel(
     private val surface = core.surface()
 
     init {
+        // Upcoming chosen before the process ended is shown again.
+        show(day)
         viewModelScope.launch {
             // Before following its answers, so one already held counts only if no request follows the need.
             core.after(CatalogEvent.Needed(CatalogList.Today))
@@ -169,7 +184,7 @@ class LiveViewModel(
 
     /** Shows [day]'s list, fetching it the first time. */
     fun show(day: LiveDay) {
-        this.day.value = day
+        dayName.value = day.name
         when (day) {
             LiveDay.Today -> Unit
 
@@ -183,14 +198,14 @@ class LiveViewModel(
 
     /** Narrows the list shown to what [chip] keeps; null shows all of it. */
     fun choose(chip: Chip?) {
-        when (day.value) {
-            LiveDay.Today -> todayChip.value = chip
-            LiveDay.Upcoming -> weekChip.value = chip
+        when (day) {
+            LiveDay.Today -> todayChip.value = chip.savedName
+            LiveDay.Upcoming -> weekChip.value = chip.savedName
         }
     }
 
     fun retry() {
-        when (day.value) {
+        when (day) {
             LiveDay.Today -> core.post(CatalogEvent.Needed(CatalogList.Today))
             LiveDay.Upcoming -> core.post(CatalogEvent.Needed(CatalogList.Week))
         }
@@ -202,7 +217,7 @@ class LiveViewModel(
 
     /** For a pull to refresh of the list shown: asks the server again, and returns once the answer is shown. */
     suspend fun refresh() {
-        when (day.value) {
+        when (day) {
             LiveDay.Today -> {
                 val settled = core.refresh(CatalogList.Today).catalog.today.asking.settled ?: return
                 // And the episodes asked after it, as they are part of the list shown.
@@ -216,10 +231,14 @@ class LiveViewModel(
     /**
      * For as long as the screen is shown: the core wakes for the rows at each moment one of them next reads otherwise
      * (a window opening, a game starting), so "1:00 pm" turns to "Pregame" and then to "On air" with no request, and
-     * follows the live scores the day shown wants. Returns only when cancelled.
+     * follows the live scores the day shown wants. It needs today's list, and the week once that was, as the screen
+     * comes on and as the date changes. Returns only when cancelled.
      */
     suspend fun whileShown() {
-        core.shown(surface)
+        coroutineScope {
+            launch { core.needAsDaysPass { listOfNotNull(CatalogList.Today, CatalogList.Week.takeIf { weekNeeded }) } }
+            core.shown(surface)
+        }
     }
 
     /**

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.hapticClick
@@ -51,15 +53,17 @@ import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
  * list on a wash of its teams' colors. [player] says what the player has: the rows' taps and rings and the hero's pill
- * depend on it.
+ * depend on it. At each of [asked], Live's tab tapped again, the list scrolls to its top.
  */
 @Composable
 fun LiveScreen(
     state: LiveState,
+    asked: Flow<Unit>,
     player: PlayerIds,
     onDay: (LiveDay) -> Unit,
     onChip: (Chip?) -> Unit,
@@ -96,8 +100,11 @@ fun LiveScreen(
             Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)
+            val list = rememberLazyListState()
+            ScrollToTopWhenAsked(asked, list)
+            KeepPlaceAsRowsMove(list, state)
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Live", action = { SettingsButton(onSettings) }) }
                     item(key = "days", contentType = "segment") {
                         SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
@@ -119,7 +126,7 @@ fun LiveScreen(
 
 /**
  * [row] as Live's hero, its start written from [today], its teams in discs of [teamDisc], and a white pill: Pause while
- * it [playing], else Listen, which [onListen] plays, or opens the player for when it is [loaded]. isPlaying matches an id
+ * it [playing], else Listen, which [onListen] plays, opening the player too when it is [loaded]. isPlaying matches an id
  * against the row and its crews, as a row's tap does. [clock] says at a tap whether the game can play yet.
  */
 @Composable
@@ -134,15 +141,15 @@ private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolea
     }
 }
 
-/** The hero's white pill: Pause while it [playing], else Listen, said as what it does when the player has it [loaded]. */
+/** The hero's white pill: Pause while it [playing], else Listen. One [loaded] can play whatever its status says. */
 @Composable
 private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
     val pill = Modifier.padding(top = 16.dp)
-    val haptic = { listenHaptic(playing, loaded, playable = row.playableAt(clock.now()) != null) }
+    val haptic = { listenHaptic(playing, playable = loaded || row.playableAt(clock.now()) != null) }
     if (playing) {
         PrimaryPill("Pause", hapticClick(haptic, onPause), pill, icon = Icons.Pause)
     } else {
-        PrimaryPill("Listen", hapticClick(haptic) { onListen(row) }, pill, icon = Icons.Play, clickLabel = if (loaded) RowTap.OpenPlayer.label else RowTap.Play.label)
+        PrimaryPill("Listen", hapticClick(haptic) { onListen(row) }, pill, icon = Icons.Play, clickLabel = RowTap.Play.label)
     }
 }
 

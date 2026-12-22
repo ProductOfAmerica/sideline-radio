@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.data.Reset
 import app.sideline.radio.data.School
 import app.sideline.radio.lists.LatestEpisode
@@ -84,6 +85,7 @@ fun SearchScreen(
     state: SearchState,
     search: TextFieldState,
     asked: Flow<Unit>,
+    openedAfresh: Flow<NavKey>,
     player: PlayerIds,
     favoritesReset: Reset,
     actions: SearchActions,
@@ -100,6 +102,7 @@ fun SearchScreen(
     val list = rememberLazyListState()
     val field = remember { FocusRequester() }
     FieldWhenAsked(asked, list, search, field)
+    FromTheStartWhenOpened(openedAfresh, list, search)
     PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -138,6 +141,17 @@ private fun FieldWhenAsked(asked: Flow<Unit>, list: LazyListState, search: TextF
             field.requestFocus()
             // Already focused, the keyboard put away, it gains no focus that would show it: shown as a tap on the field shows it.
             keyboardController?.show()
+        }
+    }
+}
+
+/** At each of [openedAfresh], a link to Search's own screen (Navigator.openTab): an empty field over the top of [list]. */
+@Composable
+private fun FromTheStartWhenOpened(openedAfresh: Flow<NavKey>, list: LazyListState, search: TextFieldState) {
+    LaunchedEffect(openedAfresh) {
+        openedAfresh.collect {
+            search.clearText()
+            list.scrollToItem(0)
         }
     }
 }

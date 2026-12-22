@@ -138,7 +138,7 @@ private fun LazyListScope.foundEpisodes(episodes: List<LatestEpisode>, query: St
         message(key = "episodes-empty", text = "No episode has “$query” in its title or its school's name")
     } else {
         items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found ->
-            EpisodeRow(found.episode, found.show, today, playing = found.episode.id == player.pausable, loaded = found.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(found) }, onPause = actions.onPause)
+            EpisodeRow(found.episode, found.show, today, playing = found.episode.id == player.pausable, loaded = found.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(found) }, onPause = actions.onPause, onPlayLoaded = actions.rows.onPlayLoaded)
         }
     }
 }

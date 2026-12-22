@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -26,6 +27,7 @@ import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PageOf
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import kotlinx.serialization.Serializable
 
@@ -42,7 +44,7 @@ data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: Strin
 fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<TeamRoute> { route ->
         val model: TeamViewModel = viewModel(
-            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid, app.clock) } },
+            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid, app.clock, createSavedStateHandle()) } },
         )
         val page by model.state.collectAsStateWithLifecycle()
         // The rows follow the clock and the live scores only while they can be seen.
@@ -50,6 +52,7 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying(::playerIds)
         val pause: () -> Unit = app.player::pause
+        val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         val links = LocalUriHandler.current
         TeamScreen(
             name = route.name,
@@ -58,12 +61,17 @@ fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator,
             page = page,
             player = player,
             // As on Live: what can play now plays, or opens the player when it is the one loaded; any other row opens its sheet.
-            rows = RowActions(app.clock, onPause = pause) { row, tap ->
+            rows = RowActions(app.clock, onPause = pause, onPlayLoaded = playLoaded) { row, tap ->
                 tap.perform(row, app.core, notices, app.clock, openPlayer = { navigator.navigate(PlayerRoute) }, openSheet = { navigator.navigate(GameRoute(row.id)) })
             },
-            // As Live's hero: a first tap tunes in, or says when the broadcast starts; a tap on the one already tuned opens the player.
+            // As Live's hero: a first tap tunes in, or says when the broadcast starts; a tap on the one already tuned plays it and opens the player.
             onListen = { row ->
-                if (row.isLoadedIn(app.core.playingNow)) navigator.navigate(PlayerRoute) else tuneIn(row, app.core, notices, app.clock)
+                if (row.isLoadedIn(app.core.playingNow)) {
+                    playLoaded()
+                    navigator.navigate(PlayerRoute)
+                } else {
+                    tuneIn(row, app.core, notices, app.clock)
+                }
             },
             onPause = pause,
             // close, not goBack: a second tap while the page slides away must not go back again.
