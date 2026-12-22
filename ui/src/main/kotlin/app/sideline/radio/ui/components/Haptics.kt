@@ -30,3 +30,13 @@ fun hapticClick(haptic: () -> HapticFeedbackType?, onClick: () -> Unit): () -> U
         onClick()
     }
 }
+
+/**
+ * One SegmentTick as a side scores in [score] ([OnScored]), however many points or sides, while [watched] says the
+ * listener is looking at it: the player's page's, for the game it plays.
+ */
+@Composable
+internal fun ScoreTick(score: ShownScore?, watched: () -> Boolean) {
+    val feedback = LocalHapticFeedback.current
+    OnScored(score) { if (watched()) feedback.performHapticFeedback(HapticFeedbackType.SegmentTick) }
+}

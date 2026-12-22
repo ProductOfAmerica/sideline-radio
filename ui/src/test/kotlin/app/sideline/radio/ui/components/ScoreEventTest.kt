@@ -1,10 +1,14 @@
 package app.sideline.radio.ui.components
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composition
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -105,17 +109,46 @@ class ScoreEventTest {
     }
 
     /** The score [numbers] writes home first, "10-8". */
+    @Test
+    fun `the player's page ticks once for a change that scores, and not for a catch-up, a correction or a page not watched`() {
+        val felt = mutableListOf<HapticFeedbackType>()
+        var watched = true
+        val haptics = object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                felt += hapticFeedbackType
+            }
+        }
+        screen({ CompositionLocalProvider(LocalHapticFeedback provides haptics) { ScoreTick(score.value, watched = { watched }) } }) {
+            show(score("10-8"))
+            show(score("13-11"))
+            assertEquals(listOf(HapticFeedbackType.SegmentTick), felt)
+
+            show(score("12-11"))
+            show(score("12-11", ScoreState.Held("2nd")))
+            show(score("17-11"))
+            assertEquals(1, felt.size)
+
+            watched = false
+            show(score("19-11"))
+            assertEquals(1, felt.size)
+
+            watched = true
+            show(score("19-14"))
+            assertEquals(2, felt.size)
+        }
+    }
+
     private fun score(numbers: String, state: ScoreState = ScoreState.Current("9:55 - 1st"), game: String = "game") = ShownScore(game, home = numbers.substringBefore('-'), away = numbers.substringAfter('-'), state = state)
 
-    /** [steps] on a screen that flashes the wash of the score it shows, started, and composed with no UI. */
-    private fun screen(steps: Screen.() -> Unit) = runTest {
+    /** [steps] on a screen that shows [content], started, and composed with no UI. */
+    private fun screen(content: @Composable Screen.() -> Unit = { flash = rememberScoreFlash(score.value, FlashSurface.Screen) }, steps: Screen.() -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val screen = Screen(this)
         val recomposer = Recomposer(coroutineContext)
         val running = launch(Frames(screen::drawn)) { recomposer.runRecomposeAndApplyChanges() }
         val composition = Composition(NoNodes, recomposer)
         composition.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides screen.owner) { screen.flash = rememberScoreFlash(screen.score.value, FlashSurface.Screen) }
+            CompositionLocalProvider(LocalLifecycleOwner provides screen.owner) { screen.content() }
         }
         advanceUntilIdle()
         screen.steps()
