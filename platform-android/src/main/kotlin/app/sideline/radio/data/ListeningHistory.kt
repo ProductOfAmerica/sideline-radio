@@ -4,12 +4,16 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
+import app.sideline.radio.core.Resumable
+import app.sideline.radio.core.resumableOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import java.io.IOException
 
@@ -44,7 +48,8 @@ internal object HistoryMarks : Marks<History> {
 /**
  * Where the listener is in each replay and podcast episode played on this device: written by the
  * playback service, read by Continue listening and by the session when an item is played again.
- * Nothing about a live broadcast is kept, nor any stream address, score or result.
+ * Of live broadcasts only the one played since is kept ([LastLive]), which a play button resumes.
+ * No stream address, score or result is kept.
  *
  * The writes run in [scope], which must outlive the playback service (the process's does), so that a write
  * recorded as the service is destroyed still lands.
@@ -61,7 +66,7 @@ class ListeningHistory internal constructor(store: DataStore<History>, scope: Co
 
     // One writer, in the order the service records: two writes launched side by side could land in
     // the other order and leave the older position.
-    private val writes = Channel<Listened>(Channel.UNLIMITED)
+    private val writes = Channel<(History) -> History>(Channel.UNLIMITED)
 
     init {
         scope.launch { writeAll() }
@@ -71,26 +76,34 @@ class ListeningHistory internal constructor(store: DataStore<History>, scope: Co
 
     /** Keeps [entry] in place of the item's older one. For the playback service: it returns at once. */
     fun record(entry: Listened) {
-        writes.trySend(entry)
+        writes.trySend { it.with(entry) }
     }
+
+    /** Keeps [live] as what was played last, until a replay or an episode is recorded. As [record] above. */
+    fun record(live: LastLive) {
+        writes.trySend { it.copy(live = live) }
+    }
+
+    /** What a play button can resume, as kept. Throws IOException when the phone's storage fails. */
+    suspend fun resumable(): Resumable = document.data.first().let { kept -> resumableOf(kept.live, kept.entries) }
 
     /** The entry of the item [id], or null when it has none. */
     suspend fun entry(id: String): Listened? = document.data.first().entries.firstOrNull { it.id == id }
 
-    /** Forgets every entry. Throws IOException when the phone's storage fails. */
+    /** Forgets every entry and the last live broadcast. Throws IOException when the phone's storage fails. */
     suspend fun clear() {
-        document.update { it.copy(entries = emptyList()) }
+        document.update { it.copy(entries = emptyList(), live = null) }
     }
 
     suspend fun acknowledgeReset() {
         document.acknowledgeReset()
     }
 
-    /** Writes each entry recorded, in turn. Returns only when cancelled. */
+    /** Makes each change recorded, in turn. Returns only when cancelled. */
     private suspend fun writeAll() {
-        for (entry in writes) {
+        for (change in writes) {
             try {
-                document.update { it.with(entry) }
+                document.update(change)
             } catch (_: IOException) {
                 // The phone's storage failed. Nobody is there to tell: the service writes this
                 // item's newer position at its next pause, seek or 15 seconds of play.
@@ -106,11 +119,18 @@ internal data class History(
     /** The most recently played first, at most [MAX_ENTRIES]. */
     val entries: List<Listened> = emptyList(),
     val reset: Reset = Reset.None,
+    /** Left out while null, so that a file with no live broadcast reads as it did before this was kept. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val live: LastLive? = null,
 )
 
 // Rules.
 
-/** [this] with [entry] first, in place of its item's older entry, keeping the newest [MAX_ENTRIES]: the oldest goes. */
+/**
+ * [this] with [entry] first, in place of its item's older entry, keeping the newest [MAX_ENTRIES]: the oldest goes. The
+ * live broadcast goes too, as it is no longer what was played last.
+ */
 internal fun History.with(entry: Listened): History = History(
     entries = listOf(entry) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1),
     reset = reset,

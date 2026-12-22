@@ -2,6 +2,7 @@ package app.sideline.radio.data
 
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.InstantSerializer
+import app.sideline.radio.rules.Playable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
@@ -32,6 +33,19 @@ data class Listened(
     /** [lengthMs] as a Duration: the stored entries keep milliseconds. */
     val length: Duration? get() = lengthMs?.milliseconds
 }
+
+/**
+ * The live broadcast played since the last replay or episode, kept so that a play button resumes it. Its texts and
+ * [artworkUrl] are what Android shows of it with no network; [endsAt] is its scheduled end, when the API gave one.
+ */
+@Serializable
+data class LastLive(
+    val id: String,
+    val title: String? = null,
+    val subtitle: String? = null,
+    val artworkUrl: String? = null,
+    @Serializable(with = InstantSerializer::class) val endsAt: Instant? = null,
+)
 
 /** What Continue listening draws of an item, kept so that it draws without a request. Never a score. */
 @Serializable
@@ -132,6 +146,11 @@ fun listenedFrom(snapshot: PlayerSnapshot, now: Instant): Listened? {
     }
     return progress?.let { kept -> Listened(snapshot.id, item, kept, lengthMs = snapshot.length?.inWholeMilliseconds, lastPlayed = now) }
 }
+
+/** What is kept of the live broadcast [item] in [phase]: itself once it has been ready, else nothing. */
+fun liveHeard(item: Playable?, phase: ItemPhase): LastLive? = item
+    ?.takeIf { it.isLive && phase != ItemPhase.Opening }
+    ?.let { live -> LastLive(id = live.id, title = live.title, subtitle = live.subtitle, artworkUrl = live.artworkUrl, endsAt = live.endsAt) }
 
 /**
  * Where an item being played starts, from its [entry]: null for its own start. A live broadcast never
