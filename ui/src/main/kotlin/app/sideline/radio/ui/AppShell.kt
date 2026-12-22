@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -34,9 +32,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -54,21 +50,21 @@ import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.NowPlaying
-import app.sideline.radio.reminders.ExactAlarmsRoute
-import app.sideline.radio.reminders.TipOffReminders
 import app.sideline.radio.reminders.exactAlarmsEntries
+import app.sideline.radio.ui.components.DoubleTapGuard
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
+import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.schoolColorsOf
 import app.sideline.radio.ui.components.statusStrip
-import app.sideline.radio.ui.drive.DriveSwitchOver
 import app.sideline.radio.ui.drive.driveEntries
 import app.sideline.radio.ui.game.gameEntries
 import app.sideline.radio.ui.listen.listenEntries
@@ -96,7 +92,6 @@ import app.sideline.radio.ui.search.searchEntries
 import app.sideline.radio.ui.settings.settingsEntries
 import app.sideline.radio.ui.teams.teamsEntries
 import app.sideline.radio.ui.theme.Sideline
-import kotlinx.coroutines.flow.combine
 
 private val TABS = listOf(
     Tab(LiveRoute, Icons.Radio, "Live"),
@@ -121,23 +116,20 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val entries = rememberEntries(app, navigator, notices, gate)
     val decoratedByTab = navigation.toDecoratedEntriesByTab(entries)
     val visitedTabs = rememberVisitedTabs(navigation)
-    val focusManager = LocalFocusManager.current
-    LaunchedEffect(navigation.topLevelRoute) {
-        focusManager.clearFocus()
-    }
-    // A restored session can open on another screen, and the launch screen is held for Live only.
-    if (navigation.current != LiveRoute) SideEffect { gate.post(FirstFrameEvent.ScreenShown) }
-    DriveSwitchOver(app.car.name, app.bluetoothOutputs, navigator, driveShowing = navigation.current == DriveRoute)
+    val driveOpen = navigation.driveOpen
     // Something to remind of: reminders switched on and a team starred.
-    val remindersWanted = remember(app) { combine(app.settings.tipOffReminders, app.favorites.teams) { on, teams -> on && teams.isNotEmpty() } }
-    TipOffReminders(remindersWanted, app.reminderStore, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
-
-    // The player is a card the shell draws over the screens and under the bar; a sheet is a window over all of it.
-    val showBar = navigation.current != DriveRoute
+    val remindersWanted = remember(app) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams) }
+    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore)
+    // The player is a card the shell draws over the screens and under the bar; drive mode is a layer over both, and a
+    // sheet is a window over all of it.
+    val hasItem by app.core.collectPlaying { it.id != null }
+    DropWhatCannotStay(app.core, navigator, hasItem = hasItem, driveOpen = driveOpen)
     val loaded by app.core.collectPlaying { it.id != null && it.status != NowPlaying.Status.Idle }
-    val wanted = playerPlace(open = navigation.playerOpen, loaded = loaded, showBar = showBar)
+    val wanted = playerPlace(open = navigation.playerOpen && hasItem, loaded = loaded)
     val motion = rememberPlayerMotion(wanted)
-    SideEffect { motion.follow(wanted) }
+    SideEffect { motion.follow(wanted, atOnce = driveOpen) }
+    val drive = rememberDriveCover(driveOpen)
+    val guard = remember { DoubleTapGuard() }
     val underFocus = remember { FocusRequester() }
     val statusBar = WindowInsets.statusBars
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
@@ -146,28 +138,39 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     // Read once here for every screen's washes, the sheets' too, and the mini player's colors.
     val schoolColors by remember(app) { schoolColorsOf(app.contentApi.schoolList) }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
-    Box(Modifier.fillMaxSize().background(Sideline.colors.field)) {
+    Box(Modifier.fillMaxSize().ignoringSecondTaps(guard).background(Sideline.colors.field)) {
         // Every plain clickable under the shell, the sheets' too, whose windows take the locals with them.
-        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication) {
-            UnderPlayer(motion, underStatusBar.focusRequester(underFocus)) {
-                CompositionLocalProvider(LocalBottomChrome provides bottomChrome(showBar, loaded), LocalStatusStrip provides strip) {
-                    VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
+        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard) {
+            // Kept composed and placed under drive mode, so that leaving it finds them as they were.
+            UnderDrive(drive) {
+                UnderPlayer(motion, underStatusBar.focusRequester(underFocus)) {
+                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalStatusStrip provides strip) {
+                        VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
+                    }
+                    ScreenNotice(navigation, notices)
                 }
-                OverScreens(navigation, notices, showBar)
+                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), underFocus, underDrive = driveOpen)
+                // A tap on a tab while the player is open would change the screen it covers.
+                TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
+                // Over the open player, which covers the line above. A sheet of its own shows its own.
+                if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
             }
-            PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), underFocus)
-            // A tap on a tab while the player is open would change the screen it covers.
-            if (showBar) TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
-            // Over the open player, which covers the line above. A sheet of its own shows its own.
-            if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
+            DriveLayer(drive, navigation.driveEntry(decoratedByTab), notices, onBack = { navigator.close(DriveRoute) })
         }
     }
 }
 
-/** Where the player's card is wanted: over the window while its route is [open], else the mini player while something is [loaded] under the bar, else gone. */
-private fun playerPlace(open: Boolean, loaded: Boolean, showBar: Boolean): PlayerPlace = when {
+/** The notice over the screens. A sheet's window would hide it, so the sheet on top shows it instead. */
+@Composable
+private fun BoxScope.ScreenNotice(navigation: NavigationState, notices: Notices) {
+    val covered = navigation.playerOpen || navigation.driveOpen
+    if (!covered && navigation.current !is Sheet) NoticeLine(notices, noticePlace())
+}
+
+/** Where the player's card is wanted: over the window while its route is [open], else the mini player while something is [loaded], else gone. */
+private fun playerPlace(open: Boolean, loaded: Boolean): PlayerPlace = when {
     open -> PlayerPlace.Open
-    loaded && showBar -> PlayerPlace.Mini
+    loaded -> PlayerPlace.Mini
     else -> PlayerPlace.Gone
 }
 
@@ -182,9 +185,8 @@ private fun NavigationState.playerEntry(decoratedByTab: Map<NavKey, List<NavEntr
  * float over the list. The bar's height includes the system inset.
  */
 @Composable
-private fun bottomChrome(showBar: Boolean, loaded: Boolean): Dp {
+private fun bottomChrome(loaded: Boolean): Dp {
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    if (!showBar) return navigationBar
     return BAR_HEIGHT + navigationBar + if (loaded) MINI_HEIGHT else 0.dp
 }
 
@@ -209,16 +211,6 @@ private fun UnderPlayer(motion: PlayerMotion, modifier: Modifier, content: @Comp
     )
 }
 
-/** What belongs to the screens and lies over them: drive mode's ground under the system bar, and the notice. */
-@Composable
-private fun BoxScope.OverScreens(navigation: NavigationState, notices: Notices, showBar: Boolean) {
-    // Drive's list, with no bar over it, is kept from showing through the navigation bar as the bar's is. Taps and drags
-    // on it do not reach the rows it covers.
-    if (!showBar) NavigationBarGround(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) {})
-    // Just under the status bar. A sheet's window would hide it, so the sheet on top shows it instead.
-    if (!navigation.playerOpen && navigation.current !is Sheet) NoticeLine(notices, noticePlace())
-}
-
 /** The player's card over the screens: [PlayerSurface] with its page. */
 @Composable
 private fun PlayerCardOver(
@@ -229,6 +221,7 @@ private fun PlayerCardOver(
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
     underFocus: FocusRequester,
+    underDrive: Boolean,
 ) {
     PlayerSurface(
         core = app.core,
@@ -241,8 +234,9 @@ private fun PlayerCardOver(
         entry = entry,
         underFocus = underFocus,
         barHeight = BAR_HEIGHT,
+        underDrive = underDrive,
     ) { player, page, scroll, handles ->
-        PlayerPage(app, navigator, player, page, open = wanted == PlayerPlace.Open, shown = { motion.pageShown }, scroll, handles)
+        PlayerPage(app, navigator, player, page, shown = { motion.pageShown && !underDrive }, scroll, handles)
     }
 }
 
@@ -303,25 +297,20 @@ private fun TabScreens(
 ) {
     val active = route == navigation.topLevelRoute
     val stack = navigation.backStacks.getValue(route)
-    // The shell draws the player itself (PlayerSurface), so NavDisplay is never handed its route.
-    val screens = decorated.filterIndexed { index, _ -> stack.getOrNull(index) != PlayerRoute }
-    val top = stack.lastOrNull()
-    val sheetOnInactiveTab = !active && top is Sheet && top != PlayerRoute && screens.size > 1
+    // The shell draws the player (PlayerSurface) and drive mode (DriveLayer), so NavDisplay is never handed their routes.
+    val screens = decorated.indices.filter { index -> stack.getOrNull(index).let { held -> held != PlayerRoute && held != DriveRoute } }
     // An inactive tab must not keep a Dialog sheet window mounted over the active tab.
-    val tabEntries = if (sheetOnInactiveTab) {
-        screens.dropLast(1)
-    } else {
-        screens
-    }
-    val tabLifecycle = rememberTabLifecycleOwner(if (active) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
+    val tabEntries = (if (active) screens else screens.dropLastWhile { stack.getOrNull(it) is Sheet }).map(decorated::get)
+    val tabLifecycle = rememberTabLifecycleOwner(if (active && !navigation.driveOpen) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
     val sceneState = rememberSceneState(
         entries = tabEntries,
         sceneStrategies = sceneStrategies,
         onBack = navigator::goBack,
     )
     val navigationEventState = rememberNavigationEventState(sceneState)
-    // The open player takes back itself (PlayerSurface), and a sheet of its own takes back in its window.
-    if (active && !navigation.playerOpen) {
+    // The open player and drive mode take back themselves, and a sheet in its window.
+    val covered = navigation.playerOpen || navigation.driveOpen
+    if (active && !covered) {
         NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
         // Back from a non-start tab at its root lands on the start tab before leaving the app.
         BackHandler(enabled = route != navigation.startRoute && tabEntries.size == 1, onBack = navigator::goBack)

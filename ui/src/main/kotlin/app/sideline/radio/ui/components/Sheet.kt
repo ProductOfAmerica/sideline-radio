@@ -140,6 +140,8 @@ class SheetState internal constructor(up: Boolean) {
      * its route still on top. A touch starts a drag at once while the sheet moves.
      */
     internal suspend fun slide(to: SheetPlace) {
+        // Never measured: a sheet kept from composing under drive mode has nowhere to slide from.
+        if (place.anchors.size == 0) return
         // A sheet dragged down is there already, and a slide of no distance would still hold its window up for its time.
         if (place.offset == place.anchors.positionOf(to)) return
         place.anchoredDrag(to, MutatePriority.PreventUserInput) { anchors, target ->
@@ -186,7 +188,7 @@ fun Sheet(state: SheetState, onTop: Boolean, notices: Notices, onClose: () -> Un
     Dialog(onDismissRequest = { close() }, properties = WINDOW) {
         SheetWindow(touchable = !state.leaving)
         SheetClosing(state, close = { close() })
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().ignoringSecondTaps(LocalDoubleTapGuard.current)) {
             Scrim(state, onClose = { close() })
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(top = TOP_GAP)) { SheetPanel(state, onTop, content) }
             if (onTop) NoticeLine(notices, noticePlace())

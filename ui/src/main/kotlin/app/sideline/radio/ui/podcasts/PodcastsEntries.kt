@@ -15,6 +15,7 @@ import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.toPlayable
 import app.sideline.radio.playback.pause
 import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.nav.PageOf
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
 import kotlinx.serialization.Serializable
@@ -28,7 +29,9 @@ data object AllShowsRoute : NavKey
  * comes back with none. Saved as an int, as it was before it was an [ArgbColor].
  */
 @Serializable
-data class PodcastShowRoute(val showUid: String, val color: ArgbColor? = null) : NavKey
+data class PodcastShowRoute(val showUid: String, val color: ArgbColor? = null) : PageOf {
+    override val subject: String get() = showUid
+}
 
 fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigator) {
     entry<AllShowsRoute> {

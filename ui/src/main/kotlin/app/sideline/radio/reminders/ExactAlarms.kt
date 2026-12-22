@@ -34,7 +34,7 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.OutlineButton
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.nav.Navigator
-import app.sideline.radio.ui.nav.Sheet
+import app.sideline.radio.ui.nav.Offer
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.serialization.Serializable
@@ -75,7 +75,7 @@ internal suspend fun Context.offerExactAlarms(store: ReminderStore, offer: () ->
 
 /** The offer of exact alarms: see [offerExactAlarms]. */
 @Serializable
-data object ExactAlarmsRoute : Sheet
+data object ExactAlarmsRoute : Offer
 
 /** The sheet that offers exact alarms. Either button closes it, and so do Back and the scrim: the offer is made once. */
 fun EntryProviderScope<NavKey>.exactAlarmsEntries(navigator: Navigator) {

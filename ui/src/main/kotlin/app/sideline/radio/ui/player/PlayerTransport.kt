@@ -26,6 +26,7 @@ import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.TOUCH_TARGET
+import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.roundClickable
 import app.sideline.radio.ui.theme.Sideline
@@ -137,6 +138,7 @@ private fun SkipButton(arrow: ImageVector, description: String, enabled: Boolean
     Box(
         Modifier
             .size(TOUCH_TARGET)
+            .countsEveryTap()
             .then(if (enabled) Modifier.roundClickable(onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {

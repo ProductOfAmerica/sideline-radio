@@ -90,12 +90,15 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
     private var job: Job? = null
     private var returning: Job? = null
 
-    /** Heads for [place] when what is wanted of the card changes. The route and the item win over a finger on it. */
-    fun follow(place: PlayerPlace) {
+    /**
+     * Heads for [place] when what is wanted of the card changes, or is there [atOnce], for a card that nothing shows.
+     * The route and the item win over a finger on it.
+     */
+    fun follow(place: PlayerPlace, atOnce: Boolean = false) {
         if (place == wanted) return
         wanted = place
         held = false
-        head(place, speed)
+        if (atOnce) jump(place) else head(place, speed)
     }
 
     /** A finger takes hold: a settling card stops where it is. */
@@ -155,6 +158,17 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
     /** A back gesture called off: the card eases back up. */
     fun cancelBack() {
         returning = scope.launch { animate(initialValue = back, targetValue = 0f, animationSpec = SPRING) { value, _ -> back = value } }
+    }
+
+    private fun jump(place: PlayerPlace) {
+        job?.cancel()
+        returning?.cancel()
+        back = 0f
+        speed = 0f
+        settling = false
+        heading = place
+        position = if (place == PlayerPlace.Open) 1f else 0f
+        away = if (place == PlayerPlace.Gone) 1f else 0f
     }
 
     private fun head(place: PlayerPlace, velocity: Float) {

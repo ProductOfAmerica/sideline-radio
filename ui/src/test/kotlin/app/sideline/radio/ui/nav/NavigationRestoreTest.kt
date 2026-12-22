@@ -5,6 +5,7 @@ import androidx.compose.runtime.saveable.SaverScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.ui.game.GameRoute
+import app.sideline.radio.ui.player.PlaybackSpeedRoute
 import app.sideline.radio.ui.podcasts.PodcastShowRoute
 import app.sideline.radio.ui.settings.SettingsRoute
 import app.sideline.radio.ui.teams.TeamRoute
@@ -16,7 +17,7 @@ import org.junit.Test
 /** The name the old app and the builds of the new tabs before this one saved Tonight's route under. */
 private const val TONIGHT_ROUTE = "app.sideline.radio.ui.nav.TonightRoute"
 
-/** What a saved tab and back stacks come back as, in this build and after routes are gone, and where a sheet can be. */
+/** What a saved tab and back stacks come back as, in this build and after routes are gone, and what a sheet gives way to. */
 class NavigationRestoreTest {
 
     private val tabs: Set<NavKey> = linkedSetOf(LiveRoute, ListenRoute, SearchRoute)
@@ -124,10 +125,10 @@ class NavigationRestoreTest {
     }
 
     @Test
-    fun `a state saved by another process comes back without its sheets, on the screens under them`() {
+    fun `a state saved by another process comes back without the player and its sheets`() {
         val saved = savedNavigation(
             SearchRoute,
-            listOf(listOf(LiveRoute, PlayerRoute), listOf(ListenRoute, SettingsRoute), listOf(SearchRoute, team, game)),
+            listOf(listOf(LiveRoute, PlayerRoute, PlaybackSpeedRoute), listOf(ListenRoute, SettingsRoute, PlayerRoute), listOf(SearchRoute, team, game)),
             process = "a process before this one",
         )
 
@@ -136,7 +137,7 @@ class NavigationRestoreTest {
         val expected = mapOf<NavKey, List<NavKey>>(
             LiveRoute to listOf(LiveRoute),
             ListenRoute to listOf(ListenRoute, SettingsRoute),
-            SearchRoute to listOf(SearchRoute, team),
+            SearchRoute to listOf(SearchRoute, team, game),
         )
         assertEquals(RestoredNavigation(SearchRoute, expected), restored)
     }
@@ -161,7 +162,7 @@ class NavigationRestoreTest {
     }
 
     @Test
-    fun `what opens over a sheet takes its place, so a sheet is only ever on top`() {
+    fun `a page or the player takes a sheet's place, and drive mode leaves the sheet under it`() {
         val navigation = NavigationState(LiveRoute, LiveRoute, fresh)
         val navigator = Navigator(navigation)
         val live = navigation.backStacks.getValue(LiveRoute)
@@ -172,12 +173,11 @@ class NavigationRestoreTest {
         assertEquals(listOf(LiveRoute, PlayerRoute), live.toList())
         // The car connects.
         navigator.navigate(DriveRoute)
-        assertEquals(listOf(LiveRoute, DriveRoute), live.toList())
+        assertEquals(listOf(LiveRoute, PlayerRoute, DriveRoute), live.toList())
         navigator.goBack()
+        navigator.navigate(game)
         navigator.navigate(SettingsRoute)
-        navigator.navigate(PlayerRoute)
-        navigator.navigate(PlayerRoute)
-        assertEquals(listOf(LiveRoute, SettingsRoute, PlayerRoute), live.toList())
+        assertEquals(listOf(LiveRoute, PlayerRoute, SettingsRoute), live.toList())
     }
 
     @Test
