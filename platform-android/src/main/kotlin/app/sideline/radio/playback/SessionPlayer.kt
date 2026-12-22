@@ -21,9 +21,20 @@ import kotlin.time.Duration.Companion.milliseconds
 private val LISTENER_SEEKS = setOf(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD, Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
 
 /**
+ * The skip a controller's [seekCommand] makes in its place on an item that is not radio: previous steps back and next
+ * steps forward, but on a live item next still goes to the live edge. Null for a command that stands.
+ */
+internal fun skipFor(seekCommand: Int, isLive: Boolean): Int? = when (seekCommand) {
+    Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> Player.COMMAND_SEEK_BACK
+    Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> Player.COMMAND_SEEK_FORWARD.takeUnless { isLive }
+    else -> null
+}
+
+/**
  * The player as controllers see it: the app's screens, the notification, a headset, a car.
  *
- * Three differences from the real one. Every command tells [Reconnector] that the listener
+ * Four differences from the real one. A controller's previous and next step as the app's skips do ([skipFor]), except on a
+ * radio stream, so that neither loses the listener's place. Every command tells [Reconnector] that the listener
  * acted, but for a change of speed, which calls off no pending restart. A live broadcast
  * offers no change of speed: it plays at 1x. A speed set on anything else is the listener's
  * choice, which [speedChosen] is told. And a radio stream (live, with nothing to rewind to)
@@ -49,10 +60,16 @@ internal class SessionPlayer(
     override fun getState(): State {
         val item = player.currentMediaItem
         var offered = super.getState()
-        // Out of the commands, so that no controller, a car's and a headset's included, can speed a broadcast.
-        if (item != null && state.value.isLive(item)) {
-            val commands = offered.availableCommands.buildUpon().remove(Player.COMMAND_SET_SPEED_AND_PITCH).build()
-            offered = offered.buildUpon().setAvailableCommands(commands).build()
+        if (item != null) {
+            val commands = offered.availableCommands.buildUpon()
+            if (state.value.isLive(item)) {
+                // Out of the commands, so that no controller, a car's and a headset's included, can speed a broadcast.
+                commands.remove(Player.COMMAND_SET_SPEED_AND_PITCH)
+            } else if (offered.availableCommands.contains(Player.COMMAND_SEEK_FORWARD)) {
+                // A single item has no next, and Media3 drops a headset's next unless it is offered.
+                commands.add(Player.COMMAND_SEEK_TO_NEXT)
+            }
+            offered = offered.buildUpon().setAvailableCommands(commands.build()).build()
         }
         // Only for the item it is for: a new item's first state comes before the service hears of it.
         val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score ?: return offered
@@ -82,8 +99,9 @@ internal class SessionPlayer(
     }
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
-        if (seekCommand in LISTENER_SEEKS) reconnector.listenerActed()
         val item = player.currentMediaItem
+        val command = item?.takeUnless(::isRadio)?.let { skipFor(seekCommand, isLive = state.value.isLive(it)) } ?: seekCommand
+        if (command in LISTENER_SEEKS) reconnector.listenerActed()
         return when {
             item != null && isRadio(item) && isCurrentItem(mediaItemIndex) -> {
                 // For radio, the live edge is a new connection.
@@ -92,12 +110,12 @@ internal class SessionPlayer(
                 Futures.immediateVoidFuture()
             }
 
-            seekCommand == COMMAND_SEEK_FORWARD && passesLiveEdge(isLive = item != null && state.value.isLive(item)) -> {
+            command == COMMAND_SEEK_FORWARD && passesLiveEdge(isLive = item != null && state.value.isLive(item)) -> {
                 player.seekToDefaultPosition()
                 Futures.immediateVoidFuture()
             }
 
-            else -> super.handleSeek(mediaItemIndex, positionMs, seekCommand)
+            else -> super.handleSeek(mediaItemIndex, positionMs, command)
         }
     }
 
