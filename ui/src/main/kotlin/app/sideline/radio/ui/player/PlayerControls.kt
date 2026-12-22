@@ -66,6 +66,8 @@ internal fun PlayerControls(
         TransportRow(
             player = player,
             action = action,
+            sleep = choices.sleep,
+            onSleepTimer = choices.onSleepTimer,
             onSeekBack = onSeekBack,
             onPlayPause = onPlayPause,
             onRetry = onRetry,

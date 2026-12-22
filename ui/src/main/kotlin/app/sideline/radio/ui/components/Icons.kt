@@ -69,6 +69,9 @@ object Icons {
     val Stop = solid(name = "Stop", path = "M7.5 4.5h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z")
     val Close = line(name = "Close", path = "M6 6l12 12M18 6L6 18")
 
+    /** The sleep timer. The mockup has none: drawn as the app's other line icons. */
+    val Moon = line(name = "Moon", path = "M20.2 14.6a8.4 8.4 0 0 1-10.8-10.8a8.4 8.4 0 1 0 10.8 10.8z")
+
     /** [ChevronLeft] turned around. */
     val ChevronRight = line(name = "ChevronRight", path = "M9.5 6l6 6-6 6")
     val ExternalLink = line(name = "ExternalLink", path = "M9.75 5.25H5.25v13.5h13.5v-4.5M13.5 5.25h5.25v5.25M10.5 13.5l8.25-8.25")

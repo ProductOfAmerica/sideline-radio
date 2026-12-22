@@ -23,7 +23,9 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import app.sideline.radio.AppGraph
 import app.sideline.radio.MAIN_ACTIVITY
 import app.sideline.radio.core.CoreEvent
@@ -101,7 +103,9 @@ class PlaybackService : MediaLibraryService() {
         player.addListener(game)
         scope.launch { graph.core.state.showScores(sessionPlayer, graph.clock) }
         player.addAnalyticsListener(game.loads)
-        running = Running(session, listening.reconnector, listening.history, game, listening.report)
+        val sleepTimer = SleepTimerRunner(player, graph.clock, scope, graph.core::post)
+        player.addListener(sleepTimer)
+        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer)
 
         setListener(object : Listener {
             // Audio without a foreground service can be cut off at any moment. Pausing keeps the
@@ -132,6 +136,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         running?.run {
+            sleepTimer.release()
             report.release()
             game.release()
             history.release()
@@ -228,10 +233,34 @@ class PlaybackService : MediaLibraryService() {
         val history: HistoryWriter,
         val game: PlayingGame,
         val report: NowPlayingReporter,
+        val sleepTimer: SleepTimerRunner,
     )
 
-    /** Serves the browse tree, and turns "play this id" from a car or a headset into a stream, as a play intent from the session. */
+    /**
+     * Serves the browse tree, turns "play this id" from a car or a headset into a stream, as a play intent from the session,
+     * and sets the sleep timer this app's own controllers ask for.
+     */
     private inner class LibraryCallback : MediaLibrarySession.Callback {
+
+        // Only this app's own controllers are offered the sleep timer. The rest is as the callback's default gives it.
+        override fun onConnectAsync(session: MediaSession, controller: MediaSession.ControllerInfo): ListenableFuture<MediaSession.ConnectionResult> {
+            val accepted = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+            if (controller.packageName == packageName) {
+                accepted.setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SET_SLEEP_TIMER).build())
+            }
+            return Futures.immediateFuture(accepted.build())
+        }
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction != SET_SLEEP_TIMER.customAction) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            running?.sleepTimer?.set(sleepChoiceOf(args))
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,

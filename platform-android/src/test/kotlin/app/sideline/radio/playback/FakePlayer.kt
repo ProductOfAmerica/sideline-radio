@@ -12,6 +12,13 @@ import java.lang.reflect.Proxy
 internal class FakePlayer {
     var item: MediaItem? = null
     var speed = 1f
+    var volume = 1f
+    var playWhenReady = true
+    var playbackState = Player.STATE_READY
+
+    /** How often it was paused. */
+    var pauses = 0
+        private set
 
     val player: Player = Proxy.newProxyInstance(Player::class.java.classLoader, arrayOf(Player::class.java)) { _, method, arguments ->
         answer(method.name, arguments)
@@ -25,6 +32,23 @@ internal class FakePlayer {
 
     private fun answer(name: String, arguments: Array<Any?>?): Any? = when (name) {
         "getCurrentMediaItem" -> item
+
+        "getPlayWhenReady" -> playWhenReady
+
+        "getPlaybackState" -> playbackState
+
+        "getVolume" -> volume
+
+        "setVolume" -> {
+            volume = arguments?.single() as Float
+            null
+        }
+
+        "pause" -> {
+            playWhenReady = false
+            pauses++
+            null
+        }
 
         "setPlaybackSpeed" -> {
             speed = arguments?.single() as Float

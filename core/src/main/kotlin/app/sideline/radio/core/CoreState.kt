@@ -33,6 +33,8 @@ data class CoreState(
     val picked: Picked? = null,
     /** How the media service's player is heard, as it reported ([CoreEvent.Listened]): whether the playing game is held. */
     val listening: Listening = Listening(),
+    /** The sleep timer as the media service last reported it; null while none runs. */
+    val sleepTimer: SleepTimer? = null,
     /**
      * The playing game's hold: the game as the [board]'s topics had it when [listening] began to hold it, or as they first
      * had it after. Every row of it shows this in place of the board's ([shownAs]). Null while nothing is held, and

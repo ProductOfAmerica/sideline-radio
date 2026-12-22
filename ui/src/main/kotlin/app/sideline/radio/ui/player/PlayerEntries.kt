@@ -67,6 +67,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
     // A choice's sheet on top goes first: close() takes only the route on top.
     CloseWhenUnloaded(app.core) {
         navigator.close(PlaybackSpeedRoute)
+        navigator.close(SleepTimerRoute)
         close()
     }
 
