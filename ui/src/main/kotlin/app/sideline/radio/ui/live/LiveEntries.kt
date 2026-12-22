@@ -3,6 +3,7 @@ package app.sideline.radio.ui.live
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -37,6 +38,8 @@ import app.sideline.radio.ui.player.collectPlaying
 import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.settings.SettingsRoute
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 /** Live's screen. Its first frame is the one [gate] holds the launch screen for: see [holdForRows]. */
 fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, notices: Notices, gate: FirstFrameGate) {
@@ -55,10 +58,12 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val player by app.core.collectPlaying(::playerIds)
+        val asked = remember(navigator) { navigator.reselected.filter { tab -> tab == LiveRoute }.map { _ -> } }
         val pause: () -> Unit = app.player::pause
         val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         LiveScreen(
             state = state,
+            asked = asked,
             player = player,
             onDay = model::show,
             onChip = model::choose,
@@ -75,7 +80,7 @@ fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, 
                 }
             },
             onPause = pause,
-            // Teams are starred on Search.
+            // Teams are starred on Search's own screen.
             onEdit = { navigator.navigate(SearchRoute) },
             // As on the show page: a first tap plays the episode, a tap on the one already loaded opens the player.
             onPlayEpisode = { latest ->

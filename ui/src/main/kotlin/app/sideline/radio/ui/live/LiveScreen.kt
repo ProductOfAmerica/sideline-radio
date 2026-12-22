@@ -41,6 +41,7 @@ import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.hapticClick
@@ -52,15 +53,17 @@ import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
  * list on a wash of its teams' colors. [player] says what the player has: the rows' taps and rings and the hero's pill
- * depend on it.
+ * depend on it. At each of [asked], Live's tab tapped again, the list scrolls to its top.
  */
 @Composable
 fun LiveScreen(
     state: LiveState,
+    asked: Flow<Unit>,
     player: PlayerIds,
     onDay: (LiveDay) -> Unit,
     onChip: (Chip?) -> Unit,
@@ -98,6 +101,7 @@ fun LiveScreen(
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)
             val list = rememberLazyListState()
+            ScrollToTopWhenAsked(asked, list)
             KeepPlaceAsRowsMove(list, state)
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {

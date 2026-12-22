@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
@@ -40,6 +42,7 @@ import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.flow.Flow
 
 private const val LOADING_KEY = "loading"
 private const val EMPTY_KEY = "empty"
@@ -62,6 +65,7 @@ private val CHIPS_BELOW = 10.dp
 @Composable
 fun ListenScreen(
     state: ListenState,
+    asked: Flow<Unit>,
     continueCard: ContinueCard,
     player: PlayerIds,
     actions: ListenActions,
@@ -78,8 +82,10 @@ fun ListenScreen(
         Box(Modifier.fillMaxSize()) {
             // From the top of the screen, as the shell paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
+            val list = rememberLazyListState()
+            ScrollToTopWhenAsked(asked, list)
             PullToRefresh(actions.onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") {
                         ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, rows = actions.rows, onDismissReset = actions.onDismissReset)

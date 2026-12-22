@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.listen
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -26,6 +27,8 @@ import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.ui.player.playingNow
 import app.sideline.radio.ui.podcasts.AllShowsRoute
 import app.sideline.radio.ui.settings.SettingsRoute
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<ListenRoute> {
@@ -40,10 +43,12 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
         )
         val continueCard by continueModel.state.collectAsStateWithLifecycle()
         val player by app.core.collectPlaying(::playerIds)
+        val asked = remember(navigator) { navigator.reselected.filter { tab -> tab == ListenRoute }.map { _ -> } }
         val pause: () -> Unit = app.player::pause
         val playLoaded: () -> Unit = { app.player.playIfStopped(app.core.playingNow) }
         ListenScreen(
             state = state,
+            asked = asked,
             continueCard = continueCard,
             player = player,
             actions = ListenActions(
