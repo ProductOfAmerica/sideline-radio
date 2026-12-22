@@ -9,7 +9,7 @@ import app.sideline.radio.lists.Older
 import app.sideline.radio.lists.Paged
 import app.sideline.radio.ui.components.OutlineButton
 import app.sideline.radio.ui.components.RetryLine
-import app.sideline.radio.ui.components.message
+import app.sideline.radio.ui.components.failedMessage
 
 private const val OLDER_KEY = "older"
 
@@ -31,7 +31,7 @@ internal fun LazyListScope.loadOlder(older: Older, refreshing: Boolean, failed: 
         is Older.Failed -> if (refreshing) {
             item(key = OLDER_KEY) { OlderButton("Load older", onOlder, enabled = false) }
         } else {
-            message(key = "older-what", text = failed)
+            failedMessage(key = "older-what", text = failed)
             item(key = "older-failure") { RetryLine(older.reason, onOlder) }
         }
 

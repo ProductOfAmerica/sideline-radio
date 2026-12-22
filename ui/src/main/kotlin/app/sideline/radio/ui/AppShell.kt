@@ -80,6 +80,7 @@ import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.player.PlayerPage
 import app.sideline.radio.ui.player.PlayerPlace
 import app.sideline.radio.ui.player.PlayerSurface
+import app.sideline.radio.ui.player.StatusAnnouncer
 import app.sideline.radio.ui.player.collectPlaying
 import app.sideline.radio.ui.player.playerEntries
 import app.sideline.radio.ui.player.rememberPlayerMotion
@@ -152,6 +153,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
                 navigator.close(DriveRoute)
             }
             DriveLayer(drive, navigation.driveEntry(decoratedByTab), notices, onBack = backFromDrive)
+            StatusAnnouncer(app.core)
         }
     }
 }

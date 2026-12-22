@@ -5,6 +5,7 @@ import androidx.media3.common.Timeline
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.core.StreamTrouble
 import app.sideline.radio.rules.LiveEdge
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration
@@ -29,6 +30,10 @@ internal class NowPlayingReporter(
     /** The timestamp of the error [Reconnector] last gave up on as not on air, as [EXTRA_NOT_ON_AIR_ERROR] holds it. */
     private var notOnAirErrorAt: Duration? = null
 
+    private var retrying: StreamTrouble? = null
+
+    private var stopped: StoppedError? = null
+
     override fun onEvents(player: Player, events: Player.Events) = report()
 
     /** [Reconnector] gave up on the error of [timestamp] (the player error's own clock, [androidx.media3.common.PlaybackException.timestampMs]) because the broadcast is not on air. */
@@ -37,16 +42,56 @@ internal class NowPlayingReporter(
         report()
     }
 
+    /** What stands in the way of the stream being brought back changed to [trouble]. */
+    fun retrying(trouble: StreamTrouble?) {
+        retrying = trouble
+        report()
+    }
+
+    /** [Reconnector] is giving up on the error [stopped] names, for the reason it gives. */
+    fun stopped(stopped: StoppedError) {
+        this.stopped = stopped
+        report()
+    }
+
     /** As the service ends: nothing is loaded any more. */
     fun release() = publish(NowPlaying())
 
-    private fun report() = publish(player.nowPlaying(reported.liveEdge, notOnAirErrorAt, artwork, state.value))
+    private fun report() {
+        val read = player.nowPlaying(reported.liveEdge, notOnAirErrorAt, artwork, state.value)
+        val errorAt = player.playerError?.timestampMs?.milliseconds
+        publish(read.copy(trouble = troubleShown(read.status, retrying, stopped, errorAt)))
+    }
 
     private fun publish(read: NowPlaying) {
         if (read == reported) return
         reported = read
         post(CoreEvent.PlayerChanged(read))
     }
+}
+
+/** Why [Reconnector] gave up on the player error of timestamp [errorAt] ([androidx.media3.common.PlaybackException.timestampMs]). */
+internal data class StoppedError(val errorAt: Duration, val reason: StreamTrouble)
+
+/**
+ * The trouble a player in [status] is told with: [retrying]'s while it connects, and [stopped]'s once it has failed on
+ * that same error, the player's now being of timestamp [errorAt]. Naming its error, a reason is never read against a
+ * later one, so it is never cleared.
+ */
+internal fun troubleShown(status: NowPlaying.Status, retrying: StreamTrouble?, stopped: StoppedError?, errorAt: Duration?): StreamTrouble? = when (status) {
+    NowPlaying.Status.Loading -> retrying
+
+    NowPlaying.Status.Failed -> stopped?.takeIf { it.errorAt == errorAt }?.reason
+
+    NowPlaying.Status.Idle,
+    NowPlaying.Status.Playing,
+    NowPlaying.Status.Pregame,
+    NowPlaying.Status.Postgame,
+    NowPlaying.Status.Paused,
+    NowPlaying.Status.Ended,
+    NowPlaying.Status.NotOnAir,
+    NowPlaying.Status.NoLongerOnAir,
+    -> null
 }
 
 /**

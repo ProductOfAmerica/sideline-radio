@@ -2,6 +2,7 @@ package app.sideline.radio.ui.player
 
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
+import app.sideline.radio.core.StreamTrouble
 import app.sideline.radio.playback.loaded
 import app.sideline.radio.rules.LiveEdge
 import org.junit.Assert.assertEquals
@@ -39,6 +40,29 @@ class PlayerStatusTest {
     @Test
     fun `every status, live or not, at every live edge shows what the table says`() {
         for ((status, live, edge) in everyStatusLiveAndEdge()) assertShowsWhatTheTableSays(status, live, edge)
+    }
+
+    @Test
+    fun `the status says why it is connecting or has stopped, and a screen reader is told of those without the score`() {
+        val table = mapOf(
+            // An ordinary connect or rebuffer: nothing new on screen, nothing announced.
+            (Status.Loading to null) to ("Connecting" to null),
+            (Status.Loading to StreamTrouble.Dropped) to ("Reconnecting" to "Reconnecting"),
+            (Status.Loading to StreamTrouble.NoInternet) to ("No internet, still trying" to "No internet, still trying"),
+            (Status.Failed to null) to ("Playback stopped after an error" to "Playback stopped after an error"),
+            (Status.Failed to StreamTrouble.NoInternet) to ("Stopped: no internet" to "Stopped: no internet"),
+            (Status.Failed to StreamTrouble.StationSilent) to ("Stopped: station not answering" to "Stopped: station not answering"),
+            (Status.NotOnAir to null) to ("Not on air yet" to "Not on air yet"),
+            (Status.NoLongerOnAir to null) to ("No longer on air" to "No longer on air"),
+            (Status.Ended to null) to ("Finished" to "Finished"),
+            (Status.Paused to null) to ("Paused" to null),
+            (Status.Playing to null) to (null to null),
+        )
+        val said = table.keys.associateWith { (status, trouble) ->
+            val player = NowPlaying(loaded("ep"), status = status, trouble = trouble)
+            player.statusLine() to player.announcement()
+        }
+        assertEquals(table, said)
     }
 
     @Test

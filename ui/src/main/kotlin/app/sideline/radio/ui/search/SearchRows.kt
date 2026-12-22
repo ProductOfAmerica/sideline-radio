@@ -22,6 +22,7 @@ import app.sideline.radio.ui.components.SchoolRow
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.broadcastRows
+import app.sideline.radio.ui.components.failedMessage
 import app.sideline.radio.ui.components.message
 
 // Content types of Search's list items, one lane for each kind of row.
@@ -39,7 +40,7 @@ internal fun LazyListScope.browseRows(page: SearchPage.Browse, favoritesReset: R
         Load.Loading -> message(key = "teams-loading", text = "Loading teams")
 
         is Load.Failed -> {
-            message(key = "teams-failed", text = "Could not load teams")
+            failedMessage(key = "teams-failed", text = "Could not load teams")
             item(key = "teams-failure", contentType = FAILURE) { RetryLine(loadedDirectory.reason, actions.onRetrySchools) }
         }
 

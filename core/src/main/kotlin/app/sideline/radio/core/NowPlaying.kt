@@ -34,6 +34,8 @@ data class NowPlaying(
     val wantsAudio: Boolean = false,
     /** The game [item] plays live, with its score, as [nowPlaying] gives it; null for none. */
     val score: PlayingScore? = null,
+    /** Why the stream will not start or has stopped; set only while [status] is [Status.Loading] or [Status.Failed]. */
+    val trouble: StreamTrouble? = null,
 ) {
     /** The loaded item's contentUid, or null when nothing is loaded. */
     val id: String? get() = item?.id
@@ -90,6 +92,36 @@ data class NowPlaying(
             Idle, Paused, Ended, Failed, NotOnAir, NoLongerOnAir -> false
         }
     }
+}
+
+/** Why a stream will not start, or has stopped, as far as the reconnecting code knows. */
+enum class StreamTrouble {
+    /** It played and dropped, and is being brought back. */
+    Dropped,
+
+    /** The phone cannot reach the internet. */
+    NoInternet,
+
+    /** The phone is online and a live broadcast's station gave no stream. */
+    StationSilent,
+}
+
+/**
+ * That playback was given up on, and why, or null for any other status. The screens' status line and the media
+ * card's second line both say it.
+ */
+fun NowPlaying.stoppedLine(): String? = when (status) {
+    Status.Failed -> when (trouble) {
+        StreamTrouble.NoInternet -> "Stopped: no internet"
+        StreamTrouble.StationSilent -> "Stopped: station not answering"
+        StreamTrouble.Dropped, null -> "Playback stopped after an error"
+    }
+
+    Status.NotOnAir -> "Not on air yet"
+
+    Status.NoLongerOnAir -> "No longer on air"
+
+    Status.Idle, Status.Loading, Status.Playing, Status.Pregame, Status.Postgame, Status.Paused, Status.Ended -> null
 }
 
 /**

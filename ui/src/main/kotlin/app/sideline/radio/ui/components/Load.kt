@@ -12,6 +12,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.rules.LastRefresh
@@ -40,11 +43,14 @@ fun failureReason(exception: IOException): String {
     return reasonFor(requestFailure(exception))
 }
 
+/** Has a screen reader say what is in it, politely, as it appears. */
+fun Modifier.announced(): Modifier = semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+
 /** Above a list kept on screen after its refresh failed. A pull to refresh asks again, so no button. */
 fun LazyListScope.refreshNotice(lastRefresh: LastRefresh) {
     when (lastRefresh) {
         LastRefresh.Ok -> Unit
-        LastRefresh.Failed -> item(key = REFRESH_FAILED_KEY, contentType = "info") { InfoLine(REFRESH_FAILED) }
+        LastRefresh.Failed -> item(key = REFRESH_FAILED_KEY, contentType = "info") { InfoLine(REFRESH_FAILED, Modifier.announced()) }
     }
 }
 
@@ -53,9 +59,14 @@ fun LazyListScope.message(key: String, text: String) {
     item(key = key, contentType = "message") { MessageLine(text) }
 }
 
+/** A [message] saying what could not be loaded, which a screen reader is told of. */
+fun LazyListScope.failedMessage(key: String, text: String) {
+    item(key = key, contentType = "message") { MessageLine(text, Modifier.announced()) }
+}
+
 /** With nothing loaded to keep: what failed, and why beside a button that tries again ([RetryLine]). */
 fun LazyListScope.failure(what: String, reason: String, onRetry: () -> Unit) {
-    message(key = "failure-what", text = what)
+    failedMessage(key = "failure-what", text = what)
     item(key = "failure", contentType = "failure") { RetryLine(reason, onRetry) }
 }
 

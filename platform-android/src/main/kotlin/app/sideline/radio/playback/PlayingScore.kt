@@ -3,6 +3,7 @@ package app.sideline.radio.playback
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.nowPlaying
+import app.sideline.radio.core.stoppedLine
 import app.sideline.radio.rules.PlayingScore
 import app.sideline.radio.time.EPOCH
 import kotlinx.coroutines.CoroutineDispatcher
@@ -44,6 +45,25 @@ internal suspend fun Flow<CoreState>.showScores(session: SessionPlayer, clock: C
             shownAt = clock.now()
             session.show(next)
         }
+}
+
+/**
+ * Until cancelled, writes into [session]'s metadata that playback was given up on, and why ([stoppedLine]), until the
+ * listener plays or stops, which the status of each of these states tells. Collect on the main thread.
+ */
+internal suspend fun Flow<CoreState>.showStopped(session: SessionPlayer, selecting: CoroutineDispatcher = Dispatchers.Default) {
+    map { state -> stoppedCard(state) }
+        .distinctUntilChanged()
+        .flowOn(selecting)
+        .collect { card -> session.stopped = card }
+}
+
+/** The media card's line for the item loaded in [state], or null while playback was not given up on. */
+internal fun stoppedCard(state: CoreState): StoppedCard? {
+    val playing = nowPlaying(state)
+    val id = playing.id
+    val line = playing.stoppedLine()
+    return if (id != null && line != null) StoppedCard(id, line) else null
 }
 
 /**
