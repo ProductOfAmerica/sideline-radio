@@ -37,8 +37,8 @@ internal fun skipFor(seekCommand: Int, isLive: Boolean): Int? = when (seekComman
  * radio stream, so that neither loses the listener's place. Every command tells [Reconnector] that the listener
  * acted, but for a change of speed, which calls off no pending restart. A live broadcast
  * offers no change of speed: it plays at 1x. A speed set on anything else is the listener's
- * choice, which [speedChosen] is told. And a radio stream (live, with nothing to rewind to)
- * is always started on a new connection instead of from what an old one left behind:
+ * choice, which [speedChosen] is told. And a radio stream (live, with nothing to rewind to) offers
+ * no skips, and is always started on a new connection instead of from what an old one left behind:
  * - resuming after a pause would otherwise play out the stale buffer first;
  * - a source the far end once closed remembers a length, and the player stops again when
  *   playback passes it.
@@ -59,18 +59,8 @@ internal class SessionPlayer(
 
     override fun getState(): State {
         val item = player.currentMediaItem
-        var offered = super.getState()
-        if (item != null) {
-            val commands = offered.availableCommands.buildUpon()
-            if (state.value.isLive(item)) {
-                // Out of the commands, so that no controller, a car's and a headset's included, can speed a broadcast.
-                commands.remove(Player.COMMAND_SET_SPEED_AND_PITCH)
-            } else if (offered.availableCommands.contains(Player.COMMAND_SEEK_FORWARD)) {
-                // A single item has no next, and Media3 drops a headset's next unless it is offered.
-                commands.add(Player.COMMAND_SEEK_TO_NEXT)
-            }
-            offered = offered.buildUpon().setAvailableCommands(commands.build()).build()
-        }
+        val own = super.getState()
+        val offered = if (item == null) own else own.buildUpon().setAvailableCommands(own.availableCommands.forItem(isLive = state.value.isLive(item), isRadio = isRadio(item))).build()
         // Only for the item it is for: a new item's first state comes before the service hears of it.
         val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score ?: return offered
         val metadata = offered.currentMetadata.buildUpon()
@@ -180,3 +170,19 @@ internal fun clampsLiveSeekForward(
     increment: Duration,
     defaultPosition: Duration?,
 ): Boolean = isLive && defaultPosition != null && position + increment >= defaultPosition
+
+/** Of these, a player's own, the commands that suit an item that [isLive] or not, and [isRadio] or not. */
+@OptIn(UnstableApi::class)
+private fun Player.Commands.forItem(isLive: Boolean, isRadio: Boolean): Player.Commands {
+    val commands = buildUpon()
+    if (isLive) {
+        // Out of the commands, so that no controller, a car's and a headset's included, can speed a broadcast.
+        commands.remove(Player.COMMAND_SET_SPEED_AND_PITCH)
+        // The player can take a radio stream for one with a length, and would then have the lock screen skip in it.
+        if (isRadio) commands.removeAll(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD)
+    } else if (contains(Player.COMMAND_SEEK_FORWARD)) {
+        // A single item has no next, and Media3 drops a headset's next unless it is offered.
+        commands.add(Player.COMMAND_SEEK_TO_NEXT)
+    }
+    return commands.build()
+}
