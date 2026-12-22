@@ -3,6 +3,7 @@ package app.sideline.radio.ui.components
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import app.sideline.radio.data.api.ArgbColor
+import app.sideline.radio.ui.player.contrastRatio
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.math.abs
 
@@ -10,7 +11,13 @@ import kotlin.math.abs
 
 private const val MAX_WASH_LUMINANCE = 0.10f
 
-/** Halvings of the blend's range in [edgeColor]'s search for the strongest legible one. */
+/** A scoring side's edge swells to its color nearly full. */
+private const val PEAK_STRENGTH = 0.95f
+
+/** What quiet text on a wash keeps at the peak of a flash: WCAG's contrast for text. */
+private const val QUIET_CONTRAST = 4.5f
+
+/** Halvings of the blend's range in [strongestBlend]'s search for the strongest legible one. */
 private const val WASH_SEARCH_STEPS = 14
 
 // kit.js's tone(): below these a school color is too grey or too dark to name a hue, and washes in the neutral grey.
@@ -60,8 +67,22 @@ internal fun washTone(color: ArgbColor?): Color {
  */
 internal fun edgeColor(tone: Color, strength: Float): Color {
     val field = Sideline.colors.field
-    val initial = over(ground = field, color = tone, alpha = strength)
-    return if (initial.luminance() <= MAX_WASH_LUMINANCE) initial else over(ground = field, color = tone, alpha = legibleBlend(field, tone, strength))
+    val legible = strongestBlend(strength) { alpha -> over(ground = field, color = tone, alpha = alpha).luminance() <= MAX_WASH_LUMINANCE }
+    return over(ground = field, color = tone, alpha = legible)
+}
+
+/**
+ * A wash's edge [level] of the way from [rest] to its flash's peak: [tone] nearly full over the field, held where quiet
+ * text would fall under [QUIET_CONTRAST] on what [surface] shows it of the edge, and never weaker than [rest].
+ */
+internal fun swollenEdge(rest: Color, tone: Color, surface: FlashSurface, level: Float): Color {
+    val field = Sideline.colors.field
+    val strength = strongestBlend(PEAK_STRENGTH) { alpha ->
+        val behindText = over(ground = surface.ground, color = over(ground = field, color = tone, alpha = alpha), alpha = surface.quietShare)
+        contrastRatio(first = Sideline.colors.mutedOnWash, second = behindText) >= QUIET_CONTRAST
+    }
+    val peak = over(ground = field, color = tone, alpha = strength)
+    return if (peak.luminance() > rest.luminance()) over(ground = rest, color = peak, alpha = level) else rest
 }
 
 /**
@@ -74,13 +95,14 @@ private fun over(ground: Color, color: Color, alpha: Float): Color = Color(
     blue = ground.blue + (color.blue - ground.blue) * alpha,
 )
 
-/** The strongest blend of [base] into [field], below [strength], light enough for white ink. */
-private fun legibleBlend(field: Color, base: Color, strength: Float): Float {
+/** The strongest blend up to [strength] that [legible] takes: [strength] when it does, else found by halving. */
+private fun strongestBlend(strength: Float, legible: (alpha: Float) -> Boolean): Float {
+    if (legible(strength)) return strength
     var low = 0f
     var high = strength
     repeat(WASH_SEARCH_STEPS) {
         val mid = (low + high) * 0.5f
-        if (over(ground = field, color = base, alpha = mid).luminance() <= MAX_WASH_LUMINANCE) {
+        if (legible(mid)) {
             low = mid
         } else {
             high = mid

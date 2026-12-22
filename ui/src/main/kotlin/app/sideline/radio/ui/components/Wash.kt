@@ -60,9 +60,16 @@ sealed interface Wash {
     /** No subject: the plain field. */
     data object None : Wash
 
-    /** [left] running in from the left edge and [right] from the right, each its color at that edge, over the field. */
-    data class Edges(val left: Color, val right: Color) : Wash
+    /**
+     * [left] running in from the left edge and [right] from the right, each its color at that edge, over the field. A
+     * wash split between two teams also holds their [teams]' tones, which an edge swells toward as its side scores
+     * ([ScoreFlash]).
+     */
+    data class Edges(val left: Color, val right: Color, val teams: TeamTones? = null) : Wash
 }
+
+/** The two sides' school colors as a wash uses them ([washTone]). */
+data class TeamTones(val home: Color, val away: Color)
 
 /** One school's wash, from its [color]: the color from the left edge, and fainter from the right. Grey for none. */
 fun schoolWash(color: ArgbColor?): Wash.Edges = washTone(color).let { tone -> Wash.Edges(left = edgeColor(tone, FIRST_SIDE), right = edgeColor(tone, ONE_SCHOOL_SECOND_SIDE)) }
@@ -74,7 +81,8 @@ fun schoolWash(color: ArgbColor?): Wash.Edges = washTone(color).let { tone -> Wa
 fun gameWash(home: ArgbColor?, away: ArgbColor?): Wash.Edges = if (home == null || away == null) {
     schoolWash(home ?: away)
 } else {
-    Wash.Edges(left = edgeColor(washTone(home), FIRST_SIDE), right = edgeColor(washTone(away), SECOND_SIDE))
+    val teams = TeamTones(home = washTone(home), away = washTone(away))
+    Wash.Edges(left = edgeColor(teams.home, FIRST_SIDE), right = edgeColor(teams.away, SECOND_SIDE), teams = teams)
 }
 
 /**

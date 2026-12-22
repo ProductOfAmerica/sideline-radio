@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
@@ -28,6 +29,7 @@ import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.ui.components.CrewOption
+import app.sideline.radio.ui.components.FlashSurface
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSheetWash
@@ -36,7 +38,9 @@ import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberNow
+import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.schoolWash
+import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
 
@@ -88,17 +92,19 @@ internal fun PlayerScreen(
     // Each edge fades to its next color as another item, or its record, comes.
     val left by animateColorAsState((target as? Wash.Edges)?.left ?: field, tween(WASH_TRANSITION_MS), label = "playerWashLeft")
     val right by animateColorAsState((target as? Wash.Edges)?.right ?: field, tween(WASH_TRANSITION_MS), label = "playerWashRight")
+    val teams by rememberUpdatedState((target as? Wash.Edges)?.teams)
+    val row = (shown?.details as? PlayerDetails.Broadcast)?.row
+    val flash by rememberUpdatedState(rememberScoreFlash(row?.shownScore(), FlashSurface.Screen))
     val sheetWash = LocalSheetWash.current
     if (sheetWash != null) {
         // The card reads the wash as it draws, so its band follows each frame of a fade without a copy. Handed up in this
         // effect's body, which runs before the page's first frame.
         DisposableEffect(sheetWash) {
-            sheetWash.value = { Wash.Edges(left = left, right = right) }
+            sheetWash.value = { flash.over(Wash.Edges(left = left, right = right, teams = teams)) }
             onDispose { sheetWash.value = null }
         }
     }
 
-    val row = (shown?.details as? PlayerDetails.Broadcast)?.row
     val crewOptions = if (row != null && shown.crewOrder.isNotEmpty()) rememberCrewOptions(row, shown.crewOrder, clock) else emptyList()
     val chooseCrew: (String) -> Unit = { id ->
         if (row != null && id != player.id) crewPlayable(row, id, clock.now())?.let(onPlayCrew)
