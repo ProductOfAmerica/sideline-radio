@@ -1,5 +1,6 @@
 package app.sideline.radio.reminders
 
+import app.sideline.radio.data.api.ContentContext
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.DateInfo
 import kotlinx.datetime.TimeZone
@@ -91,6 +92,18 @@ class RemindersTest {
         val mens = liberty.copy(game = liberty.game?.copy(sportGlobalShortname = "mbball"))
 
         assertEquals("Men's basketball", reminders(listOf(mens), starred = setOf("oas-2308"), morning, zone, undelivered = emptySet()).single().sport)
+    }
+
+    @Test
+    fun `a game with no record is reminded of by the sport its contexts name, a show by none`() {
+        // Iowa's, whose broadcasts the API gives no game record. It is open for three hours and a half.
+        val game = iowa.copy(contexts = listOf(ContentContext(sportGlobalShortname = "wbball")))
+        val show = game.copy(title = "Hawkeye Coach's Show")
+
+        fun sportOf(item: ContentItem) = reminders(listOf(item), starred = setOf("oas-2055"), morning, zone, undelivered = emptySet()).single().sport
+
+        assertEquals("Women's basketball", sportOf(game))
+        assertEquals(null, sportOf(show))
     }
 
     @Test

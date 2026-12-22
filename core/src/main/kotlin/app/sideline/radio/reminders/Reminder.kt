@@ -5,6 +5,7 @@ import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.headline
+import app.sideline.radio.data.isGame
 import app.sideline.radio.data.linkedAsRows
 import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
@@ -110,7 +111,7 @@ private fun ContentItem.toReminder(now: Instant, zone: TimeZone): Reminder? {
         // As the player titles a broadcast.
         title = row.headline,
         // A show's contexts name a sport too, but it is no game of that sport.
-        sport = row.genderedSport?.label?.takeIf { row.game != null } ?: row.sport,
+        sport = row.genderedSport?.label?.takeIf { row.game != null || isGame() } ?: row.sport,
         sourceUids = row.sourceUids,
     )
 }
