@@ -97,7 +97,7 @@ private fun ExactAlarmsOffer(onAllow: () -> Unit, onDecline: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = LocalBottomChrome.current + 16.dp)) {
         BasicText("Get reminders on time", style = Sideline.type.bigHead.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
         BasicText(
-            "Android can hold reminders back unless Sideline is allowed Alarms & reminders. You can allow it on Android's page.",
+            "Android can hold reminders back unless Sideline Radio is allowed Alarms & reminders. You can allow it on Android's page.",
             style = Sideline.type.body.copy(color = colors.secondary, fontSize = 14.sp),
             modifier = Modifier.padding(top = 10.dp),
         )

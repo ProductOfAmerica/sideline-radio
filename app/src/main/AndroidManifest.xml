@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- The game-time service. See developer.android.com/reference/android/content/pm/ServiceInfo#FOREGROUND_SERVICE_TYPE_SPECIAL_USE -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Tip-off reminders: the notification, an alarm on time even while the phone idles, and setting the alarms again after a restart. -->
+    <!-- Game reminders: the notification, an alarm on time even while the phone idles, and setting the alarms again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A followed game's score notification asks to be a Live Update. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -71,7 +71,7 @@
             android:authorities="app.sideline.radio.artwork"
             android:exported="true" />
 
-        <!-- Tip-off reminders: the app's own alarms, a restart, an update, and the listener allowing exact alarms. -->
+        <!-- Game reminders: the app's own alarms, a restart, an update, and the listener allowing exact alarms. -->
         <receiver
             android:name=".reminders.ReminderReceiver"
             android:exported="false" />
@@ -85,7 +85,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Unpin, or a swipe, on a followed game's notification. -->
+        <!-- Stop following, or a swipe, on a followed game's notification. -->
         <receiver
             android:name=".cards.UnfollowReceiver"
             android:exported="false" />

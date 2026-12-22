@@ -34,12 +34,68 @@ class RemindersTest {
                 contentUid = "libertyuni:allaccess-Live-772",
                 at = Instant.parse("2026-12-04T22:50:00Z"),
                 startsAt = Instant.parse("2026-12-04T23:00:00Z"),
-                title = "Liberty and Jacksonville State",
+                title = "Liberty v Jacksonville State",
                 sport = "Football",
                 sourceUids = listOf("oas-2308"),
             ),
             reminder,
         )
+    }
+
+    @Test
+    fun `the line names the sport and says what starts in its own word`() {
+        val lines = listOf(
+            "Football",
+            "Men's basketball",
+            "Women's basketball",
+            "Men's soccer",
+            "Women's soccer",
+            "Baseball",
+            "Softball",
+            "Men's hockey",
+            "Women's hockey",
+            "Men's lacrosse",
+            "Men's volleyball",
+            "Women's volleyball",
+        ).map { sport -> lineOf(sport) }
+
+        assertEquals(
+            listOf(
+                "Football, kickoff at 7:00 pm",
+                "Men's basketball, tip-off at 7:00 pm",
+                "Women's basketball, tip-off at 7:00 pm",
+                "Men's soccer, kickoff at 7:00 pm",
+                "Women's soccer, kickoff at 7:00 pm",
+                "Baseball, first pitch at 7:00 pm",
+                "Softball, first pitch at 7:00 pm",
+                "Men's hockey, puck drop at 7:00 pm",
+                "Women's hockey, puck drop at 7:00 pm",
+                "Men's lacrosse, faceoff at 7:00 pm",
+                "Men's volleyball, first serve at 7:00 pm",
+                "Women's volleyball, first serve at 7:00 pm",
+            ),
+            lines,
+        )
+    }
+
+    @Test
+    fun `a sport with no word of its own gives the time alone, and no sport gives only the time`() {
+        assertEquals("Women's lacrosse, 7:00 pm", lineOf("Women's lacrosse"))
+        assertEquals("Field hockey, 7:00 pm", lineOf("Field hockey"))
+        assertEquals("Wrestling, 7:00 pm", lineOf("Wrestling"))
+        assertEquals("7:00 pm", lineOf(null))
+    }
+
+    @Test
+    fun `the sport of a reminded game is men's or women's, as its row names it`() {
+        val mens = liberty.copy(game = liberty.game?.copy(sportGlobalShortname = "mbball"))
+
+        assertEquals("Men's basketball", reminders(listOf(mens), starred = setOf("oas-2308"), morning, zone, undelivered = emptySet()).single().sport)
+    }
+
+    @Test
+    fun `the reminders say how long before the start they come`() {
+        assertEquals("A notification 10 minutes before your teams' games start", REMINDER_EXPLANATION)
     }
 
     @Test
@@ -99,7 +155,7 @@ class RemindersTest {
 
         assertEquals(Instant.parse("2026-12-05T18:50:00Z"), reminder.at)
         assertEquals(Instant.parse("2026-12-05T19:00:00Z"), reminder.startsAt)
-        assertEquals("Drexel and La Salle", reminder.title)
+        assertEquals("Drexel v La Salle", reminder.title)
     }
 
     @Test
@@ -180,5 +236,11 @@ class RemindersTest {
 
         assertEquals(listOf(kansas.contentUid), reminders(listOf(kansas, uconn), starred = setOf("oas-2566", "oas-1502"), week, zone, undelivered = emptySet()).map { it.contentUid })
         assertEquals(listOf(uconn.contentUid), reminders(listOf(kansas, uconn), starred = setOf("oas-1502"), week, zone, undelivered = emptySet()).map { it.contentUid })
+    }
+
+    /** The line of a reminder of [sport] for a game at 7 pm in Chicago. */
+    private fun lineOf(sport: String?): String {
+        val startsAt = Instant.parse("2026-12-05T01:00:00Z")
+        return Reminder("id", at = startsAt - LEAD, startsAt = startsAt, title = "Iowa v Liberty", sport = sport, sourceUids = emptyList()).line(zone)
     }
 }

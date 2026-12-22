@@ -14,7 +14,7 @@ private val JSON = Json { ignoreUnknownKeys = true }
 class ScheduledTodayTest {
 
     // The reminders as Reminders sets them from saved responses: Iowa @ Pitt at 22:35Z and Liberty
-    // and Jacksonville State at 22:50Z on Dec 4, Drexel and La Salle at 18:50Z on Dec 5.
+    // v Jacksonville State at 22:50Z on Dec 4, Drexel v La Salle at 18:50Z on Dec 5.
     private val stored: List<Reminder> = reminders(
         items("/content-live-two.json") + items("/content-live-pregame.json"),
         starred = setOf("oas-2055", "oas-2308", "oas-41"),
@@ -23,8 +23,8 @@ class ScheduledTodayTest {
         undelivered = emptySet(),
     )
     private val iowa = stored.single { it.title == "Iowa @ Pitt" }
-    private val liberty = stored.single { it.title == "Liberty and Jacksonville State" }
-    private val drexel = stored.single { it.title == "Drexel and La Salle" }
+    private val liberty = stored.single { it.title == "Liberty v Jacksonville State" }
+    private val drexel = stored.single { it.title == "Drexel v La Salle" }
 
     private val central = TimeZone.of("America/Chicago")
 

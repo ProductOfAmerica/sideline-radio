@@ -67,7 +67,7 @@ class IntentBroadcastTest {
         assertTrue("$postgame", postgame is IntentBroadcastOutcome.Play)
 
         val gone = resolveIntentBroadcast(fetched = over.copy(playbackFormats = emptyMap(), alternates = emptyList()), saved = emptyList(), contentUid = over.contentUid, now = afterTheGame, zone = newYork, board = ShownBoard())
-        assertEquals(IntentBroadcastOutcome.ShowGame(notice = "Rhode Island and Providence, Final"), gone)
+        assertEquals(IntentBroadcastOutcome.ShowGame(notice = "Rhode Island v Providence, Final"), gone)
     }
 
     @Test
