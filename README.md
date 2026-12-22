@@ -98,7 +98,7 @@ flowchart LR
     app --> ui --> platform --> core
 ```
 
-A fifth, `detekt-rules`, holds the project's own [detekt](https://detekt.dev) rules.
+A fifth, `detekt-rules`, holds the project's own [detekt](https://detekt.dev) rules, and a sixth, `baselineprofile`, writes and measures the app's baseline profiles.
 
 ## Building
 

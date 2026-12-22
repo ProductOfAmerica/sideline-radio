@@ -1,5 +1,6 @@
 package app.sideline.radio.baselineprofile
 
+import android.os.SystemClock
 import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
@@ -34,8 +35,12 @@ class Benchmarks(private val compilation: CompilationMode) {
         },
     ) { startActivityAndWait() }
 
+    // Down only: a swipe back up that reached the top would measure a pull to refresh, its request and its spinner.
     @Test
-    fun scrollLive() = measureFrames(setUp = { coldStartOnLive() }) { scrollDownAndBack() }
+    fun scrollLive() = measureFrames(setUp = { coldStartOnLive() }) {
+        scrollDown()
+        SystemClock.sleep(SETTLE_MILLIS)
+    }
 
     @Test
     fun openAndClosePlayer() = measureFrames(

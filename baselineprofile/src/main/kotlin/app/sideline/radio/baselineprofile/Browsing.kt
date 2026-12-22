@@ -52,12 +52,17 @@ internal fun MacrobenchmarkScope.coldStartOnLive() {
     device.awaitGone(By.text("Loading today's games"))
 }
 
-/** Flings the list on screen down a few times, and back. */
-internal fun MacrobenchmarkScope.scrollDownAndBack() {
+/** Flings the list on screen down a few times. */
+internal fun MacrobenchmarkScope.scrollDown() {
     repeat(FLINGS) {
         swipeUpOrDown(from = SWIPE_LOW, to = SWIPE_HIGH)
         device.waitForIdle()
     }
+}
+
+/** [scrollDown], and back. A swipe back that reaches the top pulls to refresh. */
+internal fun MacrobenchmarkScope.scrollDownAndBack() {
+    scrollDown()
     repeat(FLINGS) {
         swipeUpOrDown(from = SWIPE_HIGH, to = SWIPE_LOW)
         device.waitForIdle()
