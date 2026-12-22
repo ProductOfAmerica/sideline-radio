@@ -19,10 +19,15 @@ ran dry, and measures how far it is behind the newest audio as EarLagMeter does)
 change:
     today    the audio playing when the app shows the change now: as soon as it arrives
     design   the audio playing when the app shows it once the audio that was newest at its arrival is heard
-    call     found in the transcript: the first time the new score is said, and the last scoring word in the
-             20 s before it
-with the words around them, each line starting with its seconds from "today". A positive "early by" means the
-score showed before the words were heard. The call found is a guess: read the words.
+    call     found in the transcript: the first time the new score is said, from 30 s before "today" to 120 s
+             after it, and the last scoring word in the 20 s before that
+with the words from 30 s before "today" to 30 s past the latest of those three, each line starting with its
+seconds from "today". A positive "early by" means the score showed before the words were heard. The call found
+is a guess: read the words.
+
+A game on two topics (football) is read from the first current one, as the app reads it. What a checkpoint and
+its replay bring, after a reconnect or a missed message, happened earlier than it arrived: it is not measured,
+and the report says where.
 
 The model of the player is not ExoPlayer: expect about a second of error, and more on a poor connection.
 The PC's arrivals stand for the phone's.
@@ -141,17 +146,18 @@ class Feed:
             self.events[topic] = {event["uid"]: event for event in body["events"]}
             self.mids[topic] = message["mid"]
             self.current.add(topic)
-            self.note(topic, time.monotonic())
+            self.note(topic, time.monotonic(), replayed=True)
         elif op in ("R", "P", "I") and topic in self.mids:
             if message["mid"] != self.mids[topic] + 1:
                 log(f"feed: {topic} missed a message, subscribing again")
                 del self.mids[topic]
+                self.current.discard(topic)
                 self.send(op="S", sid=self.sid, tc=topic)
                 return
             self.mids[topic] = message["mid"]
             if op != "I":
                 self.apply(topic, message["pl"])
-                self.note(topic, at)
+                self.note(topic, at, replayed=op == "R")
 
     def apply(self, topic, payload):
         wrapped = json.loads(payload)
@@ -170,15 +176,19 @@ class Feed:
             else:
                 change(events, op["op"], op["path"].split("/"), op.get("value"))
 
-    def note(self, topic, at):
+    def source(self, uid):
+        """The topic a game is read from: the first current one holding it, in the app's order; None for none."""
+        return next((topic for topic in self.topics if topic in self.current and uid in self.events[topic]), None)
+
+    def note(self, topic, at, replayed=False):
         for uid, event in self.events[topic].items():
-            if uid not in self.tracked:
+            if uid not in self.tracked or self.source(uid) != topic:
                 continue
             state = game_state(event)
             if state != self.seen.get(uid):
                 self.seen[uid] = state
                 wall = datetime.datetime.now().isoformat(timespec="milliseconds")
-                row = {"at": at, "wall": wall, "uid": uid, **state}
+                row = {"at": at, "wall": wall, "uid": uid, "replayed": replayed, **state}
                 self.changes.append(row)
                 if self.file is not None:
                     self.file.write(json.dumps(row) + "\n")
@@ -323,7 +333,9 @@ def games_on_air(feed, items):
         url = channel_check.stream_of(item)
         if sport not in TOPICS or url is None:
             continue
-        events = {uid: event for topic in TOPICS[sport] for uid, event in feed.events.get(topic, {}).items()}
+        # The last one written wins, so the app's first topic goes last.
+        events = {uid: event for topic in reversed(TOPICS[sport]) if topic in feed.current
+                  for uid, event in feed.events[topic].items()}
         uid = match(item, events)
         if uid is None:
             continue
@@ -491,7 +503,7 @@ def numbers(words):
 
 def score_said(words, scores, around):
     """When the new score is first said within two minutes of around: both numbers within eight words."""
-    said = [(i, n) for i, n in numbers(words) if around - 90 <= words[i][0] <= around + 120]
+    said = [(i, n) for i, n in numbers(words) if around - 30 <= words[i][0] <= around + 120]
     first, second = (int(score) for score in scores)
     for k, (i, n) in enumerate(said):
         rest = [m for j, m in said[k + 1:] if j - i <= 8]
@@ -506,11 +518,12 @@ def scoring_word(words, before):
     return hits[-1] if hits else (None, None)
 
 
-def excerpt(words, today, design):
-    """The words around the two moments, a line every few words, each line led by its seconds from today."""
+def excerpt(words, today, design, said):
+    """The words around the moments, a line every few words, each line led by its seconds from today."""
+    end = max(moment for moment in (today, design, said) if moment is not None) + 30
     marks = [(today, ">>TODAY")] + ([(design, ">>DESIGN")] if design is not None else [])
     window = [(start, word) for start, word in words
-              if today - 30 <= start <= max(today, design or today) + 30]
+              if today - 30 <= start <= end]
     stream = sorted(window + marks, key=lambda pair: pair[0])
     lines = []
     for k in range(0, len(stream), 12):
@@ -551,11 +564,22 @@ def report(out, model_name):
         else:
             emit("  the modelled player never measured its lag: too little audio, or a format it cannot count")
         early = {"today": [], "design": []}
-        previous = None
+        previous, before_replay = None, None
+
+        def emit_replay(before, after):
+            emit(f"\n  {after['wall'][11:19]}  {'-'.join(before['scores'])} -> {'-'.join(after['scores'])}  "
+                 f"({after['detail']}) replayed by the feed, not measured")
+
         for row in (row for row in changes if row["uid"] == game["uid"]):
             last, previous = previous, row
             if last is None:
                 continue
+            if row.get("replayed"):
+                before_replay = before_replay or last
+                continue
+            if before_replay is not None:
+                emit_replay(before_replay, last)
+                before_replay = None
             if row["scores"] == last["scores"] and (row["state"], last["state"]) != ("post", "in"):
                 continue
             # Before the player has settled there is nothing to compare.
@@ -582,8 +606,10 @@ def report(out, model_name):
                 if design is not None:
                     early["today"].append(said - today)
                     early["design"].append(said - design)
-            for line in excerpt(words, today, design):
+            for line in excerpt(words, today, design, said):
                 emit(line)
+        if before_replay is not None:
+            emit_replay(before_replay, previous)
         if early["design"]:
             emit(f"\n  {len(early['design'])} changes whose score was said: median early by today "
                  f"{statistics.median(early['today']):+.1f} s, design {statistics.median(early['design']):+.1f} s; "
