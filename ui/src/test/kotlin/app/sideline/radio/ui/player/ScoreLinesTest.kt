@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ScoreLinesTest {
-    private val score = PlayingScore(title = "Syracuse 26, Binghamton 15", state = ScoreState.Current("4:44 - 1st"))
+    private val score = PlayingScore(title = "Syracuse 26, Binghamton 15", state = ScoreState.Current("4:44 - 1st"), homeScore = "26", awayScore = "15")
 
     @Test
     fun `the clock follows the status, but not a line that says why nothing is heard`() {

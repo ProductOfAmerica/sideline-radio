@@ -5,6 +5,7 @@ package app.sideline.radio.playback
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.OptIn
 import androidx.core.app.ServiceCompat
@@ -111,7 +112,9 @@ class PlaybackService : MediaLibraryService() {
         player.addAnalyticsListener(game.loads)
         val sleepTimer = SleepTimerRunner(player, graph.core.state, graph.clock, scope, graph.core::post)
         player.addListener(sleepTimer)
-        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer)
+        // One UI keeps the media session's title, which is the score, in a status bar chip of its own.
+        val pin = if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) null else ScorePin(this, graph.core.state, scope)
+        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer, pin)
         // Android starts this service again by itself after ending it, with no caller that would be given the session. A play
         // button then reaches the session alone, and what it started played with no notification, outside the foreground.
         addSession(session)
@@ -152,6 +155,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         running?.run {
+            pin?.release()
             sleepTimer.release()
             report.release()
             game.release()
@@ -263,6 +267,7 @@ class PlaybackService : MediaLibraryService() {
         val game: PlayingGame,
         val report: NowPlayingReporter,
         val sleepTimer: SleepTimerRunner,
+        val pin: ScorePin?,
     )
 
     /**
