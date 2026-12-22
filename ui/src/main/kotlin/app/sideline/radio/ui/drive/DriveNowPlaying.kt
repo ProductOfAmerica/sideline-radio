@@ -37,6 +37,7 @@ import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.hapticClick
+import app.sideline.radio.ui.components.shortAndWide
 import app.sideline.radio.ui.player.MainAction
 import app.sideline.radio.ui.player.PlayingArt
 import app.sideline.radio.ui.player.Transport
@@ -76,14 +77,35 @@ internal fun DriveNowPlaying(player: NowPlaying, playing: DriveRow?, clock: Cloc
         NothingPlaying()
         return
     }
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        NowArt(playingArt(player, playing?.row?.let(::teamsOf)))
-        NowTitle(player)
-        // A line tall even when empty, so the controls stay put as "Paused" comes and goes.
-        NowStatus(player, clock)
-        when (val action = player.mainAction()) {
-            MainAction.Retry -> RetryControls(onMain, onStop)
-            MainAction.Play, MainAction.Pause -> PlayPauseControls(action, player, onMain, onStop, onSeekBack, onGoToLive)
+    NowLayout(
+        game = {
+            NowArt(playingArt(player, playing?.row?.let(::teamsOf)))
+            NowTitle(player)
+            // A line tall even when empty, so the controls stay put as "Paused" comes and goes.
+            NowStatus(player, clock)
+        },
+        controls = {
+            when (val action = player.mainAction()) {
+                MainAction.Retry -> RetryControls(onMain, onStop)
+                MainAction.Play, MainAction.Pause -> PlayPauseControls(action, player, onMain, onStop, onSeekBack, onGoToLive)
+            }
+        },
+    )
+}
+
+/** [game] over [controls], or beside them in a window too short to stack them ([shortAndWide]), so that the disc needs no scroll. */
+@Composable
+private fun NowLayout(game: @Composable () -> Unit, controls: @Composable () -> Unit) {
+    val block = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp)
+    if (shortAndWide()) {
+        Row(block, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { game() }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { controls() }
+        }
+    } else {
+        Column(block, horizontalAlignment = Alignment.CenterHorizontally) {
+            game()
+            controls()
         }
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,12 +54,25 @@ private val HEADER_BELOW = 12.dp
 /** The space over a [SectionLabel]: kit.css's .sec. */
 private val SECTION_TOP = 26.dp
 
+/** Under this a window is short: Android's compact height, which a phone sideways is. */
+private val SHORT_WINDOW = 480.dp
+
+/** From this a window holds two columns. */
+private val TWO_COLUMNS = 600.dp
+
 /**
  * What is beside the content: a navigation bar or a camera cutout at a side of the window. What is read or tapped keeps
  * clear of it; grounds, washes and scrims do not.
  */
 internal val sideInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+
+/** Whether the window is too short to stack art over its controls, and wide enough to set them side by side. */
+@Composable
+internal fun shortAndWide(): Boolean {
+    val window = LocalWindowInfo.current.containerDpSize
+    return window.height < SHORT_WINDOW && window.width >= TWO_COLUMNS
+}
 
 /** Content padding for a scrolling screen: clear of the status bar, of [sideInsets] and of the floating bottom bar. */
 @Composable
