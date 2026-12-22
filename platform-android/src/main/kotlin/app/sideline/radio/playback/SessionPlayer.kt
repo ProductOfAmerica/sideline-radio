@@ -178,7 +178,7 @@ private fun Player.Commands.forItem(isLive: Boolean, isRadio: Boolean): Player.C
     if (isLive) {
         // Out of the commands, so that no controller, a car's and a headset's included, can speed a broadcast.
         commands.remove(Player.COMMAND_SET_SPEED_AND_PITCH)
-        // The player can take a radio stream for one with a length, and would then have the lock screen skip in it.
+        // The player can take a radio stream for one with a length, and would then let a controller skip in it.
         if (isRadio) commands.removeAll(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD)
     } else if (contains(Player.COMMAND_SEEK_FORWARD)) {
         // A single item has no next, and Media3 drops a headset's next unless it is offered.
