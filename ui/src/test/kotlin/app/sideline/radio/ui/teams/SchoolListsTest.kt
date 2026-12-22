@@ -118,6 +118,14 @@ class SchoolListsTest {
     }
 
     @Test
+    fun `Try again shows a chip's failed replays as loading, and nothing else is tried again`() {
+        val failed = ChipReplays(chip = null, replays = Load.Failed("No internet connection"))
+
+        assertEquals(ChipReplays(chip = null, replays = Load.Loading), failed.next(ReplaysEvent.Retried))
+        assertThrows(IllegalStateException::class.java) { failed.next(ReplaysEvent.Retried).next(ReplaysEvent.Retried) }
+    }
+
+    @Test
     fun `choosing another chip loads its replays, and only its own replays land`() {
         val all = ChipReplays(chip = null, Load.Loaded(emptyList(), LastRefresh.Ok))
 

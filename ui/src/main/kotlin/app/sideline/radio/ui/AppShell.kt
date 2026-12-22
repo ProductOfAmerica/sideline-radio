@@ -33,6 +33,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.ignoringSecondTaps
@@ -131,6 +133,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val drive = rememberDriveCover(driveOpen)
     val guard = remember { DoubleTapGuard() }
     val underFocus = remember { FocusRequester() }
+    val uriHandler = LocalUriHandler.current
+    val links = remember(uriHandler, notices) { NoticingUriHandler(uriHandler, notices) }
     val statusBar = WindowInsets.statusBars
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
@@ -140,7 +144,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
 
     Box(Modifier.fillMaxSize().ignoringSecondTaps(guard).background(Sideline.colors.field)) {
         // Every plain clickable under the shell, the sheets' too, whose windows take the locals with them.
-        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard) {
+        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard, LocalUriHandler provides links) {
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion, underStatusBar.focusRequester(underFocus)) {

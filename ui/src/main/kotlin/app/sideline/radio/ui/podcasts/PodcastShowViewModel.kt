@@ -53,6 +53,8 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
     }
 
     fun retry() {
+        // Here only, not in fetch: a refresh keeps the page on screen.
+        if (_state.value is Load.Failed) _state.value = Load.Loading
         fetch(api)
     }
 

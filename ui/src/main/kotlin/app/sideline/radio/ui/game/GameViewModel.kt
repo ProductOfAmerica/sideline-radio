@@ -73,6 +73,7 @@ class GameViewModel(
     }
 
     fun retry() {
+        if (found.value is Load.Failed) found.value = Load.Loading
         fetch()
     }
 

@@ -87,8 +87,14 @@ class TeamViewModel(
 
     /** Asks again for what failed with nothing to show. */
     fun retry() {
-        if (today.value is Load.Failed) fetchToday(api)
-        if (replays.value.replays is Load.Failed) fetchReplays(api)
+        if (today.value is Load.Failed) {
+            today.value = Load.Loading
+            fetchToday(api)
+        }
+        if (replays.value.replays is Load.Failed) {
+            replays.update { it.next(ReplaysEvent.Retried) }
+            fetchReplays(api)
+        }
     }
 
     /** For a pull to refresh: asks the server again, and returns once the answers are shown. */

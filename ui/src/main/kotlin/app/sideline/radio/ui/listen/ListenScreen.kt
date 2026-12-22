@@ -147,7 +147,11 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, player: 
     when (podcasts) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading the latest episodes")
 
-        is Load.Failed -> failure(what = "Could not load the latest episodes", reason = podcasts.reason, onRetry = actions.onRetry)
+        is Load.Failed -> {
+            failure(what = "Could not load the latest episodes", reason = podcasts.reason, onRetry = actions.onRetry)
+            // Every show is a list of its own, which may load.
+            allShows(actions.onAllShows)
+        }
 
         is Load.Loaded -> {
             refreshNotice(podcasts.lastRefresh)
@@ -161,7 +165,11 @@ private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, player: 
     items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { latest ->
         EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == player.pausable, loaded = latest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause, onPlayLoaded = actions.rows.onPlayLoaded)
     }
-    item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", actions.onAllShows) }
+    allShows(actions.onAllShows)
+}
+
+private fun LazyListScope.allShows(onAllShows: () -> Unit) {
+    item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", onAllShows) }
 }
 
 private fun listName(list: ListenList): String = when (list) {
