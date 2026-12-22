@@ -165,6 +165,16 @@ class PlayerMotionTest {
     }
 
     @Test
+    fun `a card that nothing shows is there at once`() = card(PlayerPlace.Open) {
+        motion.follow(PlayerPlace.Gone, atOnce = true)
+        assertFalse(motion.onScreen)
+        assertFalse(motion.pageShown)
+        assertFalse(motion.moving)
+        motion.follow(PlayerPlace.Open, atOnce = true)
+        assertTrue(motion.covering)
+    }
+
+    @Test
     fun `with the system's animations off a card arrives on the first frame`() = card(
         PlayerPlace.Mini,
         object : MotionDurationScale {

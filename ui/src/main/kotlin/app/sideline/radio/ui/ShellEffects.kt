@@ -1,0 +1,63 @@
+package app.sideline.radio.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalFocusManager
+import app.sideline.radio.core.Core
+import app.sideline.radio.reminders.ExactAlarmsRoute
+import app.sideline.radio.reminders.ReminderStore
+import app.sideline.radio.reminders.TipOffReminders
+import app.sideline.radio.ui.drive.DriveSwitchOver
+import app.sideline.radio.ui.nav.LiveRoute
+import app.sideline.radio.ui.nav.NavigationState
+import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.player.PlaybackSpeedRoute
+import app.sideline.radio.ui.player.collectPlaying
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+/** Whether there is something to remind of: reminders [switchedOn] and a team among [starred]. */
+internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String>>): Flow<Boolean> = combine(switchedOn, starred) { on, teams -> on && teams.isNotEmpty() }
+
+/** What the shell does, drawing nothing: the car, the reminders' ask, the launch screen and the focus. */
+@Composable
+internal fun ShellEffects(
+    navigation: NavigationState,
+    navigator: Navigator,
+    gate: FirstFrameGate,
+    carName: Flow<String?>,
+    bluetoothOutputs: Flow<Set<String>>,
+    remindersWanted: Flow<Boolean>,
+    reminderStore: ReminderStore,
+) {
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(navigation.topLevelRoute) {
+        focusManager.clearFocus()
+    }
+    val driveOpen = navigation.driveOpen
+    // A field under drive mode loses focus, and its keyboard goes with it.
+    LaunchedEffect(driveOpen) {
+        if (driveOpen) focusManager.clearFocus()
+    }
+    // A restored session can open on another screen, and the launch screen is held for Live only.
+    if (navigation.screen != LiveRoute || driveOpen) SideEffect { gate.post(FirstFrameEvent.ScreenShown) }
+    DriveSwitchOver(carName, bluetoothOutputs, navigator, driveShowing = driveOpen)
+    TipOffReminders(remindersWanted, reminderStore, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
+}
+
+/**
+ * What goes by itself: the player once nothing is loaded ([Navigator.nothingLoaded]), which waits for drive mode to go,
+ * and the speed's choices once a live item plays.
+ */
+@Composable
+internal fun DropWhatCannotStay(core: Core, navigator: Navigator, hasItem: Boolean, driveOpen: Boolean) {
+    LaunchedEffect(hasItem, driveOpen) {
+        if (!hasItem) navigator.nothingLoaded()
+    }
+    val isLive by core.collectPlaying { it.isLive }
+    LaunchedEffect(isLive) {
+        if (isLive) navigator.withdraw(PlaybackSpeedRoute)
+    }
+}

@@ -23,6 +23,7 @@ import app.sideline.radio.ui.components.playerIds
 import app.sideline.radio.ui.components.tuneIn
 import app.sideline.radio.ui.game.GameRoute
 import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.nav.PageOf
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.player.collectPlaying
 import app.sideline.radio.ui.player.playingNow
@@ -34,7 +35,9 @@ import kotlinx.serialization.Serializable
  * as it was before it was an [ArgbColor].
  */
 @Serializable
-data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: String?, val color: ArgbColor? = null) : NavKey
+data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: String?, val color: ArgbColor? = null) : PageOf {
+    override val subject: String get() = sourceUid
+}
 
 fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<TeamRoute> { route ->

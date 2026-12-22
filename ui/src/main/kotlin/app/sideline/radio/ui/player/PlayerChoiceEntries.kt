@@ -1,7 +1,6 @@
 package app.sideline.radio.ui.player
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -53,13 +52,10 @@ internal fun rememberPlaybackChoices(app: AppGraph, navigator: Navigator, positi
 private fun rememberSleepTimer(app: AppGraph): State<SleepTimer?> = remember { app.core.state.map { it.sleepTimer }.distinctUntilChanged() }
     .collectAsStateWithLifecycle(app.core.state.value.sleepTimer)
 
-/** The speeds, the chosen one filled. Closes itself when nothing is loaded or a live item replaces the replay. */
+/** The speeds, the chosen one filled. */
 @Composable
 private fun PlaybackSpeedSheet(app: AppGraph, close: () -> Unit) {
     val speed by app.settings.playbackSpeed.collectAsStateWithLifecycle(1f)
-    LaunchedEffect(Unit) {
-        app.core.playing.collect { playing -> if (playing.id == null || playing.isLive) close() }
-    }
     ChoiceSheet(
         title = "Playback speed",
         line = null,

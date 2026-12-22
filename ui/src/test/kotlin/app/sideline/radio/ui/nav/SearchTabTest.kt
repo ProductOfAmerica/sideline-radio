@@ -8,7 +8,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Which taps on the bar's tabs ask Search for its field. */
+/** Which taps on the bar's tabs close pages, and which ask Search for its field. */
 class SearchTabTest {
 
     private val fresh = mapOf<NavKey, List<NavKey>>(LiveRoute to listOf(LiveRoute), ListenRoute to listOf(ListenRoute), SearchRoute to listOf(SearchRoute))
@@ -27,14 +27,10 @@ class SearchTabTest {
         navigator.navigate(SearchRoute)
         assertEquals(2, asks)
 
-        // A team page, then the player, over Search: its tab does nothing.
+        // A team page over Search: its tab goes back to Search's own screen, and the next tap asks.
         navigator.navigate(team)
         navigator.navigate(SearchRoute)
-        navigator.navigate(PlayerRoute)
-        navigator.navigate(SearchRoute)
         assertEquals(2, asks)
-        navigator.goBack()
-        navigator.goBack()
         navigator.navigate(SearchRoute)
         assertEquals(3, asks)
 

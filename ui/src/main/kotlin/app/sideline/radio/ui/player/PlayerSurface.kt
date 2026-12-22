@@ -57,7 +57,7 @@ private val MIN_FLING = 125.dp
 /**
  * The player as one card in the window, between the mini player and the whole screen ([motion]): the mini player is its
  * one end, the page its other, and between them the card grows from the one to the other. The shell draws it over the
- * screens and under the tab bar, [barHeight] tall above the system's. [page] draws the player page; [entry] is the
+ * screens and under the tab bar, [barHeight] tall above the system's. [underDrive] says drive mode is over all of it. [page] draws the player page; [entry] is the
  * player route's while it is on a stack, whose content keeps the page's model; [underFocus] holds the screens under it.
  */
 @Composable
@@ -72,6 +72,7 @@ internal fun PlayerSurface(
     entry: NavEntry<NavKey>?,
     underFocus: FocusRequester,
     barHeight: Dp,
+    underDrive: Boolean,
     page: @Composable (player: NowPlaying, page: PlayerPageState, scroll: ScrollState, handles: PageHandles) -> Unit,
 ) {
     val session = remember { PlayerSession().apply { pick = core.state.value.loadedPick(null) } }
@@ -82,7 +83,7 @@ internal fun PlayerSurface(
 
     val open = wanted == PlayerPlace.Open
     val close = { navigator.close(PlayerRoute) }
-    PlayerBack(motion, enabled = open, close)
+    PlayerBack(motion, enabled = open && !underDrive, close)
     val miniFocus = remember { MiniFocus() }
     val chevron = remember { FocusRequester() }
     FocusWithCard(open, motion, miniFocus, chevron, underFocus)
