@@ -29,9 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -58,7 +56,9 @@ import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.TipOffReminders
 import app.sideline.radio.reminders.exactAlarmsEntries
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.LastFocus
 import app.sideline.radio.ui.components.LocalBottomChrome
+import app.sideline.radio.ui.components.LocalLastFocus
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
@@ -138,7 +138,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val wanted = playerPlace(open = navigation.playerOpen, loaded = loaded, showBar = showBar)
     val motion = rememberPlayerMotion(wanted)
     SideEffect { motion.follow(wanted) }
-    val underFocus = remember { FocusRequester() }
+    val lastFocus = remember { LastFocus() }
     val statusBar = WindowInsets.statusBars
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the shell.
@@ -149,13 +149,13 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     Box(Modifier.fillMaxSize().background(Sideline.colors.field)) {
         // Every plain clickable under the shell, the sheets' too, whose windows take the locals with them.
         CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication) {
-            UnderPlayer(motion, underStatusBar.focusRequester(underFocus)) {
-                CompositionLocalProvider(LocalBottomChrome provides bottomChrome(showBar, loaded), LocalStatusStrip provides strip) {
+            UnderPlayer(motion, underStatusBar) {
+                CompositionLocalProvider(LocalBottomChrome provides bottomChrome(showBar, loaded), LocalStatusStrip provides strip, LocalLastFocus provides lastFocus) {
                     VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
                 }
                 OverScreens(navigation, notices, showBar)
             }
-            PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), underFocus)
+            PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), lastFocus)
             // A tap on a tab while the player is open would change the screen it covers.
             if (showBar) TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
             // Over the open player, which covers the line above. A sheet of its own shows its own.
@@ -228,7 +228,7 @@ private fun PlayerCardOver(
     wanted: PlayerPlace,
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
-    underFocus: FocusRequester,
+    lastFocus: LastFocus,
 ) {
     PlayerSurface(
         core = app.core,
@@ -239,7 +239,7 @@ private fun PlayerCardOver(
         wanted = wanted,
         gate = gate,
         entry = entry,
-        underFocus = underFocus,
+        lastFocus = lastFocus,
         barHeight = BAR_HEIGHT,
     ) { player, page, scroll, handles ->
         PlayerPage(app, navigator, player, page, open = wanted == PlayerPlace.Open, shown = { motion.pageShown }, scroll, handles)
