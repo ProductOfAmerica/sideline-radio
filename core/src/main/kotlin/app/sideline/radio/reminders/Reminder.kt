@@ -9,6 +9,7 @@ import app.sideline.radio.data.linkedAsRows
 import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.shownStart
+import app.sideline.radio.rules.startTime
 import kotlinx.datetime.TimeZone
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -17,17 +18,39 @@ import kotlin.time.Instant
 /** How long before a broadcast starts its reminder goes off. */
 val LEAD: Duration = 10.minutes
 
+/** What Settings and Android's channel say the reminders are. */
+val REMINDER_EXPLANATION: String = "A notification ${LEAD.inWholeMinutes} minutes before your teams' games start"
+
+// The word each sport's reporting uses for its start. The others have none everyone knows: women's lacrosse starts with
+// a draw, not a faceoff.
+private val START_WORDS: Map<String, String> = mapOf(
+    "kickoff" to listOf("Football", "Men's soccer", "Women's soccer"),
+    "tip-off" to listOf("Men's basketball", "Women's basketball"),
+    "first pitch" to listOf("Baseball", "Softball"),
+    "puck drop" to listOf("Men's hockey", "Women's hockey"),
+    "faceoff" to listOf("Men's lacrosse"),
+    "first serve" to listOf("Men's volleyball", "Women's volleyball"),
+).flatMap { (word, sports) -> sports.map { sport -> sport to word } }.toMap()
+
 /** A notification to post at [at], [LEAD] before the broadcast [contentUid] starts ([shownStart]: its game's start, when it has one). */
 data class Reminder(
     val contentUid: String,
     val at: Instant,
     val startsAt: Instant,
-    /** "Iowa and Liberty", or the broadcast's title when it has no opponent. */
+    /** "Iowa v Liberty", or the broadcast's title when it has no opponent. */
     val title: String,
+    /** "Men's basketball", as the rows name it. */
     val sport: String?,
     /** What favorites match on. Checked again when the reminder goes off. */
     val sourceUids: List<String>,
 )
+
+/** The line under the title: "Men's basketball, tip-off at 7:00 pm", or "Wrestling, 7:00 pm", the start in [zone]. */
+fun Reminder.line(zone: TimeZone): String {
+    val time = startTime(startsAt, zone)
+    val start = START_WORDS[sport]?.let { word -> "$word at $time" } ?: time
+    return listOfNotNull(sport, start).joinToString(", ")
+}
 
 /**
  * The reminders to set for [items]: one for each live broadcast of a [starred] team whose
@@ -86,7 +109,8 @@ private fun ContentItem.toReminder(now: Instant, zone: TimeZone): Reminder? {
         startsAt = start,
         // As the player titles a broadcast.
         title = row.headline,
-        sport = row.sport,
+        // A show's contexts name a sport too, but it is no game of that sport.
+        sport = row.genderedSport?.label?.takeIf { row.game != null } ?: row.sport,
         sourceUids = row.sourceUids,
     )
 }

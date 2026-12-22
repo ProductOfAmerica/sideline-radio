@@ -150,7 +150,7 @@ class PlayerCrewsTest {
         assertEquals("Sooner Sports Talk", playerTitle(player, PlayerDetails.Broadcast(show)))
         assertEquals("Oklahoma", playerSubtitle(player, PlayerDetails.Broadcast(show)))
 
-        assertEquals("Oklahoma and Michigan", playerTitle(player, null))
+        assertEquals("Oklahoma v Michigan", playerTitle(player, null))
         assertEquals("Basketball", playerSubtitle(player, null))
     }
 

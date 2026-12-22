@@ -289,7 +289,7 @@ class MatchupTest {
         val game = noSchool.rowAt(savedAt)
 
         assertNull(game.home.name)
-        assertEquals(" and Yale", game.headline)
+        assertEquals(" v Yale", game.headline)
         assertEquals(" v Yale", checkNotNull(game.playableAt(savedAt)).title)
         assertEquals(ReplayTeam(name = null, logoUrl = null), game.replayDescription(color = null).home)
         // Its game is found by the opponent alone, as with the empty name, which named no team.

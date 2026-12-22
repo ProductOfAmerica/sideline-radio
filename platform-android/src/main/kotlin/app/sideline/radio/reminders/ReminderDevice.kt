@@ -33,7 +33,6 @@ import app.sideline.radio.data.edit
 import app.sideline.radio.data.listenerPreferences
 import app.sideline.radio.platform.R
 import app.sideline.radio.playIntent
-import app.sideline.radio.rules.startTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlin.time.Duration.Companion.days
@@ -152,7 +151,7 @@ class NoticesOnDevice(private val context: Context, private val clock: Clock) : 
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_sideline)
             .setContentTitle(reminder.title)
-            .setContentText(listOfNotNull(reminder.sport, startTime(reminder.startsAt, clock.zone())).joinToString(", "))
+            .setContentText(reminder.line(clock.zone()))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
