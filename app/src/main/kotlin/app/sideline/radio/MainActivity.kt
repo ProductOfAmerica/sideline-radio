@@ -32,6 +32,7 @@ import app.sideline.radio.rules.ShownBoard
 import app.sideline.radio.ui.AppShell
 import app.sideline.radio.ui.FirstFrameGate
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.widget.gameTimeAsks
 import app.sideline.radio.widget.startGameTime
 import kotlinx.coroutines.Job
@@ -87,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::startBroadcast)
+        intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::openBroadcast)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -138,7 +139,21 @@ class MainActivity : ComponentActivity() {
             savedInstanceState != null -> savedInstanceState.getString(OPENING)?.let { startBroadcast(it, handedOver = savedInstanceState.getLong(OPENING_SEQUENCE)) }
 
             // Reopened from Recents, it carries an intent that was already handled.
-            !intent.launchedFromHistory -> intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::startBroadcast)
+            !intent.launchedFromHistory -> intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::openBroadcast)
+        }
+    }
+
+    /** A widget row's or a reminder's tap on the broadcast [contentUid]: what is loaded is not looked up nor loaded again. */
+    private fun openBroadcast(contentUid: String) {
+        val loaded = app.core.state.value.loadedFor(contentUid)
+        if (loaded == null) {
+            startBroadcast(contentUid)
+        } else {
+            // The newer tap wins over one still being looked up.
+            opening?.job?.cancel()
+            opening = null
+            // The player drops a command while the activity is stopped, as it still is here.
+            lifecycleScope.launch { withStarted { app.player.playIfStopped(loaded) } }
         }
     }
 

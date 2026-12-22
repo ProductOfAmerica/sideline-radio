@@ -1,11 +1,16 @@
 package app.sideline.radio
 
+import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.core.picked
+import app.sideline.radio.core.stateAt
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.facts
+import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.ShownBoard
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Instant
@@ -36,6 +41,19 @@ class IntentBroadcastTest {
 
         val notice = (outcome as IntentBroadcastOutcome.SayNotStarted).notice
         assertTrue(notice, notice.startsWith("Starts "))
+    }
+
+    @Test
+    fun `a tap for what is loaded, or for another broadcast of its game, finds it loaded`() {
+        val item = Playable(id = "home-crew", streamUrl = "https://example.com/a", title = null, subtitle = null, artworkUrl = null, isLive = true, description = null)
+        val state = stateAt(inItsPregame).copy(playing = NowPlaying(item = item, status = NowPlaying.Status.Paused), picked = item.picked().let { it.copy(facts = it.facts.copy(id = "row")) })
+
+        assertEquals("home-crew", state.loadedFor("home-crew")?.id)
+        assertEquals("home-crew", state.loadedFor("row")?.id)
+        assertNull(state.loadedFor("another-game"))
+        // A pick left from an earlier item names nothing of what is loaded now.
+        assertNull(state.copy(playing = NowPlaying(item = item.copy(id = "episode"))).loadedFor("row"))
+        assertNull(stateAt(inItsPregame).loadedFor("home-crew"))
     }
 
     @Test

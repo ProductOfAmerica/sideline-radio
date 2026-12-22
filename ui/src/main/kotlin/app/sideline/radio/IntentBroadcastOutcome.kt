@@ -1,6 +1,9 @@
 package app.sideline.radio
 
+import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.Picked
+import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.data.BroadcastFacts
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.facts
@@ -9,6 +12,7 @@ import app.sideline.radio.data.present
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.ShownBoard
 import app.sideline.radio.rules.notStartedNotice
+import app.sideline.radio.ui.player.covers
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
@@ -24,6 +28,17 @@ sealed interface IntentBroadcastOutcome {
 
     /** Nothing to play or to say: the app simply opens. */
     data object OpenQuietly : IntentBroadcastOutcome
+}
+
+/**
+ * What is loaded, when a tap for the broadcast [contentUid] names it: the item itself, or one of the game its play intent
+ * picked, so that the crew heard stays on. Null otherwise, and the broadcast is looked up.
+ */
+fun CoreState.loadedFor(contentUid: String): NowPlaying? {
+    val loaded = nowPlaying(this)
+    val id = loaded.id ?: return null
+    val sameGame = picked?.let { pick -> pick.covers(contentUid) && pick.covers(id) } == true
+    return loaded.takeIf { id == contentUid || sameGame }
 }
 
 /**
