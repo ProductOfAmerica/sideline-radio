@@ -16,6 +16,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "sideline-radio"
 include(":app")
+include(":baselineprofile")
 include(":core")
 include(":platform-android")
 include(":ui")

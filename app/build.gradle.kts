@@ -9,6 +9,7 @@ import org.gradle.process.ExecOperations
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
 }
@@ -157,6 +158,18 @@ android {
     }
 }
 
+// The baseline profile plugin collects rules by name from its nonMinified builds. It turns off their isMinifyEnabled,
+// which leaves R8 on as long as optimization.enable, copied from release, is set.
+androidComponents {
+    finalizeDsl { dsl -> dsl.buildTypes.filter { it.name.startsWith("nonMinified") }.forEach { it.optimization.enable = false } }
+}
+
+// The profile is generated only when asked for (AGENTS.md), never by a build.
+baselineProfile {
+    // Into src/main, which every build type reads: by default it goes into src/release, which share does not.
+    mergeIntoMain = true
+}
+
 // MainActivity's Compose lambdas follow the same stability rules as :ui's code, so the file is :ui's.
 val stabilityConfig: RegularFile = rootProject.layout.projectDirectory.file("ui/stability_config.conf")
 
@@ -181,6 +194,8 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.glance.appwidget)
+
+    baselineProfile(project(":baselineprofile"))
 
     debugImplementation(libs.media3.session)
 

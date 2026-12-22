@@ -4,6 +4,7 @@
 
 Sideline Radio (`app.sideline.radio`), an Android app for college sports radio. Each module depends only on those below it, and detekt's `ForbiddenPackage` (`config/detekt/detekt.yml`) holds the boundaries:
 
+- `:baselineprofile`: drives `:app` on a phone to write its baseline and startup profiles and to measure them; nothing depends on it.
 - `:app`: `SidelineApp` and `MainActivity`, plus the debug-only receivers in `src/debug`.
 - `:ui`: the Compose screens and the home screen widget; no media stack or DataStore.
 - `:platform-android`: HTTP, playback, storage, alarms, the score socket and the `AppGraph` interface; no UI.
@@ -41,7 +42,7 @@ All wiring is in the composition root: `SidelineApp` (which implements `AppGraph
 
 Kotlin is checked by ktlint (`intellij_idea` style, set in `.editorconfig`) and detekt (`config/detekt/detekt.yml`, which also configures the project's own `sideline` rules from the `detekt-rules` module).
 
-- **Commands:** check with `./gradlew ktlintCheck` and `./gradlew --no-daemon :app:detektDebug :app:detektDebugUnitTest :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest`; fix formatting with `./gradlew ktlintFormat`; test the rules with `./gradlew :detekt-rules:test`; the unit tests are `./gradlew :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test`.
+- **Commands:** check with `./gradlew ktlintCheck` and `./gradlew --no-daemon :app:detektDebug :app:detektDebugUnitTest :baselineprofile:detektNonMinifiedRelease :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest`; fix formatting with `./gradlew ktlintFormat`; test the rules with `./gradlew :detekt-rules:test`; the unit tests are `./gradlew :app:testDebugUnitTest :platform-android:testDebugUnitTest :ui:testDebugUnitTest :core:test`.
 - **Hook:** install once per clone with `git config core.hooksPath .githooks` (this clone has it). A commit runs no check, so a branch that is never pushed is never checked. `pre-push` runs ktlint on every file and detekt on every module as a whole when the commits pushed add, change or delete Kotlin or a Gradle build script, or change `.editorconfig`, `gradle/libs.versions.toml`, or detekt's configuration or rules. A push of a tag, or one that deletes a branch, runs nothing.
 - **What the checks read:** the files on disk, untracked `.kt` files included, which the hook lists. So a push that needs the checks is refused before they run unless the commit pushed is the one checked out and no tracked file has an uncommitted change: commit or stash, or check the branch out, and push again.
 - **During a push's checks:** run no other Gradle build, and do not commit or edit tracked files in the same worktree; the hook removes ktlint's last findings before its own run and stops the push if the commit checked out or a tracked file changes.

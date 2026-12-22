@@ -58,7 +58,7 @@ if [ ! -f local.properties ] && [ -z "$ANDROID_HOME" ] && [ -z "$ANDROID_SDK_ROO
 fi
 
 # detekt and ktlint read whole source folders, so they also see untracked files.
-untracked=$(git ls-files --others --exclude-standard -- 'app/src/*.kt' 'platform-android/src/*.kt' 'ui/src/*.kt' 'core/src/*.kt' 'detekt-rules/src/*.kt')
+untracked=$(git ls-files --others --exclude-standard -- 'app/src/*.kt' 'baselineprofile/src/*.kt' 'platform-android/src/*.kt' 'ui/src/*.kt' 'core/src/*.kt' 'detekt-rules/src/*.kt')
 if [ -n "$untracked" ]; then
     echo "pre-push: the checks will also read these untracked files:" >&2
     echo "$untracked" >&2
@@ -67,10 +67,10 @@ fi
 # --no-daemon: detekt leaves the jars it analyzed open until its JVM exits, and on Windows an open classes.jar stops the
 # next build from rewriting it. A JVM that exits with the hook leaves nothing open.
 # --warn, not --quiet: ktlint logs each violation as a warning.
-detekt_tasks=":app:detektDebug :app:detektDebugUnitTest :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest"
+detekt_tasks=":app:detektDebug :app:detektDebugUnitTest :baselineprofile:detektNonMinifiedRelease :platform-android:detektDebug :platform-android:detektDebugUnitTest :platform-android:detektDebugTestFixtures :ui:detektDebug :ui:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures :detekt-rules:detektMain :detekt-rules:detektTest"
 # ktlint keeps what each check found in these files (ktlint-gradle 15.0.0), and can report a finding again for a file
 # deleted since. Removed, each check lints its files afresh.
-rm -f app/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin platform-android/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin ui/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin core/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin detekt-rules/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin
+rm -f app/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin baselineprofile/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin platform-android/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin ui/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin core/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin detekt-rules/build/intermediates/ktLint/runKtlintCheckOver*_errors.bin
 # Not the hook's own input, the list of refs, which Gradle must not read.
 ./gradlew --no-daemon --warn --continue ktlintCheck $detekt_tasks < /dev/null
 status=$?
