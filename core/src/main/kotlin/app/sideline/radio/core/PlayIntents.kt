@@ -46,7 +46,10 @@ sealed interface PlayEvent : CoreEvent {
  */
 fun Core.play(from: PlayFrom, picked: Picked? = null): Long = intent().also { sequence -> post(PlayEvent.Asked(sequence, from, picked)) }
 
-/** Asks from the app to play [item], tapped on a screen, which has no record of its broadcast to give: with its own facts ([picked]). */
+/**
+ * Asks from the app to play [item], tapped on a screen, which has no record of its broadcast to give: with its own facts
+ * ([picked]). It is handed on with the facts of its broadcast as a list the core holds has it, which name its teams.
+ */
 fun Core.playTapped(item: Playable) {
     play(PlayFrom.App, item.picked())
 }
@@ -79,12 +82,16 @@ internal fun CoreState.after(event: PlayEvent): CoreTurn = when (event) {
  */
 internal fun CoreState.handingOn(): CoreTurn {
     val intent = intents.pending
-    val picked = intent?.picked
+    val asked = intent?.picked
     val waitsForScreen = intent?.from == PlayFrom.App && Host.Screen !in hosts
-    if (picked == null || waitsForScreen) return CoreTurn(this)
+    if (asked == null || waitsForScreen) return CoreTurn(this)
+    val picked = if (intent.from == PlayFrom.App) asked.listed(this) else asked
     val handed = copy(picked = picked, intents = intents.copy(pending = null, handedOn = intent.sequence))
     return CoreTurn(handed, if (intent.from == PlayFrom.App) listOf(CoreStep.Play(picked.item)) else emptyList())
 }
+
+/** A tap on a screen picks with the item's own facts, which name no teams: the listed broadcast's stand in for them. */
+private fun Picked.listed(state: CoreState): Picked = if (facts.away != null) this else state.listedFacts(item.id)?.let { listed -> copy(facts = listed) } ?: this
 
 /**
  * This state with one [host] fewer. Leaving the app, the last screen's detach drops an intent from the app, unless
