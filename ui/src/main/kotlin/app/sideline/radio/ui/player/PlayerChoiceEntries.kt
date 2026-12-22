@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.SleepChoice
 import app.sideline.radio.core.SleepTimer
+import app.sideline.radio.core.endingGame
 import app.sideline.radio.playback.setSleepTimer
 import app.sideline.radio.playback.setSpeed
 import app.sideline.radio.ui.components.ChoiceSheet
@@ -19,6 +20,7 @@ import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlin.time.Duration
 
 /** The sheets of the listener's choices of how the loaded item plays. */
 internal fun EntryProviderScope<NavKey>.playerChoiceEntries(app: AppGraph, navigator: Navigator) {
@@ -30,14 +32,19 @@ internal fun EntryProviderScope<NavKey>.playerChoiceEntries(app: AppGraph, navig
     }
 }
 
-/** What the player page shows of the choices: the speed as kept, the sleep timer as it runs, and the sheets that change them. */
+/**
+ * What the player page shows of the choices: the speed as kept, the sleep timer as it runs for an item at [position] of
+ * [duration], and the sheets that change them.
+ */
 @Composable
-internal fun rememberPlaybackChoices(app: AppGraph, navigator: Navigator): PlaybackChoices {
+internal fun rememberPlaybackChoices(app: AppGraph, navigator: Navigator, position: Duration, duration: Duration?): PlaybackChoices {
     val speed by app.settings.playbackSpeed.collectAsStateWithLifecycle(1f)
     val timer by rememberSleepTimer(app)
+    val counted = rememberSleepLeft(timer, app.clock)
+    val left = if (timer?.choice == SleepChoice.EndOfItem) duration?.let { itemLeft(position, it, speed) } else counted
     return PlaybackChoices(
         speed = speed,
-        sleep = sleepShown(timer, rememberSleepLeft(timer, app.clock)),
+        sleep = sleepShown(timer, left),
         onSpeed = { navigator.navigate(PlaybackSpeedRoute) },
         onSleepTimer = { navigator.navigate(SleepTimerRoute) },
     )
@@ -67,16 +74,20 @@ private fun PlaybackSpeedSheet(app: AppGraph, close: () -> Unit) {
     )
 }
 
-/** "Off" and the lengths, the running one filled. Choosing the running length again starts it over. */
+/** "Off", the lengths and the end of what is loaded, the running one filled. Choosing the running length again starts it over. */
 @Composable
 private fun SleepTimerSheet(app: AppGraph, close: () -> Unit) {
     val timer by rememberSleepTimer(app)
+    val player by remember { app.core.playing }.collectAsStateWithLifecycle(app.core.playingNow)
+    val gameToWait by remember { app.core.state.map { it.endingGame() != null }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(app.core.state.value.endingGame() != null)
+    val item = player.item?.description
     ChoiceSheet(
         title = "Sleep timer",
-        line = sleepLine(timer, rememberSleepLeft(timer, app.clock)),
-        options = listOf(null) + SLEEP_LENGTHS.map(SleepChoice::After),
+        line = sleepLine(timer, rememberSleepLeft(timer, app.clock), item),
+        options = listOf(null) + SLEEP_LENGTHS.map(SleepChoice::After) + listOfNotNull(endChoice(player, gameToWait, timer?.choice)),
         selected = timer?.choice,
-        label = ::sleepLabel,
+        label = { sleepLabel(it, item) },
         onChoose = { chosen ->
             app.player.setSleepTimer(chosen)
             close()

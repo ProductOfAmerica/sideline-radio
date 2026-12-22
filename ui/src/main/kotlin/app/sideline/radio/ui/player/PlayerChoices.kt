@@ -1,7 +1,9 @@
 package app.sideline.radio.ui.player
 
+import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.SleepChoice
 import app.sideline.radio.core.SleepTimer
+import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.ui.nav.OverPlayer
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
@@ -30,14 +32,31 @@ data class PlaybackChoices(val speed: Float, val sleep: SleepShown, val onSpeed:
 /** "1×", "1.25×". */
 internal fun speedText(speed: Float): String = "${speed.toString().removeSuffix(".0")}×"
 
-/** A sleep timer's choice as its sheet writes it: "Off", "5 min", "1 hour". */
-internal fun sleepLabel(choice: SleepChoice?): String = when (choice) {
+/** A sleep timer's choice as its sheet writes it, with [item] the loaded item's description: "Off", "5 min", "End of replay". */
+internal fun sleepLabel(choice: SleepChoice?, item: ListenedItem?): String = when (choice) {
     null -> "Off"
     is SleepChoice.After -> if (choice.length < 1.hours) "${choice.length.inWholeMinutes} min" else spokenTime(choice.length, withSeconds = false)
+    SleepChoice.EndOfItem -> "End of ${itemWord(item)}"
+    SleepChoice.EndOfGame -> "End of game"
 }
 
 /** What the sleep timer's sheet says of the [timer] that runs, with [left] until it stops playback; null while none does. */
-internal fun sleepLine(timer: SleepTimer?, left: Duration?): String? = when (timer?.choice) {
+internal fun sleepLine(timer: SleepTimer?, left: Duration?, item: ListenedItem?): String? = when (timer?.choice) {
     null -> null
     is SleepChoice.After -> left?.let { "Stops in ${spokenLeft(it)}" }
+    SleepChoice.EndOfItem -> "Stops at the end of the ${itemWord(item)}"
+    SleepChoice.EndOfGame -> "Stops at the end of the game"
 }
+
+/**
+ * The end of what [player] has loaded that the sheet offers: a replay's or an episode's, or a live game's while it can
+ * be waited for ([gameToWait]) or is, by the [running] timer; null for neither.
+ */
+internal fun endChoice(player: NowPlaying, gameToWait: Boolean, running: SleepChoice?): SleepChoice? = when {
+    player.id == null -> null
+    !player.isLive -> SleepChoice.EndOfItem
+    gameToWait || running == SleepChoice.EndOfGame -> SleepChoice.EndOfGame
+    else -> null
+}
+
+private fun itemWord(item: ListenedItem?): String = if (item is ListenedItem.Replay) "replay" else "episode"

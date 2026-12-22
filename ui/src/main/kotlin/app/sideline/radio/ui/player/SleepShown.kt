@@ -21,7 +21,14 @@ data class SleepShown(val label: String?, val description: String)
 /** The sleep button for [timer], with [left] until it stops playback where that is known. */
 internal fun sleepShown(timer: SleepTimer?, left: Duration?): SleepShown = when (timer?.choice) {
     null -> SleepShown(label = null, description = NAME)
+
     is SleepChoice.After -> SleepShown(label = left?.let(::timeLeft), description = listOfNotNull(NAME, left?.let { "${spokenLeft(it)} left" }).joinToString())
+
+    // "End" while the length is not known.
+    SleepChoice.EndOfItem -> SleepShown(label = left?.let(::timeLeft) ?: "End", description = "$NAME, stops at the end of this")
+
+    // Never a time: a countdown would tell that the game is over before the listener hears it.
+    SleepChoice.EndOfGame -> SleepShown(label = "Game", description = "$NAME, stops at the end of the game")
 }
 
 /** [left] as the button writes it: "45s", "29m", "4h05m". */
@@ -48,7 +55,10 @@ internal fun nextLeftChange(endsAt: Instant, now: Instant): Instant? {
     return endsAt - unit * (ceil(left / unit) - 1)
 }
 
-/** The time until [timer] stops playback, counting down as [clock] has it; null where no timer runs. */
+/** How long it takes to hear the rest of an item [duration] long from [position] at [speed]: its times are the recording's, not the clock's. */
+internal fun itemLeft(position: Duration, duration: Duration, speed: Float): Duration = ((duration - position) / speed.toDouble()).coerceAtLeast(Duration.ZERO)
+
+/** The time until a [timer] that ends at a set time stops playback, counting down as [clock] has it; null for any other, and with none. */
 @Composable
 internal fun rememberSleepLeft(timer: SleepTimer?, clock: Clock): Duration? {
     val endsAt = timer?.endsAt

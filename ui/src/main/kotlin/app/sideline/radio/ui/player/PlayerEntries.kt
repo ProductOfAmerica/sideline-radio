@@ -84,7 +84,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
         schoolColors = LocalSchoolColors.current,
         clock = app.clock,
         position = position.value ?: Duration.ZERO,
-        choices = rememberPlaybackChoices(app, navigator),
+        choices = rememberPlaybackChoices(app, navigator, position = position.value ?: Duration.ZERO, duration = player.duration),
         starred = starred,
         onStar = { school -> scope.launch { app.favorites.toggle(school.id) } },
         onClose = close,

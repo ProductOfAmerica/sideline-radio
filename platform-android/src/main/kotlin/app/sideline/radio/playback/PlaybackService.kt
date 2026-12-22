@@ -103,7 +103,7 @@ class PlaybackService : MediaLibraryService() {
         player.addListener(game)
         scope.launch { graph.core.state.showScores(sessionPlayer, graph.clock) }
         player.addAnalyticsListener(game.loads)
-        val sleepTimer = SleepTimerRunner(player, graph.clock, scope, graph.core::post)
+        val sleepTimer = SleepTimerRunner(player, graph.core.state, graph.clock, scope, graph.core::post)
         player.addListener(sleepTimer)
         running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer)
 

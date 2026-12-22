@@ -1,10 +1,20 @@
 package app.sideline.radio.playback
 
+import androidx.media3.common.Player
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreEvent
+import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.ListenerChoices
+import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.SleepChoice
 import app.sideline.radio.core.SleepTimer
+import app.sideline.radio.core.Switches
+import app.sideline.radio.core.picked
+import app.sideline.radio.data.scores.FeedKey
+import app.sideline.radio.data.scores.Listening
+import app.sideline.radio.data.scores.Phase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -34,6 +44,8 @@ class SleepTimerRunnerTest {
 
     /** Time since boot: it runs on in deep sleep, where the waits do not. */
     private val sinceBoot = TestTimeSource()
+
+    private val state = MutableStateFlow(CoreState(now = NOW, choices = ListenerChoices(switches = Switches(scores = true, tipOffReminders = false))))
 
     @Test
     fun `after its time it has faded the sound out, paused, and put the volume back`() = runTest {
@@ -112,7 +124,149 @@ class SleepTimerRunnerTest {
         assertEquals(null, told.last())
     }
 
-    private fun TestScope.runner(): SleepTimerRunner = SleepTimerRunner(fake.player, Clock { NOW }, backgroundScope, { event -> told += (event as CoreEvent.SleepTimerChanged).timer }, sinceBoot)
+    @Test
+    fun `the end of a replay pauses the ended player without a fade`() = runTest {
+        val runner = runner()
+        fake.load("replay", runner)
+        runner.set(SleepChoice.EndOfItem)
+        pass(1.hours)
+        assertEquals(listOf(SleepTimer(SleepChoice.EndOfItem, endsAt = null)), told)
+        assertEquals(1f, fake.volume)
+
+        fake.playbackState = Player.STATE_ENDED
+        runner.onPlaybackStateChanged(Player.STATE_ENDED)
+
+        assertEquals(1, fake.pauses)
+        assertEquals(null, told.last())
+    }
+
+    @Test
+    fun `a choice for another kind of item changes nothing`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        runner.set(SleepChoice.EndOfItem)
+        listen("replay", game = null, runner)
+        runner.set(SleepChoice.EndOfGame)
+
+        assertEquals(emptyList<SleepTimer?>(), told)
+    }
+
+    @Test
+    fun `the end of a game pauses a minute and the listener's lag after the feed has it over, fading at the end`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        // Ten minutes behind the live edge of the window.
+        fake.timeline = LiveWindow(defaultPosition = 40.minutes)
+        fake.position = 30.minutes
+        state.value = state.value.copy(listening = Listening(window = true))
+        runner.set(SleepChoice.EndOfGame)
+        pass(2.hours)
+        assertEquals(listOf(SleepTimer(SleepChoice.EndOfGame, endsAt = null)), told)
+        assertEquals(0, fake.pauses)
+
+        state.value = state.value.copy(board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)))
+        pass(10.minutes + 40.seconds)
+        assertEquals(1f, fake.volume)
+        pass(12.seconds)
+        assertTrue("fading, at ${fake.volume}", fake.volume < 1f)
+        assertEquals(0, fake.pauses)
+        pass(10.seconds)
+        assertEquals(1, fake.pauses)
+        assertEquals(1f, fake.volume)
+    }
+
+    @Test
+    fun `a listener who pauses falls further behind, and the timer waits for them`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        fake.timeline = LiveWindow(defaultPosition = 40.minutes)
+        fake.position = 40.minutes
+        state.value = state.value.copy(listening = Listening(window = true))
+        runner.set(SleepChoice.EndOfGame)
+        state.value = state.value.copy(board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)))
+        pass(2.seconds)
+
+        // Paused for five minutes: the live edge goes on, the playhead stays.
+        fake.playWhenReady = false
+        repeat(300) { second ->
+            fake.timeline = LiveWindow(defaultPosition = 40.minutes + (second + 1).seconds)
+            pass(1.seconds)
+        }
+        assertEquals(1, told.size)
+        fake.playWhenReady = true
+        runner.onPlayWhenReadyChanged(true, 0)
+        pass(50.seconds)
+        assertEquals(0, fake.pauses)
+
+        pass(20.seconds)
+        assertEquals(1, fake.pauses)
+    }
+
+    @Test
+    fun `a radio stream started again after the game is over joins live, and the timer goes`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        state.value = state.value.copy(listening = Listening(lag = 10.minutes, played = true))
+        runner.set(SleepChoice.EndOfGame)
+        state.value = state.value.copy(board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)))
+        pass(2.seconds)
+
+        runner.onPlayWhenReadyChanged(true, 0)
+
+        assertEquals(null, told.last())
+        assertEquals(0, fake.pauses)
+    }
+
+    @Test
+    fun `another crew of the game keeps its end, another game does not, and the same item set again keeps any`() = runTest {
+        val runner = runner()
+        listen("home call", OKLAHOMA_STATE_HOSTS, runner)
+        runner.set(SleepChoice.EndOfGame)
+
+        listen("home call", OKLAHOMA_STATE_HOSTS, runner)
+        listen("away call", OKLAHOMA_HOSTS, runner)
+        pass(1.seconds)
+        assertEquals(1, told.size)
+        listen("another game", TEXAS_HOSTS, runner)
+
+        assertEquals(null, told.last())
+    }
+
+    @Test
+    fun `another item ends the wait for an item's end`() = runTest {
+        val runner = runner()
+        listen("replay", game = null, runner)
+        runner.set(SleepChoice.EndOfItem)
+
+        listen("episode", game = null, runner)
+
+        assertEquals(null, told.last())
+        assertEquals(0, fake.pauses)
+    }
+
+    @Test
+    fun `with Scores switched off nothing follows the game, and its end is off`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        runner.set(SleepChoice.EndOfGame)
+
+        state.value = state.value.copy(choices = ListenerChoices(switches = Switches(scores = false, tipOffReminders = false)))
+        pass(1.seconds)
+
+        assertEquals(null, told.last())
+    }
+
+    private fun TestScope.runner(): SleepTimerRunner = SleepTimerRunner(fake.player, state, Clock { NOW }, backgroundScope, { event -> told += (event as CoreEvent.SleepTimerChanged).timer }, sinceBoot)
+
+    /**
+     * Loads [id], a live broadcast of [game] or else a replay, as a play intent does: its facts in the state first. The
+     * board holds the two games, in play.
+     */
+    private fun listen(id: String, game: FeedKey?, runner: SleepTimerRunner) {
+        val item = loaded(id, isLive = game != null).copy(feedKey = game)
+        state.value = state.value.copy(picked = item.picked(), playing = NowPlaying(item), board = boardWith(game(OKLAHOMA_STATE_HOSTS), game(TEXAS_HOSTS)))
+        fake.load(id, runner)
+    }
 
     /** Lets [length] go by awake: the waits end as it passes. */
     private fun TestScope.pass(length: Duration) {
