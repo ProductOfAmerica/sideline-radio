@@ -32,9 +32,14 @@ internal class NowPlayingReporter(
 
     private var retrying: StreamTrouble? = null
 
-    private var stopped: StoppedError? = null
+    private var givenUp: GivenUp? = null
 
     override fun onEvents(player: Player, events: Player.Events) = report()
+
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        // Asked to play again: a later pause is the listener's.
+        if (playWhenReady) givenUp = null
+    }
 
     /** [Reconnector] gave up on the error of [timestamp] (the player error's own clock, [androidx.media3.common.PlaybackException.timestampMs]) because the broadcast is not on air. */
     fun notOnAir(timestamp: Duration) {
@@ -48,9 +53,9 @@ internal class NowPlayingReporter(
         report()
     }
 
-    /** [Reconnector] is giving up on the error [stopped] names, for the reason it gives. */
-    fun stopped(stopped: StoppedError) {
-        this.stopped = stopped
+    /** [Reconnector] is about to pause the player for good, as [givenUp] tells. */
+    fun gaveUp(givenUp: GivenUp) {
+        this.givenUp = givenUp
         report()
     }
 
@@ -58,9 +63,10 @@ internal class NowPlayingReporter(
     fun release() = publish(NowPlaying())
 
     private fun report() {
-        val read = player.nowPlaying(reported.liveEdge, notOnAirErrorAt, artwork, state.value)
         val errorAt = player.playerError?.timestampMs?.milliseconds
-        publish(read.copy(trouble = troubleShown(read.status, retrying, stopped, errorAt)))
+        val gaveUpOnThis = givenUp?.takeIf { it.errorAt == errorAt }
+        val read = player.nowPlaying(reported.liveEdge, notOnAirErrorAt, gaveUp = gaveUpOnThis != null, artwork, state.value)
+        publish(read.copy(trouble = troubleShown(read.status, retrying, gaveUpOnThis)))
     }
 
     private fun publish(read: NowPlaying) {
@@ -70,18 +76,20 @@ internal class NowPlayingReporter(
     }
 }
 
-/** Why [Reconnector] gave up on the player error of timestamp [errorAt] ([androidx.media3.common.PlaybackException.timestampMs]). */
-internal data class StoppedError(val errorAt: Duration, val reason: StreamTrouble)
+/**
+ * That [Reconnector] gave up: on the player error of timestamp [errorAt] ([androidx.media3.common.PlaybackException.timestampMs]),
+ * or with null on a radio stream that closed. [reason] is why, where the connection or the station is to blame.
+ */
+internal data class GivenUp(val errorAt: Duration?, val reason: StreamTrouble?)
 
 /**
- * The trouble a player in [status] is told with: [retrying]'s while it connects, and [stopped]'s once it has failed on
- * that same error, the player's now being of timestamp [errorAt]. Naming its error, a reason is never read against a
- * later one, so it is never cleared.
+ * The trouble a player in [status] is told with: [retrying]'s while it connects, and [givenUp]'s once it has failed,
+ * which the caller gives only for the error the player holds now. So a reason is never read against a later error.
  */
-internal fun troubleShown(status: NowPlaying.Status, retrying: StreamTrouble?, stopped: StoppedError?, errorAt: Duration?): StreamTrouble? = when (status) {
+internal fun troubleShown(status: NowPlaying.Status, retrying: StreamTrouble?, givenUp: GivenUp?): StreamTrouble? = when (status) {
     NowPlaying.Status.Loading -> retrying
 
-    NowPlaying.Status.Failed -> stopped?.takeIf { it.errorAt == errorAt }?.reason
+    NowPlaying.Status.Failed -> givenUp?.reason
 
     NowPlaying.Status.Idle,
     NowPlaying.Status.Playing,
@@ -96,16 +104,17 @@ internal fun troubleShown(status: NowPlaying.Status, retrying: StreamTrouble?, s
 
 /**
  * What this player has loaded and how it plays, by [ControllerSnapshot]'s rules. [liveEdgeBefore] is the last value
- * read ([liveEdge]); [notOnAirErrorAt] and [state] as [snapshot] takes them.
+ * read ([liveEdge]); [notOnAirErrorAt] and [state] as [snapshot] takes them. [gaveUp] says whether [Reconnector] gave up on
+ * what the player holds, without which a pause is not its own.
  */
-internal fun Player.nowPlaying(liveEdgeBefore: LiveEdge, notOnAirErrorAt: Duration?, artwork: ArtworkAddresses, state: CoreState): NowPlaying {
+internal fun Player.nowPlaying(liveEdgeBefore: LiveEdge, notOnAirErrorAt: Duration?, gaveUp: Boolean, artwork: ArtworkAddresses, state: CoreState): NowPlaying {
     val item = currentMediaItem
     val loaded = item?.toPlayable(artwork)
     if (item == null || loaded == null) return NowPlaying()
     val window = currentTimeline.getWindow(currentMediaItemIndex, Timeline.Window())
     return NowPlaying(
         item = loaded,
-        status = snapshot(notOnAirErrorAt, state).status(),
+        status = snapshot(notOnAirErrorAt, state).copy(pausedByListener = !playWhenReady && !gaveUp).status(),
         duration = knownTime(duration)?.takeIf { isCurrentMediaItemSeekable },
         // A radio stream's live window has no length, so it reads Unknown: it is always joined at the edge.
         liveEdge = if (state.isLive(item) && window.isLive) {

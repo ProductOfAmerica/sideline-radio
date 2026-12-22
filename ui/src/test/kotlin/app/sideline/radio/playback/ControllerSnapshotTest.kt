@@ -45,6 +45,18 @@ class ControllerSnapshotTest {
     }
 
     @Test
+    fun `a listener's pause while the stream is being retried reads Paused, not an error or an end`() {
+        val onError = ControllerSnapshot(hasItem = true, hasError = true, pausedByListener = true)
+        assertEquals(Status.Paused, onError.status())
+        assertEquals(Status.Paused, onError.copy(notOnAirError = true).status())
+        assertEquals(ToggleStep.Restart(seekToDefault = false), onError.tapAsShown())
+
+        val closedRadio = ControllerSnapshot(hasItem = true, playbackState = Player.STATE_ENDED, isRadioStream = true, pausedByListener = true)
+        assertEquals(Status.Paused, closedRadio.status())
+        assertEquals(ToggleStep.Play(prepare = false, seekToDefault = true), closedRadio.tapAsShown())
+    }
+
+    @Test
     fun `playback held back by a phone call reads Paused and resumes without preparing again`() {
         for (state in listOf(Player.STATE_READY, Player.STATE_BUFFERING)) {
             val heldBack = ControllerSnapshot(
@@ -70,7 +82,7 @@ class ControllerSnapshotTest {
         assertEquals(Status.Paused, heldBack.status())
         assertEquals(ToggleStep.Play(prepare = false, seekToDefault = true), heldBack.tapAsShown())
 
-        // Paused by the listener, which stops the reconnecting, or a stream that is no radio station's: it has ended.
+        // Paused by the service giving up, or a stream that is no radio station's: it has ended.
         assertEquals(Status.Ended, heldBack.copy(playWhenReady = false).status())
         assertEquals(Status.Ended, heldBack.copy(isRadioStream = false).status())
     }
@@ -169,6 +181,7 @@ class ControllerSnapshotTest {
             { snapshot -> booleans.map { value -> snapshot.copy(suppressed = value) } },
             { snapshot -> booleans.map { value -> snapshot.copy(isRadioStream = value) } },
             { snapshot -> booleans.map { value -> snapshot.copy(isLiveBroadcast = value) } },
+            { snapshot -> booleans.map { value -> snapshot.copy(pausedByListener = value && !snapshot.playWhenReady) } },
         )
         return inputs.fold(listOf(ControllerSnapshot(hasItem = false))) { snapshots, input -> snapshots.flatMap(input) }
             .map {

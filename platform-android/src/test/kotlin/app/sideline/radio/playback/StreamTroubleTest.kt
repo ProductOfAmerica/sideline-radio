@@ -82,13 +82,12 @@ class StreamTroubleTest {
     }
 
     @Test
-    fun `a reason is told while connecting, and after stopping only of the error it was given for`() {
-        val stopped = StoppedError(errorAt = 7.seconds, reason = StreamTrouble.StationUnreachable)
-        fun shown(status: NowPlaying.Status, errorAt: Int? = 7) = troubleShown(status, StreamTrouble.Dropped, stopped, errorAt?.seconds)
+    fun `a reason is told while connecting, and after stopping the reason of the give-up`() {
+        val givenUp = GivenUp(errorAt = 7.seconds, reason = StreamTrouble.StationUnreachable)
+        fun shown(status: NowPlaying.Status) = troubleShown(status, StreamTrouble.Dropped, givenUp)
 
         assertEquals(StreamTrouble.Dropped, shown(NowPlaying.Status.Loading))
         assertEquals(StreamTrouble.StationUnreachable, shown(NowPlaying.Status.Failed))
-        assertNull(shown(NowPlaying.Status.Failed, errorAt = 8))
         assertNull(shown(NowPlaying.Status.Playing))
         assertNull(shown(NowPlaying.Status.Paused))
     }

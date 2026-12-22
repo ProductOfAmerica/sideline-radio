@@ -49,6 +49,11 @@ data class ControllerSnapshot(
      * listening state holds of the item ([isLive]).
      */
     val isLiveBroadcast: Boolean = false,
+    /**
+     * Paused, and not by [Reconnector] giving up: by the listener, the sleep timer or the system. An error or a closed radio
+     * stream it was still answering then reads as a pause. Only the service can tell, and only [status] reads it.
+     */
+    val pausedByListener: Boolean = false,
 )
 
 sealed interface ToggleStep {
@@ -66,8 +71,8 @@ fun ControllerSnapshot.restartStep(): ToggleStep.Restart = ToggleStep.Restart(se
 fun ControllerSnapshot.status(): NowPlaying.Status = when {
     !hasItem -> NowPlaying.Status.Idle
 
-    // The service gives up by pausing. Until then an error, or a radio stream that ended, is
-    // being answered with a fresh start. During a phone call that start still comes, but the
+    // Until the service gives up or the listener pauses, an error, or a radio stream that ended,
+    // is being answered with a fresh start. During a phone call that start still comes, but the
     // listener hears nothing until the call ends, so it reads as paused.
     hasError -> errorStatus()
 
@@ -319,12 +324,13 @@ internal fun Player.snapshot(notOnAirErrorAt: Duration?, state: CoreState): Cont
 
 private fun ControllerSnapshot.errorStatus(): NowPlaying.Status = when {
     playWhenReady && !suppressed -> NowPlaying.Status.Loading
-    playWhenReady -> NowPlaying.Status.Paused
+    playWhenReady || pausedByListener -> NowPlaying.Status.Paused
     notOnAirError -> NowPlaying.Status.NotOnAir
     else -> NowPlaying.Status.Failed
 }
 
 private fun ControllerSnapshot.endedStatus(): NowPlaying.Status = when {
+    pausedByListener && isRadioStream -> NowPlaying.Status.Paused
     !playWhenReady || !isRadioStream -> NowPlaying.Status.Ended
     suppressed -> NowPlaying.Status.Paused
     else -> NowPlaying.Status.Loading

@@ -353,8 +353,8 @@ internal class Reconnector(
     context: Context,
     private val player: Player,
     private val board: ReconnectBoard,
-    /** Playback is being given up on the player's error, because the broadcast is not on air yet when notOnAir. */
-    private val givingUp: (error: PlaybackException, notOnAir: Boolean) -> Unit,
+    /** Playback is being given up on the player's error, or with null on a closed radio stream; because the broadcast is not on air yet when notOnAir. */
+    private val givingUp: (error: PlaybackException?, notOnAir: Boolean) -> Unit,
 ) : Player.Listener {
 
     /** True between the end of playback and the fresh start that answers it, while the player sits idle. */
@@ -439,8 +439,8 @@ internal class Reconnector(
     /** Stops asking for audio. The error, or the ended state, stays on the player for the screens to show. */
     private fun giveUp(notOnAir: Boolean, error: PlaybackException?) {
         wait.cancel()
-        // Said before the pause, so that the screens never read the failure without its reason.
-        if (error != null) givingUp(error, notOnAir)
+        // Said before the pause, so that the screens never read it as the listener's, nor a failure without its reason.
+        givingUp(error, notOnAir)
         player.pause()
     }
 

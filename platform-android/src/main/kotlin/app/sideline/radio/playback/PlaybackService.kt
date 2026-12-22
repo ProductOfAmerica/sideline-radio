@@ -212,12 +212,12 @@ class PlaybackService : MediaLibraryService() {
         val report = NowPlayingReporter(player, graph.artworkAddresses, graph.core.state, post = graph.core::post)
         player.addListener(report)
         val reconnector = Reconnector(this, player, board) { error, notOnAir ->
-            if (notOnAir) {
+            val reason = error?.takeUnless { notOnAir }?.let(board::stopReason)
+            report.gaveUp(GivenUp(errorAt = error?.timestampMs?.milliseconds, reason))
+            if (notOnAir && error != null) {
                 val current = session()
                 current.sessionExtras = Bundle(current.sessionExtras).apply { putLong(EXTRA_NOT_ON_AIR_ERROR, error.timestampMs) }
                 report.notOnAir(error.timestampMs.milliseconds)
-            } else {
-                board.stopReason(error)?.let { reason -> report.stopped(StoppedError(error.timestampMs.milliseconds, reason)) }
             }
         }
         player.addListener(reconnector)
