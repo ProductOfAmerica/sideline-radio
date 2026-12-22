@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.teams
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
@@ -20,6 +21,8 @@ import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
 import app.sideline.radio.rules.next
 import app.sideline.radio.ui.components.load
+import app.sideline.radio.ui.components.savedChip
+import app.sideline.radio.ui.components.savedName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -33,6 +36,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
+// What saved state keeps of the listener's choice.
+private const val CHIP = "chip"
+
 /**
  * A school's page, a national show's too. On opening it asks for today's broadcasts and the latest
  * replays of every entry of the school ([Favorites.sameSchool]), one request for each list, and reads the school
@@ -44,10 +50,12 @@ class TeamViewModel(
     private val favorites: Favorites,
     private val sourceUid: String,
     private val clock: Clock,
+    /** Keeps the chip chosen past the end of the process. */
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
     private val today = MutableStateFlow<Load<SchoolDay>>(Load.Loading)
-    private val replays = MutableStateFlow(ChipReplays(chip = null, replays = Load.Loading))
+    private val replays = MutableStateFlow(ChipReplays(chip = savedChip(savedState[CHIP]), replays = Load.Loading))
 
     /** Today's list as the core's catalog holds it, read again before each list goes up: see schoolPage. */
     private val saved = MutableStateFlow<List<ContentItem>>(emptyList())
@@ -70,6 +78,7 @@ class TeamViewModel(
     /** Narrows the page to [chip]'s sport, or shows all for null: today's rows on the phone, the replays by a request. */
     fun choose(chip: Chip?) {
         if (chip == replays.value.chip) return
+        savedState[CHIP] = chip.savedName
         replays.update { it.next(ReplaysEvent.Chosen(chip)) }
         fetchReplays(api)
     }

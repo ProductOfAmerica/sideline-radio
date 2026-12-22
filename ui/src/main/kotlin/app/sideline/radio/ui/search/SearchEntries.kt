@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -32,7 +33,7 @@ import app.sideline.radio.ui.teams.TeamRoute
 
 fun EntryProviderScope<NavKey>.searchEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<SearchRoute> {
-        val model: SearchViewModel = viewModel(factory = viewModelFactory { initializer { SearchViewModel(app.contentApi, app.core, app.favorites, app.clock) } })
+        val model: SearchViewModel = viewModel(factory = viewModelFactory { initializer { SearchViewModel(app.contentApi, app.core, app.favorites, app.clock, createSavedStateHandle()) } })
         val state by model.state.collectAsStateWithLifecycle()
         // The rows follow the clock and the live scores only while they can be seen.
         val lifecycle = LocalLifecycleOwner.current.lifecycle

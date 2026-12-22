@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -40,7 +41,7 @@ data class TeamRoute(val sourceUid: String, val name: String, val logoUrl: Strin
 fun EntryProviderScope<NavKey>.teamsEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<TeamRoute> { route ->
         val model: TeamViewModel = viewModel(
-            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid, app.clock) } },
+            factory = viewModelFactory { initializer { TeamViewModel(app.contentApi, app.core, app.favorites, route.sourceUid, app.clock, createSavedStateHandle()) } },
         )
         val page by model.state.collectAsStateWithLifecycle()
         // The rows follow the clock and the live scores only while they can be seen.

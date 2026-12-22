@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.listen
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
@@ -33,6 +34,8 @@ import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
 import app.sideline.radio.ui.components.failureReason
 import app.sideline.radio.ui.components.load
+import app.sideline.radio.ui.components.savedChip
+import app.sideline.radio.ui.components.savedName
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,6 +48,10 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.io.IOException
+
+// What saved state keeps of the listener's choices.
+private const val LIST = "list"
+private const val CHIP = "chip"
 
 /** Listen's two lists. */
 enum class ListenList { Replays, Podcasts }
@@ -73,11 +80,13 @@ class ListenViewModel(
     liveScores: Flow<Boolean>,
     /** What the lists are asked for and shown at. */
     private val clock: Clock,
+    /** Keeps the list and the chip chosen past the end of the process. */
+    saved: SavedStateHandle,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
-    private val list = MutableStateFlow(ListenList.Replays)
-    private val chip = MutableStateFlow<Chip?>(null)
+    private val listName = saved.getMutableStateFlow(key = LIST, initialValue = ListenList.Replays.name)
+    private val chipName = saved.getMutableStateFlow<String?>(key = CHIP, initialValue = null)
 
     // Each chip's list (All's under null) once asked for, kept so that a chip chosen again shows it
     // without a request. A list loads the first time it is shown and keeps what it has while it loads again.
@@ -87,7 +96,9 @@ class ListenViewModel(
     private val shownAs = combine(starred, liveScores, ::Pair)
 
     val state: StateFlow<ListenState> =
-        combine(list, chip, replays, episodes, shownAs) { list, chip, replays, episodes, (starred, scores) ->
+        combine(listName, chipName, replays, episodes, shownAs) { listName, chipName, replays, episodes, (starred, scores) ->
+            val list = ListenList.valueOf(listName)
+            val chip = savedChip(chipName)
             val now = clock.now()
             val zone = clock.zone()
             // Replays are not followed: no board.
@@ -96,19 +107,24 @@ class ListenViewModel(
         }
             // Every page loaded is read again on each change: off the main thread.
             .flowOn(defaultDispatcher)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ListenState(ListenList.Replays, Load.Loading, Load.Loading, ListenerDay(clock.now(), clock.zone())))
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ListenState(list, Load.Loading, Load.Loading, ListenerDay(clock.now(), clock.zone())))
+
+    private val list: ListenList get() = ListenList.valueOf(listName.value)
+    private val chip: Chip? get() = savedChip(chipName.value)
 
     private val fetches = LatestWins<ListenFetch>(viewModelScope)
     private var episodesAsked = false
 
     init {
-        // Replays is the list shown first; Podcasts waits until it is chosen.
+        // All's replays, which the chips are offered from; a chip and Podcasts chosen before the process ended too.
         fetchReplays(null, api)
+        choose(chip)
+        show(list)
     }
 
     /** Shows [list], fetching it the first time. */
     fun show(list: ListenList) {
-        this.list.value = list
+        listName.value = list.name
         when (list) {
             ListenList.Replays -> Unit
             ListenList.Podcasts -> if (!episodesAsked) fetchEpisodes(api)
@@ -117,13 +133,13 @@ class ListenViewModel(
 
     /** Shows the replays [chip] keeps (all of them for null), asking the server for them the first time. */
     fun choose(chip: Chip?) {
-        this.chip.value = chip
+        chipName.value = chip.savedName
         if (chip !in replays.value) fetchReplays(chip, api)
     }
 
     fun retry() {
-        when (list.value) {
-            ListenList.Replays -> fetchReplays(chip.value, api)
+        when (list) {
+            ListenList.Replays -> fetchReplays(chip, api)
             ListenList.Podcasts -> fetchEpisodes(api)
         }
     }
@@ -133,15 +149,15 @@ class ListenViewModel(
      * pages loaded ([withFirstPage]), and returns once the answer is shown.
      */
     suspend fun refresh() {
-        when (list.value) {
-            ListenList.Replays -> fetchReplays(chip.value, api.revalidating).join()
+        when (list) {
+            ListenList.Replays -> fetchReplays(chip, api.revalidating).join()
             ListenList.Podcasts -> fetchEpisodes(api.revalidating).join()
         }
     }
 
     /** Asks for the page of the replays shown that comes before the oldest of them. */
     fun loadOlder() {
-        val chip = chip.value
+        val chip = chip
         when (val shown = replays.value[chip]) {
             is Load.Loaded -> if (shown.value.canLoadOlder) fetchOlder(chip, shown.value)
 

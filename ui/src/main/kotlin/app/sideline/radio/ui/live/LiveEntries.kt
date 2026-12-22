@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -40,7 +41,7 @@ import app.sideline.radio.ui.settings.SettingsRoute
 /** Live's screen. Its first frame is the one [gate] holds the launch screen for: see [holdForRows]. */
 fun EntryProviderScope<NavKey>.liveEntries(app: AppGraph, navigator: Navigator, notices: Notices, gate: FirstFrameGate) {
     entry<LiveRoute> {
-        val model: LiveViewModel = viewModel(factory = viewModelFactory { initializer { LiveViewModel(app.contentApi, app.core, app.clock) } })
+        val model: LiveViewModel = viewModel(factory = viewModelFactory { initializer { LiveViewModel(app.contentApi, app.core, app.clock, createSavedStateHandle()) } })
         val selected by model.state.collectAsStateWithLifecycle()
         val frame by gate.frame.collectAsStateWithLifecycle()
         val context = LocalContext.current.applicationContext
