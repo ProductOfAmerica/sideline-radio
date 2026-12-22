@@ -5,6 +5,7 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -14,6 +15,7 @@ import app.sideline.radio.ui.Frames
 import app.sideline.radio.ui.player.contrastRatio
 import app.sideline.radio.ui.player.miniPlayerPalette
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,6 +49,23 @@ class PressShadeTest {
         assertEquals(drawn.sortedDescending(), drawn)
         // It ends on the first frame at or past the fade's length, one frame after the one it started on.
         assertTrue("faded in ${frames.elapsed}", frames.elapsed in FADE..FADE + FRAME * 2)
+    }
+
+    @Test
+    fun `with the system's animations off, a quick tap holds the shade for the fade's length`() {
+        val shade = PressShade()
+        val off = object : MotionDurationScale {
+            override val scaleFactor = 0f
+        }
+
+        runBlocking(Frames() + off) {
+            shade.take(press, scope = this)
+            shade.take(PressInteraction.Release(press), scope = this)
+            delay(FADE / 2)
+            assertEquals(1f, shade.strength)
+        }
+
+        assertEquals(0f, shade.strength)
     }
 
     @Test

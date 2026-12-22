@@ -9,8 +9,11 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.MotionDurationScale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val FADE_MILLIS = 180
@@ -20,7 +23,8 @@ private const val HELD_SHARE = 2f / 3f
 
 /**
  * How strongly a press shade shows. It comes in at once and fades out over [FADE_MILLIS]: in a scrolling list a quick
- * tap's press and release arrive together, and with no fade it would never be seen.
+ * tap's press and release arrive together, and with no fade it would never be seen. With the system's animations off
+ * it holds for that long instead, then goes at once.
  */
 internal class PressShade {
     /** From 0, none, to 1. Read where it is drawn, so a fade draws each frame without composing anew. */
@@ -42,7 +46,7 @@ internal class PressShade {
             strength = target
             return
         }
-        fade = scope.launch { animate(initialValue = strength, targetValue = target, animationSpec = tween(FADE_MILLIS)) { value, _ -> strength = value } }
+        fade = scope.launch { fadeTo(target) }
     }
 
     /** Shows nothing, as before anything touched it. */
@@ -50,6 +54,16 @@ internal class PressShade {
         fade?.cancel()
         held = emptySet()
         strength = 0f
+    }
+
+    private suspend fun fadeTo(target: Float) {
+        // At a scale of 0 an animation's first frame is already its end, which would draw no press at all.
+        if (currentCoroutineContext()[MotionDurationScale]?.scaleFactor == 0f) {
+            delay(FADE_MILLIS.toLong())
+            strength = target
+        } else {
+            animate(initialValue = strength, targetValue = target, animationSpec = tween(FADE_MILLIS)) { value, _ -> strength = value }
+        }
     }
 }
 
