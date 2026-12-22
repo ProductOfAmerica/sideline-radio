@@ -3,6 +3,7 @@ package app.sideline.radio.ui.player
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -215,8 +218,10 @@ private fun Stage(
         val width = constraints.maxWidth
         val free = Constraints(maxWidth = width)
         val widths = stageWidths(width, sideBySide)
+        // A screen reader reads each column through, rather than across the two line by line.
+        val group = if (sideBySide) Modifier.semantics { isTraversalGroup = true } else Modifier
         val belowParts = subcompose(StagePart.Below, below).map { part -> part.measure(free) }
-        val controlParts = subcompose(StagePart.Controls, controls).map { part -> part.measure(Constraints(maxWidth = widths.controls)) }
+        val controlParts = subcompose(StagePart.Controls) { Box(group) { controls() } }.map { part -> part.measure(Constraints(maxWidth = widths.controls)) }
         val belowHeight = belowParts.sumOf { part -> part.height }
         val controlsHeight = controlParts.sumOf { part -> part.height }
         val under = when {
@@ -226,7 +231,7 @@ private fun Stage(
         }
         // Beside the controls the hero has the whole viewport's height to size its art to.
         val room = if (sideBySide) viewport.roundToPx() else (viewport.roundToPx() - controlsHeight - under).coerceAtLeast(0)
-        val heroParts = subcompose(StagePart.Hero) { hero(DpSize(width = widths.hero.toDp(), height = room.toDp())) }.map { part -> part.measure(Constraints(maxWidth = widths.hero)) }
+        val heroParts = subcompose(StagePart.Hero) { Box(group) { hero(DpSize(width = widths.hero.toDp(), height = room.toDp())) } }.map { part -> part.measure(Constraints(maxWidth = widths.hero)) }
         val heroHeight = heroParts.fold(0) { tallest, part -> maxOf(tallest, part.height) }
         val places = if (sideBySide) {
             val stage = maxOf(viewport.roundToPx() - under, controlsHeight, heroHeight)
