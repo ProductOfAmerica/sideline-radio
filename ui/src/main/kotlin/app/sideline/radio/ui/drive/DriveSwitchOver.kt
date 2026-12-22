@@ -2,11 +2,12 @@ package app.sideline.radio.ui.drive
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -33,7 +34,7 @@ internal enum class CarDrive {
     /** The car is connected and the listener opened drive mode, before or after it connected: it stays open until they leave it. */
     OpenedByHandInCar,
 
-    /** The car is connected and the listener left drive mode: it stays closed until the car goes. */
+    /** The car is connected and drive mode stays closed until it goes: the listener left it, or marked the car while it was connected. */
     Dismissed,
 
     /** The car that opened drive mode is gone: drive mode closes as soon as the app is started. */
@@ -43,6 +44,9 @@ internal enum class CarDrive {
 internal enum class CarEvent {
     Arrived,
     Gone,
+
+    /** The listener marked, in Settings, an output that is connected already. */
+    Marked,
 
     /** The listener cleared the car mark while the car was connected. */
     Unmarked,
@@ -54,7 +58,7 @@ internal enum class CarEvent {
     LeftDriveMode,
 }
 
-/** Whether [CarDrive] has the car connected. [after] takes [CarEvent.Arrived] exactly when this is false. */
+/** Whether [CarDrive] has the car connected. [after] takes [CarEvent.Arrived] and [CarEvent.Marked] only when this is false. */
 internal val CarDrive.carConnected: Boolean
     get() = when (this) {
         CarDrive.Connected, CarDrive.OpenedByCar, CarDrive.OpenedByHandInCar, CarDrive.Dismissed -> true
@@ -72,11 +76,13 @@ internal val CarDrive.driveOpen: Boolean
  * Opens drive mode while the app is started and the listener's car is connected, and closes it
  * when that car disconnects if the car opened it. Left by hand, it stays closed until the car
  * disconnects; opened by hand, it stays open until the listener leaves it. The car is connected
- * while the output [carName] marks is among the Bluetooth [outputs].
+ * while the output [carName] marks is among the Bluetooth [outputs]. Marking an output that is connected already moves
+ * nothing.
  */
 @Composable
 fun DriveSwitchOver(carName: Flow<String?>, outputs: Flow<Set<String>>, navigator: Navigator, driveShowing: Boolean) {
-    var car by rememberSaveable { mutableStateOf(CarDrive.Away) }
+    val car = rememberSaveable { mutableStateOf(CarDrive.Away) }
+    val switchOver = remember(car, navigator) { SwitchOver(car, navigator) }
     val showing by rememberUpdatedState(driveShowing)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -84,34 +90,52 @@ fun DriveSwitchOver(carName: Flow<String?>, outputs: Flow<Set<String>>, navigato
     // restored state that already agrees is left alone, and one that does not is brought in line.
 
     // Watched for as long as the activity lives, so a car that goes while the app is hidden is seen going.
-    LaunchedEffect(carName, outputs) {
-        combine(carName, outputs, ::Pair).collect { (marked, outputNames) ->
-            car.carEvent(marked, outputNames)?.let { event -> car = car.after(event) }
-        }
+    LaunchedEffect(switchOver, carName, outputs) {
+        combine(carName, outputs, ::Pair).collect { (marked, outputNames) -> switchOver.see(marked, outputNames) }
     }
     LaunchedEffect(Unit) {
         snapshotFlow { showing }.collect { now ->
-            if (now != car.driveOpen) car = car.after(if (now) CarEvent.EnteredDriveMode else CarEvent.LeftDriveMode)
+            if (now != car.value.driveOpen) car.value = car.value.after(if (now) CarEvent.EnteredDriveMode else CarEvent.LeftDriveMode)
         }
     }
     // Navigates only while the app is started, as it always has: the listener sees the change as it
     // happens, and nothing is recomposed while stopped anyway. Each navigation is told to the state
     // at once, not a frame later when the screen shows it, so a car event in between cannot be
     // taken for the listener's doing.
-    LaunchedEffect(lifecycle) {
+    LaunchedEffect(lifecycle, switchOver) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            snapshotFlow { car }.collect { now -> navigator.followCar(now)?.let { next -> car = next } }
+            snapshotFlow { car.value }.collect(switchOver::follow)
         }
     }
 }
 
+/** The switch-over's steps on the [car] state it keeps, which [navigator] shows. Main thread only. */
+internal class SwitchOver(private val car: MutableState<CarDrive>, private val navigator: Navigator) {
+    /** The mark as last read; null before the first read, which a mark set long ago must not pass for a new one. */
+    private var read: Mark? = null
+
+    /** Takes the event the car's connection brings, if the output [marked] and the [outputs] connected now bring one. */
+    fun see(marked: String?, outputs: Set<String>) {
+        val justMarked = read?.let { before -> before.name != marked } == true
+        read = Mark(marked)
+        car.value.carEvent(marked, outputs, justMarked)?.let { event -> car.value = car.value.after(event) }
+    }
+
+    /** Opens or closes drive mode as [now] asks. */
+    fun follow(now: CarDrive) {
+        navigator.followCar(now)?.let { next -> car.value = next }
+    }
+
+    private data class Mark(val name: String?)
+}
+
 /** The event the car's connection brings, or null while [this] already agrees with it. The car is connected while the output [marked] is among [outputs]. */
-internal fun CarDrive.carEvent(marked: String?, outputs: Set<String>): CarEvent? {
+internal fun CarDrive.carEvent(marked: String?, outputs: Set<String>, justMarked: Boolean = false): CarEvent? {
     val connected = marked != null && marked in outputs
     return when {
         connected == carConnected -> null
 
-        connected -> CarEvent.Arrived
+        connected -> if (justMarked) CarEvent.Marked else CarEvent.Arrived
 
         // Only drive mode's own switch clears the mark.
         marked == null -> CarEvent.Unmarked
@@ -121,7 +145,7 @@ internal fun CarDrive.carEvent(marked: String?, outputs: Set<String>): CarEvent?
 }
 
 /** Opens or closes drive mode as the car's state asks, and returns the state that tells it so, or null when [now] asks nothing. */
-private fun Navigator.followCar(now: CarDrive): CarDrive? = when (now) {
+internal fun Navigator.followCar(now: CarDrive): CarDrive? = when (now) {
     CarDrive.Connected -> {
         navigate(DriveRoute)
         now.after(CarEvent.EnteredDriveMode)
