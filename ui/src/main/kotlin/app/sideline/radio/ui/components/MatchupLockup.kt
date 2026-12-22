@@ -165,7 +165,7 @@ fun lockupMiddle(row: Matchup, today: ListenerDay): LockupMiddle {
  * A game as a hero: [home]'s and [away]'s logos on white discs of [disc] with their names under them, [middle] between
  * them, and the [context] line under it all. No ground of its own: it sits on the screen's wash. [homeTrailing] and
  * [awayTrailing] follow a team's name, such as its [TeamStar], without moving the name off the middle of its disc unless
- * they would not fit. [size] sets its type sizes and spacing.
+ * they would not fit. [size] sets its type sizes and spacing; [homeDisc] and [awayDisc] go to each team's disc.
  */
 @Composable
 fun MatchupLockup(
@@ -178,13 +178,15 @@ fun MatchupLockup(
     homeTrailing: (@Composable () -> Unit)? = null,
     awayTrailing: (@Composable () -> Unit)? = null,
     size: LockupSize = LockupSize.Hero,
+    homeDisc: Modifier = Modifier,
+    awayDisc: Modifier = Modifier,
 ) {
     // Read as one by a screen reader: "Michigan, On air, 58, 51, 2nd 8:42, Louisville".
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            LockupTeam(home, disc, homeTrailing, size, Modifier.weight(1f))
+            LockupTeam(home, disc, homeTrailing, size, logo = homeDisc, modifier = Modifier.weight(1f))
             Middle(middle, disc, size)
-            LockupTeam(away, disc, awayTrailing, size, Modifier.weight(1f))
+            LockupTeam(away, disc, awayTrailing, size, logo = awayDisc, modifier = Modifier.weight(1f))
         }
         context?.let {
             BasicText(
@@ -235,10 +237,10 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
 }
 
 @Composable
-private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, size: LockupSize, modifier: Modifier) {
+private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, size: LockupSize, logo: Modifier, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(size.nameGap)) {
         // As kit.css's .disc (flex: none): a wide score narrows a team's column, and the disc reaches past it, still round.
-        LogoDisc(side.logoUrl, disc, Modifier.requiredSize(disc), image = HERO_LOGO)
+        LogoDisc(side.logoUrl, disc, Modifier.requiredSize(disc).then(logo), image = HERO_LOGO)
         val style = Sideline.type.team.copy(color = Sideline.colors.ink, fontSize = size.team, lineHeight = size.team * TEAM_LINE_HEIGHT, textAlign = TextAlign.Center)
         NameAndTrailing(side.name.orEmpty(), style, trailing)
     }

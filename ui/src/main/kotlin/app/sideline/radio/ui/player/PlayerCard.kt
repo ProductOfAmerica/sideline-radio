@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
@@ -170,21 +171,26 @@ internal fun cardGround(motion: PlayerMotion, colors: MiniColors, wash: State<((
 }
 
 /**
- * The card's upper end: the page under its handle, below the status bar, coming in as the card nears the window. It is a
- * pane of its own, which a screen reader can dismiss while the player is [open].
+ * The card's upper end: the page under its handle, below the status bar, coming in as the card nears the window, drawn so
+ * that the hero's art of [flight] sits on the flyers. It is a pane of its own, which a screen reader can dismiss while the
+ * player is [open].
  */
 @Composable
-internal fun PageEnd(motion: PlayerMotion, open: Boolean, close: () -> Unit, wash: MutableState<(() -> Wash)?>, content: @Composable () -> Unit) {
+internal fun PageEnd(motion: PlayerMotion, flight: PlayerFlight, open: Boolean, close: () -> Unit, wash: MutableState<(() -> Wash)?>, content: @Composable () -> Unit) {
     PlacedWhile({ motion.pageShown }) {
         val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Column(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    translationY = (1 - motion.progress) * motion.miniTop
+                    val top = (1 - motion.progress) * motion.miniTop
+                    // The mini player centres its art down its row.
+                    translationY = pageShift(motion.progress, miniCentreY = motion.miniTop + MINI_HEIGHT.toPx() / 2, heroCentreY = flight.heroCentreY(), top = top)
                     alpha = pageAlpha(motion.progress)
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
+                // Inside the layer, so the places measured from it are free of its shift.
+                .onPlaced { flight.pageRoot = it }
                 .semantics {
                     isTraversalGroup = true
                     if (open) {
@@ -205,9 +211,13 @@ internal fun PageEnd(motion: PlayerMotion, open: Boolean, close: () -> Unit, was
     }
 }
 
-/** The card's lower end: the mini player, riding the card's top up as its parts fade, placed only short of open. */
+/**
+ * The card's lower end: the mini player, riding the card's top up as its parts fade, placed only short of open. Its art
+ * flies by [flight].
+ */
 @Composable
-internal fun MiniEnd(motion: PlayerMotion, look: MiniLook, clock: Clock, connection: PlayerConnection, navigator: Navigator, focus: Modifier) {
+internal fun MiniEnd(motion: PlayerMotion, flight: PlayerFlight, look: MiniLook, clock: Clock, connection: PlayerConnection, navigator: Navigator, focus: Modifier) {
+    val art = remember(flight) { { slot: ArtSlot, url: String? -> flight.place(ArtEnd.Mini, slot, url) } }
     PlacedWhile({ motion.miniShown }) {
         MiniPlayerRow(
             player = look.player,
@@ -217,6 +227,7 @@ internal fun MiniEnd(motion: PlayerMotion, look: MiniLook, clock: Clock, connect
             clock = clock,
             onOpen = { navigator.navigate(PlayerRoute) },
             onMainAction = { connection.perform(look.player) },
+            art = art,
             modifier = Modifier
                 .padding(horizontal = MINI_INSET)
                 .graphicsLayer {
@@ -224,6 +235,7 @@ internal fun MiniEnd(motion: PlayerMotion, look: MiniLook, clock: Clock, connect
                     alpha = miniAlpha(motion.progress)
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
+                .onPlaced { flight.miniRoot = it }
                 .then(focus),
         )
     }

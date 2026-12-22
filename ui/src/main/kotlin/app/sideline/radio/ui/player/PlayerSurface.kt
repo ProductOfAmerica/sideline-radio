@@ -78,9 +78,7 @@ internal fun PlayerSurface(
     val card = rememberCardState(core, session)
     val scroll = rememberScrollState()
     val shownPage = rememberRecord(session.model, motion, scroll).orPicked(card.player.id, card.pickedPage, namedTeams(session.pick, card.player))
-    val present = wanted != PlayerPlace.Gone || motion.onScreen
-    val warm = rememberWarm(present, gate)
-    val composePage = present && (warm || wanted == PlayerPlace.Open || motion.moving)
+    val composed = rememberComposed(wanted, motion, gate)
 
     val open = wanted == PlayerPlace.Open
     val close = { navigator.close(PlayerRoute) }
@@ -88,7 +86,8 @@ internal fun PlayerSurface(
     val miniFocus = remember { MiniFocus() }
     val chevron = remember { FocusRequester() }
     FocusWithCard(open, motion, miniFocus, chevron, underFocus)
-    val handles = remember(chevron) { PageHandles(close = Modifier.focusRequester(chevron)) }
+    val flight = remember(motion) { PlayerFlight(motion) }
+    val handles = remember(flight, chevron) { PageHandles(art = { slot, url -> flight.place(ArtEnd.Hero, slot, url) }, close = Modifier.focusRequester(chevron)) }
     val wash = remember { mutableStateOf<(() -> Wash)?>(null) }
 
     val minFling = with(LocalDensity.current) { MIN_FLING.toPx() }
@@ -97,18 +96,19 @@ internal fun PlayerSurface(
     val mini = rememberMiniLook(session, card.player)
 
     SurfaceBox(motion, barHeight) {
-        if (present) {
+        if (composed.card) {
             CompositionLocalProvider(LocalPlayerSession provides session) {
                 entry?.Content()
                 Scrim(motion, open)
                 Box(Modifier.fillMaxSize().passingWhile { motion.leaving }.graphicsLayer { translationY = motion.away * (size.height - motion.miniTop) }) {
                     MiniShadow(motion)
                     PlayerCard(motion, minFling, letGo, ground = cardGround(motion, mini.colors, wash)) {
-                        PageEnd(motion, open, close, wash) {
-                            if (composePage) page(card.player, shownPage, scroll, handles)
+                        PageEnd(motion, flight, open, close, wash) {
+                            if (composed.page) page(card.player, shownPage, scroll, handles)
                         }
-                        MiniEnd(motion, mini, clock, connection, navigator, miniFocus.modifier)
+                        MiniEnd(motion, flight, mini, clock, connection, navigator, miniFocus.modifier)
                     }
+                    if (composed.page) Flyers(flight, motion, heroArt(card.player, shownPage.shownFor(card.player.id)))
                 }
             }
         }
@@ -133,6 +133,9 @@ private fun SurfaceBox(motion: PlayerMotion, barHeight: Dp, content: @Composable
 
 /** What the card draws of the core's state, read together so that none of it lags the rest: what plays, and the page its pick knows. */
 private data class CardState(val player: NowPlaying, val pickedPage: PlayerPageState.Loaded?)
+
+/** What the surface composes: its [card] at all, and the [page] with it. */
+private data class Composed(val card: Boolean, val page: Boolean)
 
 /** Whether the mini player has focus, for the card to come back to it. */
 private class MiniFocus {
@@ -182,6 +185,17 @@ private fun rememberRecord(model: PlayerViewModel?, motion: PlayerMotion, scroll
         }
     }
     return record
+}
+
+/**
+ * The card while there is one on screen, and its page once composed ahead ([rememberWarm]), or as soon as it is opened or
+ * moved.
+ */
+@Composable
+private fun rememberComposed(wanted: PlayerPlace, motion: PlayerMotion, gate: FirstFrameGate): Composed {
+    val card = wanted != PlayerPlace.Gone || motion.onScreen
+    val warm = rememberWarm(card, gate)
+    return Composed(card = card, page = card && (warm || wanted == PlayerPlace.Open || motion.moving))
 }
 
 /**

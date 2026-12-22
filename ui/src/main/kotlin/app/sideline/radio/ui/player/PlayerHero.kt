@@ -36,7 +36,13 @@ import app.sideline.radio.ui.components.TeamStar
 import app.sideline.radio.ui.components.outline
 
 /** The team discs of the player's hero: kit.js's player frames draw them at 100. */
-private val HERO_DISC = 100.dp
+internal val HERO_DISC = 100.dp
+
+internal val COVER_CORNER = 18.dp
+internal val CoverShape = RoundedCornerShape(COVER_CORNER)
+
+/** kit.css's .cover shadow: 0 22px 48px rgba(0, 0, 0, .5). */
+internal val CoverShadow = Shadow(radius = 48.dp, color = Color.Black, offset = DpOffset(x = 0.dp, y = 22.dp), alpha = 0.5f)
 
 /** kit.css's .hero: its sides. */
 private val HERO_SIDES = 20.dp
@@ -45,11 +51,6 @@ private val HERO_SIDES = 20.dp
 private val COVER_MAX = 276.dp
 private val COVER_MIN = 120.dp
 private val COVER_MARGIN = 24.dp
-private val COVER_CORNER = 18.dp
-private val CoverShape = RoundedCornerShape(COVER_CORNER)
-
-/** kit.css's .cover shadow: 0 22px 48px rgba(0, 0, 0, .5). */
-private val CoverShadow = Shadow(radius = 48.dp, color = Color.Black, offset = DpOffset(x = 0.dp, y = 22.dp), alpha = 0.5f)
 
 // kit.css's .coverless: a ring with the radio, for what has no artwork.
 private val COVERLESS = 120.dp
@@ -61,31 +62,42 @@ private val COVERLESS_ICON = 52.dp
  */
 internal fun heroArt(player: NowPlaying, shown: PlayerPageState.Loaded?): PlayingArt = playingArt(player, (shown?.details as? PlayerDetails.Broadcast)?.row?.let(::teamsOf))
 
-/** What heads the page: a game's two teams, each with its star, else the art ([heroArt]), sized to its [room]. */
+/**
+ * What heads the page: a game's two teams, each with its star, else the art ([heroArt]), sized to its [room]. [art] gives
+ * each piece of art its modifier.
+ */
 @Composable
-internal fun Hero(player: NowPlaying, shown: PlayerPageState.Loaded?, room: DpSize, clock: Clock, starred: Set<String>, onStar: (School) -> Unit) {
+internal fun Hero(
+    player: NowPlaying,
+    shown: PlayerPageState.Loaded?,
+    room: DpSize,
+    clock: Clock,
+    starred: Set<String>,
+    onStar: (School) -> Unit,
+    art: (slot: ArtSlot, url: String?) -> Modifier,
+) {
     val row = (shown?.details as? PlayerDetails.Broadcast)?.row
     val away = row?.away
     if (row != null && away != null) {
-        GameHero(row, away, clock, starred, onStar)
+        GameHero(row, away, clock, starred, onStar, art)
         return
     }
     val side = coverSide(room)
-    when (val art = heroArt(player, shown)) {
+    when (val heading = heroArt(player, shown)) {
         // Teams with no game shown are a replay's, from the listening history.
-        is PlayingArt.Teams -> HistoryHero(checkNotNull(player.item?.description as? ListenedItem.Replay) { "Only a replay's history names two teams with no game" })
+        is PlayingArt.Teams -> HistoryHero(checkNotNull(player.item?.description as? ListenedItem.Replay) { "Only a replay's history names two teams with no game" }, art)
 
-        is PlayingArt.Team -> LogoHero(art.logo, player.isLive, side)
+        is PlayingArt.Team -> LogoHero(heading.logo, player.isLive, side, art(ArtSlot.Single, heading.logo))
 
-        is PlayingArt.Crest -> LogoHero(art.url, player.isLive, side)
+        is PlayingArt.Crest -> LogoHero(heading.url, player.isLive, side, art(ArtSlot.Single, heading.url))
 
-        is PlayingArt.Cover -> CoverHero(art.url, player.isLive, side)
+        is PlayingArt.Cover -> CoverHero(heading.url, player.isLive, side, art(ArtSlot.Single, heading.url))
     }
 }
 
 /** A replay's two teams as the listening history names them, laid out as its record will be, with no score yet. */
 @Composable
-private fun HistoryHero(replay: ListenedItem.Replay) {
+private fun HistoryHero(replay: ListenedItem.Replay, art: (slot: ArtSlot, url: String?) -> Modifier) {
     val away = checkNotNull(replay.away) { "A replay of a game has two teams" }
     MatchupLockup(
         home = Side(name = replay.home.name, logoUrl = replay.home.logoUrl, score = null),
@@ -95,12 +107,14 @@ private fun HistoryHero(replay: ListenedItem.Replay) {
         modifier = Modifier.padding(horizontal = HERO_SIDES),
         context = replay.sport,
         size = LockupSize.Player,
+        homeDisc = art(ArtSlot.Home, replay.home.logoUrl),
+        awayDisc = art(ArtSlot.Away, away.logoUrl),
     )
 }
 
 /** [row]'s teams, a star beside each whose school one of its broadcasts names, its days and times in the zone [clock] gives. */
 @Composable
-private fun GameHero(row: Matchup, away: Side, clock: Clock, starred: Set<String>, onStar: (School) -> Unit) {
+private fun GameHero(row: Matchup, away: Side, clock: Clock, starred: Set<String>, onStar: (School) -> Unit, art: (slot: ArtSlot, url: String?) -> Modifier) {
     val middle = remember(row, clock) { playerMiddle(row, ListenerDay(clock.now(), clock.zone())) }
     MatchupLockup(
         home = row.home,
@@ -112,6 +126,8 @@ private fun GameHero(row: Matchup, away: Side, clock: Clock, starred: Set<String
         homeTrailing = starBeside(row.schoolOf(row.home), starred, onStar),
         awayTrailing = starBeside(row.schoolOf(away), starred, onStar),
         size = LockupSize.Player,
+        homeDisc = art(ArtSlot.Home, row.home.logoUrl),
+        awayDisc = art(ArtSlot.Away, away.logoUrl),
     )
 }
 
@@ -124,14 +140,14 @@ private fun starBeside(school: School?, starred: Set<String>, onStar: (School) -
 
 /** A show's school crest or one team's logo on its white square, or the ring with none. */
 @Composable
-private fun LogoHero(url: String?, isLive: Boolean, side: Dp) {
-    if (url == null) Coverless(isLive) else ShowLogo(url, side)
+private fun LogoHero(url: String?, isLive: Boolean, side: Dp, art: Modifier) {
+    if (url == null) Coverless(isLive) else ShowLogo(url, side, art)
 }
 
 /** An episode's cover of [side], cropped and shadowed, or the ring with none. */
 @Composable
-private fun CoverHero(url: String?, isLive: Boolean, side: Dp) {
-    if (url == null) Coverless(isLive) else Box(Modifier.dropShadow(CoverShape, CoverShadow)) { Artwork(url = url, size = side, corner = COVER_CORNER) }
+private fun CoverHero(url: String?, isLive: Boolean, side: Dp, art: Modifier) {
+    if (url == null) Coverless(isLive) else Box(art.dropShadow(CoverShape, CoverShadow)) { Artwork(url = url, size = side, corner = COVER_CORNER) }
 }
 
 /** A ring with the radio, or headphones for what is not live, for what has no artwork. */

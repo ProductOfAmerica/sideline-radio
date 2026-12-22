@@ -28,18 +28,20 @@ internal val BADGE = 24.dp
 /** How far the widget's away badge reaches over its home badge. */
 internal val BADGE_OVERLAP = 6.dp
 
+/** The ring of the field between a pair's two discs: kit.css's 2 px box-shadow. */
+internal val PAIR_SEPARATOR = 2.dp
+
+/** The corners of a logo's rounded square, as a share of the square: kit.css's .artlogo. */
+internal const val SQUARE_CORNER = 0.2f
+
 /** How far the second disc of a pair reaches over the first, as a share of a disc: kit.css's .pair. */
 private const val PAIR_OVERLAP = 0.28f
-
-/** The ring of the field between a pair's two discs: kit.css's 2 px box-shadow. */
-private val PAIR_SEPARATOR = 2.dp
 
 /** A logo inside its disc, as a share of the disc: kit.css's .lg img. */
 private const val LOGO_IN_DISC = 0.7f
 
-/** A logo inside its rounded square, and the square's corners, as shares of the square: kit.css's .artlogo. */
+/** A logo inside its rounded square, as a share of the square: kit.css's .artlogo. */
 private const val LOGO_IN_SQUARE = 0.78f
-private const val SQUARE_CORNER = 0.2f
 
 /**
  * A team's logo on a white disc of [size], so a dark mark stays readable on the dark field. [image] is the size its file is
@@ -66,23 +68,37 @@ fun LogoDisc(url: String?, size: Dp, modifier: Modifier = Modifier, image: Dp = 
     }
 }
 
-/** A game's two logos on discs of [size], the away team's over the home team's: as wide as a row's lead column at 30 dp. */
+/**
+ * A game's two logos on discs of [size], the away team's over the home team's: as wide as a row's lead column at 30 dp.
+ * [homeModifier] and [awayModifier] go to each disc.
+ */
 @Composable
-fun LogoPair(home: String?, away: String?, size: Dp, modifier: Modifier = Modifier, image: Dp = ROW_LOGO) {
+fun LogoPair(
+    home: String?,
+    away: String?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    image: Dp = ROW_LOGO,
+    homeModifier: Modifier = Modifier,
+    awayModifier: Modifier = Modifier,
+) {
     Box(modifier) {
-        LogoDisc(home, size, image = image)
-        LogoDisc(away, size, Modifier.padding(start = size * (1 - PAIR_OVERLAP)), image = image, separated = true)
+        LogoDisc(home, size, homeModifier, image = image)
+        LogoDisc(away, size, Modifier.padding(start = size * (1 - PAIR_OVERLAP)).then(awayModifier), image = image, separated = true)
     }
 }
 
-/** A show's school logo on a white square of [size] with rounded corners: kit.css's .artlogo. */
+/**
+ * A show's school logo on a white square of [size] with rounded corners, kit.css's .artlogo; [corner] is their share of
+ * the side, read as the square is drawn.
+ */
 @Composable
-fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier) {
+fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier, corner: () -> Float = { SQUARE_CORNER }) {
     val ground = rememberLogoGround(url)
     Box(
         modifier
             .size(size)
-            .drawBehind { drawRoundRect(ground.color, cornerRadius = CornerRadius(this.size.minDimension * SQUARE_CORNER)) },
+            .drawBehind { drawRoundRect(ground.color, cornerRadius = CornerRadius(this.size.minDimension * corner())) },
         contentAlignment = Alignment.Center,
     ) {
         ListImage(url, ROW_LOGO, ROW_LOGO, Modifier.size(size * LOGO_IN_SQUARE), onState = ground::onState)

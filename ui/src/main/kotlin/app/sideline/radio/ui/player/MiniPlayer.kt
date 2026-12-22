@@ -144,7 +144,7 @@ internal fun rememberMiniColors(palette: MiniPlayerPalette): MiniColors {
 /**
  * kit.css's .mini, the card's lower end: the playing item's art, its title over its status, and its play or pause
  * control. Its ground and its shadow are the card's (PlayerSurface), in its [colors] and [palette]'s press shade.
- * [clock] gives the zone a score's time is written in.
+ * [clock] gives the zone a score's time is written in; [art] gives each piece of art its modifier.
  */
 @Composable
 internal fun MiniPlayerRow(
@@ -155,6 +155,7 @@ internal fun MiniPlayerRow(
     clock: Clock,
     onOpen: () -> Unit,
     onMainAction: () -> Unit,
+    art: (slot: ArtSlot, url: String?) -> Modifier,
     modifier: Modifier = Modifier,
 ) {
     val ink by colors.ink
@@ -171,7 +172,7 @@ internal fun MiniPlayerRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MiniArt(playingArt(player, game?.let(::teamsOf)))
+        MiniArt(playingArt(player, game?.let(::teamsOf)), art)
         Column(Modifier.weight(1f)) {
             BasicText(player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             miniLine(player, clock.zone(), onAir)?.let { line ->

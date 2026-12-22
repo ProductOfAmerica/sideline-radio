@@ -116,7 +116,7 @@ internal fun PlayerScreen(
                     viewport = maxHeight,
                     modifier = Modifier.fillMaxWidth().verticalScroll(scroll),
                     expectsBelow = headedByTeams && shown == null,
-                    hero = { room -> Hero(player, shown, room, clock, starred, onStar) },
+                    hero = { room -> Hero(player, shown, room, clock, starred, onStar, handles.art) },
                     controls = {
                         PlayerControls(
                             player = player,
@@ -152,8 +152,11 @@ internal fun playerWash(player: NowPlaying, shown: PlayerPageState.Loaded?, scho
     return if (row?.away != null) matchupWash(row, schoolColors) else player.item?.color?.let(::schoolWash) ?: Wash.None
 }
 
-/** What the card attaches to the page: [close] to the chevron, which takes focus as the card opens. */
-internal data class PageHandles(val close: Modifier)
+/**
+ * What the card attaches to the page: [art] to each piece of the hero's art, which flies between the card's ends, and
+ * [close] to the chevron, which takes focus as the card opens.
+ */
+internal data class PageHandles(val art: (slot: ArtSlot, url: String?) -> Modifier, val close: Modifier)
 
 /**
  * [row]'s lockup middle on the player, its days and times written from [today], without what the top bar already
