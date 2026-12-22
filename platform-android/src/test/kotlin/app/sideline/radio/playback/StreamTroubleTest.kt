@@ -93,14 +93,16 @@ class StreamTroubleTest {
     }
 
     @Test
-    fun `the card says playback stopped until the status leaves it`() {
-        fun card(status: NowPlaying.Status, trouble: StreamTrouble? = null) = stoppedCard(CoreState(now = Instant.parse("2026-12-12T20:30:00Z"), playing = NowPlaying(loaded("ep"), status, trouble = trouble)))?.line
+    fun `the card says playback stopped, or waits for the internet, until the status leaves it`() {
+        fun card(status: NowPlaying.Status, trouble: StreamTrouble? = null) = troubleCard(CoreState(now = Instant.parse("2026-12-12T20:30:00Z"), playing = NowPlaying(loaded("ep"), status, trouble = trouble)))?.line
 
         assertEquals("Stopped: no internet", card(NowPlaying.Status.Failed, StreamTrouble.NoInternet))
         assertEquals("Playback stopped after an error", card(NowPlaying.Status.Failed))
-        assertNull(card(NowPlaying.Status.Loading, StreamTrouble.NoInternet))
+        assertEquals("No internet, still trying", card(NowPlaying.Status.Loading, StreamTrouble.NoInternet))
+        assertNull(card(NowPlaying.Status.Loading, StreamTrouble.Dropped))
+        assertNull(card(NowPlaying.Status.Loading))
         assertNull(card(NowPlaying.Status.Paused))
-        assertNull(stoppedCard(CoreState(now = Instant.parse("2026-12-12T20:30:00Z"))))
+        assertNull(troubleCard(CoreState(now = Instant.parse("2026-12-12T20:30:00Z"))))
     }
 
     @Test

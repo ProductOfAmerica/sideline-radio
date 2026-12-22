@@ -2,6 +2,7 @@ package app.sideline.radio.ui.player
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import app.sideline.radio.core.NO_INTERNET_LINE
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.core.NowPlaying.Status
 import app.sideline.radio.core.StreamTrouble
@@ -22,7 +23,7 @@ internal fun NowPlaying.statusLine(): String? = when (status) {
 
     Status.Loading -> when (trouble) {
         StreamTrouble.Dropped -> "Reconnecting"
-        StreamTrouble.NoInternet -> "No internet, still trying"
+        StreamTrouble.NoInternet -> NO_INTERNET_LINE
         StreamTrouble.StationUnreachable, null -> "Connecting"
     }
 

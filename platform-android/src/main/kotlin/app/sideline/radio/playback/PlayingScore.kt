@@ -2,6 +2,9 @@ package app.sideline.radio.playback
 
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.CoreState
+import app.sideline.radio.core.NO_INTERNET_LINE
+import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.core.StreamTrouble
 import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.core.stoppedLine
 import app.sideline.radio.rules.PlayingScore
@@ -48,22 +51,26 @@ internal suspend fun Flow<CoreState>.showScores(session: SessionPlayer, clock: C
 }
 
 /**
- * Until cancelled, writes into [session]'s metadata that playback was given up on, and why ([stoppedLine]), until the
- * listener plays or stops, which the status of each of these states tells. Collect on the main thread.
+ * Until cancelled, writes into [session]'s metadata why nothing is heard, once playback was given up on ([stoppedLine]) or
+ * while it waits for the internet, as the status of each of these states tells. Collect on the main thread.
  */
-internal suspend fun Flow<CoreState>.showStopped(session: SessionPlayer, selecting: CoroutineDispatcher = Dispatchers.Default) {
-    map { state -> stoppedCard(state) }
+internal suspend fun Flow<CoreState>.showTrouble(session: SessionPlayer, selecting: CoroutineDispatcher = Dispatchers.Default) {
+    map { state -> troubleCard(state) }
         .distinctUntilChanged()
         .flowOn(selecting)
-        .collect { card -> session.stopped = card }
+        .collect { card -> session.trouble = card }
 }
 
-/** The media card's line for the item loaded in [state], or null while playback was not given up on. */
-internal fun stoppedCard(state: CoreState): StoppedCard? {
+/**
+ * The media card's line for the item loaded in [state], or null while there is nothing to say. Not that it is
+ * reconnecting: the card has its own mark for that, and most drops are over before a line is read.
+ */
+internal fun troubleCard(state: CoreState): TroubleCard? {
     val playing = nowPlaying(state)
     val id = playing.id
-    val line = playing.stoppedLine()
-    return if (id != null && line != null) StoppedCard(id, line) else null
+    val waits = playing.status == NowPlaying.Status.Loading && playing.trouble == StreamTrouble.NoInternet
+    val line = if (waits) NO_INTERNET_LINE else playing.stoppedLine()
+    return if (id != null && line != null) TroubleCard(id, line) else null
 }
 
 /**

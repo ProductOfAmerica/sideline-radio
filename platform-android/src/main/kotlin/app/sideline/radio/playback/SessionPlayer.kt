@@ -57,10 +57,10 @@ internal class SessionPlayer(
 ) : ForwardingSimpleBasePlayer(player) {
 
     /**
-     * That playback of an item was given up on: its line goes on the current metadata's second line, over the score's,
-     * while the item is loaded; null takes it out. Set on the main thread only.
+     * Why an item is not heard: its line goes on the current metadata's second line, over the score's, while the item is
+     * loaded; null takes it out. Set on the main thread only.
      */
-    var stopped: StoppedCard? = null
+    var trouble: TroubleCard? = null
         set(value) {
             field = value
             invalidateState()
@@ -75,7 +75,7 @@ internal class SessionPlayer(
         val offered = if (item == null) own else own.buildUpon().setAvailableCommands(own.availableCommands.forItem(isLive = state.value.isLive(item), isRadio = isRadio(item))).build()
         // Only for the item it is for: a new item's first state comes before the service hears of it.
         val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score
-        val line = stopped?.takeIf { it.mediaId == item?.mediaId }?.line
+        val line = trouble?.takeIf { it.mediaId == item?.mediaId }?.line
         val text = cardText(score, line, state.value.zone) ?: return offered
         val card = offered.currentMetadata.buildUpon().setArtist(text.artist)
         text.title?.let(card::setTitle)
@@ -182,18 +182,18 @@ internal class SessionPlayer(
 /** The [score] of the game the item [mediaId] plays live, as [SessionPlayer.show] takes it. */
 internal data class ShownScore(val mediaId: String, val score: PlayingScore)
 
-/** The [line] the media card shows once playback of the item [mediaId] was given up on, as [SessionPlayer.stopped] takes it. */
-internal data class StoppedCard(val mediaId: String, val line: String)
+/** The [line] with which the media card says why the item [mediaId] is not heard, as [SessionPlayer.trouble] takes it. */
+internal data class TroubleCard(val mediaId: String, val line: String)
 
 /** What goes over the media card's [title], null leaving the item's own, and over its second line, [artist]. */
 internal data class CardText(val title: String?, val artist: String)
 
 /**
- * The card's text with the playing game's [score] and the line saying playback [stopped], which takes the score's
+ * The card's text with the playing game's [score] and the line saying what the [trouble] is, which takes the score's
  * second line and leaves its title; null while there is neither. A score's time is written in [zone].
  */
-internal fun cardText(score: PlayingScore?, stopped: String?, zone: TimeZone): CardText? {
-    val artist = stopped ?: score?.detail(zone)
+internal fun cardText(score: PlayingScore?, trouble: String?, zone: TimeZone): CardText? {
+    val artist = trouble ?: score?.detail(zone)
     return artist?.let { CardText(title = score?.title, artist = it) }
 }
 

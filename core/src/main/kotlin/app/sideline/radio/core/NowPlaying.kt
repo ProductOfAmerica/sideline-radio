@@ -18,6 +18,9 @@ import app.sideline.radio.rules.playingScore
 import app.sideline.radio.time.EPOCH
 import kotlin.time.Duration
 
+/** Said while a stream is tried again and again with no internet, on the screens and on the media card. */
+const val NO_INTERNET_LINE = "No internet, still trying"
+
 /**
  * What the player has loaded and how it plays. The item's facts are the ones it was loaded with, never looked up in the
  * catalog, which holds no replay, episode or search result. [CoreState.playing] holds it as the media service's player
