@@ -77,7 +77,7 @@ class ScoreNotices(
             .setOnlyAlertOnce(true)
             .setShowWhen(card.startsAt != null)
             .setRequestPromotedOngoing(card.promoted)
-            .setShortCriticalText(card.chip)
+            .setShortCriticalText(card.shortCriticalText())
             // Else Android 12 and later may hold the service's notification back for ten seconds.
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         card.startsAt?.let { start -> builder.setWhen(start.toEpochMilliseconds()) }
@@ -138,6 +138,12 @@ class ScoreNotices(
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }
+
+/**
+ * This card's chip as Android takes it: "" for none, as null has Android count down to the start, which is right only
+ * while the card holds one ([ScoreCard.startsAt]).
+ */
+internal fun ScoreCard.shortCriticalText(): String? = chip ?: "".takeIf { startsAt == null }
 
 /**
  * The notification id of the followed game [contentUid]'s card: apart from the game-time service's (1) and the media
