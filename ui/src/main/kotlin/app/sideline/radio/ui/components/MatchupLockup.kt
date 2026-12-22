@@ -114,9 +114,10 @@ data class LockupLine(val text: String, val onAir: Boolean = false)
 sealed interface LockupCenter {
     /**
      * Both scores, each at full strength ([homeFull], [awayFull]) or dimmed as the trailing side's is. They are [game]'s:
-     * another game's do not roll in from them.
+     * another game's do not roll in from them. [state] is how far the feed's numbers can be trusted, which says whether
+     * a change of them rolls; null for numbers that are not the feed's, which never do.
      */
-    data class Score(val game: String, val home: String, val away: String, val homeFull: Boolean, val awayFull: Boolean) : LockupCenter
+    data class Score(val game: String, val home: String, val away: String, val homeFull: Boolean, val awayFull: Boolean, val state: ScoreState?) : LockupCenter
 
     /** A start, [time] and its smaller [marker]: "8:00" "pm". */
     data class Start(val time: String, val marker: String) : LockupCenter
@@ -238,6 +239,7 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
         away = awayScore,
         homeFull = current && isShownAtFullStrength(side = home, other = away),
         awayFull = current && isShownAtFullStrength(side = away, other = home),
+        state = row.gameScore?.state,
     )
 }
 
@@ -325,14 +327,15 @@ private fun Center(center: LockupCenter, size: LockupSize) {
     }
 }
 
-/** Both sides' numbers in [style], a dimmed one in [muted], each rolling as its game's score changes ([RollingScore]). */
+/** Both sides' numbers in [style], a dimmed one in [muted], each rolling as a play is heard in its game ([RollingScore]). */
 @Composable
 private fun Scores(score: LockupCenter.Score, style: TextStyle, muted: Color) {
     val ink = Sideline.colors.ink
     key(score.game) {
+        val rolls = isJustHeard(score.state?.let { ShownScore(game = score.game, home = score.home, away = score.away, state = it) })
         Row(horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
-            RollingScore(score.home, style, color = if (score.homeFull) ink else muted)
-            RollingScore(score.away, style, color = if (score.awayFull) ink else muted)
+            RollingScore(score.home, style, color = if (score.homeFull) ink else muted, rolls = rolls)
+            RollingScore(score.away, style, color = if (score.awayFull) ink else muted, rolls = rolls)
         }
     }
 }

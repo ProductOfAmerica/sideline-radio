@@ -76,14 +76,15 @@ internal fun scoreRoll(from: String, to: String): ScoreRoll? {
 }
 
 /**
- * A side's score in a lockup: [number] in [style], its [color] fading from the one before. When the number changes, its
+ * A side's score in a lockup: [number] in [style], its [color] fading from the one before. When the number changes and
+ * [rolls] says the change is a play just heard ([isJustHeard]), its
  * digits roll ([ScoreRoll]) and its width follows, so that what stands beside it glides. The text is the new number from
  * the start, so a screen reader has that and nothing else; what moves is read as it is laid out and drawn.
  */
 @Composable
-internal fun RollingScore(number: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+internal fun RollingScore(number: String, style: TextStyle, color: Color, rolls: Boolean, modifier: Modifier = Modifier) {
     val shade = animateColorAsState(color, LEAD_FADE, label = "lead")
-    val rolling = rememberRolling(number, style)
+    val rolling = rememberRolling(number, style, rolls)
     BasicText(
         number,
         modifier = modifier.rolling(rolling) { shade.value },
@@ -114,13 +115,13 @@ private class Rolling(val roll: ScoreRoll, val from: TextLayoutResult, val to: T
 /** The number this score showed last, kept to roll from. Not state: writing it composes nothing. */
 private data class LastShown(var number: String)
 
-/** The roll from the number shown before [number] to it; null for the first one shown, and for a change that does not roll. */
+/** The roll from the number shown before [number] to it; null for the first one shown, and for a change that does not roll ([rolls]). */
 @Composable
-private fun rememberRolling(number: String, style: TextStyle): Rolling? {
+private fun rememberRolling(number: String, style: TextStyle, rolls: Boolean): Rolling? {
     val measurer = rememberTextMeasurer()
     val last = remember { LastShown(number) }
     val rolling = remember(number) {
-        scoreRoll(from = last.number, to = number)?.let { roll -> Rolling(roll, from = measurer.measure(roll.from, style, maxLines = 1), to = measurer.measure(roll.to, style, maxLines = 1)) }
+        scoreRoll(from = last.number, to = number)?.takeIf { rolls }?.let { roll -> Rolling(roll, from = measurer.measure(roll.from, style, maxLines = 1), to = measurer.measure(roll.to, style, maxLines = 1)) }
     }
     SideEffect { last.number = number }
     LaunchedEffect(rolling) { rolling?.run() }
