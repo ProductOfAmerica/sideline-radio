@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -159,7 +160,8 @@ private fun NowTitle(player: NowPlaying) {
     }
     BasicText(
         title,
-        style = Sideline.type.bigHead.copy(color = Sideline.colors.ink, fontSize = TITLE_SIZE, lineHeight = TITLE_LINE, letterSpacing = (-0.6).sp, textAlign = TextAlign.Center),
+        // Balanced, so that a second line is a team and not its score alone.
+        style = Sideline.type.bigHead.copy(color = Sideline.colors.ink, fontSize = TITLE_SIZE, lineHeight = TITLE_LINE, letterSpacing = (-0.6).sp, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = 14.dp),
