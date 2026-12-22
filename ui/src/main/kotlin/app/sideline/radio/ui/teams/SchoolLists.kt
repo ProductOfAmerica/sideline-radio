@@ -95,6 +95,8 @@ sealed interface SchoolPage {
         /** The chip chosen, or null for All. */
         val chip: Chip?,
         val replays: Load<List<Matchup>>,
+        /** The next game, on a day with nothing on air and nothing later; null with none in reach. */
+        val nextGame: Matchup?,
         /** Failed when a list on screen could not be refreshed: one line says so for both. */
         val lastRefresh: LastRefresh,
         /** The day it is at the state's time, which the rows' starts and the replays' dates are written from. */
@@ -153,6 +155,7 @@ internal fun withoutFeatured(lists: ByStatus, featured: Matchup?): ByStatus {
  * what it has loaded, the days being its zone's; [SchoolPage.Reading] until the stars and the switches are read. [saved]
  * is today's list as the core's catalog holds it: one school's own broadcasts hold no game to find the logo of a school
  * without one in, so each list finds it there too, as Search, which opens the page with that logo in its header, does.
+ * With nothing on air or later today it holds the [next] game ([nextGame]).
  */
 internal fun schoolPage(
     sourceUid: String,
@@ -160,6 +163,7 @@ internal fun schoolPage(
     replays: ChipReplays,
     state: CoreState,
     saved: List<ContentItem> = emptyList(),
+    next: NextGames = NextGames(),
 ): SchoolPage {
     val shownAs = state.shownAs ?: return SchoolPage.Reading
     val starred = shownAs.starred
@@ -174,12 +178,16 @@ internal fun schoolPage(
     }
     val replaysShown = replays.replays.map(::shown)
     val refreshFailed = listOf(todayShown, replaysShown).any { it is Load.Loaded && it.lastRefresh == LastRefresh.Failed }
+    val dayOff = todayShown is Load.Loaded && todayShown.value.day.let { it.onAir.isEmpty() && it.later.isEmpty() }
+    val ahead = (next.items as? Load.Loaded)?.value?.takeIf { dayOff }
+    val holds = next.holdsReplays && (todayShown is Load.Loading || (dayOff && next.items is Load.Loading))
     return SchoolPage.Shown(
         favorite = sourceUid in starred,
         starred = starred,
         today = todayShown,
         chip = replays.chip,
-        replays = replaysShown,
+        replays = if (holds) Load.Loading else replaysShown,
+        nextGame = ahead?.let { items -> nextGame(items.zip(shown(items)), replays.chip, starred, state.now, zone) },
         lastRefresh = if (refreshFailed) LastRefresh.Failed else LastRefresh.Ok,
         day = ListenerDay(state.now, zone),
     )
