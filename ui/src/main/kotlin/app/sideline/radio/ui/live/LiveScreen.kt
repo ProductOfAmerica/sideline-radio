@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -96,8 +97,10 @@ fun LiveScreen(
             Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)
+            val list = rememberLazyListState()
+            KeepPlaceAsRowsMove(list, state)
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Live", action = { SettingsButton(onSettings) }) }
                     item(key = "days", contentType = "segment") {
                         SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
