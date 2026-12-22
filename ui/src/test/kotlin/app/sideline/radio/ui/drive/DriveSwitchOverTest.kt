@@ -9,13 +9,18 @@ import app.sideline.radio.ui.drive.CarEvent.Gone
 import app.sideline.radio.ui.drive.CarEvent.LeftDriveMode
 import app.sideline.radio.ui.drive.CarEvent.Marked
 import app.sideline.radio.ui.drive.CarEvent.Unmarked
+import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.LiveRoute
 import app.sideline.radio.ui.nav.NavigationState
 import app.sideline.radio.ui.nav.Navigator
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DriveSwitchOverTest {
+
+    private lateinit var navigation: NavigationState
 
     @Test
     fun `drive mode opened by hand stays open while the car comes and goes`() {
@@ -67,6 +72,26 @@ class DriveSwitchOverTest {
         assertEquals(CarDrive.OpenedByHandInCar, CarDrive.OpenedByHand.after(Marked))
     }
 
+    @Test
+    fun `settling closes the drive mode of a car that went, though the app is not started`() = runTest {
+        val (switchOver, car) = switchOver(CarDrive.OpenedByCar, DriveRoute)
+
+        switchOver.settle(carName = flowOf("Car"), outputs = flowOf(emptySet()))
+
+        assertEquals(CarDrive.Away, car.value)
+        assertEquals(listOf<NavKey>(LiveRoute), stack())
+    }
+
+    @Test
+    fun `settling opens drive mode for a car that has arrived`() = runTest {
+        val (switchOver, car) = switchOver()
+
+        switchOver.settle(carName = flowOf("Car"), outputs = flowOf(setOf("Car")))
+
+        assertEquals(CarDrive.OpenedByCar, car.value)
+        assertEquals(listOf(LiveRoute, DriveRoute), stack())
+    }
+
     // The switch-over sends Arrived only when carConnected is false, and Marked too but never while Closing, when drive
     // mode's own switch cannot be reached; Gone or Unmarked only when it is true; and the drive mode events likewise by
     // driveOpen. Every other event must throw.
@@ -93,11 +118,14 @@ class DriveSwitchOverTest {
         }
     }
 
-    private fun switchOver(): Pair<SwitchOver, MutableState<CarDrive>> {
-        val car = mutableStateOf(CarDrive.Away)
-        val navigation = NavigationState(LiveRoute, LiveRoute, mapOf<NavKey, List<NavKey>>(LiveRoute to listOf(LiveRoute)))
+    /** A switch-over whose car is [state], on Live with [above] over it. */
+    private fun switchOver(state: CarDrive = CarDrive.Away, vararg above: NavKey): Pair<SwitchOver, MutableState<CarDrive>> {
+        val car = mutableStateOf(state)
+        navigation = NavigationState(LiveRoute, LiveRoute, mapOf<NavKey, List<NavKey>>(LiveRoute to listOf(LiveRoute, *above)))
         return SwitchOver(car, Navigator(navigation)) to car
     }
+
+    private fun stack(): List<NavKey> = navigation.backStacks.getValue(LiveRoute).toList()
 
     private fun CarDrive.then(vararg events: CarEvent) = events.fold(this) { state, event -> state.after(event) }
 }

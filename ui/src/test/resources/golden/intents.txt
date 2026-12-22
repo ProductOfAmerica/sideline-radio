@@ -3,45 +3,45 @@ at 2026-12-12T08:59:59Z (Sat 12 Dec 02:59:59 in America/Chicago)
 board empty
 scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T08:59:59Z
-okstate:allaccess-Live-6922: says "Starts at 1:30 pm"
-oklahoma:allaccess-Live-2585: says "Starts at 1:30 pm"
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
-sdstate:allaccess-Live-6108: says "Time TBD"
-unc:allaccess-Live-5825: says "Starts at 11:00 am"
-goarmy:allaccess-Live-3447: says "Starts at 2:00 pm"
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+okstate:allaccess-Live-6922: shows the game, saying "Starts at 1:30 pm"
+oklahoma:allaccess-Live-2585: shows the game, saying "Starts at 1:30 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
+sdstate:allaccess-Live-6108: shows the game, saying "Time TBD"
+unc:allaccess-Live-5825: shows the game, saying "Starts at 11:00 am"
+goarmy:allaccess-Live-3447: shows the game, saying "Starts at 2:00 pm"
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == South Dakota State's window, of a game with no time, opens
 at 2026-12-12T09:00:00Z (Sat 12 Dec 03:00:00 in America/Chicago)
 board empty
 scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T09:00:00Z
-okstate:allaccess-Live-6922: says "Starts at 1:30 pm"
-oklahoma:allaccess-Live-2585: says "Starts at 1:30 pm"
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-6922: shows the game, saying "Starts at 1:30 pm"
+oklahoma:allaccess-Live-2585: shows the game, saying "Starts at 1:30 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
-unc:allaccess-Live-5825: says "Starts at 11:00 am"
-goarmy:allaccess-Live-3447: says "Starts at 2:00 pm"
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+unc:allaccess-Live-5825: shows the game, saying "Starts at 11:00 am"
+goarmy:allaccess-Live-3447: shows the game, saying "Starts at 2:00 pm"
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == the second before Oklahoma State's window opens
 at 2026-12-12T18:29:59Z (Sat 12 Dec 12:29:59 in America/Chicago)
 board empty
 scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T18:29:59Z
-okstate:allaccess-Live-6922: says "Starts at 1:30 pm"
-oklahoma:allaccess-Live-2585: says "Starts at 1:30 pm"
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-6922: shows the game, saying "Starts at 1:30 pm"
+oklahoma:allaccess-Live-2585: shows the game, saying "Starts at 1:30 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts 2026-12-12T20:00:00Z | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == Oklahoma State's window opens
 at 2026-12-12T18:30:00Z (Sat 12 Dec 12:30:00 in America/Chicago)
@@ -49,14 +49,14 @@ board empty
 scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T18:30:00Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts 2026-12-12T19:30:00Z | game not over
-oklahoma:allaccess-Live-2585: says "Starts at 1:30 pm"
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+oklahoma:allaccess-Live-2585: shows the game, saying "Starts at 1:30 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts 2026-12-12T20:00:00Z | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == the second before Oklahoma State's game starts, the feed with it in play
 at 2026-12-12T19:29:59Z (Sat 12 Dec 13:29:59 in America/Chicago)
@@ -65,13 +65,13 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T19:29:59Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts 2026-12-12T20:00:00Z | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == Oklahoma State's game starts
 at 2026-12-12T19:30:00Z (Sat 12 Dec 13:30:00 in America/Chicago)
@@ -80,13 +80,13 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T19:30:00Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts 2026-12-12T20:00:00Z | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == games on air, the feed current
 at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
@@ -95,13 +95,13 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T20:25:00Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == games on air, the feed current, scores off
 at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
@@ -110,13 +110,13 @@ scores off | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T20:25:00Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == games on air, the feed stale
 at 2026-12-12T20:30:00Z (Sat 12 Dec 14:30:00 in America/Chicago)
@@ -125,13 +125,13 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T20:30:00Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == games on air, Oklahoma State's game held
 at 2026-12-12T20:25:46Z (Sat 12 Dec 14:25:46 in America/Chicago)
@@ -140,13 +140,13 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T20:25:46Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == the second before Oklahoma State's wrestling, whose window opens at its start
 at 2026-12-12T22:59:59Z (Sat 12 Dec 16:59:59 in America/Chicago)
@@ -155,13 +155,13 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 online: the record fetched | schedule saved 2026-12-12T22:59:59Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
 sdstate:allaccess-Live-6108: plays sdstate:allaccess-Live-6108 | live | ends 2026-12-12T09:30:00Z | starts none | game not over
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
 kstate:allaccess-Live-6312: plays kstate:allaccess-Live-6312 | live | ends 2026-12-13T02:30:00Z | starts 2026-12-12T23:00:00Z | game not over
-none:allaccess-Live-0: opens quietly
+none:allaccess-Live-0: shows the game
 
 == Oklahoma State's wrestling starts
 at 2026-12-12T23:00:00Z (Sat 12 Dec 17:00:00 in America/Chicago)
@@ -176,7 +176,7 @@ unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
 msstate:allaccess-Live-8011: plays msstate:allaccess-Live-8011 | live | ends 2026-12-13T04:00:00Z | starts 2026-12-12T23:30:00Z | game not over
 kstate:allaccess-Live-6312: plays kstate:allaccess-Live-6312 | live | ends 2026-12-13T02:30:00Z | starts none | game not over
-none:allaccess-Live-0: opens quietly
+none:allaccess-Live-0: shows the game
 
 == Mississippi State at Marquette starts by Varsity Network, the feed not yet
 at 2026-12-12T23:30:00Z (Sat 12 Dec 17:30:00 in America/Chicago)
@@ -191,7 +191,7 @@ unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
 msstate:allaccess-Live-8011: plays msstate:allaccess-Live-8011 | live | ends 2026-12-13T04:00:00Z | starts 2026-12-12T23:30:00Z | game not over
 kstate:allaccess-Live-6312: plays kstate:allaccess-Live-6312 | live | ends 2026-12-13T02:30:00Z | starts none | game not over
-none:allaccess-Live-0: opens quietly
+none:allaccess-Live-0: shows the game
 
 == night: games over by the feed
 at 2026-12-13T01:50:00Z (Sat 12 Dec 19:50:00 in America/Chicago)
@@ -206,7 +206,7 @@ unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game over
 msstate:allaccess-Live-8011: plays msstate:allaccess-Live-8011 | live | ends 2026-12-13T04:00:00Z | starts none | game not over
 kstate:allaccess-Live-6312: plays kstate:allaccess-Live-6312 | live | ends 2026-12-13T02:30:00Z | starts none | game over
-none:allaccess-Live-0: opens quietly
+none:allaccess-Live-0: shows the game
 
 == after every window
 at 2026-12-13T05:30:00Z (Sat 12 Dec 23:30:00 in America/Chicago)
@@ -221,7 +221,7 @@ unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T
 goarmy:allaccess-Live-3447: plays goarmy:allaccess-Live-3447 | live | ends 2026-12-12T19:30:00Z | starts none | game not over
 msstate:allaccess-Live-8011: plays msstate:allaccess-Live-8011 | live | ends 2026-12-13T04:00:00Z | starts none | game not over
 kstate:allaccess-Live-6312: plays kstate:allaccess-Live-6312 | live | ends 2026-12-13T02:30:00Z | starts none | game not over
-none:allaccess-Live-0: opens quietly
+none:allaccess-Live-0: shows the game
 
 == games on air, the feed current, offline
 at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
@@ -230,43 +230,43 @@ scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 offline: no record fetched | schedule saved 2026-12-12T20:25:00Z
 okstate:allaccess-Live-6922: plays okstate:allaccess-Live-6922 | live | ends 2026-12-13T00:00:00Z | starts none | game not over
 oklahoma:allaccess-Live-2585: plays oklahoma:allaccess-Live-2585 | live | ends 2026-12-13T00:30:00Z | starts none | game not over
-okstate:allaccess-Live-7007: says "Starts at 5:00 pm"
-sdstate:allaccess-Live-6108: opens quietly
+okstate:allaccess-Live-7007: shows the game, saying "Starts at 5:00 pm"
+sdstate:allaccess-Live-6108: shows the game
 unc:allaccess-Live-5825: plays unc:allaccess-Live-5825 | live | ends 2026-12-12T22:00:00Z | starts none | game over
-goarmy:allaccess-Live-3447: opens quietly
-msstate:allaccess-Live-8011: says "Starts at 5:30 pm"
-kstate:allaccess-Live-6312: says "Starts at 5:00 pm"
-none:allaccess-Live-0: opens quietly
+goarmy:allaccess-Live-3447: shows the game
+msstate:allaccess-Live-8011: shows the game, saying "Starts at 5:30 pm"
+kstate:allaccess-Live-6312: shows the game, saying "Starts at 5:00 pm"
+none:allaccess-Live-0: shows the game
 
 == games on air, the feed current, offline with no schedule saved
 at 2026-12-12T20:25:00Z (Sat 12 Dec 14:25:00 in America/Chicago)
 board men's basketball current, its checkpoint of 20:23:47Z
 scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 offline: no record fetched | schedule saved never
-okstate:allaccess-Live-6922: opens quietly
-oklahoma:allaccess-Live-2585: opens quietly
-okstate:allaccess-Live-7007: opens quietly
-sdstate:allaccess-Live-6108: opens quietly
-unc:allaccess-Live-5825: opens quietly
-goarmy:allaccess-Live-3447: opens quietly
-msstate:allaccess-Live-8011: opens quietly
-kstate:allaccess-Live-6312: opens quietly
-none:allaccess-Live-0: opens quietly
+okstate:allaccess-Live-6922: shows the game
+oklahoma:allaccess-Live-2585: shows the game
+okstate:allaccess-Live-7007: shows the game
+sdstate:allaccess-Live-6108: shows the game
+unc:allaccess-Live-5825: shows the game
+goarmy:allaccess-Live-3447: shows the game
+msstate:allaccess-Live-8011: shows the game
+kstate:allaccess-Live-6312: shows the game
+none:allaccess-Live-0: shows the game
 
 == after every window, offline
 at 2026-12-13T05:30:00Z (Sat 12 Dec 23:30:00 in America/Chicago)
 board empty
 scores on | starred oas-1024, oas-1041, oas-1856 | chip none
 offline: no record fetched | schedule saved 2026-12-13T05:30:00Z
-okstate:allaccess-Live-6922: opens quietly
-oklahoma:allaccess-Live-2585: opens quietly
-okstate:allaccess-Live-7007: opens quietly
-sdstate:allaccess-Live-6108: opens quietly
-unc:allaccess-Live-5825: opens quietly
-goarmy:allaccess-Live-3447: opens quietly
-msstate:allaccess-Live-8011: opens quietly
-kstate:allaccess-Live-6312: opens quietly
-none:allaccess-Live-0: opens quietly
+okstate:allaccess-Live-6922: shows the game
+oklahoma:allaccess-Live-2585: shows the game
+okstate:allaccess-Live-7007: shows the game
+sdstate:allaccess-Live-6108: shows the game
+unc:allaccess-Live-5825: shows the game
+goarmy:allaccess-Live-3447: shows the game
+msstate:allaccess-Live-8011: shows the game
+kstate:allaccess-Live-6312: shows the game
+none:allaccess-Live-0: shows the game
 
 == Plays: what the lines above do not say of what each intent plays
 sdstate:allaccess-Live-6108

@@ -110,15 +110,16 @@ internal fun Widget(draw: WidgetDraw, onRows: (Int) -> Unit) {
             .appWidgetBackground()
             .background(ImageProvider(R.drawable.widget_panel))
             // Android 12 and later clip to this; the drawable draws the same corner for the others.
-            .cornerRadius(CORNER),
+            .cornerRadius(CORNER)
+            // The header, a message and the room under the rows open the app; a row's own tap comes first.
+            .clickable(actionStartActivity(ComponentName(context, MAIN_ACTIVITY))),
     ) {
         Text(
             "TONIGHT",
             style = HEADER,
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .padding(start = SIDE, end = SIDE, top = HEADER_TOP, bottom = HEADER_BOTTOM)
-                .clickable(actionStartActivity(ComponentName(context, MAIN_ACTIVITY))),
+                .padding(start = SIDE, end = SIDE, top = HEADER_TOP, bottom = HEADER_BOTTOM),
         )
         when (val content = draw.content) {
             WidgetContent.NothingSaved -> Message("No schedule saved")

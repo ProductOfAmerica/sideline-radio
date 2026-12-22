@@ -41,6 +41,7 @@ import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.FirstFrameGate
 import app.sideline.radio.ui.components.LastFocus
+import app.sideline.radio.ui.components.LocalListenerActed
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
@@ -84,7 +85,11 @@ internal fun PlayerSurface(
 
     val open = wanted == PlayerPlace.Open
     val close = { navigator.close(PlayerRoute) }
-    PlayerBack(motion, enabled = open && !underDrive, close)
+    val acted = LocalListenerActed.current
+    PlayerBack(motion, enabled = open && !underDrive) {
+        acted()
+        close()
+    }
     val miniFocus = remember { MiniFocus() }
     val chevron = remember { FocusRequester() }
     FocusWithCard(open, motion, miniFocus, chevron, lastFocus)

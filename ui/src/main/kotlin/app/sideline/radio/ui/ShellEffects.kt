@@ -5,11 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalFocusManager
+import app.sideline.radio.Arrival
 import app.sideline.radio.core.Core
 import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.ReminderStore
 import app.sideline.radio.reminders.TipOffReminders
-import app.sideline.radio.ui.drive.DriveSwitchOver
+import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.drive.rememberDriveSwitchOver
 import app.sideline.radio.ui.nav.LiveRoute
 import app.sideline.radio.ui.nav.NavigationState
 import app.sideline.radio.ui.nav.Navigator
@@ -21,7 +23,7 @@ import kotlinx.coroutines.flow.combine
 /** Whether there is something to remind of: reminders [switchedOn] and a team among [starred]. */
 internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String>>): Flow<Boolean> = combine(switchedOn, starred) { on, teams -> on && teams.isNotEmpty() }
 
-/** What the shell does, drawing nothing: the car, the reminders' ask, the launch screen and the focus. */
+/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, the launch screen and the focus. */
 @Composable
 internal fun ShellEffects(
     navigation: NavigationState,
@@ -31,6 +33,9 @@ internal fun ShellEffects(
     bluetoothOutputs: Flow<Set<String>>,
     remindersWanted: Flow<Boolean>,
     reminderStore: ReminderStore,
+    arrivals: Flow<Arrival>,
+    tap: OutsideTap,
+    notices: Notices,
 ) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(navigation.topLevelRoute) {
@@ -43,7 +48,8 @@ internal fun ShellEffects(
     }
     // A restored session can open on another screen, and the launch screen is held for Live only.
     if (navigation.screen != LiveRoute || driveOpen) SideEffect { gate.post(FirstFrameEvent.ScreenShown) }
-    DriveSwitchOver(carName, bluetoothOutputs, navigator, driveShowing = driveOpen)
+    val settle = rememberDriveSwitchOver(carName, bluetoothOutputs, navigator, driveShowing = driveOpen)
+    ShowArrivals(arrivals, navigator, tap, notices, settle)
     TipOffReminders(remindersWanted, reminderStore, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
 }
 

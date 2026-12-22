@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -46,6 +47,7 @@ import app.sideline.radio.lists.SearchState
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.LocalListenerActed
 import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PullToRefresh
@@ -144,8 +146,11 @@ private fun FieldWhenAsked(asked: Flow<Unit>, list: LazyListState, search: TextF
 private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier: Modifier) {
     val keyboard = LocalSoftwareKeyboardController.current
     val colors = Sideline.colors
+    val acted = LocalListenerActed.current
     BasicTextField(
         state = state,
+        // Typing is not a press here: the soft keyboard has a window of its own. Nor does an edit made by code come by.
+        inputTransformation = InputTransformation { acted() },
         // A double tap selects a word.
         modifier = modifier.fillMaxWidth().countsEveryTap(),
         textStyle = Sideline.type.body.copy(color = colors.ink),

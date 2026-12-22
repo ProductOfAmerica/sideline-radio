@@ -211,6 +211,7 @@ internal fun Handle(top: Dp) {
 @Composable
 private fun SheetClosing(state: SheetState, close: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val acted = LocalListenerActed.current
     // As it starts to land, so the screen under it need not wait for it to arrive; or let go where it is already down.
     LaunchedEffect(state) {
         snapshotFlow { state.landing || state.place.settledValue == SheetPlace.Down }.dropWhile { it }.filter { it }.collect { close() }
@@ -218,6 +219,7 @@ private fun SheetClosing(state: SheetState, close: () -> Unit) {
     PredictiveBackHandler { progress ->
         try {
             progress.collect { event -> state.back.snapTo(event.progress) }
+            acted()
             close()
         } catch (cancellation: CancellationException) {
             scope.launch { state.back.animateTo(0f, BACK_RETURN) }

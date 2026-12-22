@@ -1,7 +1,10 @@
 package app.sideline.radio.playback
 
 import androidx.media3.common.C
+import androidx.media3.common.Player
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration
@@ -11,6 +14,29 @@ import kotlin.time.Duration.Companion.seconds
 private val DEFAULT_POSITION = 3_600.seconds
 
 class SessionPlayerSeekTest {
+
+    @Test
+    fun `previous steps back on a replay, an episode and a live window`() {
+        for (previous in listOf(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)) {
+            assertEquals(Player.COMMAND_SEEK_BACK, skipFor(previous, isLive = false))
+            assertEquals(Player.COMMAND_SEEK_BACK, skipFor(previous, isLive = true))
+        }
+    }
+
+    @Test
+    fun `next steps forward on a replay or an episode and keeps going to the live edge on a live item`() {
+        for (next in listOf(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)) {
+            assertEquals(Player.COMMAND_SEEK_FORWARD, skipFor(next, isLive = false))
+            assertNull(skipFor(next, isLive = true))
+        }
+    }
+
+    @Test
+    fun `any other seek stands`() {
+        assertNull(skipFor(Player.COMMAND_SEEK_BACK, isLive = false))
+        assertNull(skipFor(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, isLive = false))
+        assertNull(skipFor(Player.COMMAND_SEEK_TO_DEFAULT_POSITION, isLive = true))
+    }
 
     @Test
     fun `clampsLiveSeekForward clamps when a step forward on a live window reaches or passes the default position`() {

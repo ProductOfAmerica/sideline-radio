@@ -379,6 +379,5 @@ private fun StringBuilder.appendWidget(content: WidgetContent, case: WidgetCase,
 
 private fun done(outcome: IntentBroadcastOutcome, plays: Book): String = when (outcome) {
     is IntentBroadcastOutcome.Play -> "plays ${playable(outcome.playable, plays)}"
-    is IntentBroadcastOutcome.SayNotStarted -> "says ${quoted(outcome.notice)}"
-    IntentBroadcastOutcome.OpenQuietly -> "opens quietly"
+    is IntentBroadcastOutcome.ShowGame -> "shows the game" + outcome.notice?.let { notice -> ", saying ${quoted(notice)}" }.orEmpty()
 }

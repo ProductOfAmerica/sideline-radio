@@ -41,7 +41,10 @@ internal fun ClickedTap?.swallows(at: Offset, time: Duration, within: Duration, 
  * What [ignoringSecondTaps] remembers, shared by the app's window and each sheet's, so that a second tap that lands in
  * another window than the first is seen as one.
  */
-class DoubleTapGuard {
+class DoubleTapGuard(
+    /** Told of each press that reaches a root under this, swallowed or not. */
+    internal val onPress: () -> Unit = {},
+) {
     internal var clicked: ClickedTap? = null
 
     /** Whether the current press reached a control that takes every tap ([countsEveryTap]). */
@@ -108,6 +111,7 @@ internal class Place {
 private suspend fun AwaitPointerEventScope.watchTap(guard: DoubleTapGuard, window: Place) {
     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
     guard.leftOut = false
+    guard.onPress()
     val first = guard.clicked
     val at = window.onScreen(down.position)
     fun isSecond(leftOut: Boolean) = first.swallows(

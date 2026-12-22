@@ -9,11 +9,11 @@ import android.util.Log
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import app.sideline.radio.MAIN_ACTIVITY
 import app.sideline.radio.core.ScoreCard
 import app.sideline.radio.core.ScoreCardStep
 import app.sideline.radio.platform.R
 import app.sideline.radio.reminders.notificationsPermitted
+import app.sideline.radio.showGameIntent
 import app.sideline.radio.widget.setGameTimeAlarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -65,7 +65,7 @@ class ScoreNotices(
     /** [card] as its notification, in the channel this makes: also what the game-time service shows as its own. */
     fun notification(card: ScoreCard): Notification {
         makeChannel()
-        val open = PendingIntent.getActivity(context, 0, Intent().setClassName(context, MAIN_ACTIVITY), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(context, 0, showGameIntent(context, card.contentUid), PendingIntent.FLAG_IMMUTABLE)
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_sideline)
             .setContentTitle(card.title)

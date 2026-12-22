@@ -37,6 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -47,6 +50,7 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
 import app.sideline.radio.AppGraph
+import app.sideline.radio.Arrival
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.reminders.exactAlarmsEntries
 import app.sideline.radio.ui.components.DoubleTapGuard
@@ -55,6 +59,7 @@ import app.sideline.radio.ui.components.LastFocus
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalLastFocus
+import app.sideline.radio.ui.components.LocalListenerActed
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
@@ -92,6 +97,7 @@ import app.sideline.radio.ui.search.searchEntries
 import app.sideline.radio.ui.settings.settingsEntries
 import app.sideline.radio.ui.teams.teamsEntries
 import app.sideline.radio.ui.theme.Sideline
+import kotlinx.coroutines.flow.Flow
 
 private val TABS = listOf(
     Tab(LiveRoute, Icons.Radio, "Live"),
@@ -105,10 +111,10 @@ private val QUICK_TRANSITION: AnimatedContentTransitionScope<Scene<NavKey>>.() -
 
 /**
  * The field, the screens on it, the player's card over them, the bottom bar and [notices]. Each feature adds its own
- * screens. [gate] holds the launch screen for the first.
+ * screens. [gate] holds the launch screen for the first. [arrivals] is what taps from outside the app ask to see.
  */
 @Composable
-fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
+fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Flow<Arrival>) {
     val navigation = rememberNavigationState(LiveRoute, TABS.mapTo(LinkedHashSet()) { it.route })
     val navigator = remember(navigation) { Navigator(navigation) }
     val sheets = remember(navigation, navigator, notices) { SheetSceneStrategy(navigation, navigator, notices) }
@@ -119,7 +125,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val driveOpen = navigation.driveOpen
     // Something to remind of: reminders switched on and a team starred.
     val remindersWanted = remember(app) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams) }
-    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore)
+    val tap = viewModel<OutsideTap>(factory = viewModelFactory { initializer { OutsideTap() } })
+    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore, arrivals, tap, notices)
     // The player is a card the shell draws over the screens and under the bar; drive mode is a layer over both, and a
     // sheet is a window over all of it.
     val hasItem by app.core.collectPlaying { it.id != null }
@@ -129,7 +136,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
     val motion = rememberPlayerMotion(wanted)
     SideEffect { motion.follow(wanted, atOnce = driveOpen) }
     val drive = rememberDriveCover(driveOpen)
-    val guard = remember { DoubleTapGuard() }
+    val guard = remember(tap) { DoubleTapGuard(onPress = tap::movedOn) }
     val lastFocus = remember { LastFocus() }
     val statusBar = WindowInsets.statusBars
     val strip = remember { mutableStateOf<(() -> Wash)?>(null) }
@@ -140,7 +147,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
 
     Box(Modifier.fillMaxSize().ignoringSecondTaps(guard).background(Sideline.colors.field)) {
         // Every plain clickable under the shell, the sheets' too, whose windows take the locals with them.
-        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard) {
+        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication, LocalDoubleTapGuard provides guard, LocalListenerActed provides tap::movedOn) {
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion, underStatusBar) {
@@ -155,7 +162,11 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
                 if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
             }
-            DriveLayer(drive, navigation.driveEntry(decoratedByTab), notices, onBack = { navigator.close(DriveRoute) })
+            val backFromDrive = {
+                tap.movedOn()
+                navigator.close(DriveRoute)
+            }
+            DriveLayer(drive, navigation.driveEntry(decoratedByTab), notices, onBack = backFromDrive)
         }
     }
 }

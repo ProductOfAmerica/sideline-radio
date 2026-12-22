@@ -3,7 +3,6 @@
 package app.sideline.radio.playback
 
 import android.app.PendingIntent
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -19,6 +18,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -27,7 +27,6 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import app.sideline.radio.AppGraph
-import app.sideline.radio.MAIN_ACTIVITY
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.Host
 import app.sideline.radio.core.Picked
@@ -35,6 +34,7 @@ import app.sideline.radio.core.PlayEvent
 import app.sideline.radio.core.PlayFrom
 import app.sideline.radio.core.play
 import app.sideline.radio.data.resumeAt
+import app.sideline.radio.openPlayerIntent
 import app.sideline.radio.platform.R
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
@@ -68,6 +68,21 @@ private val LIVE_AUDIO: AudioAttributes = AudioAttributes.Builder()
     .setUsage(C.USAGE_MEDIA)
     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
     .build()
+
+// The notification's and the lock screen's outer buttons, in place of previous and next. Media3 drops one whose command
+// the item does not offer, so a radio stream keeps its own.
+private val SKIP_BUTTONS = listOf(
+    CommandButton.Builder(CommandButton.ICON_SKIP_BACK_10)
+        .setPlayerCommand(Player.COMMAND_SEEK_BACK)
+        .setDisplayName("Back 10 seconds")
+        .setSlots(CommandButton.SLOT_BACK)
+        .build(),
+    CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD_10)
+        .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
+        .setDisplayName("Forward 10 seconds")
+        .setSlots(CommandButton.SLOT_FORWARD)
+        .build(),
+)
 
 /** Podcasts and replays: paused for the prompt, and resumed after it. */
 private val ON_DEMAND_AUDIO: AudioAttributes = AudioAttributes.Builder()
@@ -214,12 +229,10 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun buildSession(sessionPlayer: SessionPlayer): MediaLibrarySession {
-        // The same intent a launcher sends, so the open app comes forward as it is. Anything
-        // else, a package name included, stacks a second copy on top before Android 14.
-        val launch = Intent.makeMainActivity(ComponentName(this, MAIN_ACTIVITY))
-        val openApp = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE)
+        // MainActivity is singleTask, so the open app comes forward and no second copy stacks on it.
+        val openPlayer = PendingIntent.getActivity(this, 0, openPlayerIntent(this), PendingIntent.FLAG_IMMUTABLE)
         return MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
-            .setSessionActivity(openApp)
+            .setSessionActivity(openPlayer)
             .build()
     }
 
@@ -242,12 +255,14 @@ class PlaybackService : MediaLibraryService() {
      */
     private inner class LibraryCallback : MediaLibrarySession.Callback {
 
-        // Only this app's own controllers are offered the sleep timer. The rest is as the callback's default gives it.
+        // Only this app's own controllers are offered the sleep timer, and only the notification's, which the lock screen
+        // reads too, is given the skips as its buttons. The rest is as the callback's default gives it.
         override fun onConnectAsync(session: MediaSession, controller: MediaSession.ControllerInfo): ListenableFuture<MediaSession.ConnectionResult> {
             val accepted = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
             if (controller.packageName == packageName) {
                 accepted.setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SET_SLEEP_TIMER).build())
             }
+            if (session.isMediaNotificationController(controller)) accepted.setMediaButtonPreferences(SKIP_BUTTONS)
             return Futures.immediateFuture(accepted.build())
         }
 

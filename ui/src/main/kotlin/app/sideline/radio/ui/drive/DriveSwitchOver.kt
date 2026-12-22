@@ -16,6 +16,7 @@ import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /** Whether the listener's car is connected, and whether drive mode is open and who opened it. Only the output marked as the car counts. */
 internal enum class CarDrive {
@@ -78,9 +79,11 @@ internal val CarDrive.driveOpen: Boolean
  * disconnects; opened by hand, it stays open until the listener leaves it. The car is connected
  * while the output [carName] marks is among the Bluetooth [outputs]. Marking an output that is connected already moves
  * nothing.
+ *
+ * Returns what settles the car at once, started or not ([SwitchOver.settle]).
  */
 @Composable
-fun DriveSwitchOver(carName: Flow<String?>, outputs: Flow<Set<String>>, navigator: Navigator, driveShowing: Boolean) {
+fun rememberDriveSwitchOver(carName: Flow<String?>, outputs: Flow<Set<String>>, navigator: Navigator, driveShowing: Boolean): suspend () -> Unit {
     val car = rememberSaveable { mutableStateOf(CarDrive.Away) }
     val switchOver = remember(car, navigator) { SwitchOver(car, navigator) }
     val showing by rememberUpdatedState(driveShowing)
@@ -107,6 +110,7 @@ fun DriveSwitchOver(carName: Flow<String?>, outputs: Flow<Set<String>>, navigato
             snapshotFlow { car.value }.collect(switchOver::follow)
         }
     }
+    return remember(switchOver, carName, outputs) { suspend { switchOver.settle(carName, outputs) } }
 }
 
 /** The switch-over's steps on the [car] state it keeps, which [navigator] shows. Main thread only. */
@@ -119,6 +123,15 @@ internal class SwitchOver(private val car: MutableState<CarDrive>, private val n
         val justMarked = read?.let { before -> before.name != marked } == true
         read = Mark(marked)
         car.value.carEvent(marked, outputs, justMarked)?.let { event -> car.value = car.value.after(event) }
+    }
+
+    /**
+     * Brings drive mode in line with the car as it is now, for a tap from outside to be judged against: the app, not yet
+     * started, would else still show the drive mode of a car long gone.
+     */
+    suspend fun settle(carName: Flow<String?>, outputs: Flow<Set<String>>) {
+        see(carName.first(), outputs.first())
+        follow(car.value)
     }
 
     /** Opens or closes drive mode as [now] asks. */
