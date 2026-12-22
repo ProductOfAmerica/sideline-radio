@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -113,11 +114,18 @@ fun DriveScreen(
         Box(Modifier.fillMaxSize()) {
             // Below the status bar, where the shell paints the wash's top color.
             Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
+            val list = rememberLazyListState()
+            val scope = rememberCoroutineScope()
+            // The row tapped leaves the list, and the controls at its top show that the tap took.
+            val play: (Playable) -> Unit = { playable ->
+                onPlay(playable)
+                scope.launch { list.animateScrollToItem(0) }
+            }
             PullToRefresh(onRefresh, Modifier.fillMaxSize().keepScreenOn()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "exit") { OutlineButton("Exit drive mode", onExit, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), size = OutlineSize.Big, wide = true) }
                     item(key = "now") { DriveNowPlaying(player, playing, clock, onMain, onStop, onSeekBack, onGoToLive) }
-                    onAirItems(onAir, player, onRetry, onRefresh, onPlay)
+                    onAirItems(onAir, player, onRetry, onRefresh, play)
                 }
             }
         }
