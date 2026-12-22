@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +23,7 @@ import app.sideline.radio.core.Host
 import app.sideline.radio.core.PlayEvent
 import app.sideline.radio.core.PlayFrom
 import app.sideline.radio.core.gameTimeDue
+import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.core.play
 import app.sideline.radio.core.restored
 import app.sideline.radio.core.scoreCardsRun
@@ -36,11 +38,13 @@ import app.sideline.radio.ui.player.playIfStopped
 import app.sideline.radio.widget.gameTimeAsks
 import app.sideline.radio.widget.startGameTime
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
@@ -59,6 +63,9 @@ class MainActivity : ComponentActivity() {
 
     private val notices = Notices()
 
+    /** What taps from outside ask the shell to show: buffered until it collects. */
+    private val arrivals = Channel<Arrival>(Channel.UNLIMITED)
+
     /** Holds the launch screen for the first screen: see [holdLaunchScreen]. */
     private lateinit var gate: FirstFrameGate
 
@@ -75,7 +82,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Kept across a rotation, which shows no launch screen: the cap counts from the activity that did.
         gate = ViewModelProvider(this, viewModelFactory { initializer { FirstFrameGate(started, uptime = { SystemClock.uptimeMillis().milliseconds }, shownBefore = app.firstFrameWasUp) } })[FirstFrameGate::class.java]
-        setContent { AppShell(app, notices, gate) }
+        setContent { AppShell(app, notices, gate, remember { arrivals.receiveAsFlow() }) }
         holdLaunchScreen()
         lifecycleScope.launch {
             gate.shown()
@@ -88,7 +95,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::openBroadcast)
+        answer(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -139,28 +146,37 @@ class MainActivity : ComponentActivity() {
             savedInstanceState != null -> savedInstanceState.getString(OPENING)?.let { startBroadcast(it, handedOver = savedInstanceState.getLong(OPENING_SEQUENCE)) }
 
             // Reopened from Recents, it carries an intent that was already handled.
-            !intent.launchedFromHistory -> intent.getStringExtra(EXTRA_CONTENT_UID)?.let(::openBroadcast)
+            !intent.launchedFromHistory -> answer(intent)
         }
     }
 
-    /** A widget row's or a reminder's tap on the broadcast [contentUid]: what is loaded is not looked up nor loaded again. */
-    private fun openBroadcast(contentUid: String) {
-        val loaded = app.core.state.value.loadedFor(contentUid)
-        if (loaded == null) {
-            startBroadcast(contentUid)
-        } else {
+    /**
+     * Acts on what [intent] was tapped for, if it names anything. A widget row's and a reminder's broadcast plays, and
+     * what is loaded is not looked up nor loaded again.
+     */
+    private fun answer(intent: Intent) {
+        val state = app.core.state.value
+        val broadcast = intent.getStringExtra(EXTRA_CONTENT_UID)
+        val loaded = broadcast?.let(state::loadedFor)
+        val shown = state.arrivalFor(intent.getStringExtra(EXTRA_SHOWN_GAME), openPlayer = intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false))
+        val arrival = if (loaded == null) shown else Arrival.Player
+        if (broadcast != null || arrival != null) arrivals.trySend(Arrival.Tapped)
+        arrival?.let(arrivals::trySend)
+        if (loaded != null) {
             // The newer tap wins over one still being looked up.
             opening?.job?.cancel()
             opening = null
             // The player drops a command while the activity is stopped, as it still is here.
             lifecycleScope.launch { withStarted { app.player.playIfStopped(loaded) } }
+        } else if (broadcast != null) {
+            startBroadcast(broadcast)
         }
     }
 
     /**
-     * Plays the broadcast [contentUid], as a tap on its Live row does, or says when it starts if it
-     * has not. Offline, today's list in the core's catalog stands in for its record; the app simply
-     * opens when neither holds it or it has nothing to play. It is a play intent from the app: the core
+     * Plays the broadcast [contentUid], as a tap on its Live row does, and then shows the player; with nothing to play,
+     * shows its game. Offline, today's list in the core's catalog stands in for its record. It is a play intent from the
+     * app: the core
      * hands it to the player once a screen is attached, and a newer intent, or audio the app starts
      * after it, wins over it. [handedOver] is the sequence of an intent whose lookup a rotation cut short,
      * which the core keeps.
@@ -186,10 +202,18 @@ class MainActivity : ComponentActivity() {
             val now = app.clock.now()
             val outcome = resolveIntentBroadcast(fetched, catalog.todayListed(now).orEmpty(), contentUid, now, app.clock.zone(), if (app.settings.liveScores.first()) app.shownBoard.value else ShownBoard())
             app.core.post(PlayEvent.Resolved(sequence, (outcome as? IntentBroadcastOutcome.Play)?.picked))
-            if (outcome is IntentBroadcastOutcome.SayNotStarted) {
-                // Over the first screen, not over the launch screen that holds the window until then.
-                gate.shown()
-                notices.show(outcome.notice)
+            when (outcome) {
+                is IntentBroadcastOutcome.Play -> {
+                    // The player opens on what it is to show, not on what played before.
+                    app.core.state.first { state -> nowPlaying(state).id == outcome.playable.id }
+                    arrivals.trySend(Arrival.Player)
+                }
+
+                is IntentBroadcastOutcome.ShowGame -> {
+                    // Its notice goes over the first screen, not over the launch screen that holds the window until then.
+                    gate.shown()
+                    arrivals.trySend(Arrival.Game(contentUid, outcome.notice))
+                }
             }
         }
         opening = Opening(contentUid, sequence, job)

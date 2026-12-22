@@ -7,11 +7,14 @@ import app.sideline.radio.core.nowPlaying
 import app.sideline.radio.data.BroadcastFacts
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.facts
+import app.sideline.radio.data.headline
 import app.sideline.radio.data.playableAt
 import app.sideline.radio.data.present
+import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.ShownBoard
 import app.sideline.radio.rules.notStartedNotice
+import app.sideline.radio.ui.components.rowStatus
 import app.sideline.radio.ui.player.covers
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
@@ -23,11 +26,11 @@ sealed interface IntentBroadcastOutcome {
         val picked: Picked get() = Picked(playable, facts)
     }
 
-    /** Not open yet: [notice] says when it starts. */
-    data class SayNotStarted(val notice: String) : IntentBroadcastOutcome
-
-    /** Nothing to play or to say: the app simply opens. */
-    data object OpenQuietly : IntentBroadcastOutcome
+    /**
+     * Nothing to play: the game's sheet opens, which says why. [notice] stands in for it where the sheet may not open:
+     * when it starts, else its names and status; null for a broadcast nothing is known of.
+     */
+    data class ShowGame(val notice: String?) : IntentBroadcastOutcome
 }
 
 /**
@@ -42,7 +45,7 @@ fun CoreState.loadedFor(contentUid: String): NowPlaying? {
 }
 
 /**
- * What an intent for the broadcast [contentUid] does at [now] in [zone], as a tap on its Live row would. It reads
+ * What an intent for the broadcast [contentUid] does at [now] in [zone]: play it, else show its game. It reads
  * [fetched], the broadcast's record from the API, or when that could not be fetched (null), [saved]:
  * today's list as the core's catalog holds it ([app.sideline.radio.core.todayListed]), whose answers are
  * saved as the schedule widget rows are made from. A reminder's broadcast was found in a list filtered
@@ -53,7 +56,7 @@ fun CoreState.loadedFor(contentUid: String): NowPlaying? {
 // One parameter for each thing the outcome depends on, each of which a test fixes.
 @Suppress("LongParameterList")
 fun resolveIntentBroadcast(fetched: ContentItem?, saved: List<ContentItem>, contentUid: String, now: Instant, zone: TimeZone, board: ShownBoard): IntentBroadcastOutcome {
-    val item = fetched ?: saved.firstOrNull { it.contentUid == contentUid } ?: return IntentBroadcastOutcome.OpenQuietly
+    val item = fetched ?: saved.firstOrNull { it.contentUid == contentUid } ?: return IntentBroadcastOutcome.ShowGame(notice = null)
     // The saved list holds the logo of a school without one that this item alone does not (schoolLogo).
     val facts = item.facts(held = listOf(item) + saved)
     val row = present(facts, now, zone, board.board, scoresOn = true, board.hold)
@@ -61,6 +64,7 @@ fun resolveIntentBroadcast(fetched: ContentItem?, saved: List<ContentItem>, cont
     return if (playable != null) {
         IntentBroadcastOutcome.Play(playable, facts)
     } else {
-        notStartedNotice(row, now, zone)?.let { notice -> IntentBroadcastOutcome.SayNotStarted(notice) } ?: IntentBroadcastOutcome.OpenQuietly
+        val notice = notStartedNotice(row, now, zone) ?: "${row.headline}, ${rowStatus(row, listening = false, withDay = true, today = ListenerDay(now, zone)).text}"
+        IntentBroadcastOutcome.ShowGame(notice)
     }
 }

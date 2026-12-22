@@ -3,9 +3,10 @@ package app.sideline.radio.ui.player
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.playback.PlayerConnection
 
-// Apart from PlayerStatus.kt, which holds as many functions as detekt lets a file.
+/** Whether a button that says Listen or Play has something to do for what is loaded: it is not already playing or trying to. */
+internal fun NowPlaying.isStopped(): Boolean = mainAction() != MainAction.Pause
 
-/** Plays what is loaded, drawn as [shown], unless it already plays or is trying to: what a control that asks to listen does. */
+/** Resumes what is loaded, or tries it again, as [shown] offers; what already plays is left as it is. */
 fun PlayerConnection.playIfStopped(shown: NowPlaying) {
-    if (shown.mainAction() != MainAction.Pause) perform(shown)
+    if (shown.isStopped()) perform(shown)
 }
