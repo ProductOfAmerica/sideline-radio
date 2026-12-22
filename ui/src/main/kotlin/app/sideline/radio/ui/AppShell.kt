@@ -147,7 +147,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
                 if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
             }
-            val backFromDrive = {
+            val backFromDrive: () -> Unit = {
                 tap.movedOn()
                 navigator.close(DriveRoute)
             }

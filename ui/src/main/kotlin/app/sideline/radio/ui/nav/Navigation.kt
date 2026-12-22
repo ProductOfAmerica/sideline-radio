@@ -283,9 +283,12 @@ class Navigator(private val state: NavigationState) {
     /**
      * Goes back only while [route] is the screen on top. A screen keeps taking taps while it
      * animates out, so a second close, or one after a system back, then leaves the screen below alone.
+     * False when something else is on top, and so nothing closed.
      */
-    fun close(route: NavKey) {
-        if (state.current == route) goBack()
+    fun close(route: NavKey): Boolean {
+        if (state.current != route) return false
+        goBack()
+        return true
     }
 
     /** Closes the open player, first any sheet of its own over it; nothing while something else is over it. */

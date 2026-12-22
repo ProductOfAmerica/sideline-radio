@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import app.sideline.radio.ui.nav.Navigator
+import app.sideline.radio.ui.nav.PlayerRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -136,10 +138,11 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
     /**
      * The finger lets go at [velocity] px/s, down positive. A flick of [minFling] or more decides where the card goes; a
      * touch that moved no further than [slop] leaves it heading where it was, so that a second tap, or one that catches
-     * it, does not send it back; else it goes to the nearer end. Returns where it goes, for the route to follow, or null
-     * when nothing was moved or the card is leaving.
+     * it, does not send it back; else it goes to the nearer end. [follows] takes the route there and says whether it
+     * could; where it could not, the card goes back to where it is wanted. Returns where it goes, or null when nothing was
+     * moved or the card is leaving.
      */
-    fun release(velocity: Float, minFling: Float, slop: Float): PlayerPlace? {
+    fun release(velocity: Float, minFling: Float, slop: Float, follows: (PlayerPlace) -> Boolean = { true }): PlayerPlace? {
         // A page's own scroll let go, with the card at rest.
         if (!held && velocity < minFling) return null
         held = false
@@ -149,11 +152,12 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
             head(PlayerPlace.Gone, 0f)
             return null
         }
-        val place = when {
+        val chosen = when {
             moved <= slop && abs(velocity) < minFling -> heading
             releaseOpens(position, velocity, minFling) -> PlayerPlace.Open
             else -> PlayerPlace.Mini
         }
+        val place = if (follows(chosen)) chosen else wanted
         head(place, if (miniTop > 0f) -velocity / miniTop else 0f)
         return place
     }
@@ -262,3 +266,22 @@ internal class PlayerScroll(private val motion: PlayerMotion, private val letGo:
 
 /** Whether a card let go at [velocity] px/s (down positive) opens: a flick decides, else the nearer end. */
 internal fun releaseOpens(position: Float, velocity: Float, minFling: Float): Boolean = if (abs(velocity) >= minFling) velocity < 0f else position >= HALF_WAY
+
+/**
+ * The finger lets go: the card settles ([PlayerMotion.release]) and the route follows where it goes. It cannot close with a
+ * sheet or drive mode over the player.
+ */
+internal fun letGo(motion: PlayerMotion, navigator: Navigator, velocity: Float, minFling: Float, slop: Float) {
+    motion.release(velocity, minFling, slop) { place ->
+        when (place) {
+            PlayerPlace.Mini -> navigator.close(PlayerRoute)
+
+            PlayerPlace.Open -> {
+                navigator.navigate(PlayerRoute)
+                true
+            }
+
+            PlayerPlace.Gone -> true
+        }
+    }
+}
