@@ -56,6 +56,7 @@ import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RoundIndication
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.collectEachScroll
 import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.refreshNotice
@@ -133,7 +134,7 @@ private fun PreloadDirectoryLogos(page: SearchPage) {
 private fun FieldWhenAsked(asked: Flow<Unit>, list: LazyListState, search: TextFieldState, field: FocusRequester) {
     val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(asked) {
-        asked.collect {
+        asked.collectEachScroll {
             // An item scrolled out of view is not composed, so it could not take the focus. Back to the list's top, as the screen
             // opens: stopped at the field, the header above it would show cut under the status strip.
             if (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0) list.animateScrollToItem(0)
@@ -149,7 +150,7 @@ private fun FieldWhenAsked(asked: Flow<Unit>, list: LazyListState, search: TextF
 @Composable
 private fun FromTheStartWhenOpened(openedAfresh: Flow<NavKey>, list: LazyListState, search: TextFieldState) {
     LaunchedEffect(openedAfresh) {
-        openedAfresh.collect {
+        openedAfresh.collectEachScroll {
             search.clearText()
             list.scrollToItem(0)
         }
