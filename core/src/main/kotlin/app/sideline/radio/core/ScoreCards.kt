@@ -8,7 +8,8 @@ import kotlin.time.Instant
 
 /**
  * The score notifications of the games the listener follows ([CoreState.scoreCards]), called score cards so that they
- * are not confused with what the live scores follow ([Followed]). Changed only by [reduce].
+ * are not confused with what the live scores follow ([Followed]). Changed only by [reduce]. A game is followed until it
+ * is over, the feed turns out not to have it, scores are switched off, or the listener stops.
  */
 data class ScoreCards(
     /** The followed broadcasts, in the order followed. */
@@ -32,6 +33,8 @@ data class ScoreCard(
     val awayLogo: String?,
     /** Whether it asks to be a Live Update: a game under way or about to start. */
     val promoted: Boolean,
+    /** Whether the follow is over: a card the listener can dismiss, with nothing to stop. */
+    val over: Boolean,
 )
 
 /** What changes which games are followed. */
@@ -47,6 +50,9 @@ sealed interface ScoreCardEvent : CoreEvent {
 sealed interface ScoreCardStep : CoreStep {
     /** Post [card] as its game's notification, or change the one posted. */
     data class Post(val card: ScoreCard) : ScoreCardStep
+
+    /** Post [card], the last of its game's, in place of the game's notification, for the listener to dismiss. */
+    data class Finish(val card: ScoreCard) : ScoreCardStep
 
     /** Remove the notification of [contentUid]'s game. */
     data class Cancel(val contentUid: String) : ScoreCardStep

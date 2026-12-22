@@ -5,9 +5,15 @@ import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.present
+import app.sideline.radio.data.scores.FeedKey
+import app.sideline.radio.data.scores.GameScore
+import app.sideline.radio.data.scores.Link
+import app.sideline.radio.data.scores.SILENCE
+import app.sideline.radio.data.scores.ScoreState
+import app.sideline.radio.data.scores.isMissing
 import app.sideline.radio.reminders.LEAD
-import app.sideline.radio.rules.detail
 import app.sideline.radio.rules.playingScore
+import app.sideline.radio.rules.startTime
 import app.sideline.radio.rules.startsWords
 import app.sideline.radio.rules.untimedLabel
 import kotlinx.datetime.toLocalDateTime
@@ -21,14 +27,14 @@ internal fun CoreState.after(event: ScoreCardEvent): CoreTurn = when (event) {
 
 /**
  * [this] turn with each followed game's card made again, and each that reads otherwise than the one handed on posted
- * ([ScoreCardStep.Post]). Nothing until the switches and the snapshot are read.
+ * ([ScoreCardStep.Post]). A game that is over, or that the feed turns out not to have, ends its follow with a last card
+ * ([ScoreCardStep.Finish]); with scores off, every follow ends and its card goes. Nothing until the switches and the
+ * snapshot are read.
  */
 internal fun CoreTurn.carded(): CoreTurn {
-    if (state.choices.switches == null || state.snapshot == null || state.scoreCards.games.isEmpty()) return this
-    val cards = state.scoreCards.games.map(state::card).associateBy(ScoreCard::contentUid)
-    if (cards == state.scoreCards.posted) return this
-    val changed = cards.values.filter { card -> card != state.scoreCards.posted[card.contentUid] }
-    return CoreTurn(state.copy(scoreCards = state.scoreCards.copy(posted = cards)), steps + changed.map(ScoreCardStep::Post))
+    val switches = state.choices.switches
+    if (switches == null || state.snapshot == null || state.scoreCards.games.isEmpty()) return this
+    return if (switches.scores) worked() else cleared()
 }
 
 private fun CoreState.follow(item: ContentItem): CoreState {
@@ -39,39 +45,101 @@ private fun CoreState.follow(item: ContentItem): CoreState {
 }
 
 private fun CoreState.unfollow(contentUid: String): CoreTurn {
-    val cards = scoreCards.copy(games = scoreCards.games.without(contentUid), posted = scoreCards.posted - contentUid)
+    val cards = scoreCards.copy(games = scoreCards.games.without(setOf(contentUid)), posted = scoreCards.posted - contentUid)
     // Whatever posted holds: a card can be showing from an earlier process.
     return CoreTurn(copy(scoreCards = cards), listOf(ScoreCardStep.Cancel(contentUid)))
 }
 
-/** These games without [contentUid]'s: this list itself when it is not among them. */
-private fun List<ContentItem>.without(contentUid: String): List<ContentItem> = if (none { game -> game.contentUid == contentUid }) this else filterNot { game -> game.contentUid == contentUid }
+/** These games without [contentUids]'s: this list itself when none is among them. */
+private fun List<ContentItem>.without(contentUids: Set<String>): List<ContentItem> = if (none { game -> game.contentUid in contentUids }) this else filterNot { game -> game.contentUid in contentUids }
 
-/** The card of the followed [item], through the board and the playing game's hold, as the listener is shown its row. */
+private fun CoreTurn.cleared(): CoreTurn {
+    val cancelled = state.scoreCards.games.map { game -> ScoreCardStep.Cancel(game.contentUid) }
+    return CoreTurn(state.copy(scoreCards = state.scoreCards.copy(games = emptyList(), posted = emptyMap())), steps + cancelled)
+}
+
+private fun CoreTurn.worked(): CoreTurn {
+    val cards = state.scoreCards
+    val (over, live) = cards.games.map(state::card).partition(ScoreCard::over)
+    val posted = live.associateBy(ScoreCard::contentUid)
+    if (over.isEmpty() && posted == cards.posted) return this
+    val handed = over.map(ScoreCardStep::Finish) + live.filter { card -> card != cards.posted[card.contentUid] }.map(ScoreCardStep::Post)
+    val games = cards.games.without(over.mapTo(HashSet(), ScoreCard::contentUid))
+    return CoreTurn(state.copy(scoreCards = cards.copy(games = games, posted = posted)), steps + handed)
+}
+
+/**
+ * The card of the followed [item], through the board and the playing game's hold as its row is, so that it never says
+ * more than the listener of the game has heard.
+ */
 private fun CoreState.card(item: ContentItem): ScoreCard {
     val row = present(item.facts(), now, zone, board, scoresOn = true, hold)
     val key = checkNotNull(row.feedKey) { "A followed game has a feed key: ${item.contentUid}" }
     val away = checkNotNull(row.away) { "A followed game has an opponent: ${item.contentUid}" }
+    // A broadcast no longer live is a replay of a game that is over.
+    val final = row.status is BroadcastStatus.Final || row.status is BroadcastStatus.Replay
+    val missing = !final && now >= key.start && key.isMissing(board, hold)
+    val over = final || missing
     val due = now >= key.start - LEAD
-    val countsDown = due && row.status is BroadcastStatus.NotStarted && key.start > now
-    val score = row.gameScore
-    val playing = score?.let(key::playingScore)
+    val countsDown = !over && due && row.status is BroadcastStatus.NotStarted && key.start > now
+    val reading = if (missing) Reading("Live score not available") else reading(row, key.start)
     return ScoreCard(
         contentUid = item.contentUid,
-        title = playing?.title ?: "${row.home.name.orEmpty()} v ${away.name}",
-        line = playing?.detail(zone) ?: scorelessLine(row, key.start),
-        chip = score?.let { "${it.home}-${it.away}" } ?: "".takeUnless { countsDown },
+        title = reading.score?.let { key.playingScore(it).title } ?: "${row.home.name.orEmpty()} v ${away.name}",
+        line = reading.line,
+        chip = reading.chip.takeUnless { countsDown },
         startsAt = key.start.takeIf { countsDown },
         homeLogo = row.home.logoUrl,
         awayLogo = away.logoUrl,
-        promoted = due,
+        promoted = !over && due,
+        over = over,
     )
 }
 
-/** The line of a card of [row], whose game starts at [start], while it has no score: when that is, or what is waited for. */
-private fun CoreState.scorelessLine(row: Matchup, start: Instant): String = when (val status = row.status) {
-    is BroadcastStatus.NotStarted -> if (start > now) startsWords(start, now.toLocalDateTime(zone).date, zone) else "Not started yet"
-    is BroadcastStatus.OnAir -> "Waiting for the score"
-    is BroadcastStatus.Untimed -> untimedLabel(status.kind)
-    is BroadcastStatus.Final, is BroadcastStatus.Replay -> "Final"
+/** What a card says of its game: its [line], the [score] its title gives, if any, and its [chip]. */
+private data class Reading(val line: String, val score: GameScore? = null, val chip: String = "")
+
+/** What the card of [row], whose game starts at [start], says. */
+private fun CoreState.reading(row: Matchup, start: Instant): Reading = when (val status = row.status) {
+    is BroadcastStatus.NotStarted -> Reading(if (start > now) startsWords(start, now.toLocalDateTime(zone).date, zone) else "Not started yet")
+    is BroadcastStatus.OnAir -> row.gameScore?.let { score -> inPlay(row, score) } ?: Reading("Waiting for the score")
+    is BroadcastStatus.Untimed -> Reading(untimedLabel(status.kind))
+    is BroadcastStatus.Final, is BroadcastStatus.Replay -> Reading("Final", row.gameScore ?: row.result())
 }
+
+/**
+ * A score in play: the clock while the score is being heard of, as of when it was once it is not ([isFresh]), or as far
+ * as the listener of the game has heard it, behind live.
+ */
+private fun CoreState.inPlay(row: Matchup, score: GameScore): Reading {
+    val chip = "${score.home}-${score.away}"
+    return when (val state = score.state) {
+        is ScoreState.Current -> if (isFresh(row)) Reading(state.detail, score, chip) else asOf(score, lastHeardAt() ?: now)
+        is ScoreState.AsOf -> asOf(score, state.at)
+        is ScoreState.Held -> Reading("${state.detail} · behind live", score, chip)
+        ScoreState.Final -> Reading("Final", score)
+    }
+}
+
+private fun CoreState.asOf(score: GameScore, at: Instant): Reading = Reading("as of ${startTime(at, zone)}", score)
+
+/** Varsity Network's result of a finished [this], when it has posted one. */
+private fun Matchup.result(): GameScore? {
+    val ours = home.score ?: return null
+    val theirs = away?.score ?: return null
+    return GameScore(home = ours, away = theirs, state = ScoreState.Final)
+}
+
+/**
+ * Whether the score of [row]'s game is heard of as it changes: followed for the cards with the display on, or for its
+ * broadcast being played, over a connection heard from in the last [SILENCE].
+ */
+private fun CoreState.isFresh(row: Matchup): Boolean {
+    val lit = listed.values.any { surface -> surface is Listed.Cards && surface.wantsScores }
+    val playsIt = playing.wantsAudio && playing.item?.id?.let { id -> id == row.id || row.crews.any { crew -> crew.id == id } } == true
+    val heard = lastHeardAt()
+    return (lit || playsIt) && heard != null && now - heard < SILENCE
+}
+
+/** When the open connection was last heard from; null with none open. */
+private fun CoreState.lastHeardAt(): Instant? = (scores.socket.link as? Link.Open)?.heardAt

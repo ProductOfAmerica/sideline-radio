@@ -41,7 +41,7 @@ sealed interface SurfaceEvent : CoreEvent {
     /** Surface [surface] is on screen, or for a host its list wanted, from now on: [shown] or not. */
     data class Shown(val surface: Int, val shown: Boolean) : SurfaceEvent
 
-    /** The moment the last [CoreStep.WakeAt] named has come. */
+    /** The moment the last [CoreStep.WakeAt] named has come, or the phone woke, having maybe slept through it. */
     data object Woke : SurfaceEvent
 }
 

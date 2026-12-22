@@ -40,6 +40,9 @@ fun List<Matchup>.wants(board: Board, now: Instant, hold: HeldGame? = null): Wan
     return Wants(topics, changesAt)
 }
 
+/** Whether the feed was heard since this game was due and has no such game; false while a topic of it waits, is refused or was never read. */
+fun FeedKey.isMissing(board: Board, hold: HeldGame?): Boolean = scoreOn(board, hold) == null && topicsOf(sport).all { topic -> board.lacks(topic, this, since = start - START_WINDOW) }
+
 /** The topics this game wants at [now] while the media service plays it live ([app.sideline.radio.core.Followed.playing]): as its row wants them, open. */
 fun FeedKey.wants(board: Board, now: Instant, hold: HeldGame? = null): Wants {
     val due = start - START_WINDOW

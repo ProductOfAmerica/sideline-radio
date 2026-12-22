@@ -20,6 +20,9 @@ private const val TAG = "SidelineScores"
 // Apart from "Live scores", so that silencing the widget service's notification keeps these.
 private const val CHANNEL = "followed_scores"
 
+// A reminder's notification has the same tag, with id 0.
+private const val FINISHED_ID = 2
+
 /**
  * The followed games' notifications: carries out the core's [ScoreCardStep]s. Safe to use from any thread.
  */
@@ -33,6 +36,7 @@ class ScoreNotices(
         synchronized(this) {
             when (step) {
                 is ScoreCardStep.Post -> post(step.card)
+                is ScoreCardStep.Finish -> finish(step.card)
                 is ScoreCardStep.Cancel -> cancel(step.contentUid)
             }
         }
@@ -57,14 +61,14 @@ class ScoreNotices(
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
             .setShowWhen(card.startsAt != null)
-            .setOngoing(true)
             .setRequestPromotedOngoing(card.promoted)
             .setShortCriticalText(card.chip)
             // Else Android 12 and later may hold the service's notification back for ten seconds.
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         card.startsAt?.let { start -> builder.setWhen(start.toEpochMilliseconds()) }
+        if (card.over) return builder.setAutoCancel(true).build()
         val unfollow = unfollow(card.contentUid)
-        return builder.setDeleteIntent(unfollow).addAction(0, "Unpin", unfollow).build()
+        return builder.setOngoing(true).setDeleteIntent(unfollow).addAction(0, "Unpin", unfollow).build()
     }
 
     private fun post(card: ScoreCard) {
@@ -72,6 +76,15 @@ class ScoreNotices(
         val notification = notification(card)
         NotificationManagerCompat.from(context).notify(cardNotificationId(card.contentUid), notification)
         Log.i(TAG, "card ${card.contentUid}: ${card.title} | ${card.line} | promotable=${NotificationCompat.hasPromotableCharacteristics(notification)}")
+    }
+
+    // Under a tag of its own, so that nothing done to the game's ongoing notification, the game-time service's included,
+    // reaches the last card.
+    private fun finish(card: ScoreCard) {
+        cancel(card.contentUid)
+        if (!context.notificationsPermitted()) return
+        NotificationManagerCompat.from(context).notify(card.contentUid, FINISHED_ID, notification(card))
+        Log.i(TAG, "last card ${card.contentUid}: ${card.title} | ${card.line}")
     }
 
     private fun cancel(contentUid: String) {

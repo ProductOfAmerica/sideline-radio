@@ -162,6 +162,8 @@ class GameTimeService(defaultDispatcher: CoroutineDispatcher = Dispatchers.Defau
             coroutineScope {
                 launch {
                     interactive.collect { on ->
+                        // The phone may have slept past a wake, with a topic still current and a socket long silent.
+                        if (on) core.post(SurfaceEvent.Woke)
                         core.post(SurfaceEvent.Lists(cards, Listed.Cards(wantsScores = on)))
                         core.after(SurfaceEvent.Lists(surface, Listed.Widget(wantsScores = on)))
                     }
