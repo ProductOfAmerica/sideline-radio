@@ -80,16 +80,16 @@ class ScoreCardsTest {
     fun `a game not started says when it starts, and from ten minutes before it asks to be a Live Update that counts down`() {
         val early = state(START.minus(3600.seconds)).turn(Followed(item)).posted.single()
         assertEquals(
-            ScoreCard(OK_STATE, title = "Oklahoma State v Oklahoma", line = "Starts at 7:30 pm", chip = "", startsAt = null, homeLogo = early.homeLogo, awayLogo = early.awayLogo, promoted = false, over = false),
+            ScoreCard(OK_STATE, title = "Oklahoma State v Oklahoma", line = "Starts at 7:30 pm", chip = null, startsAt = null, homeLogo = early.homeLogo, awayLogo = early.awayLogo, promoted = false, over = false),
             early,
         )
         val due = state(START.minus(600.seconds)).turn(Followed(item)).posted.single()
-        assertEquals(early.copy(chip = null, startsAt = START, promoted = true), due)
+        assertEquals(early.copy(startsAt = START, promoted = true), due)
         // Past its start with no word from the feed, the broadcast is on air and the score is what is waited for.
         assertEquals("Waiting for the score", state(START.plus(60.seconds)).turn(Followed(item)).posted.single().line)
         // The feed, current, has not started the game.
         val late = state(START.plus(60.seconds)).turn(Followed(item)).state.heard(board(okStateGame()), START.plus(90.seconds))
-        assertEquals("Not started yet" to "", late.state.card().let { it.line to it.chip })
+        assertEquals("Not started yet" to null, late.state.card().let { it.line to it.chip })
     }
 
     @Test
@@ -109,7 +109,7 @@ class ScoreCardsTest {
 
         val dark = lit.turn(Lists(2, Listed.Cards(wantsScores = false))).state.card()
         assertEquals("Oklahoma State 60, Oklahoma 58", dark.title)
-        assertEquals("as of 7:35 pm" to "", dark.line to dark.chip)
+        assertEquals("as of 7:35 pm" to null, dark.line to dark.chip)
 
         val socket = lit.scores.socket.copy(link = Link.Open(sid = "sid", since = playing, heardAt = playing.minus(31.seconds)))
         assertEquals("as of 7:34 pm", lit.copy(scores = lit.scores.copy(socket = socket)).turn(Followed(item)).state.card().line)
@@ -156,7 +156,7 @@ class ScoreCardsTest {
         val over = state(playing).then(Followed(item)).boardTurn(board(final), playing)
         val card = over.finished.single()
         assertEquals(
-            ScoreCard(OK_STATE, title = "Oklahoma State 71, Oklahoma 64", line = "Final", chip = "", startsAt = null, homeLogo = card.homeLogo, awayLogo = card.awayLogo, promoted = false, over = true),
+            ScoreCard(OK_STATE, title = "Oklahoma State 71, Oklahoma 64", line = "Final", chip = null, startsAt = null, homeLogo = card.homeLogo, awayLogo = card.awayLogo, promoted = false, over = true),
             card,
         )
         assertEquals(emptyList<ScoreCard>(), over.posted)

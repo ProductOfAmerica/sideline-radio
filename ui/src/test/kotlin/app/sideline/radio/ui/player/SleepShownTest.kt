@@ -79,6 +79,8 @@ class SleepShownTest {
         assertEquals("End of episode", sleepLabel(SleepChoice.EndOfItem, item = null))
         assertEquals("Stops at the end of the replay", sleepLine(SleepTimer(SleepChoice.EndOfItem, endsAt = null), left = null, item = replay))
         assertEquals(SleepChoice.EndOfItem, endChoice(onDemand, gameToWait = false, running = null))
+        // Played to its end, there is no end left to wait for, and the timer would not take the choice.
+        assertNull(endChoice(onDemand.copy(status = NowPlaying.Status.Ended), gameToWait = false, running = null))
         assertEquals(SleepChoice.EndOfGame, endChoice(live, gameToWait = true, running = null))
         // Over by the feed, and still waited for by the timer that runs.
         assertEquals(SleepChoice.EndOfGame, endChoice(live, gameToWait = false, running = SleepChoice.EndOfGame))

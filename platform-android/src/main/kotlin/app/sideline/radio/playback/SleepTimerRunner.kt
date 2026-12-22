@@ -37,7 +37,8 @@ private const val FULL_VOLUME = 1f
  *
  * The end of a game is waited for by the feed's own state in [state], not by the playing game's hold, which freezes the
  * game while the listener is behind live: from when the feed first has it over, the timer goes on for how far behind
- * live the listener then is ([behindLive]) and [GAME_TAIL].
+ * live the listener then is ([behindLive]) and [GAME_TAIL]. A seek or a pause forgets the measured lag until it is
+ * measured again; meanwhile the last one measured stands, moved as far as what the player itself shows has moved.
  *
  * Its waits follow uptime, which stops in deep sleep. While audio plays or buffers the player's wake lock keeps the CPU
  * up; paused, a wait may end late, finds the end passed and only clears.
@@ -60,7 +61,7 @@ internal class SleepTimerRunner(
         if (mediaItem == null) return clear()
         if (mediaItem.mediaId == timer.mediaId) return
         val next = state.value.loadedFacts(mediaItem.mediaId)?.takeIf { it.isLive }?.feedKey
-        if (keepsAcross(timer.choice, state.value.board, waited = timer.game, next = next)) armed = timer.copy(mediaId = mediaItem.mediaId) else clear()
+        if (keepsAcross(timer.choice, state.value.board, waited = timer.game, next = next)) armed = timer.copy(mediaId = mediaItem.mediaId, unshown = null) else clear()
     }
 
     // Never a pause of what was just started: an end that passed while nothing played is off. So is the end of a game
@@ -107,6 +108,7 @@ internal class SleepTimerRunner(
             // With Scores off nothing follows the game.
             if (state.value.choices.switches?.scores != true) return clear()
             if (timer.overSince == null && timer.game?.scoreOn(state.value.board)?.state == ScoreState.Final) timer = timer.copy(overSince = time.markNow())
+            state.value.listening.earLag?.let { measured -> timer = timer.copy(unshown = measured - shownBehind()) }
             armed = timer
         }
         val left = remaining(timer)
@@ -116,15 +118,21 @@ internal class SleepTimerRunner(
     /** The time until [timer] pauses; null while that is not known: the end of the item, or of a game not over yet. */
     private fun remaining(timer: Armed): Duration? = when (val choice = timer.choice) {
         is SleepChoice.After -> choice.length - timer.setAt.elapsedNow()
+
         SleepChoice.EndOfItem -> null
-        SleepChoice.EndOfGame -> timer.overSince?.let { over -> behind() + GAME_TAIL - over.elapsedNow() }
+
+        SleepChoice.EndOfGame -> timer.overSince?.let { over ->
+            val behind = state.value.listening.earLag ?: (shownBehind() + (timer.unshown ?: Duration.ZERO)).coerceAtLeast(Duration.ZERO)
+            behind + GAME_TAIL - over.elapsedNow()
+        }
     }
 
-    private fun behind(): Duration {
+    /** How far behind live the player itself shows the listener to be, with no measured lag. */
+    private fun shownBehind(): Duration {
         val timeline = player.currentTimeline
         val window = timeline.takeUnless(Timeline::isEmpty)?.getWindow(player.currentMediaItemIndex, Timeline.Window())
         val defaultPosition = window?.let { knownTime(it.defaultPositionMs) }
-        return behindLive(state.value.listening, player.currentPosition.milliseconds, defaultPosition, clock.now())
+        return behindLive(state.value.listening.copy(earLag = null), player.currentPosition.milliseconds, defaultPosition, clock.now())
     }
 
     // The pause and the volume reach the playback thread in this order, so the volume returns with nothing playing.
@@ -147,7 +155,8 @@ internal class SleepTimerRunner(
 
     /**
      * The timer running: its [choice], made at [setAt], while the item [mediaId] is loaded. For the end of a game, the
-     * [game] it waits for and [overSince], when the feed first had it over.
+     * [game] it waits for, [overSince], when the feed first had it over, and [unshown], how much further behind the ear
+     * was last measured than the player showed.
      */
     private data class Armed(
         val choice: SleepChoice,
@@ -155,5 +164,6 @@ internal class SleepTimerRunner(
         val setAt: ComparableTimeMark,
         val game: FeedKey?,
         val overSince: ComparableTimeMark? = null,
+        val unshown: Duration? = null,
     )
 }

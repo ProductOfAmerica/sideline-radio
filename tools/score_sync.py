@@ -17,12 +17,12 @@ into an environment of its own; the model is downloaded once, into the Hugging F
 The report plays each recording through a model of the app's player (it starts with 1 s held, 2 s after it
 ran dry, and measures how far it is behind the newest audio as EarLagMeter does) and prints for each score
 change:
-    today    the audio playing when the app shows the change now: as soon as it arrives
-    design   the audio playing when the app shows it once the audio that was newest at its arrival is heard
-    call     found in the transcript: the first time the new score is said, from 30 s before "today" to 120 s
+    arrival  the audio playing when the change arrives
+    app      the audio playing when the app shows it: once the audio that was newest at its arrival is heard
+    call     found in the transcript: the first time the new score is said, from 30 s before "arrival" to 120 s
              after it, and the last scoring word in the 20 s before that
-with the words from 30 s before "today" to 30 s past the latest of those three, each line starting with its
-seconds from "today". A positive "early by" means the score showed before the words were heard. The call found
+with the words from 30 s before "arrival" to 30 s past the latest of those three, each line starting with its
+seconds from "arrival". A positive "early by" means the score showed before the words were heard. The call found
 is a guess: read the words.
 
 A game on two topics (football) is read from the first current one, as the app reads it. What a checkpoint and
@@ -443,17 +443,17 @@ def play(arrivals):
 
 
 def shows(steps, arrived):
-    """(position today, position with the design, the lag then) for a change that arrived then; None where never."""
-    today = design = used = None
+    """(position as it arrived, position as the app showed it, the lag then) for a change that arrived then; None where never."""
+    arrival = app = used = None
     for at, position, lag, playing in steps:
         if at < arrived:
             continue
-        if today is None and playing:
-            today = position
+        if arrival is None and playing:
+            arrival = position
         if lag is not None and at - arrived >= lag:
-            design, used = position, lag
+            app, used = position, lag
             break
-    return today, design, used
+    return arrival, app, used
 
 
 # The transcript.
@@ -518,17 +518,17 @@ def scoring_word(words, before):
     return hits[-1] if hits else (None, None)
 
 
-def excerpt(words, today, design, said):
-    """The words around the moments, a line every few words, each line led by its seconds from today."""
-    end = max(moment for moment in (today, design, said) if moment is not None) + 30
-    marks = [(today, ">>TODAY")] + ([(design, ">>DESIGN")] if design is not None else [])
+def excerpt(words, arrival, app, said):
+    """The words around the moments, a line every few words, each line led by its seconds from arrival."""
+    end = max(moment for moment in (arrival, app, said) if moment is not None) + 30
+    marks = [(arrival, ">>ARRIVAL")] + ([(app, ">>APP")] if app is not None else [])
     window = [(start, word) for start, word in words
-              if today - 30 <= start <= end]
+              if arrival - 30 <= start <= end]
     stream = sorted(window + marks, key=lambda pair: pair[0])
     lines = []
     for k in range(0, len(stream), 12):
         chunk = stream[k:k + 12]
-        lines.append(f"      {chunk[0][0] - today:+6.1f} | " + " ".join(word for _, word in chunk))
+        lines.append(f"      {chunk[0][0] - arrival:+6.1f} | " + " ".join(word for _, word in chunk))
     return lines
 
 
@@ -563,7 +563,7 @@ def report(out, model_name):
                  f"{min(lags)} to {max(lags)} s")
         else:
             emit("  the modelled player never measured its lag: too little audio, or a format it cannot count")
-        early = {"today": [], "design": []}
+        early = {"arrival": [], "app": []}
         previous, before_replay = None, None
 
         def emit_replay(before, after):
@@ -585,35 +585,35 @@ def report(out, model_name):
             # Before the player has settled there is nothing to compare.
             if row["at"] < arrivals[0]["at"] + 15:
                 continue
-            today, design, lag = shows(steps, row["at"])
-            if today is None:
+            arrival, app, lag = shows(steps, row["at"])
+            if arrival is None:
                 continue
             emit(f"\n  {row['wall'][11:19]}  {'-'.join(last['scores'])} -> {'-'.join(row['scores'])}  "
                  f"({row['detail']})")
-            later = "not before the recording ends" if design is None else f"+{design - today:.1f} s (lag {lag} s)"
-            emit(f"    shows at: today +0.0 s, design {later}")
+            later = "not before the recording ends" if app is None else f"+{app - arrival:.1f} s (lag {lag} s)"
+            emit(f"    shows at: arrival +0.0 s, app {later}")
             # A final with the score unchanged has no new score to listen for: only the words are printed.
             scored = row["scores"] != last["scores"]
-            said = score_said(words, row["scores"], today) if scored else None
+            said = score_said(words, row["scores"], arrival) if scored else None
             if said is None:
                 emit("    call: " + ("the new score was not heard said" if scored else "the final, read the words"))
             else:
                 when, word = scoring_word(words, said)
                 for label, call in (("score said", said), (f"'{word}' before it", when)):
                     if call is not None:
-                        ahead = "" if design is None else f", design early by {call - design:+.1f} s"
-                        emit(f"    {label}: today early by {call - today:+.1f} s{ahead}")
-                if design is not None:
-                    early["today"].append(said - today)
-                    early["design"].append(said - design)
-            for line in excerpt(words, today, design, said):
+                        ahead = "" if app is None else f", app early by {call - app:+.1f} s"
+                        emit(f"    {label}: arrival early by {call - arrival:+.1f} s{ahead}")
+                if app is not None:
+                    early["arrival"].append(said - arrival)
+                    early["app"].append(said - app)
+            for line in excerpt(words, arrival, app, said):
                 emit(line)
         if before_replay is not None:
             emit_replay(before_replay, previous)
-        if early["design"]:
-            emit(f"\n  {len(early['design'])} changes whose score was said: median early by today "
-                 f"{statistics.median(early['today']):+.1f} s, design {statistics.median(early['design']):+.1f} s; "
-                 f"design still early for {sum(value > 0 for value in early['design'])}")
+        if early["app"]:
+            emit(f"\n  {len(early['app'])} changes whose score was said: median early by arrival "
+                 f"{statistics.median(early['arrival']):+.1f} s, app {statistics.median(early['app']):+.1f} s; "
+                 f"app still early for {sum(value > 0 for value in early['app'])}")
 
     try:
         for n, game in enumerate(games, start=1):

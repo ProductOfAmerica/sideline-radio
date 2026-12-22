@@ -220,6 +220,39 @@ class SleepTimerRunnerTest {
     }
 
     @Test
+    fun `in the tail a rewind or a pause keeps the measured lag until it is measured again`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        // Measured 24 s behind the newest audio, where the window shows 10.
+        fake.timeline = LiveWindow(defaultPosition = 40.minutes)
+        fake.position = 40.minutes - 10.seconds
+        state.value = state.value.copy(listening = Listening(window = true, earLag = 24.seconds))
+        runner.set(SleepChoice.EndOfGame)
+        state.value = state.value.copy(board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)))
+        pass(1.minutes + 11.seconds)
+        assertEquals(0, fake.pauses)
+
+        // Ten seconds back: the lag is forgotten, and the timer waits that much longer at once.
+        fake.position -= 10.seconds
+        state.value = state.value.copy(listening = Listening(window = true))
+        pass(10.seconds)
+        assertEquals(0, fake.pauses)
+
+        // Paused, the listener falls further behind as fast as the time goes.
+        fake.playWhenReady = false
+        repeat(60) { second ->
+            fake.timeline = LiveWindow(defaultPosition = 40.minutes + (second + 1).seconds)
+            pass(1.seconds)
+        }
+        assertEquals(1, told.size)
+        fake.playWhenReady = true
+        runner.onPlayWhenReadyChanged(true, 0)
+        pass(20.seconds)
+
+        assertEquals(1, fake.pauses)
+    }
+
+    @Test
     fun `a radio stream started again after the game is over joins live, and the timer goes`() = runTest {
         val runner = runner()
         listen("game", OKLAHOMA_STATE_HOSTS, runner)

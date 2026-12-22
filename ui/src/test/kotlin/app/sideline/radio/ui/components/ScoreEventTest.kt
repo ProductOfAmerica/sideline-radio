@@ -108,6 +108,47 @@ class ScoreEventTest {
         assertEquals(AWAY, show(score("10-9")))
     }
 
+    @Test
+    fun `digits roll for a play just heard or a correction of one, not for a catch-up or a screen coming back`() {
+        var rolls = false
+        screen({ rolls = isJustHeard(score.value) }) {
+            fun rollsFor(next: ShownScore): Boolean {
+                show(next)
+                return rolls
+            }
+
+            assertEquals("the first score shown", false, rollsFor(score("58-51")))
+            assertEquals("a score", true, rollsFor(score("60-51")))
+            assertEquals("a correction", true, rollsFor(score("60-49")))
+            assertEquals("current to held", false, rollsFor(score("60-49", ScoreState.Held("2nd"))))
+            assertEquals("held to current, a catch-up", false, rollsFor(score("64-55")))
+            assertEquals("another game in the same place", false, rollsFor(score("20-18", game = "other")))
+
+            lifecycle.currentState = Lifecycle.State.CREATED
+            assertEquals("while away", false, rollsFor(score("24-18", game = "other")))
+            lifecycle.currentState = Lifecycle.State.STARTED
+            show(score("24-18", game = "other"))
+            assertEquals("the next one", true, rollsFor(score("29-18", game = "other")))
+        }
+    }
+
+    @Test
+    fun `what the feed showed when the screen was left does not roll into what it shows on return`() {
+        var rolls = false
+        screen({ rolls = isJustHeard(score.value) }) {
+            show(score("58-51"))
+
+            lifecycle.currentState = Lifecycle.State.CREATED
+            test.advanceUntilIdle()
+            score.value = score("64-55")
+            lifecycle.currentState = Lifecycle.State.STARTED
+            Snapshot.sendApplyNotifications()
+            test.advanceUntilIdle()
+
+            assertEquals(false, rolls)
+        }
+    }
+
     /** The score [numbers] writes home first, "10-8". */
     @Test
     fun `the player's page ticks once for a change that scores, and not for a catch-up, a correction or a page not watched`() {
@@ -161,7 +202,7 @@ class ScoreEventTest {
         override val lifecycle: LifecycleRegistry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.STARTED }
     }
 
-    private class Screen(private val test: TestScope) {
+    private class Screen(val test: TestScope) {
         val owner = Started()
         val lifecycle = owner.lifecycle
         val score = mutableStateOf<ShownScore?>(null)

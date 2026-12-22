@@ -30,7 +30,7 @@ data class ScoreCard(
     val title: String,
     /** The clock, when it starts, or why there is no score. */
     val line: String,
-    /** The status bar chip; "" for none. Null leaves it to Android, which counts down to [startsAt]. */
+    /** The status bar chip; null for none, and while [startsAt] is set, when Android counts down to it there. */
     val chip: String?,
     /** The game's start, while promoted and still to come; null otherwise. */
     val startsAt: Instant?,

@@ -34,12 +34,12 @@ internal fun CoreState.card(item: ContentItem): ScoreCard {
     val notStarted = row.status is BroadcastStatus.NotStarted && key.start > now
     // Android counts down to the start in the chip of a card promoted before it.
     val countsDown = !over && due && notStarted
-    val reading = if (missing) Reading("Live score not available", chip = "") else reading(row, key.start)
+    val reading = if (missing) Reading("Live score not available") else reading(row, key.start)
     return ScoreCard(
         contentUid = item.contentUid,
         title = reading.score?.let { key.playingScore(it).title } ?: "${row.home.name.orEmpty()} v ${away.name}",
         line = reading.line,
-        chip = reading.chip.takeUnless { countsDown },
+        chip = reading.chip,
         startsAt = key.start.takeIf { countsDown },
         homeLogo = row.home.logoUrl,
         awayLogo = away.logoUrl,
@@ -48,15 +48,15 @@ internal fun CoreState.card(item: ContentItem): ScoreCard {
     )
 }
 
-/** What a card says of its game: its [line], the [score] its title gives, if any, and its [chip], "" for none. */
-private data class Reading(val line: String, val score: GameScore? = null, val chip: String)
+/** What a card says of its game: its [line], the [score] its title gives, if any, and its [chip], if any. */
+private data class Reading(val line: String, val score: GameScore? = null, val chip: String? = null)
 
 /** What the card of [row], whose game starts at [start], says. */
 private fun CoreState.reading(row: Matchup, start: Instant): Reading = when (val status = row.status) {
-    is BroadcastStatus.NotStarted -> Reading(if (start > now) startsWords(start, now.toLocalDateTime(zone).date, zone) else "Not started yet", chip = "")
-    is BroadcastStatus.OnAir -> row.gameScore?.let { score -> inPlay(row, score) } ?: Reading("Waiting for the score", chip = "")
-    is BroadcastStatus.Untimed -> Reading(untimedLabel(status.kind), chip = "")
-    is BroadcastStatus.Final, is BroadcastStatus.Replay -> Reading("Final", row.gameScore ?: row.result(), chip = "")
+    is BroadcastStatus.NotStarted -> Reading(if (start > now) startsWords(start, now.toLocalDateTime(zone).date, zone) else "Not started yet")
+    is BroadcastStatus.OnAir -> row.gameScore?.let { score -> inPlay(row, score) } ?: Reading("Waiting for the score")
+    is BroadcastStatus.Untimed -> Reading(untimedLabel(status.kind))
+    is BroadcastStatus.Final, is BroadcastStatus.Replay -> Reading("Final", row.gameScore ?: row.result())
 }
 
 /**
@@ -69,11 +69,11 @@ private fun CoreState.inPlay(row: Matchup, score: GameScore): Reading {
         is ScoreState.Current -> if (isFresh(row)) Reading(state.detail, score, chip) else asOf(score, lastHeardAt() ?: now)
         is ScoreState.AsOf -> asOf(score, state.at)
         is ScoreState.Held -> Reading("${state.detail} · behind live", score, chip)
-        ScoreState.Final -> Reading("Final", score, chip = "")
+        ScoreState.Final -> Reading("Final", score)
     }
 }
 
-private fun CoreState.asOf(score: GameScore, at: Instant): Reading = Reading("as of ${startTime(at, zone)}", score, chip = "")
+private fun CoreState.asOf(score: GameScore, at: Instant): Reading = Reading("as of ${startTime(at, zone)}", score)
 
 /** Varsity Network's result of a finished [this], when it has posted one. */
 private fun Matchup.result(): GameScore? {
