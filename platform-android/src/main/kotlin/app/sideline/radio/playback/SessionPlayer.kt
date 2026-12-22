@@ -104,8 +104,9 @@ internal class SessionPlayer(
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
         val item = player.currentMediaItem
         val command = item?.takeUnless(::isRadio)?.let { skipFor(seekCommand, isLive = state.value.isLive(it)) } ?: seekCommand
+        val restarts = command in LISTENER_SEEKS && reconnector.isWaiting
         if (command in LISTENER_SEEKS) reconnector.listenerActed()
-        return when {
+        val sought = when {
             item != null && isRadio(item) && isCurrentItem(mediaItemIndex) -> {
                 // For radio, the live edge is a new connection.
                 player.setMediaItem(item)
@@ -120,6 +121,9 @@ internal class SessionPlayer(
 
             else -> super.handleSeek(mediaItemIndex, positionMs, command)
         }
+        // Bug fix: the listener acting called off the restart that was waited for, and a seek leaves a failed player idle.
+        if (restarts) player.prepare()
+        return sought
     }
 
     // No listenerActed: that would call off a replay's pending reconnect.
