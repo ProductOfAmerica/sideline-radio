@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.teams
 
 import app.sideline.radio.core.stateAt
+import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Chip
 import app.sideline.radio.data.Sport
 import app.sideline.radio.data.api.ContentContext
@@ -8,8 +9,10 @@ import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.DateInfo
 import app.sideline.radio.data.api.Game
 import app.sideline.radio.data.api.GameResult
+import app.sideline.radio.data.api.Team
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -17,6 +20,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** The game a school's page shows on a day off, and what the page shows while it is looked for. */
@@ -38,15 +42,15 @@ class NextGameTest {
     private val basketball = item("basketball", opens = "2026-12-28T18:30:00Z", window = 3.hours, sport = "wbball", start = "2026-12-28T19:00:00Z")
     private val noRecord = item("no-record", opens = "2027-01-02T16:00:00Z", window = 5.hours, title = "Iowa vs. Ohio State", context = "mhockey")
 
-    private val season = listOf(coachShow, longShow, timeUnknown, football, countdown, basketball, noRecord)
+    private val season = listOf(coachShow, longShow, football, countdown, basketball, noRecord)
 
     private val noReplays = Load.Loaded(emptyList<Nothing>(), LastRefresh.Ok)
 
     @Test
     fun `the next game is the first to start, never a show`() {
         assertEquals("basketball", next(season))
-        assertEquals("no-record", next(listOf(coachShow, longShow, countdown, timeUnknown, noRecord)))
-        assertNull(next(listOf(coachShow, longShow, countdown, timeUnknown)))
+        assertEquals("no-record", next(listOf(coachShow, longShow, countdown, noRecord)))
+        assertNull(next(listOf(coachShow, longShow, countdown)))
         assertNull(next(emptyList()))
     }
 
@@ -79,6 +83,23 @@ class NextGameTest {
         // On its day, before its broadcast opens and after.
         assertEquals("tbd", next(listOf(tbd), at = Instant.parse("2026-12-28T12:59:00Z")))
         assertNull(next(listOf(tbd), at = Instant.parse("2026-12-28T13:30:00Z")))
+    }
+
+    @Test
+    fun `a game with an opponent on record is next by its start, whatever its window`() {
+        val placeholder = item("placeholder", opens = "2026-12-27T09:00:00Z", window = 1.minutes, start = "2026-12-28T01:00:00Z", opponent = "UIC")
+
+        assertEquals("placeholder", next(season + placeholder))
+    }
+
+    @Test
+    fun `a game with no record whose time is not known is next with its day alone`() {
+        val row = page(today = loaded(), next = answered(listOf(timeUnknown, basketball))).nextGame
+
+        val status = row?.status as BroadcastStatus.UntimedNotOpen
+        assertEquals("unknown", row.id)
+        assertEquals(LocalDate(year = 2026, month = 12, day = 26), status.day)
+        assertEquals(BroadcastStatus.Untimed.Kind.TimeTbd, status.kind)
     }
 
     @Test
@@ -139,6 +160,7 @@ class NextGameTest {
         start: String? = null,
         tbdOn: String? = null,
         over: Boolean = false,
+        opponent: String? = null,
     ): ContentItem {
         val opening = Instant.parse(opens)
         val dateInfo = when {
@@ -146,6 +168,7 @@ class NextGameTest {
             tbdOn != null -> DateInfo(tbd = true, startDate = JsonPrimitive("${tbdOn}T00:00:00.000Z"))
             else -> null
         }
+        val away = opponent?.let { name -> Team(name = name) }
         val result = if (over) GameResult(teamScore = "1", opponentScore = "0", status = "W") else null
         return ContentItem(
             contentUid = id,
@@ -154,7 +177,7 @@ class NextGameTest {
             publishDate = opening,
             expireDate = opening + window,
             isLive = true,
-            game = dateInfo?.let { Game(sportGlobalShortname = sport, dateInfo = it, result = result) },
+            game = dateInfo?.let { Game(sportGlobalShortname = sport, opponent = away, dateInfo = it, result = result) },
             contexts = listOfNotNull(context?.let { ContentContext(sportGlobalShortname = it) }),
         )
     }
