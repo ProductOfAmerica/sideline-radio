@@ -28,6 +28,7 @@ import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.RingPlay
 import app.sideline.radio.ui.components.RowTexts
 import app.sideline.radio.ui.components.SectionLabel
+import app.sideline.radio.ui.components.hapticCrewChoice
 import app.sideline.radio.ui.game.Details
 import app.sideline.radio.ui.game.hasShownDetails
 import app.sideline.radio.ui.theme.Sideline
@@ -60,7 +61,7 @@ internal fun Below(
     val hasDetails = game != null || show != null
     if (!listed && !hasDetails) return
     Column(Modifier.fillMaxWidth().padding(bottom = BELOW_END)) {
-        if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, onChooseCrew)
+        if (listed) CrewList(crews, selected = player.id, playingId = player.pausableId, hapticCrewChoice(player.id, onChooseCrew))
         game?.let { GameDetailsSection(it, onLink) }
         show?.let { ShowSection(it, onShow, onRetryShow) }
     }

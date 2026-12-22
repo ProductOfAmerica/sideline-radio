@@ -13,6 +13,8 @@ import app.sideline.radio.ui.components.ROW_ART_CORNER
 import app.sideline.radio.ui.components.ROW_LOGO_DISC
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ShowLogo
+import app.sideline.radio.ui.components.hapticClick
+import app.sideline.radio.ui.components.tapHaptic
 import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
@@ -34,7 +36,7 @@ internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, ta
         line = caption(row, opening),
         lead = { ContinueArt(item) },
         playing = playing,
-        onTap = onOpen,
+        onTap = hapticClick({ tapHaptic(tap) }, onOpen),
         onPause = onPause,
         clickLabel = tap.label,
         below = { entry.length?.let { length -> ProgressLine((row.position / length).toFloat()) } },

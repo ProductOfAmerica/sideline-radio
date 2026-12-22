@@ -90,7 +90,7 @@ fun ListenScreen(
                     }
                     when (state.list) {
                         ListenList.Replays -> replays(state.replays, player, actions, state.today)
-                        ListenList.Podcasts -> podcasts(state.podcasts, player.pausable, actions, state.today)
+                        ListenList.Podcasts -> podcasts(state.podcasts, player, actions, state.today)
                     }
                 }
             }
@@ -143,7 +143,7 @@ private fun LazyListScope.shownReplays(shown: Load.Loaded<ReplayRows>, player: P
     loadOlder(shown.value.older, shown.value.refreshing, "Could not load older replays", actions.onOlder)
 }
 
-private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, pausableId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     when (podcasts) {
         Load.Loading -> message(key = LOADING_KEY, text = "Loading the latest episodes")
 
@@ -151,15 +151,15 @@ private fun LazyListScope.podcasts(podcasts: Load<List<LatestEpisode>>, pausable
 
         is Load.Loaded -> {
             refreshNotice(podcasts.lastRefresh)
-            latestEpisodes(podcasts.value, pausableId, actions, today)
+            latestEpisodes(podcasts.value, player, actions, today)
         }
     }
 }
 
-private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, pausableId: String?, actions: ListenActions, today: ListenerDay) {
+private fun LazyListScope.latestEpisodes(episodes: List<LatestEpisode>, player: PlayerIds, actions: ListenActions, today: ListenerDay) {
     if (episodes.isEmpty()) message(key = EMPTY_KEY, text = "No episodes right now") else item(key = "label", contentType = "label") { SectionLabel("Latest episodes") }
     items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { latest ->
-        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == pausableId, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause)
+        EpisodeRow(latest.episode, latest.show, today, playing = latest.episode.id == player.pausable, loaded = latest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(latest) }, onPause = actions.onPause)
     }
     item(key = "all-shows", contentType = "all-shows-row") { ChevronRow("All shows", actions.onAllShows) }
 }

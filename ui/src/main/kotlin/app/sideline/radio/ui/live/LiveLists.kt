@@ -80,7 +80,7 @@ private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotCon
     broadcastRows("On air", value.onAir, player, rows, value.today)
     broadcastRows("Later today", value.later, player, rows, value.today)
     broadcastRows("Finished", value.finished, player, rows, value.today)
-    latestEpisodes(value.latest, player.pausable, rows, actions)
+    latestEpisodes(value.latest, player, rows, actions)
 }
 
 private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, player: PlayerIds, rows: RowActions, onChip: (Chip?) -> Unit) {
@@ -110,14 +110,14 @@ private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, 
 }
 
 /** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap, the one playing pausing on its ring. */
-private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, pausableId: String?, rows: RowActions, actions: TodayActions) {
+private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     when (latest) {
         LatestEpisodes.SomethingOnAir -> Unit
-        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, pausableId, rows, actions)
+        is LatestEpisodes.NothingOnAir -> newestEpisodeRows(latest, player, rows, actions)
     }
 }
 
-private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, pausableId: String?, rows: RowActions, actions: TodayActions) {
+private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     when (val episodes = latest.episodes) {
         // Asked for once today's own answer is in; nothing shows until they arrive.
         Load.Loading -> Unit
@@ -130,7 +130,7 @@ private fun LazyListScope.newestEpisodeRows(latest: LatestEpisodes.NothingOnAir,
         is Load.Loaded -> if (episodes.value.isNotEmpty()) {
             episodesLabel()
             items(episodes.value, key = { it.episode.id }, contentType = { "episode-row" }) { newest ->
-                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == pausableId, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
+                EpisodeRow(newest.episode, newest.show, latest.today, playing = newest.episode.id == player.pausable, loaded = newest.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(newest) }, onPause = rows.onPause)
             }
         }
     }

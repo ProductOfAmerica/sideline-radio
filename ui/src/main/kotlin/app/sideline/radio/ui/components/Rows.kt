@@ -78,8 +78,9 @@ fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: Liste
     val listening = row.isPlaying(player.listening)
     val pausable = row.isPlaying(player.pausable)
     val end = remember(row, listening, pausable, withDay, today) { rowEnd(row, listening = listening, pausable = pausable, withDay = withDay, today = today) }
+    val feltTap = hapticClick({ tapHaptic(tap) }, onTap)
     ListRow(
-        onClick = if (tap != null) onTap else null,
+        onClick = if (tap != null) feltTap else null,
         clickLabel = tap?.label,
         lead = { BroadcastArt(row) },
         end = { RowEndMark(end, onPause) },

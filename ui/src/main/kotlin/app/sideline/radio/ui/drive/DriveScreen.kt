@@ -57,11 +57,13 @@ import app.sideline.radio.ui.components.REFRESH_FAILED
 import app.sideline.radio.ui.components.REFRESH_FAILED_KEY
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rowMeta
 import app.sideline.radio.ui.components.rowNames
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
+import app.sideline.radio.ui.components.toggleHaptic
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
@@ -186,7 +188,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "play") { onPlay(row.playable) }
+            .clickable(onClickLabel = "play", onClick = hapticClick({ toggleHaptic(turnsOn = true) }) { onPlay(row.playable) })
             .heightIn(min = 76.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(ROW_GAP),

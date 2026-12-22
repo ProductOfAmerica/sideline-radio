@@ -29,4 +29,16 @@ class HapticsTest {
         assertNull(listenHaptic(playing = false, loaded = true))
         assertNull(listenHaptic(playing = false, loaded = false, playable = false))
     }
+
+    @Test
+    fun `a row is felt when its tap plays, not when it opens the player or a sheet`() {
+        assertEquals(HapticFeedbackType.ToggleOn, tapHaptic(RowTap.Play))
+        for (tap in listOf(RowTap.OpenPlayer, RowTap.GameDetails, RowTap.ShowDetails, null)) assertNull("$tap", tapHaptic(tap))
+    }
+
+    @Test
+    fun `choosing a crew on the player is felt, but not the one already loaded`() {
+        assertEquals(HapticFeedbackType.ToggleOn, crewHaptic("theirs", loaded = "mine"))
+        assertNull(crewHaptic("mine", loaded = "mine"))
+    }
 }

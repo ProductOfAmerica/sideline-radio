@@ -54,7 +54,7 @@ internal fun LazyListScope.resultsRows(page: SearchPage.Results, state: SearchSt
 
         is Titles.Asked -> {
             games(titles.broadcasts, state.query, player, actions, page.today)
-            episodes(titles.episodes, query = state.query, pausableId = player.pausable, actions = actions, today = page.today)
+            episodes(titles.episodes, query = state.query, player = player, actions = actions, today = page.today)
         }
     }
 }
@@ -124,21 +124,21 @@ private fun LazyListScope.games(games: Load<List<Matchup>>, query: String, playe
     }
 }
 
-private fun LazyListScope.episodes(episodes: Load<List<LatestEpisode>>, query: String, pausableId: String?, actions: SearchActions, today: ListenerDay) {
+private fun LazyListScope.episodes(episodes: Load<List<LatestEpisode>>, query: String, player: PlayerIds, actions: SearchActions, today: ListenerDay) {
     sectionLabel("Episodes")
     when (episodes) {
         Load.Loading -> message(key = "episodes-loading", text = SEARCHING)
         is Load.Failed -> item(key = "episodes-failure", contentType = FAILURE) { RetryLine(episodes.reason, actions.onRetryEpisodes) }
-        is Load.Loaded -> foundEpisodes(episodes.value, query, pausableId, actions, today)
+        is Load.Loaded -> foundEpisodes(episodes.value, query, player, actions, today)
     }
 }
 
-private fun LazyListScope.foundEpisodes(episodes: List<LatestEpisode>, query: String, pausableId: String?, actions: SearchActions, today: ListenerDay) {
+private fun LazyListScope.foundEpisodes(episodes: List<LatestEpisode>, query: String, player: PlayerIds, actions: SearchActions, today: ListenerDay) {
     if (episodes.isEmpty()) {
         message(key = "episodes-empty", text = "No episode has “$query” in its title or its school's name")
     } else {
         items(episodes, key = { "episode-${it.episode.id}" }, contentType = { "episode-row" }) { found ->
-            EpisodeRow(found.episode, found.show, today, playing = found.episode.id == pausableId, onPlay = { actions.onPlayEpisode(found) }, onPause = actions.onPause)
+            EpisodeRow(found.episode, found.show, today, playing = found.episode.id == player.pausable, loaded = found.episode.id == player.loaded, onPlay = { actions.onPlayEpisode(found) }, onPause = actions.onPause)
         }
     }
 }

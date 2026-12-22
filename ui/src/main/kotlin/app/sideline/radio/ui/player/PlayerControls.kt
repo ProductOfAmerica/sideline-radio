@@ -23,6 +23,7 @@ import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.StarButton
+import app.sideline.radio.ui.components.hapticCrewChoice
 import app.sideline.radio.ui.components.rowNames
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
@@ -51,7 +52,7 @@ internal fun PlayerControls(
 ) {
     val action = player.mainAction()
     Column(Modifier.fillMaxWidth()) {
-        if (crewsInSwitch(crews)) CrewSwitch(crews, selected = player.id, onChoose = onChooseCrew, modifier = Modifier.padding(horizontal = 16.dp))
+        if (crewsInSwitch(crews)) CrewSwitch(crews, selected = player.id, onChoose = hapticCrewChoice(player.id, onChooseCrew), modifier = Modifier.padding(horizontal = 16.dp))
         if (!shown.isGame()) {
             MetadataRow(
                 title = playerTitle(player, shown?.details),

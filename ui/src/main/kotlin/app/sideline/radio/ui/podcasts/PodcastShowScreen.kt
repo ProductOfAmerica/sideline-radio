@@ -127,7 +127,7 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedI
     if (episodes.isEmpty()) return
     items(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode ->
         // No thumbnail, nor the show's name: the artwork and title above say both.
-        EpisodeRow(episode, show = null, today = page.today, playing = episode.id == playingId, onPlay = { actions.onPlay(page.show, episode) }, onPause = actions.onPause, withArt = false)
+        EpisodeRow(episode, show = null, today = page.today, playing = episode.id == playingId, loaded = episode.id == loadedId, onPlay = { actions.onPlay(page.show, episode) }, onPause = actions.onPause, withArt = false)
     }
     loadOlder(page.episodes.older, page.episodes.refreshing, "Could not load older episodes", actions.onOlder)
 }

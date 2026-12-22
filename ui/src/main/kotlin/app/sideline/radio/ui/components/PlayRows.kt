@@ -45,7 +45,8 @@ fun PlayRow(
  * from [today], and the ring, which pauses it while it is [playing] ([onPause]). A tap on the row calls [onPlay]; an
  * episode with no stream is not a tap target and has no ring. [show] is null when the list of shows does not have it, or
  * on the show's own page, which passes [withArt] false as its artwork is above. [progress] (0 to 1) draws how far into it
- * the listener is.
+ * the listener is. [loaded] is whether the player has this episode, which a tap on the row opens the player for, so only
+ * a tap on any other is felt as playback starting.
  */
 @Composable
 fun EpisodeRow(
@@ -53,6 +54,7 @@ fun EpisodeRow(
     show: PodcastShow?,
     today: ListenerDay,
     playing: Boolean,
+    loaded: Boolean,
     onPlay: () -> Unit,
     onPause: () -> Unit,
     withArt: Boolean = true,
@@ -62,11 +64,12 @@ fun EpisodeRow(
     val line = remember(show?.title, episode.publishedAt, today) {
         listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
     }
+    val feltPlay = hapticClick({ listenHaptic(playing, loaded) }, onPlay)
     PlayRow(
         title = episode.title?.let(::AnnotatedString),
         line = line,
         playing = playing,
-        onTap = if (playable) onPlay else null,
+        onTap = if (playable) feltPlay else null,
         onPause = onPause,
         lead = if (withArt) ({ Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER) }) else null,
         clickLabel = RowTap.Play.label,

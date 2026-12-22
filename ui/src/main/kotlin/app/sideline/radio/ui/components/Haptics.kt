@@ -21,6 +21,22 @@ fun listenHaptic(playing: Boolean, loaded: Boolean, playable: Boolean = true): H
     else -> toggleHaptic(turnsOn = true)
 }
 
+/** What a row's tap is felt as: on when it plays ([RowTap.Play]), nothing when it opens the player or a sheet. */
+fun tapHaptic(tap: RowTap?): HapticFeedbackType? = if (tap == RowTap.Play) toggleHaptic(turnsOn = true) else null
+
+/** What choosing the crew [id] on the player is felt as: on, as it plays that crew; nothing for the one [loaded]. */
+fun crewHaptic(id: String, loaded: String?): HapticFeedbackType? = if (id == loaded) null else toggleHaptic(turnsOn = true)
+
+/** [onChoose] for the player's crews, with [crewHaptic] felt first. */
+@Composable
+fun hapticCrewChoice(loaded: String?, onChoose: (String) -> Unit): (String) -> Unit {
+    val feedback = LocalHapticFeedback.current
+    return { id ->
+        crewHaptic(id, loaded)?.let(feedback::performHapticFeedback)
+        onChoose(id)
+    }
+}
+
 /** [onClick], with what [haptic] gives at the tap felt first; a null is felt as nothing. */
 @Composable
 fun hapticClick(haptic: () -> HapticFeedbackType?, onClick: () -> Unit): () -> Unit {
