@@ -49,7 +49,6 @@ import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.LocalSchoolColors
-import app.sideline.radio.ui.components.RoundIndication
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.washTone
 import app.sideline.radio.ui.theme.Sideline
@@ -62,7 +61,6 @@ import kotlinx.datetime.TimeZone
 private val HEIGHT = 58.dp
 private val CORNER = 10.dp
 private val BarShape = RoundedCornerShape(CORNER)
-private val BarIndication = CornerIndication(CORNER)
 private val BarShadow = Shadow(radius = 24.dp, color = Color.Black, spread = (-6).dp, offset = DpOffset(x = 0.dp, y = (-8).dp), alpha = 0.55f)
 private val RING = Color(0x17FFFFFF)
 
@@ -122,7 +120,10 @@ internal fun CoreState.playingGame(schoolColors: Map<Int, ArgbColor>): MiniGame?
 }
 
 /** The mini player's ground, from its [start] at the left to its [end], and the inks that read on it. */
-internal data class MiniPlayerPalette(val start: Color, val end: Color, val ink: Color, val secondary: Color, val onAir: Color)
+internal data class MiniPlayerPalette(val start: Color, val end: Color, val ink: Color, val secondary: Color, val onAir: Color) {
+    /** The press shade that goes with [ink]: light where it is white, dark where a bright ground takes the dark ink. */
+    val press: Color get() = if (ink == Sideline.colors.ink) Sideline.colors.press else Sideline.colors.pressOnButton
+}
 
 /**
  * The bar's palette for a game of [home]'s and [away]'s colors: a ground made of the two, or of the one known twice (a
@@ -176,7 +177,7 @@ private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onO
             // kit.css's 100 degrees is all but level on a bar this low.
             .drawBehind { drawRect(Brush.horizontalGradient(listOf(start, end))) }
             .outline(RING, corner = CORNER)
-            .clickable(interactionSource = null, indication = BarIndication, onClick = onOpen)
+            .clickable(interactionSource = null, indication = CornerIndication(CORNER, palette.press), onClick = onOpen)
             .padding(start = 12.dp, end = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -192,7 +193,7 @@ private fun MiniPlayerBar(player: NowPlaying, game: MiniGame?, clock: Clock, onO
         Box(
             Modifier
                 .size(CONTROL)
-                .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onMainAction),
+                .clickable(interactionSource = null, indication = CornerIndication(corner = null, palette.press), role = Role.Button, onClick = onMainAction),
             contentAlignment = Alignment.Center,
         ) {
             Icon(action.icon, ink, Modifier.size(CONTROL_ICON), contentDescription = action.label)

@@ -152,7 +152,7 @@ fun PrimaryPill(
             .then(if (wide) Modifier.fillMaxWidth() else Modifier)
             .height(size.height)
             .drawBehind { drawRoundRect(colors.button, cornerRadius = CornerRadius(this.size.minDimension / 2)) }
-            .clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
+            .clickable(interactionSource = null, indication = RoundOnButtonIndication, role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
             // kit.css's .pill: 20 before an icon and 26 after the text, or 24 each side with no icon.
             .padding(start = if (icon != null) 20.dp else 24.dp, end = if (icon != null) 26.dp else 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -171,7 +171,7 @@ fun PrimaryDisc(icon: ImageVector, description: String, onClick: () -> Unit, siz
         Modifier
             .size(size)
             .drawBehind { drawRoundRect(colors.button, cornerRadius = CornerRadius(this.size.minDimension / 2)) }
-            .roundClickable(onClick),
+            .clickable(interactionSource = null, indication = RoundOnButtonIndication, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, colors.onButton, Modifier.size(size * DISC_ICON_SHARE), contentDescription = description)

@@ -2,19 +2,17 @@ package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.FocusInteraction
-import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
-import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
 
 // The round shapes the launch's first frame draws many of (a row's logo discs, the chips, the hero's pill) are
@@ -24,70 +22,47 @@ import kotlinx.coroutines.launch
 // each taking 3 to 860 ms by how busy the emulator's graphics were.
 
 /**
- * Foundation's default press feedback (DefaultDebugIndication: black at 30 percent while pressed, 10
- * percent while hovered or focused), drawn as the stadium or circle of a round button's box, which
- * otherwise takes clipping the button to a layer.
+ * The press shade of a rectangle, which the shell provides as Foundation's LocalIndication, so every plain clickable
+ * has it. Foundation's own, black at 30 percent, barely shows on the field.
  */
-object RoundIndication : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = ShadeNode(interactionSource) { CornerRadius(size.minDimension / 2) }
+val SquareIndication = CornerIndication(corner = 0.dp)
 
-    override fun equals(other: Any?): Boolean = other === this
+/** The press shade of a round button's box: a stadium, or a circle when it is square. */
+val RoundIndication = CornerIndication(corner = null)
 
-    override fun hashCode(): Int = System.identityHashCode(this)
-}
+/** [RoundIndication] on white: a primary pill or disc, a chosen chip. */
+val RoundOnButtonIndication = CornerIndication(corner = null, shade = Sideline.colors.pressOnButton)
 
 /** A round or pill button's tap target, with [RoundIndication] for its press feedback. */
 fun Modifier.roundClickable(onClick: () -> Unit): Modifier = clickable(interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onClick)
 
-/** [RoundIndication] for a box with [corner] corners rather than round ends, such as a segment of [SegmentedControl]. */
-class CornerIndication(private val corner: Dp) : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = ShadeNode(interactionSource) { CornerRadius(corner.toPx()) }
-
-    override fun equals(other: Any?): Boolean = other is CornerIndication && other.corner == corner
-
-    override fun hashCode(): Int = corner.hashCode()
+/**
+ * The press shade of a box with [corner] corners, or round ends when null: [shade] over it while it is pressed, hovered
+ * or focused, as strongly as [PressShade] says. It is drawn as a shape, which takes no clipping the box to a layer.
+ */
+data class CornerIndication(private val corner: Dp?, private val shade: Color = Sideline.colors.press) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = ShadeNode(interactionSource, corner, shade)
 }
 
 private class ShadeNode(
     private val interactionSource: InteractionSource,
-    private val corner: ContentDrawScope.() -> CornerRadius,
+    private val corner: Dp?,
+    private val shade: Color,
 ) : Modifier.Node(),
     DrawModifierNode {
-    private var pressed = 0
-    private var hovered = 0
-    private var focused = 0
+    private val press = PressShade()
 
     override fun onAttach() {
-        coroutineScope.launch {
-            interactionSource.interactions.collect { interaction ->
-                when (interaction) {
-                    is PressInteraction.Press -> pressed++
-
-                    is PressInteraction.Release, is PressInteraction.Cancel -> pressed--
-
-                    is HoverInteraction.Enter -> hovered++
-
-                    is HoverInteraction.Exit -> hovered--
-
-                    is FocusInteraction.Focus -> focused++
-
-                    is FocusInteraction.Unfocus -> focused--
-
-                    // Drags and the rest draw nothing, as in the default.
-                    else -> return@collect
-                }
-                invalidateDraw()
-            }
-        }
+        coroutineScope.launch { interactionSource.interactions.collect { interaction -> press.take(interaction, scope = this) } }
     }
+
+    // A lazy list reuses its nodes: a shade cut off mid-fade must not show on the next item.
+    override fun onDetach() = press.clear()
 
     override fun ContentDrawScope.draw() {
         drawContent()
-        val alpha = when {
-            pressed > 0 -> 0.3f
-            hovered > 0 || focused > 0 -> 0.1f
-            else -> return
-        }
-        drawRoundRect(Color.Black.copy(alpha = alpha), cornerRadius = corner())
+        val strength = press.strength
+        if (strength == 0f) return
+        drawRoundRect(shade, cornerRadius = CornerRadius(corner?.toPx() ?: (size.minDimension / 2)), alpha = strength)
     }
 }

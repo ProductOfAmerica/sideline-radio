@@ -102,7 +102,7 @@ private fun FilterChip(text: String, on: Boolean, onClick: () -> Unit) {
         Modifier
             .height(CHIP_HEIGHT)
             .then(if (on) Modifier.drawBehind { drawRoundRect(colors.segmentOn, cornerRadius = CornerRadius(size.minDimension / 2)) } else Modifier.outline())
-            .selectable(selected = on, interactionSource = null, indication = RoundIndication, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = on, interactionSource = null, indication = if (on) RoundOnButtonIndication else RoundIndication, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {

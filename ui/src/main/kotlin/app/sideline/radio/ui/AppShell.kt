@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,6 +79,7 @@ import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.LocalStatusStrip
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.schoolColorsOf
@@ -160,7 +162,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate) {
             .background(Sideline.colors.field)
             .then(underStatusBar),
     ) {
-        CompositionLocalProvider(LocalSchoolColors provides schoolColors) {
+        // Every plain clickable under the shell, the sheets' too, whose windows take the locals with them.
+        CompositionLocalProvider(LocalSchoolColors provides schoolColors, LocalIndication provides SquareIndication) {
             CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalStatusStrip provides strip) {
                 VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
             }

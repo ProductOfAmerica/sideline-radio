@@ -39,6 +39,8 @@ private val Colors = SidelineColors(
     handle = Color(0x47FFFFFF),
     switchOff = Color(0x4DFFFFFF),
     toast = Color(0xFF262626),
+    press = Color(0x27FFFFFF),
+    pressOnButton = Color(0x27000000),
 )
 
 // DM Sans, under the SIL Open Font License (docs/licenses/DMSans-OFL.txt): the static instances at
@@ -105,6 +107,14 @@ data class SidelineColors(
     val switchOff: Color,
     /** A notice dropping in at the top of the screen. */
     val toast: Color,
+    /**
+     * Over what is pressed where the ink is white, the shade at full strength: at least 1.3 to 1 against the ground at
+     * rest. That holds on the wash and the mini player's ground of every color in the school list on 2026-12-22, the
+     * bright red EA002A with the least to spare; 10 percent reaches it on the field but gives only 1.2 on those.
+     */
+    val press: Color,
+    /** [press] where the ink is dark: on a [button], and on the mini player over a bright school's ground. */
+    val pressOnButton: Color,
 )
 
 @Immutable
