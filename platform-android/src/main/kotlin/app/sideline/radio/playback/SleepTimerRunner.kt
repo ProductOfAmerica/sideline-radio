@@ -64,14 +64,19 @@ internal class SleepTimerRunner(
         if (keepsAcross(timer.choice, state.value.board, waited = timer.game, next = next)) armed = timer.copy(mediaId = mediaItem.mediaId, unshown = null) else clear()
     }
 
-    // Never a pause of what was just started: an end that passed while nothing played is off. So is the end of a game
-    // on a radio stream that is started again after it, which joins live, past what the timer was counting to.
+    // Never a pause of what was just started: an end that passed while nothing played is off. A radio stream started
+    // again joins live, with nothing of the pause to catch up on: within the tail of a game that is over it gets the whole
+    // of it once more.
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
         val timer = armed ?: return
         if (!playWhenReady) return
-        val passed = remaining(timer)?.let { it <= Duration.ZERO } == true
-        val rejoined = timer.overSince != null && !state.value.listening.window
-        if (passed || rejoined) clear()
+        val radioSinceOver = timer.overSince?.takeUnless { state.value.listening.window }?.elapsedNow()
+        val passed = if (radioSinceOver == null) remaining(timer)?.let { it <= Duration.ZERO } == true else radioSinceOver >= GAME_TAIL + (timer.unshown ?: Duration.ZERO)
+        if (passed) {
+            clear()
+        } else if (radioSinceOver != null) {
+            armed = timer.copy(overSince = time.markNow())
+        }
     }
 
     // The item ends by itself, so nothing fades. Paused, so that a seek back does not start it by itself.

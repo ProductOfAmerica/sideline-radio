@@ -253,13 +253,31 @@ class SleepTimerRunnerTest {
     }
 
     @Test
-    fun `a radio stream started again after the game is over joins live, and the timer goes`() = runTest {
+    fun `a radio stream started again in the last minute gets the whole minute once more`() = runTest {
         val runner = runner()
         listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        state.value = state.value.copy(listening = Listening(played = true))
+        runner.set(SleepChoice.EndOfGame)
+        state.value = state.value.copy(board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)))
+        pass(50.seconds)
+
+        runner.onPlayWhenReadyChanged(true, 0)
+        pass(55.seconds)
+        assertEquals(0, fake.pauses)
+        pass(10.seconds)
+
+        assertEquals(1, fake.pauses)
+    }
+
+    @Test
+    fun `a radio stream started again well after the game is over plays on, and the timer goes`() = runTest {
+        val runner = runner()
+        listen("game", OKLAHOMA_STATE_HOSTS, runner)
+        // Paused for long enough that the listener would be ten minutes behind.
         state.value = state.value.copy(listening = Listening(stalled = 10.minutes, played = true))
         runner.set(SleepChoice.EndOfGame)
         state.value = state.value.copy(board = boardWith(game(OKLAHOMA_STATE_HOSTS, Phase.Post)))
-        pass(2.seconds)
+        pass(70.seconds)
 
         runner.onPlayWhenReadyChanged(true, 0)
 
