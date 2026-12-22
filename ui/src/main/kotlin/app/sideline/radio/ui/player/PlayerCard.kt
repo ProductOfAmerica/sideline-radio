@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -56,6 +57,7 @@ import app.sideline.radio.ui.components.PlacedWhile
 import app.sideline.radio.ui.components.WASH_HEIGHT
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.drawWash
+import app.sideline.radio.ui.components.sideInsets
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import app.sideline.radio.ui.theme.Sideline
@@ -107,6 +109,7 @@ internal fun MiniShadow(motion: PlayerMotion) {
     PlacedWhile({ motion.miniShown }) {
         Box(
             Modifier
+                .windowInsetsPadding(sideInsets)
                 .padding(horizontal = MINI_INSET)
                 .fillMaxWidth()
                 .height(MINI_HEIGHT)
@@ -182,8 +185,7 @@ internal fun CardGround(motion: PlayerMotion, colors: MiniColors, wash: State<((
             }
             .drawBehind {
                 // From one side of the mini player to the other, which the card's outline covers at every point after.
-                val inset = MINI_INSET.roundToPx().toFloat()
-                drawRect(Brush.horizontalGradient(listOf(colors.start.value, colors.end.value), startX = inset, endX = size.width - inset))
+                drawRect(Brush.horizontalGradient(listOf(colors.start.value, colors.end.value), startX = motion.miniLeft, endX = size.width - motion.miniRight))
             },
     )
 }
@@ -209,6 +211,8 @@ internal fun PageEnd(motion: PlayerMotion, flight: PlayerFlight, open: Boolean, 
                 }
                 // Inside the layer, so the places measured from it are free of its shift.
                 .onPlaced { flight.pageRoot = it }
+                // Inside what is measured from, which stays the window's width, as the card's flyers are.
+                .windowInsetsPadding(sideInsets)
                 .semantics {
                     isTraversalGroup = true
                     if (open) {
@@ -247,6 +251,7 @@ internal fun MiniEnd(motion: PlayerMotion, flight: PlayerFlight, look: MiniLook,
             onMainAction = { connection.perform(look.player) },
             art = art,
             modifier = Modifier
+                .windowInsetsPadding(sideInsets)
                 .padding(horizontal = MINI_INSET)
                 .graphicsLayer {
                     translationY = (1 - motion.progress) * motion.miniTop
@@ -279,6 +284,6 @@ private fun DrawScope.drawAround(card: Rect, corner: Float, motion: PlayerMotion
 
 /** The card's bounds in a surface of [size] where [motion] has it ([cardBounds]). */
 private fun Density.cardAt(motion: PlayerMotion, size: Size): Rect {
-    val mini = MINI_HEIGHT.roundToPx().toFloat()
-    return cardBounds(progress = motion.progress, window = size, bar = size.height - motion.miniTop - mini, mini = mini, inset = MINI_INSET.roundToPx().toFloat())
+    val mini = Rect(left = motion.miniLeft, top = motion.miniTop, right = size.width - motion.miniRight, bottom = motion.miniTop + MINI_HEIGHT.roundToPx())
+    return cardBounds(progress = motion.progress, window = size, mini = mini)
 }

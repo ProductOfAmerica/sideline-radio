@@ -4,6 +4,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
@@ -18,15 +20,10 @@ private const val MINI_GONE_AT = 0.25f
 private const val PAGE_FROM = 0.5f
 
 /**
- * The card's outline at [progress] in a [window]: at 0 the mini player, [mini] tall on the [bar] and [inset] from each
- * side; at 1 the whole window. Its bottom edge is the bar's top as the bar slides away.
+ * The card's outline at [progress] in a [window]: at 0 the mini player at rest, [mini]; at 1 the whole window. Its bottom
+ * edge is the top of the bar under the mini player as that slides away.
  */
-internal fun cardBounds(progress: Float, window: Size, bar: Float, mini: Float, inset: Float): Rect = Rect(
-    left = inset * (1 - progress),
-    top = (window.height - bar - mini) * (1 - progress),
-    right = window.width - inset * (1 - progress),
-    bottom = window.height - bar * (1 - progress),
-)
+internal fun cardBounds(progress: Float, window: Size, mini: Rect): Rect = lerp(start = mini, stop = window.toRect(), fraction = progress)
 
 /** The mini player's text, button, ring and shadow. */
 internal fun miniAlpha(progress: Float): Float = (1f - progress / MINI_GONE_AT).coerceIn(0f, 1f)

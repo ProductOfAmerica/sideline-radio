@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -96,6 +99,7 @@ fun SearchScreen(
     onSettings: () -> Unit,
 ) {
     val padding = screenPadding()
+    val direction = LocalLayoutDirection.current
     // The window does not resize for the keyboard (edge to edge), so the list's end must be able to
     // scroll above it.
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
@@ -108,7 +112,12 @@ fun SearchScreen(
         LazyColumn(
             Modifier.fillMaxSize(),
             state = list,
-            contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = maxOf(padding.calculateBottomPadding(), keyboard)),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(direction),
+                top = padding.calculateTopPadding(),
+                end = padding.calculateEndPadding(direction),
+                bottom = maxOf(padding.calculateBottomPadding(), keyboard),
+            ),
         ) {
             item(key = "header", contentType = "header") { ScreenHeader("Search", action = { SettingsButton(onSettings) }) }
             item(key = "search", contentType = "search-field") { SearchField(search, onSearchKey, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).focusRequester(field)) }

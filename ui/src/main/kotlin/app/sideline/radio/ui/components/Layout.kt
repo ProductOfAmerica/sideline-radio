@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -24,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,12 +53,25 @@ private val HEADER_BELOW = 12.dp
 /** The space over a [SectionLabel]: kit.css's .sec. */
 private val SECTION_TOP = 26.dp
 
-/** Content padding for a scrolling screen: clear of the status bar and of the floating bottom bar. */
+/**
+ * What is beside the content: a navigation bar or a camera cutout at a side of the window. What is read or tapped keeps
+ * clear of it; grounds, washes and scrims do not.
+ */
+internal val sideInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+
+/** Content padding for a scrolling screen: clear of the status bar, of [sideInsets] and of the floating bottom bar. */
 @Composable
-fun screenPadding(): PaddingValues = PaddingValues(
-    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
-    bottom = LocalBottomChrome.current + 24.dp,
-)
+fun screenPadding(): PaddingValues {
+    val sides = sideInsets.asPaddingValues()
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = sides.calculateStartPadding(direction),
+        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
+        end = sides.calculateEndPadding(direction),
+        bottom = LocalBottomChrome.current + 24.dp,
+    )
+}
 
 /** A tab's title, with [action] (the settings button) at the right, centred on the title's line. */
 @Composable

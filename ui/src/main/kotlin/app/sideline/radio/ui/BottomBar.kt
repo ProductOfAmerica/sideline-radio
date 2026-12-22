@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -34,6 +32,7 @@ import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.ui.components.ControlIndication
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.PlacedWhile
+import app.sideline.radio.ui.components.sideInsets
 import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.theme.Sideline
 
@@ -83,7 +82,7 @@ private fun BottomBar(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> U
                     drawRect(colors.field)
                     drawRect(colors.hairline, size = size.copy(height = 1.dp.toPx()))
                 }
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                .windowInsetsPadding(sideInsets)
                 .height(BAR_HEIGHT)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,

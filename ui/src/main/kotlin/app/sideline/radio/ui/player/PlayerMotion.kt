@@ -67,6 +67,12 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
     /** The pixels from the mini player's top to the window's, which a drag covers: set as the surface is measured. */
     var miniTop by mutableFloatStateOf(0f)
 
+    /** The pixels from the window's left edge to the mini player: set with [miniTop]. */
+    var miniLeft by mutableFloatStateOf(0f)
+
+    /** The pixels from the mini player to the window's right edge. */
+    var miniRight by mutableFloatStateOf(0f)
+
     /** From the mini player, 0, to the window, 1, with a back gesture's preview. */
     val progress: Float get() = (position - back * BACK_SHARE).coerceIn(0f, 1f)
 

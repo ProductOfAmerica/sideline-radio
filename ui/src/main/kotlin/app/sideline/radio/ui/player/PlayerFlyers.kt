@@ -73,8 +73,8 @@ private fun Flyer(flight: PlayerFlight, motion: PlayerMotion, slot: ArtSlot, con
             .requiredSize(side)
             .drawWithContent {
                 val path = flight.path(slot) ?: return@drawWithContent
-                // The mini player's row at rest is its inset in from the side, at its top.
-                val from = path.from.translate(translateX = MINI_INSET.roundToPx().toFloat(), translateY = motion.miniTop)
+                // The mini player's row at rest is in from the side, at its top.
+                val from = path.from.translate(translateX = motion.miniLeft, translateY = motion.miniTop)
                 val at = lerp(start = from, stop = path.to, fraction = motion.progress)
                 translate(left = at.center.x - size.width / 2, top = at.center.y - size.height / 2) {
                     scale(at.width / size.width) { this@drawWithContent.drawContent() }

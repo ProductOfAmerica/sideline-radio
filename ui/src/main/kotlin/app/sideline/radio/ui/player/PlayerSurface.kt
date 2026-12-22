@@ -44,6 +44,7 @@ import app.sideline.radio.ui.FirstFrameGate
 import app.sideline.radio.ui.components.LastFocus
 import app.sideline.radio.ui.components.LocalListenerActed
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.sideInsets
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.PlayerRoute
 import kotlinx.coroutines.flow.drop
@@ -130,12 +131,16 @@ internal fun PlayerSurface(
 @Composable
 private fun SurfaceBox(motion: PlayerMotion, barHeight: Dp, content: @Composable () -> Unit) {
     val navigationBar = WindowInsets.navigationBars
+    val sides = sideInsets
     Box(
         Modifier
             .fillMaxSize()
             // Computed, never measured from the bar, which moves.
             .layout { measurable, constraints ->
                 motion.miniTop = (constraints.maxHeight - barHeight.roundToPx() - navigationBar.getBottom(this) - MINI_HEIGHT.roundToPx()).toFloat()
+                val inset = MINI_INSET.roundToPx()
+                motion.miniLeft = (sides.getLeft(this, layoutDirection) + inset).toFloat()
+                motion.miniRight = (sides.getRight(this, layoutDirection) + inset).toFloat()
                 val placeable = measurable.measure(constraints)
                 layout(width = placeable.width, height = placeable.height) { placeable.place(x = 0, y = 0) }
             },

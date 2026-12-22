@@ -252,7 +252,8 @@ private fun BoxScope.SheetPanel(state: SheetState, onTop: Boolean, content: @Com
             .anchoredDraggable(state.place, Orientation.Vertical, enabled = onTop, flingBehavior = fling)
             .clip(SHAPE)
             .background(fill, SHAPE)
-            .then(washed),
+            .then(washed)
+            .windowInsetsPadding(sideInsets),
     ) {
         Handle(top = 8.dp)
         val bottomChrome = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

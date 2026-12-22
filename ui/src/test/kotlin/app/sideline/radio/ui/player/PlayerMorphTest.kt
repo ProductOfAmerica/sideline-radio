@@ -51,5 +51,5 @@ class PlayerMorphTest {
         assertEquals(top, pageShift(progress = 0.5f, miniCentreY = 1943f, heroCentreY = null, top), 0f)
     }
 
-    private fun bounds(progress: Float): Rect = cardBounds(progress, window = Size(WIDTH, HEIGHT), bar = BAR, mini = MINI, inset = INSET)
+    private fun bounds(progress: Float): Rect = cardBounds(progress, window = Size(WIDTH, HEIGHT), mini = Rect(left = INSET, top = HEIGHT - BAR - MINI, right = WIDTH - INSET, bottom = HEIGHT - BAR))
 }

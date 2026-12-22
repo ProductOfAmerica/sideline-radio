@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -113,7 +114,7 @@ private suspend fun refreshUntilDone(refresh: suspend () -> Unit, onDone: () -> 
 @Composable
 private fun BoxScope.PullIndicator(pull: Pull, threshold: Float) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp
-    val modifier = Modifier.align(Alignment.TopCenter).padding(top = top)
+    val modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(sideInsets).padding(top = top)
     when (pull) {
         Pull.Idle -> Unit
         is Pull.Pulling -> PullingSpinner(pull, threshold, modifier)

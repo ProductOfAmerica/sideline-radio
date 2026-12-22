@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -96,7 +97,7 @@ fun NoticeLine(notices: Notices, modifier: Modifier = Modifier) {
 
 /** Where a [NoticeLine] goes in a box the size of the screen: centred just under the status bar, as kit.css puts its toast. */
 @Composable
-fun BoxScope.noticePlace(): Modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(start = 12.dp, end = 12.dp, top = 6.dp)
+fun BoxScope.noticePlace(): Modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars.union(sideInsets)).padding(start = 12.dp, end = 12.dp, top = 6.dp)
 
 /** [notice]'s line on a ringed pill, which drops in, holds while the notice is shown, and slides out before it ends. */
 @Composable
