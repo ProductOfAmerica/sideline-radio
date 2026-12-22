@@ -347,6 +347,8 @@ class PlaybackService : MediaLibraryService() {
             // Only an outside button resumes: in the app a broadcast starts by a tap on it.
             if (controller.connectionHints.getBoolean(FROM_APP_SCREEN)) throw IOException("The app's screens start nothing by themselves")
             if (!isForPlayback) return@answer starts.offered()
+            // Bug fix: on Android 12, Media3 sees an empty player just before this and takes the service out of the foreground.
+            if (holding) holding = holdForeground()
             var found = false
             resumptions.began()
             try {
