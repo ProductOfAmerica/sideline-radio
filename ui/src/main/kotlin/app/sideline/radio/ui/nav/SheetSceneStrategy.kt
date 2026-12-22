@@ -62,7 +62,8 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
         override val overlaidEntries: List<NavEntry<NavKey>> = under
         override val entries: List<NavEntry<NavKey>> = listOf(entry)
 
-        private val overSheet = under.lastOrNull()?.metadata?.get(SheetKey) != null
+        // As last seen: a sheet sliding away is on no stack, and keeps the window it has.
+        private var sheetsUnder = emptyList<NavKey>()
 
         // Handed over by the content, which NavDisplay composes before it can remove the scene.
         private var sheetState: SheetState? = null
@@ -71,15 +72,17 @@ class SheetSceneStrategy(private val navigation: NavigationState, private val na
             val state = rememberSheetState()
             SideEffect { sheetState = state }
             val driveOpen = navigation.driveOpen
-            // Windows stack in the order they are made: one over another sheet is made a frame after it, so it stays on top.
-            var afterUnder by remember(driveOpen) { mutableStateOf(false) }
-            if (overSheet) {
-                LaunchedEffect(driveOpen) {
+            // Windows stack in the order they are made: one over other sheets is made a frame after them, so it stays on top,
+            // and made again when one is put under it, as what is tapped outside is under an unanswered offer.
+            navigation.sheetsUnder(route)?.let { sheetsUnder = it }
+            var afterUnder by remember(driveOpen, sheetsUnder) { mutableStateOf(false) }
+            if (sheetsUnder.isNotEmpty()) {
+                LaunchedEffect(driveOpen, sheetsUnder) {
                     withFrameNanos {}
                     afterUnder = true
                 }
             }
-            val beforeUnder = overSheet && !afterUnder
+            val beforeUnder = sheetsUnder.isNotEmpty() && !afterUnder
             if (!driveOpen && !beforeUnder) {
                 Sheet(
                     state,
