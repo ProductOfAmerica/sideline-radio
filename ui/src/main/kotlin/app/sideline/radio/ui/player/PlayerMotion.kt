@@ -195,8 +195,9 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
     }
 
     private fun head(place: PlayerPlace, velocity: Float) {
+        // At either end nothing shows of it; on the way the page would step in its fade.
+        if (position == 0f || position == 1f) solidFrom = 1f
         // A committed back gesture goes on from its preview.
-        solidFrom = 1f
         if (back > 0f) {
             returning?.cancel()
             position = progress
@@ -234,6 +235,7 @@ internal class PlayerMotion(private val scope: CoroutineScope, initial: PlayerPl
                 launch { animate(initialValue = away, targetValue = if (place == PlayerPlace.Gone) 1f else 0f, animationSpec = SPRING) { value, _ -> away = value } }
             }
             settling = false
+            solidFrom = 1f
             speed = 0f
         }
     }

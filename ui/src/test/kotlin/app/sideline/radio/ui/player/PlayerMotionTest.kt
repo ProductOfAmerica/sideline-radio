@@ -216,6 +216,19 @@ class PlayerMotionTest {
     }
 
     @Test
+    fun `a card caught on its way down from a back gesture keeps how clear its page is`() = card(PlayerPlace.Open) {
+        motion.back(1f)
+        motion.follow(PlayerPlace.Mini)
+        frames(3)
+        motion.grab()
+        val caught = motion.pageProgress
+        motion.release(velocity = -6000f, minFling = MIN_FLING, slop = SLOP)
+        assertEquals("no step", caught, motion.pageProgress, 0f)
+        frames(TO_THE_END)
+        assertEquals(1f, motion.pageProgress, 0f)
+    }
+
+    @Test
     fun `a card that nothing shows is there at once`() = card(PlayerPlace.Open) {
         motion.follow(PlayerPlace.Gone, atOnce = true)
         assertFalse(motion.onScreen)
