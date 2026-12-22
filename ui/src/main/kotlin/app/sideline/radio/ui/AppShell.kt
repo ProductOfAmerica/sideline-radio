@@ -1,12 +1,6 @@
 package app.sideline.radio.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -43,7 +37,6 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.NavigationBackHandler
-import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
@@ -98,10 +91,6 @@ private val TABS = listOf(
     Tab(SearchRoute, Icons.Search, "Search"),
     Tab(ListenRoute, Icons.Headphones, "Listen"),
 )
-
-private const val QUICK_FADE_MILLIS = 120
-private val QUICK_FADE = fadeIn(tween(QUICK_FADE_MILLIS)) togetherWith fadeOut(tween(QUICK_FADE_MILLIS))
-private val QUICK_TRANSITION: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = { QUICK_FADE }
 
 /**
  * The field, the screens on it, the player's card over them, the bottom bar and [notices]. Each feature adds its own
@@ -297,13 +286,10 @@ private fun TabScreens(
 ) {
     val active = route == navigation.topLevelRoute
     val stack = navigation.backStacks.getValue(route)
-    // The shell draws the player (PlayerSurface) and drive mode (DriveLayer), so NavDisplay is never handed their routes.
-    val screens = decorated.indices.filter { index -> stack.getOrNull(index).let { held -> held != PlayerRoute && held != DriveRoute } }
-    // An inactive tab must not keep a Dialog sheet window mounted over the active tab.
-    val tabEntries = (if (active) screens else screens.dropLastWhile { stack.getOrNull(it) is Sheet }).map(decorated::get)
+    val pages = rememberTabPages(stack, decorated, active)
     val tabLifecycle = rememberTabLifecycleOwner(if (active && !navigation.driveOpen) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
     val sceneState = rememberSceneState(
-        entries = tabEntries,
+        entries = pages.entries,
         sceneStrategies = sceneStrategies,
         onBack = navigator::goBack,
     )
@@ -311,9 +297,14 @@ private fun TabScreens(
     // The open player and drive mode take back themselves, and a sheet in its window.
     val covered = navigation.playerOpen || navigation.driveOpen
     if (active && !covered) {
-        NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
+        // Back to the player previews nothing: the page it would show under is not where Back goes.
+        if (navigation.pageFromPlayer) {
+            BackHandler(onBack = navigator::goBack)
+        } else {
+            NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
+        }
         // Back from a non-start tab at its root lands on the start tab before leaving the app.
-        BackHandler(enabled = route != navigation.startRoute && tabEntries.size == 1, onBack = navigator::goBack)
+        BackHandler(enabled = route != navigation.startRoute && pages.entries.size == 1, onBack = navigator::goBack)
     }
     CompositionLocalProvider(LocalLifecycleOwner provides tabLifecycle) {
         Box(
@@ -331,9 +322,9 @@ private fun TabScreens(
             NavDisplay(
                 sceneState = sceneState,
                 navigationEventState = navigationEventState,
-                // The library's default is a 700 ms cross-fade, which makes navigation feel slow.
-                transitionSpec = QUICK_TRANSITION,
-                popTransitionSpec = QUICK_TRANSITION,
+                transitionSpec = { navigation.pushMotion(pages.cameWithTab(targetState)) },
+                popTransitionSpec = { navigation.popMotion(pages.cameWithTab(targetState)) },
+                predictivePopTransitionSpec = { PAGE_PREVIEW },
             )
         }
     }
