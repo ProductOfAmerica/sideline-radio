@@ -2,6 +2,7 @@ package app.sideline.radio.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -258,6 +259,7 @@ class PlayerConnection(context: Context, private val artwork: ArtworkAddresses, 
         private fun newController(): ListenableFuture<MediaController> {
             val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
             return MediaController.Builder(context, token)
+                .setConnectionHints(Bundle().apply { putBoolean(FROM_APP_SCREEN, true) })
                 .setListener(object : MediaController.Listener {
                     override fun onDisconnected(controller: MediaController) = on(LinkEvent.Disconnected)
                 })

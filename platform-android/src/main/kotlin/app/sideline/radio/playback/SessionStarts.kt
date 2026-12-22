@@ -1,0 +1,82 @@
+package app.sideline.radio.playback
+
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaSession
+import app.sideline.radio.core.Clock
+import app.sideline.radio.core.Core
+import app.sideline.radio.core.Picked
+import app.sideline.radio.core.PlayEvent
+import app.sideline.radio.core.PlayFrom
+import app.sideline.radio.core.card
+import app.sideline.radio.core.play
+import app.sideline.radio.core.resumed
+import app.sideline.radio.data.ListeningHistory
+import app.sideline.radio.data.resumeAt
+import java.io.IOException
+import kotlin.time.Duration
+
+/**
+ * The items the media session starts by itself, with no screen and no controller of the app's: an id a car or a headset
+ * asks for, and what a play button resumes. Each goes through the core as a play intent from the session.
+ */
+internal class SessionStarts(
+    private val core: Core,
+    private val library: Library,
+    private val history: ListeningHistory,
+    private val artwork: ArtworkAddresses,
+    private val clock: Clock,
+) {
+
+    /** The item of [id], as [handOn] has it. */
+    suspend fun picked(id: String): Picked = handOn(id) { library.playable(id) }
+
+    /** What was played last, from where the listener was. IOException with nothing to play. */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    suspend fun resume(): MediaSession.MediaItemsWithStartPosition {
+        val kept = history.resumable()
+        val picked = handOn("what was played last") { resumed(kept, clock.now(), library::playable) }
+        val item = picked.item.toMediaItem(artwork)
+        return MediaSession.MediaItemsWithStartPosition(listOf(item), 0, startOf(item)?.inWholeMilliseconds ?: C.TIME_UNSET)
+    }
+
+    /** What [resume] would play, from this device alone: the network may not be up yet. IOException with nothing to resume. */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    suspend fun offered(): MediaSession.MediaItemsWithStartPosition {
+        val card = history.resumable().card(clock.now()) ?: throw IOException("Nothing to resume")
+        return MediaSession.MediaItemsWithStartPosition(listOf(card.toMediaItem(artwork)), 0, C.TIME_UNSET)
+    }
+
+    /** Where [item] starts by the listening history's rule, or null for its own start. */
+    suspend fun startOf(item: MediaItem): Duration? {
+        // Null when the history cannot be read: the item plays from its start rather than not at all.
+        @Suppress("NullForError")
+        val entry = try {
+            history.entry(item.mediaId)
+        } catch (_: IOException) {
+            // The history could not be read: the item plays from its start rather than not at all.
+            null
+        }
+        return resumeAt(core.state.value.isLive(item), entry)
+    }
+
+    /**
+     * The item [find] looks up, [named] in a failure, for a play intent from the session, which needs no screen and no
+     * controller: handed on by the core, its facts in the core's state before the player loads it. Fails with an
+     * IOException when there is nothing to play, or a newer intent, or audio the app started, won while it was looked up.
+     */
+    private suspend fun handOn(named: String, find: suspend () -> Picked?): Picked {
+        val sequence = core.play(PlayFrom.Session)
+        val found = try {
+            find()
+        } catch (failure: IOException) {
+            core.post(PlayEvent.Resolved(sequence, picked = null))
+            throw failure
+        }
+        val handedOn = core.after(PlayEvent.Resolved(sequence, found)).intents.handedOn == sequence
+        val item = found ?: throw IOException("Nothing to play for $named")
+        if (!handedOn) throw IOException("A newer play intent won over $named")
+        return item
+    }
+}

@@ -1,8 +1,10 @@
 package app.sideline.radio.data
 
 import androidx.datastore.core.CorruptionException
+import app.sideline.radio.core.Resumable
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.playback.loaded
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -142,6 +144,32 @@ class ListeningHistoryTest {
         history = history.with(kept(Progress.Finished, id = "item4"))
         assertEquals(6, history.entries.size)
         assertEquals(listOf("item5", "item3", "item2"), inProgress(history.entries).map { it.entry.id })
+    }
+
+    @Test
+    fun `a live broadcast is kept once ready, until a replay or an episode is recorded, and survives the file`() {
+        val item = loaded("live", isLive = true, title = "Iowa v Liberty", subtitle = "Men's basketball").copy(endsAt = now + 2.hours)
+        val live = LastLive(id = "live", title = "Iowa v Liberty", subtitle = "Men's basketball", artworkUrl = null, endsAt = now + 2.hours)
+        assertEquals(live, liveHeard(item, ItemPhase.Open))
+        assertEquals(live, liveHeard(item, ItemPhase.Ended))
+        assertNull(liveHeard(item, ItemPhase.Opening))
+        assertNull(liveHeard(item.copy(isLive = false), ItemPhase.Open))
+        assertNull(liveHeard(null, ItemPhase.Open))
+
+        val stored = History(live = live)
+        assertEquals(stored, decodeHistory(encodeHistory(stored)))
+        assertNull(stored.with(kept(Progress.Unfinished(1_000))).live)
+    }
+
+    @Test
+    fun `clearing forgets the live broadcast too`() = runTest {
+        val store = testDataStore(HistorySerializer, folder.newFile("listening_history.json").apply { delete() }, scope = backgroundScope)
+        val history = ListeningHistory(store, backgroundScope)
+        store.updateData { History(entries = listOf(kept(Progress.Unfinished(1_000))), live = LastLive("live")) }
+
+        history.clear()
+
+        assertEquals(Resumable(live = null, onDemand = null), history.resumable())
     }
 
     @Test

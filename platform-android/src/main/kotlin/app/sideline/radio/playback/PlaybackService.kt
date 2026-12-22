@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.core.app.ServiceCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -31,11 +32,6 @@ import androidx.media3.session.SessionResult
 import app.sideline.radio.AppGraph
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.Host
-import app.sideline.radio.core.Picked
-import app.sideline.radio.core.PlayEvent
-import app.sideline.radio.core.PlayFrom
-import app.sideline.radio.core.play
-import app.sideline.radio.data.resumeAt
 import app.sideline.radio.openPlayerIntent
 import app.sideline.radio.platform.R
 import com.google.common.collect.ImmutableList
@@ -87,6 +83,10 @@ class PlaybackService : MediaLibraryService() {
     private val graph: AppGraph get() = application as AppGraph
     private val library by lazy { Library(graph.contentApi, graph.core, graph.artworkAddresses, graph.clock) }
     private val listeningHistory get() = graph.listeningHistory
+    private val starts by lazy { SessionStarts(graph.core, library, listeningHistory, graph.artworkAddresses, graph.clock) }
+
+    /** Whether the service holds the foreground for a play button, with nothing loaded yet ([holdForeground]). */
+    private var holding = false
 
     override fun onCreate() {
         super.onCreate()
@@ -118,6 +118,13 @@ class PlaybackService : MediaLibraryService() {
                 player.pause()
             }
         })
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val nothingLoaded = running?.session?.player?.mediaItemCount == 0
+        // Looking up what to resume can take longer than Android waits for a service started by a button to go to the foreground.
+        if (nothingLoaded && intent?.isPlayButton() == true) holding = holdForeground()
+        return super.onStartCommand(intent, flags, startId)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = running?.session
@@ -152,6 +159,15 @@ class PlaybackService : MediaLibraryService() {
         scope.cancel()
         graph.core.post(CoreEvent.Detached(Host.Playback))
         super.onDestroy()
+    }
+
+    /** Ends the hold of the foreground ([holdForeground]): when a play button's resumption is [abandoned], the service ends too. */
+    private fun endHold(abandoned: Boolean) {
+        if (holding && abandoned) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+        holding = false
     }
 
     private fun buildPlayer(board: ReconnectBoard): ExoPlayer {
@@ -245,8 +261,8 @@ class PlaybackService : MediaLibraryService() {
     )
 
     /**
-     * Serves the browse tree, turns "play this id" from a car or a headset into a stream, as a play intent from the session,
-     * and sets the sleep timer this app's own controllers ask for.
+     * Serves the browse tree, turns "play this id" from a car or a headset, or a play button with nothing loaded, into a
+     * stream, as a play intent from the session, and sets the sleep timer this app's own controllers ask for.
      */
     private inner class LibraryCallback : MediaLibrarySession.Callback {
 
@@ -311,11 +327,29 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = answer {
             val items = playable(mediaItems)
             // Only an item asked for from its own start: a controller that names a position is obeyed.
-            val resumed = items.singleOrNull()?.takeIf { startIndex == C.INDEX_UNSET }?.let { startOf(it) }
+            val resumed = items.singleOrNull()?.takeIf { startIndex == C.INDEX_UNSET }?.let { starts.startOf(it) }
             if (resumed == null) {
                 MediaSession.MediaItemsWithStartPosition(items, startIndex, startPositionMs)
             } else {
                 MediaSession.MediaItemsWithStartPosition(items, 0, resumed.inWholeMilliseconds)
+            }
+        }
+
+        // A play button with nothing loaded: a headset's, a car's or the lock screen's, after Android ended the app or the
+        // phone restarted. System UI also asks, with isForPlayback false, what it would play.
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = answer {
+            // Only an outside button resumes: in the app a broadcast starts by a tap on it.
+            if (controller.connectionHints.getBoolean(FROM_APP_SCREEN)) throw IOException("The app's screens start nothing by themselves")
+            if (!isForPlayback) return@answer starts.offered()
+            var found = false
+            try {
+                starts.resume().also { found = true }
+            } finally {
+                endHold(abandoned = !found && mediaSession.player.mediaItemCount == 0)
             }
         }
 
@@ -328,40 +362,7 @@ class PlaybackService : MediaLibraryService() {
         // The app's own screens send the stream URL with the item, whose play intent the core has handed on. A car
         // sends only the id.
         private suspend fun playable(mediaItems: List<MediaItem>): List<MediaItem> = mediaItems.map { item ->
-            if (item.localConfiguration != null) item else picked(item.mediaId).item.toMediaItem(graph.artworkAddresses)
-        }
-
-        /**
-         * The item of [id] for a play intent from the session, which needs no screen and no controller: fetched by id, and
-         * handed on by the core, its facts in the core's state before the player loads it. Fails with an IOException when
-         * there is nothing to play, or a newer intent, or audio the app started, won while it was looked up.
-         */
-        private suspend fun picked(id: String): Picked {
-            val core = graph.core
-            val sequence = core.play(PlayFrom.Session)
-            val found = try {
-                library.playable(id)
-            } catch (failure: IOException) {
-                core.post(PlayEvent.Resolved(sequence, picked = null))
-                throw failure
-            }
-            val handedOn = core.after(PlayEvent.Resolved(sequence, found)).intents.handedOn == sequence
-            val item = found ?: throw IOException("Nothing to play for $id")
-            if (!handedOn) throw IOException("A newer play intent won over $id")
-            return item
-        }
-
-        /** Where [item] starts by the listening history's rule, or null for its own start. */
-        private suspend fun startOf(item: MediaItem): Duration? {
-            // Null when the history cannot be read: the item plays from its start rather than not at all.
-            @Suppress("NullForError")
-            val entry = try {
-                listeningHistory.entry(item.mediaId)
-            } catch (_: IOException) {
-                // The history could not be read: the item plays from its start rather than not at all.
-                null
-            }
-            return resumeAt(graph.core.state.value.isLive(item), entry)
+            if (item.localConfiguration != null) item else starts.picked(item.mediaId).item.toMediaItem(graph.artworkAddresses)
         }
 
         /** Runs [block] on the main thread and hands its result, or its failure, to Media3. */
