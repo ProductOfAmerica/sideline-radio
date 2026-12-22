@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
@@ -16,14 +15,12 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -43,21 +40,14 @@ import app.sideline.radio.rules.untimedLabel
 import app.sideline.radio.rules.withoutLiveMark
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.toLocalDateTime
-import kotlin.math.min
 
 private const val TODAY = "Today"
-
-/** kit.css's .tn: the gap between a team's name and its star. */
-private val TRAILING_GAP = 6.dp
 
 /** kit.css's .score: between the two. */
 private val SCORE_GAP = 16.dp
 
 /** A score of two digits, whose room [LockupCenter.Unknown] takes: with figures of one width, any two take as much. */
 private const val TWO_DIGITS = "00"
-
-/** kit.css's .team line-height. */
-private const val TEAM_LINE_HEIGHT = 1.2f
 
 /**
  * The type sizes and spacing of a [MatchupLockup]. [Hero] is kit.css's .mu, for Live's hero, a team's page and the game
@@ -170,7 +160,8 @@ fun lockupMiddle(row: Matchup, today: ListenerDay): LockupMiddle {
  * A game as a hero: [home]'s and [away]'s logos on white discs of [disc] with their names under them, [middle] between
  * them, and the [context] line under it all. No ground of its own: it sits on the screen's wash. [homeTrailing] and
  * [awayTrailing] follow a team's name, such as its [TeamStar], without moving the name off the middle of its disc unless
- * they would not fit. [size] sets its type sizes and spacing; [homeDisc] and [awayDisc] go to each team's disc.
+ * they would not fit. A name of up to two lines may reach past its disc toward the other's, where the middle leaves room.
+ * [size] sets its type sizes and spacing; [homeDisc] and [awayDisc] go to each team's disc.
  */
 @Composable
 fun MatchupLockup(
@@ -188,11 +179,13 @@ fun MatchupLockup(
 ) {
     // Read as one by a screen reader: "Michigan, On air, 58, 51, 2nd 8:42, Louisville".
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            LockupTeam(home, disc, homeTrailing, size, logo = homeDisc, modifier = Modifier.weight(1f))
-            Middle(middle, disc, size)
-            LockupTeam(away, disc, awayTrailing, size, logo = awayDisc, modifier = Modifier.weight(1f))
-        }
+        LockupTeams(
+            home = LockupTeam(home, homeDisc, homeTrailing),
+            away = LockupTeam(away, awayDisc, awayTrailing),
+            disc = disc,
+            size = size,
+            middle = { Middle(middle, disc, size) },
+        )
         context?.let {
             BasicText(
                 it,
@@ -205,12 +198,6 @@ fun MatchupLockup(
         }
     }
 }
-
-/**
- * Where a team's name of width [name] starts across [width]: centered, else as far left as [trailing] (what follows the
- * name, with its gap) needs to fit after it.
- */
-internal fun nameStart(width: Int, name: Int, trailing: Int): Int = min(a = (width - name) / 2, b = width - name - trailing)
 
 /** A game not started's middle: the day it starts over its start time, and Pregame under once its window opens. */
 private fun startMiddle(status: BroadcastStatus.NotStarted, today: ListenerDay): LockupMiddle {
@@ -241,43 +228,6 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
         awayFull = current && isShownAtFullStrength(side = away, other = home),
         state = row.gameScore?.state,
     )
-}
-
-@Composable
-private fun LockupTeam(side: Side, disc: Dp, trailing: (@Composable () -> Unit)?, size: LockupSize, logo: Modifier, modifier: Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(size.nameGap)) {
-        // As kit.css's .disc (flex: none): a wide score narrows a team's column, and the disc reaches past it, still round.
-        LogoDisc(side.logoUrl, disc, Modifier.requiredSize(disc).then(logo), image = HERO_LOGO)
-        val style = Sideline.type.team.copy(color = Sideline.colors.ink, fontSize = size.team, lineHeight = size.team * TEAM_LINE_HEIGHT, textAlign = TextAlign.Center)
-        NameAndTrailing(side.name.orEmpty(), style, trailing)
-    }
-}
-
-/**
- * [name] in [style] centered under its disc, up to two lines in the width [trailing] leaves, with [trailing] just after it. Only the
- * name is centered, as kit.css's .tn centers the name with its 16 px star beside; the two move left together only as
- * far as [trailing] needs to stay inside.
- */
-@Composable
-private fun NameAndTrailing(name: String, style: TextStyle, trailing: (@Composable () -> Unit)?) {
-    Layout(
-        content = {
-            BasicText(name, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            trailing?.invoke()
-        },
-        modifier = Modifier.fillMaxWidth(),
-    ) { measurables, constraints ->
-        val after = measurables.getOrNull(1)?.measure(Constraints())
-        val reserved = after?.let { placed -> placed.width + TRAILING_GAP.roundToPx() } ?: 0
-        val text = measurables.first().measure(Constraints(maxWidth = (constraints.maxWidth - reserved).coerceAtLeast(0)))
-        val width = constraints.maxWidth
-        val height = if (after != null && after.height > text.height) after.height else text.height
-        layout(width, height) {
-            val start = nameStart(width = width, name = text.width, trailing = reserved)
-            text.place(x = start, y = (height - text.height) / 2)
-            after?.place(x = start + text.width + reserved - after.width, y = (height - after.height) / 2)
-        }
-    }
 }
 
 /** kit.css's .mid: as tall as a disc, its lines centred on the discs' middle however far they reach past it. */
