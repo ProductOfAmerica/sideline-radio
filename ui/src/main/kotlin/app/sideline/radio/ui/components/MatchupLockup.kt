@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -111,8 +112,11 @@ data class LockupLine(val text: String, val onAir: Boolean = false)
 
 /** What sits between a [MatchupLockup]'s two logos. */
 sealed interface LockupCenter {
-    /** Both scores, each at full strength ([homeFull], [awayFull]) or dimmed as the trailing side's is. */
-    data class Score(val home: String, val away: String, val homeFull: Boolean, val awayFull: Boolean) : LockupCenter
+    /**
+     * Both scores, each at full strength ([homeFull], [awayFull]) or dimmed as the trailing side's is. They are [game]'s:
+     * another game's do not roll in from them.
+     */
+    data class Score(val game: String, val home: String, val away: String, val homeFull: Boolean, val awayFull: Boolean) : LockupCenter
 
     /** A start, [time] and its smaller [marker]: "8:00" "pm". */
     data class Start(val time: String, val marker: String) : LockupCenter
@@ -229,6 +233,7 @@ private fun scoreOf(row: Matchup): LockupCenter.Score? {
     // As a row does: a score only as of a past moment is dimmed whole.
     val current = row.gameScore?.state !is ScoreState.AsOf
     return LockupCenter.Score(
+        game = row.id,
         home = homeScore,
         away = awayScore,
         homeFull = current && isShownAtFullStrength(side = home, other = away),
@@ -302,10 +307,7 @@ private fun Center(center: LockupCenter, size: LockupSize) {
     val clock = type.clock.copy(color = colors.ink, fontSize = size.clock, lineHeight = size.clock)
     val score = type.bigScore.copy(fontSize = size.score, letterSpacing = size.scoreTracking, lineHeight = size.score, fontFeatureSettings = "tnum")
     when (center) {
-        is LockupCenter.Score -> Row(horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
-            BasicText(center.home, style = score.copy(color = if (center.homeFull) colors.ink else muted), maxLines = 1)
-            BasicText(center.away, style = score.copy(color = if (center.awayFull) colors.ink else muted), maxLines = 1)
-        }
+        is LockupCenter.Score -> Scores(center, score, muted)
 
         LockupCenter.Unknown -> Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
             repeat(2) { BasicText(TWO_DIGITS, style = score.copy(color = Color.Transparent), maxLines = 1) }
@@ -320,5 +322,17 @@ private fun Center(center: LockupCenter, size: LockupSize) {
         is LockupCenter.Word -> BasicText(center.text, style = type.heading.copy(color = colors.ink), maxLines = 1)
 
         LockupCenter.Versus -> BasicText("vs", style = clock, maxLines = 1)
+    }
+}
+
+/** Both sides' numbers in [style], a dimmed one in [muted], each rolling as its game's score changes ([RollingScore]). */
+@Composable
+private fun Scores(score: LockupCenter.Score, style: TextStyle, muted: Color) {
+    val ink = Sideline.colors.ink
+    key(score.game) {
+        Row(horizontalArrangement = Arrangement.spacedBy(SCORE_GAP)) {
+            RollingScore(score.home, style, color = if (score.homeFull) ink else muted)
+            RollingScore(score.away, style, color = if (score.awayFull) ink else muted)
+        }
     }
 }

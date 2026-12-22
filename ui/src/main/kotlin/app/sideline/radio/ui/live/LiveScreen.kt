@@ -27,6 +27,7 @@ import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.rules.Load
+import app.sideline.radio.ui.components.FlashSurface
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
@@ -49,7 +50,9 @@ import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
+import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.screenPadding
+import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
@@ -89,8 +92,9 @@ fun LiveScreen(
     val schoolColors = LocalSchoolColors.current
     val heroWash = remember(hero, schoolColors) { hero?.let { matchupWash(it, schoolColors) } ?: Wash.None }
     val washed = heroWash != Wash.None
+    val flash = rememberScoreFlash(hero?.shownScore(), FlashSurface.Screen)
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the list.
-    val readWash = remember(heroWash) { { heroWash } }
+    val readWash = remember(heroWash, flash) { { flash.over(heroWash) } }
     val wash = remember(readWash) { Modifier.wash(wash = readWash) }
     if (washed) PublishStatusStrip(readWash)
 

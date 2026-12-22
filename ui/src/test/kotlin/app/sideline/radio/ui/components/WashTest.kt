@@ -1,5 +1,8 @@
 package app.sideline.radio.ui.components
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import app.sideline.radio.data.BroadcastStatus
@@ -14,7 +17,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private const val TEXT_CONTRAST = 4.5f
+
+/** What a color stored in 8 bits a channel may round a ratio by. */
+private const val ROUNDING = 0.03f
+
+/** An edge this many times lighter is seen to swell. */
+private const val MIN_SWELL = 1.4f
+
+/** The hues a wash's tone is brightest in, and two school golds. */
+private val BRIGHTEST = listOf(0xFFFFFF00, 0xFF00FFFF, 0xFF00FF00, 0xFFFFD200, 0xFFF1B300, 0xFF3DA1ED, 0xFF808080).map { ArgbColor(it.toInt()) }
 
 class WashTest {
 
@@ -104,6 +120,77 @@ class WashTest {
         val called = row.copy(crews = listOf(Crew("crew", label = null, school = School(id = "oas-9", name = "Tulane", fullName = "Tulane University", logoUrl = null, color = green), BroadcastStatus.OnAir(null), null)))
         assertEquals(gameWash(home = home, away = green), matchupWash(called, schoolColors = mapOf(7 to blue)))
     }
+
+    @Test
+    fun `at the peak of a flash muted ink keeps 4 and a half to 1 where it stands, or what it has at rest`() {
+        for ((surface, wash) in FlashSurface.entries.flatMap { surface -> BRIGHTEST.map { school -> surface to gameWash(home = school, away = school) } }) {
+            val teams = checkNotNull(wash.teams)
+            val peak = wash.copy(
+                left = swollenEdge(rest = wash.left, tone = teams.home, surface = surface, level = 1f),
+                right = swollenEdge(rest = wash.right, tone = teams.away, surface = surface, level = 1f),
+            )
+            for (spot in nearestText(surface)) {
+                val rest = contrastRatio(first = Sideline.colors.mutedOnWash, second = drawn(wash, surface, spot))
+                val flashed = contrastRatio(first = Sideline.colors.mutedOnWash, second = drawn(peak, surface, spot))
+                assertTrue("$flashed at $spot of $surface, $rest at rest, for $teams", flashed >= minOf(TEXT_CONTRAST, rest) - ROUNDING)
+            }
+        }
+    }
+
+    @Test
+    fun `the brightest schools still swell on Live and the player, and the dimmer ones on the sheet too`() {
+        val gold = ArgbColor(0xFFFFD200.toInt())
+        val crimson = ArgbColor(0xFF990000.toInt())
+
+        assertTrue(swells(gold, FlashSurface.Screen) > MIN_SWELL)
+        assertTrue(swells(crimson, FlashSurface.Screen) > MIN_SWELL)
+        assertTrue(swells(crimson, FlashSurface.Sheet) > MIN_SWELL)
+    }
+
+    /** How many times lighter [school]'s edge is at the peak of its flash on [surface] than at rest. */
+    private fun swells(school: ArgbColor, surface: FlashSurface): Float {
+        val wash = gameWash(home = school, away = school)
+        val peak = swollenEdge(rest = wash.left, tone = checkNotNull(wash.teams).home, surface = surface, level = 1f)
+        return peak.luminance() / wash.left.luminance()
+    }
+
+    /**
+     * Where quiet text stands nearest each edge on a 400 dp phone: the line under the teams' names, 20 dp in, at its
+     * highest under the status bar.
+     */
+    private fun nearestText(surface: FlashSurface): List<Offset> = when (surface) {
+        FlashSurface.Screen -> listOf(Offset(x = 20f, y = 233f), Offset(x = 380f, y = 233f))
+        FlashSurface.Sheet -> listOf(Offset(x = 20f, y = 134f), Offset(x = 380f, y = 134f))
+    }
+
+    /**
+     * What [wash] shows at [spot], in dp, of [surface]'s wash across a 400 dp phone, by the mockup's CSS: the two sides'
+     * linear gradients over the surface's ground, and the ground again fading in from 30 percent down.
+     */
+    private fun drawn(wash: Wash.Edges, surface: FlashSurface, spot: Offset): Color {
+        val height = when (surface) {
+            FlashSurface.Screen -> 420f
+            FlashSurface.Sheet -> 340f
+        }
+        val area = Size(400f, height)
+        val right = blend(ground = surface.ground, color = wash.right, alpha = share(area, spot, degrees = 260.0, reach = 0.52f))
+        val both = blend(ground = right, color = wash.left, alpha = share(area, spot, degrees = 100.0, reach = 0.58f))
+        return blend(ground = both, color = surface.ground, alpha = ((spot.y / height - 0.3f) / 0.7f).coerceIn(0f, 1f))
+    }
+
+    // See https://www.w3.org/TR/css-images-3/#linear-gradient-syntax for the gradient line.
+    private fun share(area: Size, spot: Offset, degrees: Double, reach: Float): Float {
+        val direction = Offset(x = sin(Math.toRadians(degrees)).toFloat(), y = -cos(Math.toRadians(degrees)).toFloat())
+        val length = abs(area.width * direction.x) + abs(area.height * direction.y)
+        val from = spot - (area.center - direction * (length / 2))
+        return 1 - ((from.x * direction.x + from.y * direction.y) / (length * reach)).coerceIn(0f, 1f)
+    }
+
+    private fun blend(ground: Color, color: Color, alpha: Float): Color = Color(
+        red = ground.red + (color.red - ground.red) * alpha,
+        green = ground.green + (color.green - ground.green) * alpha,
+        blue = ground.blue + (color.blue - ground.blue) * alpha,
+    )
 
     private fun assertRgb(red: Int, green: Int, blue: Int, color: Color) {
         val actual = listOf(color.red, color.green, color.blue).map { (it * 255).roundToInt() }

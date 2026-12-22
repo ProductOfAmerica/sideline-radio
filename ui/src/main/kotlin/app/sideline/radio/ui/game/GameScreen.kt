@@ -25,6 +25,7 @@ import app.sideline.radio.data.shownStart
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.CrewSwitch
+import app.sideline.radio.ui.components.FlashSurface
 import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LocalSchoolColors
@@ -34,6 +35,7 @@ import app.sideline.radio.ui.components.MessageLine
 import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.RetryLine
 import app.sideline.radio.ui.components.SchoolRow
+import app.sideline.radio.ui.components.ScoreFlash
 import app.sideline.radio.ui.components.TeamStar
 import app.sideline.radio.ui.components.TitleHeroCard
 import app.sideline.radio.ui.components.Wash
@@ -41,7 +43,9 @@ import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberNow
+import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.rowStatus
+import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.follow.FollowTap
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.toLocalDateTime
@@ -99,7 +103,7 @@ private fun Game(
     val bottom = rememberBottom(row, crew, detail.today, clock)
     val schoolColors = LocalSchoolColors.current
     val wash = remember(row, schoolColors) { matchupWash(row, schoolColors) }
-    HandUpWash(wash)
+    HandUpWash(wash, rememberScoreFlash(row.shownScore(), FlashSurface.Sheet))
     CompositionLocalProvider(LocalMutedInk provides Sideline.colors.mutedOnWash) {
         Column(Modifier.fillMaxWidth()) {
             Scrolling(pinned = bottom is GameBottom.Listen || detail.follow != null, Modifier.weight(1f, fill = false)) {
@@ -115,12 +119,12 @@ private fun Game(
     }
 }
 
-/** Gives the sheet the [wash] it draws behind its content from its top, and takes it back when this leaves. */
+/** Gives the sheet the [wash] it draws behind its content from its top, [flash] over it, and takes it back when this leaves. */
 @Composable
-private fun HandUpWash(wash: Wash) {
+private fun HandUpWash(wash: Wash, flash: ScoreFlash? = null) {
     val handedUp = LocalSheetWash.current ?: return
-    DisposableEffect(handedUp, wash) {
-        handedUp.value = { wash }
+    DisposableEffect(handedUp, wash, flash) {
+        handedUp.value = { flash?.over(wash) ?: wash }
         onDispose { handedUp.value = null }
     }
 }

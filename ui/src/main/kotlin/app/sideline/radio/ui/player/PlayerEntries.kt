@@ -32,6 +32,8 @@ import app.sideline.radio.core.Picked
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.ui.components.LocalSchoolColors
+import app.sideline.radio.ui.components.ScoreTick
+import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.follow.rememberPlayerFollow
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
@@ -91,6 +93,9 @@ internal fun PlayerPage(
 
     // The page takes taps while the card moves; this does nothing once the player is no longer on top.
     val close = navigator::closePlayer
+
+    // Felt while any of the page shows, not while it waits under the mini player or drive mode.
+    ScoreTick((page.shownFor(player.id)?.details as? PlayerDetails.Broadcast)?.row?.shownScore(), watched = shown)
 
     // Every transport command can move the playhead (play after the end and retry start over).
     var commands by remember { mutableIntStateOf(0) }
