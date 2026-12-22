@@ -28,6 +28,9 @@ private const val SEEK_TO = 0.3
 /** How far down the screen the drag back starts: short of the way the player was scrolled, so that it is not dragged shut. */
 private const val SCROLL_BACK_FROM = 0.5
 
+/** How far down the screen the drag shut ends: well past half of the way, from where the player closes at any speed. */
+private const val DRAG_SHUT_TO = 0.9
+
 /** A drag's steps, 5 ms each: slow enough not to fling. */
 private const val DRAG_STEPS = 100
 
@@ -76,7 +79,7 @@ internal fun MacrobenchmarkScope.dragPlayerOpenAndShut() {
     device.swipe(title, awaitMiniPlayerButton().visibleCenter.y, title, (device.displayHeight * SWIPE_HIGH).toInt(), DRAG_STEPS)
     device.await(PLAYER)
     SystemClock.sleep(SETTLE_MILLIS)
-    swipeUpOrDown(from = SWIPE_HIGH, to = SWIPE_LOW, steps = DRAG_STEPS)
+    swipeUpOrDown(from = SWIPE_HIGH, to = DRAG_SHUT_TO, steps = DRAG_STEPS)
     device.awaitGone(PLAYER)
     SystemClock.sleep(SETTLE_MILLIS)
 }
