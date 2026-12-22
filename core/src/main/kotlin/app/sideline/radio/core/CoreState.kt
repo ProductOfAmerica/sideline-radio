@@ -36,6 +36,8 @@ data class CoreState(
     val listening: Listening = Listening(),
     /** The playing game as far as its listener has heard it, and the changes of it still to be heard. */
     val heard: Heard = Heard(),
+    /** The sleep timer as the media service last reported it; null while none runs. */
+    val sleepTimer: SleepTimer? = null,
     /**
      * The playing game's hold: the game as far as it is [heard], while [listening] is behind live or a change of it is
      * still to be heard. Every row of it shows this in place of the board's ([shownAs]). Null while the board's is what

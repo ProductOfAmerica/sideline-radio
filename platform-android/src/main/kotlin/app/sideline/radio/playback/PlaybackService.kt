@@ -23,7 +23,9 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import app.sideline.radio.AppGraph
 import app.sideline.radio.MAIN_ACTIVITY
 import app.sideline.radio.core.CoreEvent
@@ -42,6 +44,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.time.Duration
@@ -94,13 +97,15 @@ class PlaybackService : MediaLibraryService() {
         // Built below: the session's player needs the reconnector, which reports through the session.
         lateinit var session: MediaLibrarySession
         val listening = attachListeners(player, board) { session }
-        val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state)
+        val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state, speedChosen = ::keepSpeed)
         session = buildSession(sessionPlayer)
         val game = PlayingGame(graph.core, graph.clock, scope)
         player.addListener(game)
         scope.launch { graph.core.state.showScores(sessionPlayer, graph.clock) }
         player.addAnalyticsListener(game.loads)
-        running = Running(session, listening.reconnector, listening.history, game, listening.report)
+        val sleepTimer = SleepTimerRunner(player, graph.core.state, graph.clock, scope, graph.core::post)
+        player.addListener(sleepTimer)
+        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer)
 
         setListener(object : Listener {
             // Audio without a foreground service can be cut off at any moment. Pausing keeps the
@@ -131,6 +136,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         running?.run {
+            sleepTimer.release()
             report.release()
             game.release()
             history.release()
@@ -164,7 +170,7 @@ class PlaybackService : MediaLibraryService() {
         return player
     }
 
-    /** Adds to [player] the listeners that report on it, in the order they must hear it. [session] is read when the reconnector reports. */
+    /** Adds to [player] the listeners that set how it plays and report on it, in the order they must hear it. [session] is read when the reconnector reports. */
     private fun attachListeners(player: ExoPlayer, board: ReconnectBoard, session: () -> MediaLibrarySession): Listening {
         // Switched on each change of item, never while one plays: new attributes rebuild a playing
         // audio track, which is a gap. The player releases the old item's track before these
@@ -179,6 +185,10 @@ class PlaybackService : MediaLibraryService() {
                 if (player.audioAttributes != wanted) player.setAudioAttributes(wanted, HANDLE_AUDIO_FOCUS)
             }
         })
+        val speed = PlaybackSpeed(player, graph.core.state)
+        player.addListener(speed)
+        // Read here, so that a service a car starts has the choice too. Storage that cannot be read leaves 1x.
+        scope.launch { graph.settings.playbackSpeed.catch { failure -> if (failure !is IOException) throw failure }.collect(speed::choose) }
         val report = NowPlayingReporter(player, graph.artworkAddresses, graph.core.state, post = graph.core::post)
         player.addListener(report)
         val reconnector = Reconnector(this, player, board) { error ->
@@ -190,6 +200,17 @@ class PlaybackService : MediaLibraryService() {
         val history = HistoryWriter(player, listeningHistory, graph.core.state, graph.clock)
         player.addListener(history)
         return Listening(report, reconnector, history)
+    }
+
+    /** Keeps [speed] as the listener's choice, as the player or a controller set it on a replay or an episode. */
+    private fun keepSpeed(speed: Float) {
+        scope.launch {
+            try {
+                graph.settings.setPlaybackSpeed(speed)
+            } catch (_: IOException) {
+                // The speed holds for this item; the next takes the one kept.
+            }
+        }
     }
 
     private fun buildSession(sessionPlayer: SessionPlayer): MediaLibrarySession {
@@ -212,10 +233,34 @@ class PlaybackService : MediaLibraryService() {
         val history: HistoryWriter,
         val game: PlayingGame,
         val report: NowPlayingReporter,
+        val sleepTimer: SleepTimerRunner,
     )
 
-    /** Serves the browse tree, and turns "play this id" from a car or a headset into a stream, as a play intent from the session. */
+    /**
+     * Serves the browse tree, turns "play this id" from a car or a headset into a stream, as a play intent from the session,
+     * and sets the sleep timer this app's own controllers ask for.
+     */
     private inner class LibraryCallback : MediaLibrarySession.Callback {
+
+        // Only this app's own controllers are offered the sleep timer. The rest is as the callback's default gives it.
+        override fun onConnectAsync(session: MediaSession, controller: MediaSession.ControllerInfo): ListenableFuture<MediaSession.ConnectionResult> {
+            val accepted = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+            if (controller.packageName == packageName) {
+                accepted.setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SET_SLEEP_TIMER).build())
+            }
+            return Futures.immediateFuture(accepted.build())
+        }
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction != SET_SLEEP_TIMER.customAction) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            running?.sleepTimer?.set(sleepChoiceOf(args))
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,

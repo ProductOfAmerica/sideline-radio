@@ -45,6 +45,7 @@ fun EntryProviderScope<NavKey>.playerEntries(app: AppGraph, navigator: Navigator
     entry<PlayerRoute>(metadata = SheetSceneStrategy.sheet(PlayerRoute, SheetHeight.Full)) {
         PlayerPage(app, navigator)
     }
+    playerChoiceEntries(app, navigator)
 }
 
 /** The player sheet: [PlayerScreen] wired to what the core says is playing, the player's commands, the listener's teams and the page's own record. */
@@ -63,7 +64,12 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
 
     // The sheet takes taps while it slides away; close() does nothing once it is no longer on top.
     val close = { navigator.close(PlayerRoute) }
-    CloseWhenUnloaded(app.core, close)
+    // A choice's sheet on top goes first: close() takes only the route on top.
+    CloseWhenUnloaded(app.core) {
+        navigator.close(PlaybackSpeedRoute)
+        navigator.close(SleepTimerRoute)
+        close()
+    }
 
     // Every transport command can move the playhead (play after the end and retry start over).
     var commands by remember { mutableIntStateOf(0) }
@@ -78,6 +84,7 @@ private fun PlayerPage(app: AppGraph, navigator: Navigator) {
         schoolColors = LocalSchoolColors.current,
         clock = app.clock,
         position = position.value ?: Duration.ZERO,
+        choices = rememberPlaybackChoices(app, navigator, position = position.value ?: Duration.ZERO, duration = player.duration),
         starred = starred,
         onStar = { school -> scope.launch { app.favorites.toggle(school.id) } },
         onClose = close,

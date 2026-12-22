@@ -16,8 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.NowPlaying
@@ -38,45 +41,72 @@ private const val NO_TIME = "--:--"
 private val TIMES_INTO_TRACK = 12.dp
 
 /**
- * kit.css's .timeline for what [player] plays: the seek bar with the time heard and the length, a live window's with how
- * far behind live and the way back to it, or a line with no thumb for a stream that cannot be seeked.
+ * kit.css's .timeline for what [player] plays: the seek bar with the time heard, the speed of [choices] and the length,
+ * a live window's with how far behind live and the way back to it, or a line with no thumb for a stream that cannot be
+ * seeked.
  */
 @Composable
 internal fun TimelineSlot(
     player: NowPlaying,
     position: Duration,
+    choices: PlaybackChoices,
     onSeek: (Duration) -> Unit,
     onGoToLive: () -> Unit,
 ) {
-    // Where a drag on the seek bar would land, while one is under way: the times read it in place of the playhead.
-    val drag = remember { mutableStateOf<Float?>(null) }
+    // A scrub on the seek bar, while one is under way: the times read where it would land in place of the playhead.
+    val scrub = remember { mutableStateOf<Scrub?>(null) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
         when (val transport = player.transport()) {
-            is Transport.OnDemand -> OnDemandTimeline(position, transport.duration, drag, onSeek)
-            is Transport.LiveWindow -> LiveWindowTimeline(player, position, transport.duration, drag, onSeek, onGoToLive)
+            is Transport.OnDemand -> OnDemandTimeline(player, position, transport.duration, scrub, choices, onSeek)
+            is Transport.LiveWindow -> LiveWindowTimeline(player, position, transport.duration, scrub, onSeek, onGoToLive)
             Transport.Unseekable -> UnseekableTimeline(player)
         }
     }
 }
 
-@Composable
-private fun OnDemandTimeline(position: Duration, duration: Duration, drag: MutableState<Float?>, onSeek: (Duration) -> Unit) {
-    val times = timeStyle()
-    SeekTrack(position, duration, drag, onSeek)
-    Ends {
-        BasicText(formatTime(shownPosition(drag.value, position, duration)), style = times, modifier = Modifier.weight(1f))
-        BasicText(formatTime(duration), style = times)
+/** [time] as the player writes it: "1:02:03" from an hour on, else "2:03". */
+internal fun formatTime(time: Duration): String = time.toComponents { hours, minutes, seconds, _ ->
+    if (hours > 0) {
+        String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.US, "%d:%02d", minutes, seconds)
     }
+}
+
+@Composable
+private fun OnDemandTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, choices: PlaybackChoices, onSeek: (Duration) -> Unit) {
+    val times = timeStyle()
+    SeekTrack(position, duration, player.id, live = false, scrub, onSeek)
+    Ends {
+        BasicText(formatTime(shownPosition(scrub.value?.target, position, duration)), style = times, modifier = Modifier.weight(1f))
+        // The two times take the same room, so the speed stands in the middle.
+        SpeedLabel(choices.speed, choices.onSpeed)
+        BasicText(formatTime(duration), style = times.copy(textAlign = TextAlign.End), modifier = Modifier.weight(1f))
+    }
+}
+
+/** The speed replays and episodes play at, which opens the choice of another. */
+@Composable
+private fun SpeedLabel(speed: Float, onClick: () -> Unit) {
+    val spoken = "Playback speed ${speedText(speed).dropLast(1)} times"
+    BasicText(
+        speedText(speed),
+        style = timeStyle().copy(color = Sideline.colors.ink, fontWeight = FontWeight.Bold),
+        modifier = Modifier
+            .clickable(interactionSource = null, indication = LinkIndication, role = Role.Button, onClickLabel = "Change", onClick = onClick)
+            .semantics { contentDescription = spoken }
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+    )
 }
 
 /** A live window: how far behind live while it is, and "Jump to live" at the end, else the live mark. */
 @Composable
-private fun LiveWindowTimeline(player: NowPlaying, position: Duration, duration: Duration, drag: MutableState<Float?>, onSeek: (Duration) -> Unit, onGoToLive: () -> Unit) {
+private fun LiveWindowTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit, onGoToLive: () -> Unit) {
     val colors = Sideline.colors
     val times = timeStyle()
-    val clamped = shownPosition(drag.value, position, duration)
+    val clamped = shownPosition(scrub.value?.target, position, duration)
     val behind = player.isBehindLive()
-    SeekTrack(position, duration, drag, onSeek)
+    SeekTrack(position, duration, player.id, live = true, scrub, onSeek)
     Ends {
         val heard = if (behind && duration > clamped) "${formatTime(clamped)}  (-${formatTime(duration - clamped)})" else formatTime(clamped)
         BasicText(heard, style = times, modifier = Modifier.weight(1f))
@@ -127,12 +157,4 @@ private fun Modifier.pullUp(by: Dp): Modifier = layout { measurable, constraints
     val placeable = measurable.measure(constraints)
     val shift = by.roundToPx()
     layout(width = placeable.width, height = (placeable.height - shift).coerceAtLeast(0)) { placeable.place(x = 0, y = -shift) }
-}
-
-private fun formatTime(time: Duration): String = time.toComponents { hours, minutes, seconds, _ ->
-    if (hours > 0) {
-        String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
-    } else {
-        String.format(Locale.US, "%d:%02d", minutes, seconds)
-    }
 }

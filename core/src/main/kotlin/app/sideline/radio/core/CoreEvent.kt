@@ -21,6 +21,9 @@ sealed interface CoreEvent {
     /** The media service's player was heard as [event] says, which decides the playing game's hold ([CoreState.hold]). */
     data class Listened(val event: ListenEvent) : CoreEvent
 
+    /** The media service's sleep timer is now [timer]: set, changed, or gone when null. */
+    data class SleepTimerChanged(val timer: SleepTimer?) : CoreEvent
+
     /** The snapshot kept on this device was read at process start: [snapshot], or null when there is none to use ([snapshotFrom]). */
     data class SnapshotRead(val snapshot: Snapshot?) : CoreEvent
 }
