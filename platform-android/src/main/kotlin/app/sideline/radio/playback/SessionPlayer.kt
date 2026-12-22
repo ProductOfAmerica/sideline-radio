@@ -6,6 +6,7 @@ import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import app.sideline.radio.core.CoreState
@@ -70,7 +71,7 @@ internal class SessionPlayer(
 
     override fun getState(): State {
         val item = player.currentMediaItem
-        val own = super.getState()
+        val own = super.getState().withoutError()
         val offered = if (item == null) own else own.buildUpon().setAvailableCommands(own.availableCommands.forItem(isLive = state.value.isLive(item), isRadio = isRadio(item))).build()
         // Only for the item it is for: a new item's first state comes before the service hears of it.
         val score = shown?.takeIf { it.mediaId == item?.mediaId }?.score
@@ -157,9 +158,15 @@ internal class SessionPlayer(
         )
     }
 
-    /** A paused or ended radio stream holds only old audio. */
+    /** A paused or ended radio stream holds only old audio, and a player that failed holds none. */
     private fun freshIfStale() {
         val item = player.currentMediaItem ?: return
+        if (player.playbackState == STATE_IDLE) {
+            // Controllers are not shown the failure ([withoutError]), so none prepares the player first. As Try again does.
+            if (state.value.isLive(item)) player.seekToDefaultPosition()
+            handlePrepare()
+            return
+        }
         val stale = player.playbackState == STATE_ENDED || (player.playbackState == STATE_READY && !player.playWhenReady)
         if (isRadio(item) && stale) {
             player.setMediaItem(item)
@@ -212,4 +219,14 @@ private fun Player.Commands.forItem(isLive: Boolean, isRadio: Boolean): Player.C
         commands.add(Player.COMMAND_SEEK_TO_NEXT)
     }
     return commands.build()
+}
+
+/**
+ * This, with a failure shown as what it leaves the listener with: a stream being tried again as buffering, one that is not
+ * as paused. One UI takes the card of a session in error off the lock screen, and its Play button with it.
+ */
+@OptIn(UnstableApi::class)
+private fun SimpleBasePlayer.State.withoutError(): SimpleBasePlayer.State {
+    if (playerError == null || timeline.isEmpty) return this
+    return buildUpon().setPlayerError(null).setPlaybackState(if (playWhenReady) Player.STATE_BUFFERING else Player.STATE_READY).build()
 }
