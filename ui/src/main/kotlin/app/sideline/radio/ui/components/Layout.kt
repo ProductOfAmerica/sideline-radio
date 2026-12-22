@@ -74,6 +74,9 @@ internal fun shortAndWide(): Boolean {
     return window.height < SHORT_WINDOW && window.width >= TWO_COLUMNS
 }
 
+/** The controls' width of the [space] they share with the art beside them: half, but never under [least], under which their buttons shrink. */
+internal fun controlsBeside(space: Int, least: Int): Int = maxOf(space - space / 2, least)
+
 /** Content padding for a scrolling screen: clear of the status bar, of [sideInsets] and of the floating bottom bar. */
 @Composable
 fun screenPadding(): PaddingValues {

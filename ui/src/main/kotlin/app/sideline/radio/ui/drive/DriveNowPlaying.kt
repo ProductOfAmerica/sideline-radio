@@ -13,6 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +38,7 @@ import app.sideline.radio.ui.components.PillSize
 import app.sideline.radio.ui.components.PrimaryDisc
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.ShowLogo
+import app.sideline.radio.ui.components.controlsBeside
 import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.shortAndWide
@@ -60,6 +64,10 @@ private val ART_CORNER = 15.dp
 private val MAIN_SIZE = 116.dp
 private val DUO_BUTTON = 60.dp
 private val DUO_MIN_WIDTH = 150.dp
+private val DUO_GAP = 12.dp
+
+/** Between the game and the controls set side by side. */
+private val BESIDE_GAP = 20.dp
 private val TITLE_SIZE = 28.5.sp
 private val TITLE_LINE = 32.sp
 private val STATUS_SIZE = 22.sp
@@ -93,14 +101,25 @@ internal fun DriveNowPlaying(player: NowPlaying, playing: DriveRow?, clock: Cloc
     )
 }
 
-/** [game] over [controls], or beside them in a window too short to stack them ([shortAndWide]), so that the disc needs no scroll. */
+/**
+ * [game] over [controls], or beside them in a window too short to stack them ([shortAndWide]), so that the disc needs no
+ * scroll: in halves, but the controls never narrower than their two buttons.
+ */
 @Composable
 private fun NowLayout(game: @Composable () -> Unit, controls: @Composable () -> Unit) {
     val block = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp)
     if (shortAndWide()) {
-        Row(block, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { game() }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { controls() }
+        Row(block, horizontalArrangement = Arrangement.spacedBy(BESIDE_GAP)) {
+            // A screen reader reads each column through, rather than across the two line by line.
+            val group = Modifier.semantics { isTraversalGroup = true }
+            Column(group.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { game() }
+            // Measured first, being unweighted, so its constraints hold the whole row and the game gets what it leaves.
+            val controlsColumn = group.layout { measurable, constraints ->
+                val width = controlsBeside(space = constraints.maxWidth - BESIDE_GAP.roundToPx(), least = (DUO_MIN_WIDTH * 2 + DUO_GAP).roundToPx())
+                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(width, placeable.height) { placeable.place(x = 0, y = 0) }
+            }
+            Column(controlsColumn, horizontalAlignment = Alignment.CenterHorizontally) { controls() }
         }
     } else {
         Column(block, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -187,7 +206,7 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
     }
     // The player page's transport without its seek bar and forward 30: back 10 for a stream that can be seeked and,
     // on a live window behind its edge, "Jump to live".
-    Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(DUO_GAP)) {
         when (transport) {
             Transport.Unseekable -> Unit
             is Transport.LiveWindow, is Transport.OnDemand -> DuoButton("Back 10", Icons.SeekBack, onSeekBack, Modifier.countsEveryTap())

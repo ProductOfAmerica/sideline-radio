@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.ui.components.Icon
@@ -40,6 +41,7 @@ private val SKIP = 10.seconds
 private val OUTER_SLOT = TOUCH_TARGET
 private val SKIP_SLOT = 56.dp
 private val MAIN_DISC = 84.dp
+private val TRANSPORT_SIDES = 22.dp
 
 // kit.css's .seek: the arrow in a 48 dp target, and its seconds in dp so they stay inside the arrow at any font scale.
 private val SKIP_ARROW = 38.dp
@@ -51,6 +53,9 @@ private val MOON_OVER_LABEL = 20.dp
 
 /** kit.css's .seek.off: a skip that cannot step now, such as forward at the live edge. */
 private const val SKIP_OFF_ALPHA = 0.32f
+
+/** Under this [TransportRow]'s disc is squeezed: its padding, the two outer slots, the two skip slots and the disc. */
+internal val TRANSPORT_MIN_WIDTH: Dp get() = (TRANSPORT_SIDES + OUTER_SLOT + SKIP_SLOT) * 2 + MAIN_DISC
 
 /**
  * kit.css's .transport: back and forward [SKIP] either side of the main disc, which does what [action] says, the [sleep]
@@ -70,7 +75,7 @@ internal fun TransportRow(
     onStop: () -> Unit,
 ) {
     val seekable = player.transport() != Transport.Unseekable
-    Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 26.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = TRANSPORT_SIDES, end = TRANSPORT_SIDES, top = 26.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SleepButton(sleep, onSleepTimer)
             SkipSlot(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekBack(), onSeekBack)
