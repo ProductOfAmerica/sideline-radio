@@ -30,7 +30,7 @@ private const val TAG = "SidelineReminder"
  *     adb logcat -s SidelineReminder
  *
  * With `--es like <contentUid>` of a broadcast in today's list, the one put in has that broadcast's teams and title, so
- * that its notification is drawn as a real one; its source is then taken from it.
+ * that its notification is drawn as a real one; the source is then added to that broadcast's own.
  *
  * The source is the first team the reminders are for unless given; the minutes are 12 unless given, and must be
  * over ten for an alarm to be set. The next answer to today's request drops the broadcast again, and the next plan
@@ -43,8 +43,9 @@ class DebugReminderReceiver : BroadcastReceiver() {
         val today = state.catalog.today
         val listed = (today.load as? Load.Loaded)?.value.orEmpty()
         val opens = (app.clock.now() + intent.getIntExtra("minutes", 12).minutes).truncatedTo(1.seconds)
-        val item = intent.getStringExtra("like")?.let { like -> copyOf(listed.first { broadcast -> broadcast.contentUid == like }, opens) }
-            ?: plain(intent.getStringExtra("source") ?: requireNotNull(state.choices.remindedTeams.firstOrNull()) { "Star a team with reminders on, or pass --es source" }, opens)
+        val source = intent.getStringExtra("source") ?: requireNotNull(state.choices.remindedTeams.firstOrNull()) { "Star a team with reminders on, or pass --es source" }
+        val like = intent.getStringExtra("like")
+        val item = if (like == null) plain(source, opens) else copyOf(listed.first { broadcast -> broadcast.contentUid == like }, source, opens)
         app.core.post(CatalogEvent.TodayFetched(today.asking.asked, LoadEvent.Arrived(listed + item)))
         app.core.post(ReminderEvent.Asked(ReminderRefresh.Restart))
         Log.i(TAG, "${item.contentUid} of ${item.sources.firstOrNull()?.sourceUid} opens at $opens")
@@ -60,8 +61,9 @@ class DebugReminderReceiver : BroadcastReceiver() {
         sources = listOf(Source(sourceUid = source, name = source)),
     )
 
-    /** [listed] as a broadcast of its own that opens, and whose game starts, at [opens]. */
-    private fun copyOf(listed: ContentItem, opens: Instant) = listed.copy(
+    /** [listed] as a broadcast of its own, [source]'s too, that opens, and whose game starts, at [opens]. */
+    private fun copyOf(listed: ContentItem, source: String, opens: Instant) = listed.copy(
+        sources = listed.sources + Source(sourceUid = source, name = source),
         contentUid = "debug-reminder-${opens.epochSeconds}",
         publishDate = opens,
         expireDate = opens.plus(2.hours),
