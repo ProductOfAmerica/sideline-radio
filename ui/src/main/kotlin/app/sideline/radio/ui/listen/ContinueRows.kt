@@ -16,10 +16,8 @@ import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.tapHaptic
-import kotlin.math.ceil
+import app.sideline.radio.ui.components.timeLeft
 import kotlin.time.Duration
-import kotlin.time.DurationUnit
-import kotlin.time.toDuration
 
 // What Continue listening draws of an unfinished item: plain rows, as large as every row under them.
 
@@ -93,18 +91,6 @@ private fun kindAndTimeLeft(item: ListenedItem, position: Duration, length: Dura
         is ListenedItem.Episode -> item.show ?: "Episode"
     }
     return listOfNotNull(what, length?.let { timeLeft(it - position) }).joinToString(" · ")
-}
-
-/** Rounded up: an item with less than half a minute left counts as finished and is not listed. */
-private fun timeLeft(left: Duration): String {
-    val minutes = ceil(left.toDouble(DurationUnit.MINUTES)).toLong()
-    return minutes.toDuration(DurationUnit.MINUTES).toComponents { hours, minutesOfHour, _, _ ->
-        when {
-            hours == 0L -> "$minutes min left"
-            minutesOfHour == 0 -> "$hours hr left"
-            else -> "$hours hr $minutesOfHour min left"
-        }
-    }
 }
 
 private fun failureLine(item: ListenedItem, failure: OpenFailure): String {

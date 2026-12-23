@@ -147,6 +147,16 @@ class ListeningHistoryTest {
     }
 
     @Test
+    fun `what the rows say was heard of each item kept`() {
+        val entries = listOf(
+            kept(Progress.Unfinished(2.hours.inWholeMilliseconds), id = "part"),
+            kept(Progress.Finished, id = "whole", length = null),
+            kept(Progress.Unfinished(1_000), id = "length unknown", length = null),
+        )
+        assertEquals(mapOf("part" to HeardSoFar.Part(fraction = 2f / 3f, left = 1.hours), "whole" to HeardSoFar.Whole), heardOf(entries))
+    }
+
+    @Test
     fun `a live broadcast is kept once ready, until a replay or an episode is recorded, and survives the file`() {
         val item = loaded("live", isLive = true, title = "Iowa v Liberty", subtitle = "Men's basketball").copy(endsAt = now + 2.hours)
         val live = LastLive(id = "live", title = "Iowa v Liberty", subtitle = "Men's basketball", artworkUrl = null, endsAt = now + 2.hours)

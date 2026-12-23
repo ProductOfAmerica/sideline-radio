@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.data.HeardSoFar
 import app.sideline.radio.data.PodcastEpisode
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.lists.ListenerDay
@@ -47,8 +48,8 @@ fun PlayRow(
  * An episode as kit.js's episode() draws one: its artwork (else its [show]'s) when [withArt], title, show and date written
  * from [today], and the ring, which pauses it while it is [playing] ([onPause]). A tap on the row calls [onPlay]; an
  * episode with no stream is not a tap target and has no ring. [show] is null when the list of shows does not have it, or
- * on the show's own page, which passes [withArt] false as its artwork is above. [progress] (0 to 1) draws how far into it
- * the listener is. [loaded] is whether the player has this episode, which a tap on the row opens the player for, so only
+ * on the show's own page, which passes [withArt] false as its artwork is above. The row says what was heard of the episode
+ * ([LocalHeard]). [loaded] is whether the player has this episode, which a tap on the row opens the player for, so only
  * a tap on any other is felt as playback starting; the ring of the loaded one plays it on ([onPlayLoaded]).
  */
 @Composable
@@ -62,16 +63,16 @@ fun EpisodeRow(
     onPause: () -> Unit,
     onPlayLoaded: () -> Unit,
     withArt: Boolean = true,
-    progress: Float? = null,
 ) {
     val playable = episode.streamUrl != null
     val line = remember(show?.title, episode.publishedAt, today) {
         listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
     }
     val feltPlay = hapticClick({ tapHaptic(if (loaded) RowTap.OpenPlayer else RowTap.Play) }, onPlay)
+    val heard = LocalHeard.current[episode.id]
     PlayRow(
         title = episode.title?.let(::AnnotatedString),
-        line = line,
+        line = heardLine(line, heard),
         playing = playing,
         onTap = if (playable) feltPlay else null,
         onPause = onPause,
@@ -80,7 +81,7 @@ fun EpisodeRow(
         lead = if (withArt) ({ Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER) }) else null,
         clickLabel = RowTap.Play.label,
         ring = playable,
-        below = { progress?.let { ProgressLine(it) } },
+        below = { (heard as? HeardSoFar.Part)?.let { ProgressLine(it.fraction) } },
     )
 }
 

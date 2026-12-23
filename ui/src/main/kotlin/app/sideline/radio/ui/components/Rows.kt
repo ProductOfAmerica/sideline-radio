@@ -21,6 +21,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.NowPlaying
+import app.sideline.radio.data.BroadcastStatus
+import app.sideline.radio.data.HeardSoFar
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.ui.theme.Sideline
@@ -69,7 +71,8 @@ fun LazyListScope.broadcastRows(
  * One broadcast: a game's two logos and "Home v Away" (with the scores once there are any), a show's school logo and
  * title, the line under them, and at the right its start, state or a replay's play ring. [tap] is what a tap on it does
  * ([rowTap]), and [onTap] does it; a row with none is not a tap target. It says Listening while [player] hears it, and the
- * ring of a replay it can pause calls [onPause], and of the loaded one that is stopped [onPlayLoaded].
+ * ring of a replay it can pause calls [onPause], and of the loaded one that is stopped [onPlayLoaded]. A replay's row
+ * says what was heard of it ([LocalHeard]), by its own id: a tap on it plays that crew's call, whatever was heard of another's.
  */
 @Composable
 fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
@@ -79,13 +82,14 @@ fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: Liste
     val pausable = row.isPlaying(player.pausable)
     val end = remember(row, listening, pausable, withDay, today) { rowEnd(row, listening = listening, pausable = pausable, withDay = withDay, today = today) }
     val feltTap = hapticClick({ tapHaptic(tap) }, onTap)
+    val heard = if (row.status is BroadcastStatus.Replay) LocalHeard.current[row.id] else null
     ListRow(
         onClick = if (tap != null) feltTap else null,
         clickLabel = tap?.label,
         lead = { BroadcastArt(row) },
         end = { RowEndMark(end, loaded = row.isPlaying(player.loaded), onPause, onPlayLoaded) },
     ) {
-        RowTexts(title, line)
+        RowTexts(title, heardLine(line, heard)) { (heard as? HeardSoFar.Part)?.let { ProgressLine(it.fraction) } }
     }
 }
 

@@ -85,7 +85,29 @@ sealed interface Progress {
     data object Finished : Progress
 }
 
+/** How much of a replay or an episode was heard, as its rows say it. */
+sealed interface HeardSoFar {
+    /** Played to its end ([Progress.Finished]). */
+    data object Whole : HeardSoFar
+
+    /** Stopped [fraction] of the way in, from 0 to 1, with [left] to go. */
+    data class Part(val fraction: Float, val left: Duration) : HeardSoFar
+}
+
 // Rules.
+
+/**
+ * What was heard of each item [entries] keeps, by its id. Nothing for one stopped in an item of unknown length, of which
+ * neither a progress line nor the time left can be drawn.
+ */
+fun heardOf(entries: List<Listened>): Map<String, HeardSoFar> = entries.mapNotNull { entry ->
+    val length = entry.length
+    val heard = when (val progress = entry.progress) {
+        Progress.Finished -> HeardSoFar.Whole
+        is Progress.Unfinished -> length?.let { HeardSoFar.Part(fraction = (progress.position / it).toFloat(), left = it - progress.position) }
+    }
+    heard?.let { entry.id to it }
+}.toMap()
 
 /** Where a listener [position] into an item of [length] stands: finished once less than [FINISHED_WITHIN] is left. */
 fun progressAt(position: Duration, length: Duration?): Progress = if (length != null && length - position < FINISHED_WITHIN) Progress.Finished else Progress.Unfinished(position.inWholeMilliseconds)
