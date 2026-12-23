@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -61,6 +63,9 @@ private val CHIPS_TOP = 22.dp
 
 /** The featured game's team discs. */
 private val LOCKUP_DISC = 60.dp
+
+/** The widest the featured game is drawn, in a wide window. */
+private val LOCKUP_WIDEST = 560.dp
 
 /** The white disc beside the website, which plays the featured game or pauses it. */
 private val ACTION_DISC = 52.dp
@@ -215,7 +220,7 @@ private fun Actions(
 @Composable
 private fun Featured(row: Matchup, away: Side, day: ListenerDay) {
     val middle = remember(row, day) { lockupMiddle(row, day) }
-    Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+    Box(Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = LOCKUP_WIDEST).padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
         MatchupLockup(row.home, away, middle, LOCKUP_DISC, context = featuredContext(row))
     }
 }

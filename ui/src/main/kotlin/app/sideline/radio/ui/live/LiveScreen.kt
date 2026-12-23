@@ -164,7 +164,8 @@ private fun Hero(row: Matchup, today: ListenerDay, shape: HeroShape, teamDisc: D
 @Composable
 private fun HeroLine(lockup: @Composable (Modifier, String?) -> Unit, pill: @Composable (Modifier) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 12.dp),
+        // Room for "On air", which rises above the discs.
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(26.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
