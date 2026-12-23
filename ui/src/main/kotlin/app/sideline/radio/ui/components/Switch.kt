@@ -50,12 +50,15 @@ fun SwitchRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mo
     }
 }
 
-/** A setting's [title] over its quiet [line], kit.css's .set texts, for the start of a [SwitchRow] or another setting row. */
+/**
+ * A setting's [title] over its quiet [line], kit.css's .set texts, for the start of a [SwitchRow] or another setting row.
+ * A [dimmed] title is that of a row with nothing left to do.
+ */
 @Composable
-fun SettingText(title: String, line: String?, modifier: Modifier = Modifier) {
+fun SettingText(title: String, line: String?, modifier: Modifier = Modifier, dimmed: Boolean = false) {
     val type = Sideline.type
     Column(modifier) {
-        BasicText(title, style = type.settingTitle.copy(color = Sideline.colors.ink))
+        BasicText(title, style = type.settingTitle.copy(color = if (dimmed) Sideline.colors.secondary else Sideline.colors.ink))
         line?.let { BasicText(it, style = type.settingLine.copy(color = Sideline.colors.secondary), modifier = Modifier.padding(top = 3.dp)) }
     }
 }

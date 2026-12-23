@@ -85,6 +85,23 @@ class CatalogTest {
     }
 
     @Test
+    fun `a list that could not load is owed one try after the network comes back`() {
+        for (list in CatalogList.entries) {
+            val failing = onScreen.then(Needed(list), fetched(list, 1, failed))
+            assertFalse(list.name, failing.catalog.owesRetry(list))
+            val back = failing.then(CatalogEvent.NetworkReturned)
+            assertTrue(list.name, back.catalog.owesRetry(list))
+            val tried = back.then(Refresh(list))
+            assertFalse("asked since", tried.catalog.owesRetry(list))
+            assertFalse("failed again", tried.then(fetched(list, 2, failed)).catalog.owesRetry(list))
+
+            val underWay = onScreen.then(Needed(list), CatalogEvent.NetworkReturned, fetched(list, 1, failed))
+            assertTrue("asked before the network came back", underWay.catalog.owesRetry(list))
+            assertFalse("answered", onScreen.then(Needed(list), CatalogEvent.NetworkReturned, arrived(list)).catalog.owesRetry(list))
+        }
+    }
+
+    @Test
     fun `a refresh asks the server again whatever the catalog holds, and a later request's answer wins over an earlier one`() {
         val answered = onScreen.then(Needed(CatalogList.Today), arrived(CatalogList.Today))
         val refreshing = answered.after(Refresh(CatalogList.Today))

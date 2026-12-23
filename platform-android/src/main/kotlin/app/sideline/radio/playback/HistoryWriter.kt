@@ -14,6 +14,7 @@ import app.sideline.radio.data.PlayerSnapshot
 import app.sideline.radio.data.after
 import app.sideline.radio.data.listenedFrom
 import app.sideline.radio.data.liveHeard
+import app.sideline.radio.data.seekPlaysAgain
 import app.sideline.radio.rules.Playable
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration
@@ -71,9 +72,17 @@ internal class HistoryWriter(private val player: Player, private val history: Li
         if (isPlaying) handler.postDelayed(tick, TICK.inWholeMilliseconds) else write()
     }
 
+    // The listener played it again, so it is back in Continue listening. Removing it while it plays leaves this as it was.
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        val id = followed?.id ?: return
+        if (playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) history.putBack(id)
+    }
+
     override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
         when (reason) {
             Player.DISCONTINUITY_REASON_SEEK, Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT -> {
+                // As in onPlayWhenReadyChanged, which is not called for this.
+                followed?.takeIf { seekPlaysAgain(it.phase, player.playWhenReady) }?.let { history.putBack(it.id) }
                 followed = followed?.run { copy(phase = phase.after(PhaseEvent.Sought)) }
                 write()
             }

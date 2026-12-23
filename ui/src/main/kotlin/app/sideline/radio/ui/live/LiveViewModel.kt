@@ -15,6 +15,7 @@ import app.sideline.radio.core.SurfaceEvent
 import app.sideline.radio.core.needAsDaysPass
 import app.sideline.radio.core.present
 import app.sideline.radio.core.refresh
+import app.sideline.radio.core.refreshAsNetworkReturns
 import app.sideline.radio.core.shown
 import app.sideline.radio.core.shownAs
 import app.sideline.radio.data.BroadcastFacts
@@ -38,8 +39,10 @@ import app.sideline.radio.lists.upcomingRows
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.ShownAs
+import app.sideline.radio.rules.couldNotLoad
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
+import app.sideline.radio.ui.components.NetworkRetries
 import app.sideline.radio.ui.components.load
 import app.sideline.radio.ui.components.rowLogos
 import app.sideline.radio.ui.components.savedChip
@@ -56,6 +59,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -163,6 +167,7 @@ class LiveViewModel(
 
     // Live's one list of its own, the episodes, under the one key.
     private val fetches = LatestWins<Unit>(viewModelScope)
+    private val retries = NetworkRetries<Unit>(core.state)
 
     /** The latest request for today whose answer [followAnswers] has acted on. */
     private val handled = MutableStateFlow(0L)
@@ -232,11 +237,14 @@ class LiveViewModel(
      * For as long as the screen is shown: the core wakes for the rows at each moment one of them next reads otherwise
      * (a window opening, a game starting), so "1:00 pm" turns to "Pregame" and then to "On air" with no request, and
      * follows the live scores the day shown wants. It needs today's list, and the week once that was, as the screen
-     * comes on and as the date changes. Returns only when cancelled.
+     * comes on and as the date changes, and asks again for what is shown and could not load once the network is back.
+     * Returns only when cancelled.
      */
     suspend fun whileShown() {
         coroutineScope {
             launch { core.needAsDaysPass { listOfNotNull(CatalogList.Today, CatalogList.Week.takeIf { weekNeeded }) } }
+            launch { core.refreshAsNetworkReturns(dayName.map { name -> listOf(catalogList(LiveDay.valueOf(name))) }) }
+            launch { retries.whileShown(state) { live -> retryEpisodesIfOwed(live) } }
             core.shown(surface)
         }
     }
@@ -259,8 +267,18 @@ class LiveViewModel(
         }
     }
 
-    private fun fetchEpisodes(from: ContentApi): Job = fetches.run(Unit, fetch = { load { newestEpisodes(from, clock.now(), clock.zone()).take(EPISODES_SHOWN) } }) { result ->
-        episodes.update { held -> held.next(result) }
+    private fun fetchEpisodes(from: ContentApi): Job {
+        retries.asked(Unit)
+        return fetches.run(Unit, fetch = { load { newestEpisodes(from, clock.now(), clock.zone()).take(EPISODES_SHOWN) } }) { result ->
+            episodes.update { held -> held.next(result) }
+        }
+    }
+
+    /** The episodes under Today again, when they are shown and owed a try. */
+    private fun retryEpisodesIfOwed(live: LiveState) {
+        val today = (live.today as? Load.Loaded)?.value?.takeIf { live.day == LiveDay.Today } ?: return
+        val latest = today.latest as? LatestEpisodes.NothingOnAir ?: return
+        if (retries.owes(Unit, latest.episodes.couldNotLoad)) fetchEpisodes(api.revalidating)
     }
 }
 
@@ -329,3 +347,9 @@ private fun Listing<*>.answered(): Boolean = asking.settled != null && (load as?
 
 /** Whether nothing in today's whole list is on air at [state]'s time and in its zone, by Varsity Network's statuses, whatever a chip keeps. */
 private fun Listing<List<ContentItem>>.nothingOnAir(state: CoreState): Boolean = (load as? Load.Loaded)?.value.orEmpty().none { item -> item.statusAt(state.now, state.zone) is BroadcastStatus.OnAir }
+
+/** The catalog's list that [day] shows. */
+private fun catalogList(day: LiveDay): CatalogList = when (day) {
+    LiveDay.Today -> CatalogList.Today
+    LiveDay.Upcoming -> CatalogList.Week
+}

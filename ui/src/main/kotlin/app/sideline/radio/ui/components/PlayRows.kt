@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.data.HeardSoFar
 import app.sideline.radio.data.PodcastEpisode
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.lists.ListenerDay
@@ -17,11 +18,11 @@ import app.sideline.radio.rules.replayDate
 internal val ROW_ART_CORNER = 8.dp
 
 /**
- * A flat row ending in the ring play button: [lead], [title] over [line], and [below] under them. A tap on the row calls
+ * A flat row ending in the ring play button: [lead], [title] over [line] (up to [lineLines]), and [below] under them. A tap on the row calls
  * [onTap] (none: the row is not a tap target), said to screen readers as [clickLabel]. While the row's item is [playing]
  * the ring shows pause in green and a tap on it calls [onPause]; while it is [loaded] and stopped, a tap on the ring
  * calls [onPlayLoaded]. [ring] false leaves the end empty, for an item with
- * nothing to play.
+ * nothing to play. [instead] takes the ring's place, as while a list is edited.
  */
 @Composable
 fun PlayRow(
@@ -36,10 +37,13 @@ fun PlayRow(
     lead: (@Composable () -> Unit)? = null,
     clickLabel: String? = null,
     ring: Boolean = true,
+    instead: (@Composable () -> Unit)? = null,
+    lineLines: Int = 1,
     below: @Composable () -> Unit = {},
 ) {
-    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = { if (ring) PlayRing(playing, loaded, onPause, onPlayLoaded) }) {
-        RowTexts(title, line, below = below)
+    val end: @Composable () -> Unit = instead ?: { if (ring) PlayRing(playing, loaded, onPause, onPlayLoaded) }
+    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = end) {
+        RowTexts(title, line, lineLines = lineLines, below = below)
     }
 }
 
@@ -47,8 +51,8 @@ fun PlayRow(
  * An episode as kit.js's episode() draws one: its artwork (else its [show]'s) when [withArt], title, show and date written
  * from [today], and the ring, which pauses it while it is [playing] ([onPause]). A tap on the row calls [onPlay]; an
  * episode with no stream is not a tap target and has no ring. [show] is null when the list of shows does not have it, or
- * on the show's own page, which passes [withArt] false as its artwork is above. [progress] (0 to 1) draws how far into it
- * the listener is. [loaded] is whether the player has this episode, which a tap on the row opens the player for, so only
+ * on the show's own page, which passes [withArt] false as its artwork is above. The row says what was heard of the episode
+ * ([LocalHeard]). [loaded] is whether the player has this episode, which a tap on the row opens the player for, so only
  * a tap on any other is felt as playback starting; the ring of the loaded one plays it on ([onPlayLoaded]).
  */
 @Composable
@@ -62,16 +66,16 @@ fun EpisodeRow(
     onPause: () -> Unit,
     onPlayLoaded: () -> Unit,
     withArt: Boolean = true,
-    progress: Float? = null,
 ) {
     val playable = episode.streamUrl != null
     val line = remember(show?.title, episode.publishedAt, today) {
         listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
     }
     val feltPlay = hapticClick({ tapHaptic(if (loaded) RowTap.OpenPlayer else RowTap.Play) }, onPlay)
+    val heard = LocalHeard.current[episode.id]
     PlayRow(
         title = episode.title?.let(::AnnotatedString),
-        line = line,
+        line = heardLine(line, heard),
         playing = playing,
         onTap = if (playable) feltPlay else null,
         onPause = onPause,
@@ -80,7 +84,8 @@ fun EpisodeRow(
         lead = if (withArt) ({ Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER) }) else null,
         clickLabel = RowTap.Play.label,
         ring = playable,
-        below = { progress?.let { ProgressLine(it) } },
+        lineLines = heardLineLimit(heard),
+        below = { (heard as? HeardSoFar.Part)?.let { ProgressLine(it.fraction) } },
     )
 }
 

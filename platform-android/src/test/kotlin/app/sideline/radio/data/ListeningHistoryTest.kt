@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -89,6 +90,14 @@ class ListeningHistoryTest {
     }
 
     @Test
+    fun `a seek plays an item again only when it had ended and the player is still told to play`() {
+        assertTrue(seekPlaysAgain(ItemPhase.Ended, playWhenReady = true))
+        assertFalse("paused: a press of play follows, and is heard", seekPlaysAgain(ItemPhase.Ended, playWhenReady = false))
+        assertFalse(seekPlaysAgain(ItemPhase.Open, playWhenReady = true))
+        assertFalse(seekPlaysAgain(ItemPhase.Opening, playWhenReady = true))
+    }
+
+    @Test
     fun `the newest entry comes first, an item has one entry, and past thirty the oldest goes`() {
         var history = History()
         for (number in 1..30) history = history.with(kept(Progress.Unfinished(number * 1_000L), id = "item$number"))
@@ -147,6 +156,16 @@ class ListeningHistoryTest {
     }
 
     @Test
+    fun `what the rows say was heard of each item kept`() {
+        val entries = listOf(
+            kept(Progress.Unfinished(2.hours.inWholeMilliseconds), id = "part"),
+            kept(Progress.Finished, id = "whole", length = null),
+            kept(Progress.Unfinished(1_000), id = "length unknown", length = null),
+        )
+        assertEquals(mapOf("part" to HeardSoFar.Part(fraction = 2f / 3f, left = 1.hours), "whole" to HeardSoFar.Whole), heardOf(entries))
+    }
+
+    @Test
     fun `a live broadcast is kept once ready, until a replay or an episode is recorded, and survives the file`() {
         val item = loaded("live", isLive = true, title = "Iowa v Liberty", subtitle = "Men's basketball").copy(endsAt = now + 2.hours)
         val live = LastLive(id = "live", title = "Iowa v Liberty", subtitle = "Men's basketball", artworkUrl = null, endsAt = now + 2.hours)
@@ -162,14 +181,63 @@ class ListeningHistoryTest {
     }
 
     @Test
+    fun `a removed item is listed no more and keeps its place and position until put back`() {
+        val history = History(entries = listOf(kept(Progress.Unfinished(1_000), id = "first"), kept(Progress.Unfinished(2_000), id = "second")))
+
+        val removed = history.listing("second", removed = true)
+        assertEquals(listOf("first"), inProgress(removed.entries).map { it.entry.id })
+        assertEquals(listOf("first", "second"), removed.entries.map { it.id })
+        assertEquals("not marked heard", history.entries[1].progress, removed.entries[1].progress)
+        assertEquals(history, removed.listing("second", removed = false))
+
+        // The service writes where it plays: it stays removed.
+        val written = removed.with(kept(Progress.Unfinished(9_000), id = "second"))
+        assertEquals(listOf("first"), inProgress(written.entries).map { it.entry.id })
+        assertEquals(Progress.Unfinished(9_000), written.entries.first().progress)
+
+        assertEquals("an item with no entry changes nothing", history, history.listing("third", removed = true))
+    }
+
+    @Test
+    fun `a removed entry survives the file, and one not removed is stored without the key`() {
+        val stored = History(entries = listOf(kept(Progress.Unfinished(1_000))))
+        val removed = stored.listing("replay", removed = true)
+        assertEquals(removed, decodeHistory(encodeHistory(removed)))
+        assertTrue("\"removed\":true" in encodeHistory(removed).decodeToString())
+        assertTrue("removed" !in encodeHistory(stored).decodeToString())
+    }
+
+    @Test
     fun `clearing forgets the live broadcast too`() = runTest {
         val store = testDataStore(HistorySerializer, folder.newFile("listening_history.json").apply { delete() }, scope = backgroundScope)
         val history = ListeningHistory(store, backgroundScope)
         store.updateData { History(entries = listOf(kept(Progress.Unfinished(1_000))), live = LastLive("live")) }
 
-        history.clear()
+        val undo = history.clear()
 
         assertEquals(Resumable(live = null, onDemand = null), history.resumable())
+        undo()
+        assertEquals(Resumable(LastLive("live"), kept(Progress.Unfinished(1_000))), history.entries.first { it.isNotEmpty() }.let { history.resumable() })
+    }
+
+    @Test
+    fun `undoing a clearing puts back what it took, beside what was recorded since`() {
+        val cleared = History(entries = listOf(kept(Progress.Unfinished(1_000), id = "a"), kept(Progress.Finished, id = "b")), live = LastLive("live"))
+        assertEquals(cleared, History().restoring(cleared))
+
+        val since = History().with(kept(Progress.Unfinished(9_000), id = "b"))
+        val restored = since.restoring(cleared)
+        assertEquals(listOf("b", "a"), restored.entries.map { it.id })
+        assertEquals("the newer position stays", Progress.Unfinished(9_000), restored.entries.first().progress)
+        assertNull("the live broadcast was not played last", restored.live)
+
+        val written = since.restoring(cleared.listing("b", removed = true))
+        assertEquals("one removed before the clearing stays removed", listOf(true, false), written.entries.map { it.removed })
+        assertEquals(Progress.Unfinished(9_000), written.entries.first().progress)
+
+        val full = History(entries = (1..MAX_ENTRIES).map { kept(Progress.Finished, id = "old$it") })
+        assertEquals(listOf("b", "old1"), since.restoring(full).entries.take(2).map { it.id })
+        assertEquals(MAX_ENTRIES, since.restoring(full).entries.size)
     }
 
     @Test

@@ -22,6 +22,21 @@ class NoticeTest {
     }
 
     @Test
+    fun `a tap on a notice's button runs its action once and hides it, and one for a replaced notice does nothing`() {
+        var runs = 0
+        val notices = Notices()
+        notices.show("Removed", NoticeAction("Undo") { runs++ })
+
+        notices.take(serial = 0)
+        assertEquals(0, runs)
+        notices.take(serial = 1)
+        notices.take(serial = 1)
+
+        assertEquals(1, runs)
+        assertEquals(Notice.Hidden, notices.current)
+    }
+
+    @Test
     fun `nothing runs out when nothing is shown`() {
         val next = runCatching { Notice.Hidden.after(Expired(1)) }
         assertEquals(IllegalStateException::class, next.exceptionOrNull()?.let { it::class })

@@ -23,6 +23,20 @@ enum class LastRefresh {
     Failed,
 }
 
+/** Whether the newest finished request left this list without what it asked for: nothing to show, or a list that may be out of date. */
+val Load<*>.couldNotLoad: Boolean
+    get() = when (this) {
+        Load.Loading -> false
+        is Load.Loaded -> lastRefresh == LastRefresh.Failed
+        is Load.Failed -> true
+    }
+
+/**
+ * Whether a list that [missed] its answer is owed one more try: the network has come back since it was last asked for,
+ * which was [askedAt] of its [returns].
+ */
+fun owedRetry(missed: Boolean, askedAt: Int, returns: Int): Boolean = missed && returns > askedAt
+
 /** What changes a [Load]. */
 sealed interface LoadEvent<out T> {
     /** The copy kept on this device, shown while the request runs. */

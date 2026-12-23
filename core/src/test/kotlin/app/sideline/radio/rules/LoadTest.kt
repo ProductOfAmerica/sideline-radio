@@ -35,5 +35,13 @@ class LoadTest {
         }
     }
 
+    @Test
+    fun `a list could not load with nothing to show or after a failed refresh, and is owed a try once the network is back`() {
+        assertEquals(listOf(false, false, true, true), listOf(Load.Loading, Load.Loaded("shown", LastRefresh.Ok), Load.Loaded("shown", LastRefresh.Failed), Load.Failed("offline")).map { it.couldNotLoad })
+        assertEquals(true, owedRetry(missed = true, askedAt = 1, returns = 2))
+        assertEquals(false, owedRetry(missed = true, askedAt = 2, returns = 2))
+        assertEquals(false, owedRetry(missed = false, askedAt = 1, returns = 2))
+    }
+
     private fun Load<String>.then(vararg events: LoadEvent<String>) = events.fold(this) { state, event -> state.next(event) }
 }

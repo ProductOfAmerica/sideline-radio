@@ -24,7 +24,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-private const val NO_BREAK_SPACE = '\u00A0'
+internal const val NO_BREAK_SPACE = '\u00A0'
 
 /**
  * "Gonzaga v Yale", or "Gonzaga 87, Yale 45" with the trailing side dimmed once both have a score, the

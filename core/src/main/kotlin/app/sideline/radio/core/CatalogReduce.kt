@@ -14,6 +14,7 @@ internal data class CatalogTurn(val catalog: Catalog, val steps: List<CoreStep> 
 internal fun Catalog.after(event: CatalogEvent, now: Instant, hosts: Hosts, teams: List<String>): CatalogTurn = when (event) {
     is CatalogEvent.Needed -> need(event.list, now, hosts, teams)
     is CatalogEvent.Refresh -> if (hosts.mayFetch(event.list) && asks(event.list, teams)) ask(event.list, revalidate = true, teams) else CatalogTurn(this)
+    CatalogEvent.NetworkReturned -> CatalogTurn(copy(returns = returns + 1))
     is CatalogEvent.TodayFetched -> CatalogTurn(copy(today = today.settle(event.request, event.result, now)))
     is CatalogEvent.WeekFetched -> CatalogTurn(copy(week = week.settle(event.request, event.result, now)))
     is CatalogEvent.SchoolsFetched -> CatalogTurn(copy(schools = schools.settle(event.request, event.result, now)))
@@ -71,7 +72,7 @@ private fun asks(list: CatalogList, teams: List<String>): Boolean = list != Cata
 /** A request for [list], numbered above every earlier one, so that it replaces any under way: of [teams], for the starred teams' week. */
 private fun Catalog.ask(list: CatalogList, revalidate: Boolean, teams: List<String>): CatalogTurn {
     val request = requests + 1
-    val asking = this[list].asking.copy(asked = request, waiting = false, revalidating = revalidate)
+    val asking = this[list].asking.copy(asked = request, waiting = false, revalidating = revalidate, returns = returns)
     val starred = list == CatalogList.Starred
     val asked = with(list, asking).copy(requests = request, starredAsked = if (starred) teams else starredAsked)
     return CatalogTurn(asked, listOf(CoreStep.FetchList(list, request, revalidate, teams = if (starred) teams else emptyList())))

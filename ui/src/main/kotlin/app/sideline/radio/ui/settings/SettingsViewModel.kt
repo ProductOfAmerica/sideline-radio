@@ -49,7 +49,7 @@ sealed interface Today {
 /** A store whose file could not be read and was reset, which the page tells of until the listener dismisses it. */
 enum class ResetStore { Settings, Reminders, Car }
 
-/** "Clear listening history", as the row stands. Frame 8 draws no confirmation, so a tap clears at once. */
+/** "Clear listening history", as the row stands. Frame 8 draws no confirmation, so a tap clears at once, with an Undo after. */
 enum class HistoryRow {
     Offered,
     Clearing,
@@ -65,22 +65,28 @@ internal enum class HistoryRowEvent {
 
     /** The clearing threw: the phone's storage failed. */
     Broke,
+
+    /** Undo put the history back. */
+    Restored,
 }
 
 /** Every change to [HistoryRow]. A tap is passed on only while the row offers one (see [SettingsViewModel.clearHistory]). */
 internal fun HistoryRow.after(event: HistoryRowEvent): HistoryRow = when (this) {
     HistoryRow.Offered, HistoryRow.Failed -> when (event) {
         HistoryRowEvent.Tapped -> HistoryRow.Clearing
-        HistoryRowEvent.Done, HistoryRowEvent.Broke -> invalid(event)
+        HistoryRowEvent.Done, HistoryRowEvent.Broke, HistoryRowEvent.Restored -> invalid(event)
     }
 
     HistoryRow.Clearing -> when (event) {
         HistoryRowEvent.Done -> HistoryRow.Cleared
         HistoryRowEvent.Broke -> HistoryRow.Failed
-        HistoryRowEvent.Tapped -> invalid(event)
+        HistoryRowEvent.Tapped, HistoryRowEvent.Restored -> invalid(event)
     }
 
-    HistoryRow.Cleared -> invalid(event)
+    HistoryRow.Cleared -> when (event) {
+        HistoryRowEvent.Restored -> HistoryRow.Offered
+        HistoryRowEvent.Tapped, HistoryRowEvent.Done, HistoryRowEvent.Broke -> invalid(event)
+    }
 }
 
 // Each is a store the page reads or writes, or the clock it is read by; settingsEntries is the one place they come together.
@@ -118,7 +124,8 @@ class SettingsViewModel(
         combine(ResetStore.entries.map { store -> resetOf(store).map { reset -> store.takeIfReset(reset) } }) { shown -> shown.filterNotNull() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
-    fun clearHistory() {
+    /** Clears the history at once, then hands [onCleared] the undo. */
+    fun clearHistory(onCleared: (undo: () -> Unit) -> Unit) {
         when (_historyRow.value) {
             HistoryRow.Offered, HistoryRow.Failed -> Unit
 
@@ -127,13 +134,17 @@ class SettingsViewModel(
         }
         _historyRow.update { it.after(HistoryRowEvent.Tapped) }
         viewModelScope.launch {
-            val event = try {
+            val undo = try {
                 history.clear()
-                HistoryRowEvent.Done
             } catch (_: IOException) {
-                HistoryRowEvent.Broke
+                _historyRow.update { it.after(HistoryRowEvent.Broke) }
+                return@launch
             }
-            _historyRow.update { it.after(event) }
+            _historyRow.update { it.after(HistoryRowEvent.Done) }
+            onCleared {
+                undo()
+                _historyRow.update { it.after(HistoryRowEvent.Restored) }
+            }
         }
     }
 

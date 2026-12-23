@@ -3,12 +3,14 @@ package app.sideline.radio.ui.listen
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
+import app.sideline.radio.core.stateAt
 import app.sideline.radio.data.api.HeldCalls
 import app.sideline.radio.lists.Older
 import app.sideline.radio.rules.Load
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -45,6 +47,7 @@ class ListenFetchesTest {
 
     // After every replay those pages hold.
     private val clock = Clock { Instant.parse("2026-12-06T12:00:00Z") }
+    private val core = MutableStateFlow(stateAt(clock.now()))
 
     @Before
     fun onMain() = Dispatchers.setMain(StandardTestDispatcher())
@@ -100,7 +103,7 @@ class ListenFetchesTest {
     fun `the list and the chip chosen before the process ended are shown again and asked for`() = runTest {
         val saved = SavedStateHandle(mapOf("list" to "Podcasts", "chip" to "sport:football"))
         val dispatcher = StandardTestDispatcher(testScheduler)
-        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, saved = saved, defaultDispatcher = dispatcher)
+        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, saved = saved, core = core, defaultDispatcher = dispatcher)
         val shown = listen.state.first { it.list == ListenList.Podcasts }
         runCurrent()
 
@@ -115,7 +118,7 @@ class ListenFetchesTest {
     private suspend fun TestScope.listenWithFirstPage(): ListenViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         // As a new install has them: no team starred, live scores on.
-        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, saved = SavedStateHandle(), defaultDispatcher = dispatcher)
+        val listen = ListenViewModel(held.api(dispatcher), starred = flowOf(emptySet()), liveScores = flowOf(true), clock = clock, saved = SavedStateHandle(), core = core, defaultDispatcher = dispatcher)
         runCurrent()
         held.answer(held.calls.single(), page1)
         val shown = listen.state.first { it.shownReplays() != null }.shownReplays()

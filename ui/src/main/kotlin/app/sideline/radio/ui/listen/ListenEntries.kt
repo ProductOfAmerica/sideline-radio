@@ -1,10 +1,14 @@
 package app.sideline.radio.ui.listen
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -14,6 +18,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.lists.toPlayable
 import app.sideline.radio.playback.pause
+import app.sideline.radio.ui.components.NoticeAction
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.perform
@@ -32,12 +37,14 @@ import kotlinx.coroutines.flow.map
 
 fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<ListenRoute> {
-        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock, createSavedStateHandle()) } })
+        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock, createSavedStateHandle(), app.core.state) } })
         val state by model.state.collectAsStateWithLifecycle()
         LifecycleStartEffect(model) {
             model.refreshIfStale()
             onStopOrDispose {}
         }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val continueModel: ContinueListeningViewModel = viewModel(
             factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core, app.clock) } },
         )
@@ -60,6 +67,11 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
                 },
                 // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.
                 onResume = { entry -> if (entry.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else continueModel.open(entry) },
+                onEditContinue = continueModel::edit,
+                onRemove = { entry ->
+                    continueModel.remove(entry)
+                    notices.show("Removed from Continue listening", NoticeAction("Undo") { continueModel.putBack(entry) })
+                },
                 onPause = pause,
                 onDismissReset = continueModel::acknowledgeReset,
                 onOlder = model::loadOlder,

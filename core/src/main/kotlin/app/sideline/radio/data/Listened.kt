@@ -3,6 +3,8 @@ package app.sideline.radio.data
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.InstantSerializer
 import app.sideline.radio.rules.Playable
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
@@ -29,6 +31,13 @@ data class Listened(
     /** Null when the player did not know it. */
     val lengthMs: Long?,
     @Serializable(with = InstantSerializer::class) val lastPlayed: Instant,
+    /**
+     * Whether the listener took it out of Continue listening and has not played it since. Its position is kept. Left out
+     * while false, so that such an entry is stored as it was before this was kept.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val removed: Boolean = false,
 ) {
     /** [lengthMs] as a Duration: the stored entries keep milliseconds. */
     val length: Duration? get() = lengthMs?.milliseconds
@@ -85,7 +94,29 @@ sealed interface Progress {
     data object Finished : Progress
 }
 
+/** How much of a replay or an episode was heard, as its rows say it. */
+sealed interface HeardSoFar {
+    /** Played to its end ([Progress.Finished]). */
+    data object Whole : HeardSoFar
+
+    /** Stopped [fraction] of the way in, from 0 to 1, with [left] to go. */
+    data class Part(val fraction: Float, val left: Duration) : HeardSoFar
+}
+
 // Rules.
+
+/**
+ * What was heard of each item [entries] keeps, by its id. Nothing for one stopped in an item of unknown length, of which
+ * neither a progress line nor the time left can be drawn.
+ */
+fun heardOf(entries: List<Listened>): Map<String, HeardSoFar> = entries.mapNotNull { entry ->
+    val length = entry.length
+    val heard = when (val progress = entry.progress) {
+        Progress.Finished -> HeardSoFar.Whole
+        is Progress.Unfinished -> length?.let { whole -> HeardSoFar.Part(fraction = (progress.position / whole).toFloat(), left = whole - progress.position) }
+    }
+    heard?.let { kept -> entry.id to kept }
+}.toMap()
 
 /** Where a listener [position] into an item of [length] stands: finished once less than [FINISHED_WITHIN] is left. */
 fun progressAt(position: Duration, length: Duration?): Progress = if (length != null && length - position < FINISHED_WITHIN) Progress.Finished else Progress.Unfinished(position.inWholeMilliseconds)
@@ -117,6 +148,12 @@ fun ItemPhase.after(event: PhaseEvent): ItemPhase = when (event) {
         ItemPhase.Open, ItemPhase.Ended -> ItemPhase.Open
     }
 }
+
+/**
+ * Whether a seek plays an item again: one in [phase] played to its end, on a player still told to play ([playWhenReady]).
+ * Play on such an item is a seek back with no change of that, which is how a press of play is otherwise heard.
+ */
+fun seekPlaysAgain(phase: ItemPhase, playWhenReady: Boolean): Boolean = phase == ItemPhase.Ended && playWhenReady
 
 /** What the playback service reads of its player at one moment. */
 data class PlayerSnapshot(
@@ -169,13 +206,13 @@ fun resumeAt(isLive: Boolean, entry: Listened?): Duration? {
 data class InProgress(val entry: Listened, val position: Duration)
 
 /**
- * What Continue listening lists: the [LISTED] most recently played unfinished entries, the most
- * recently played first. Older unfinished ones stay kept and show once one of these is finished or cleared.
+ * What Continue listening lists: the [LISTED] most recently played unfinished entries not [Listened.removed], the most
+ * recently played first. Older unfinished ones stay kept and show once one of these is finished, removed or cleared.
  */
 fun inProgress(entries: List<Listened>): List<InProgress> = entries.mapNotNull { entry ->
     when (val progress = entry.progress) {
         Progress.Finished -> null
-        is Progress.Unfinished -> InProgress(entry, progress.position)
+        is Progress.Unfinished -> InProgress(entry, progress.position).takeUnless { entry.removed }
     }
 }.take(LISTED)
 

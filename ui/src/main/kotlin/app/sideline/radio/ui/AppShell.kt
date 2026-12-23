@@ -58,6 +58,7 @@ import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.NoticingUriHandler
+import app.sideline.radio.ui.components.ProvideHeard
 import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
@@ -139,7 +140,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
             UnderDrive(drive) {
                 UnderPlayer(motion) {
                     CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalLastFocus provides lastFocus) {
-                        VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
+                        ProvideHeard(app.listeningHistory) { VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies) }
                     }
                     ScreenNotice(navigation, notices)
                 }

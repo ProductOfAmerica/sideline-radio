@@ -25,6 +25,7 @@ import app.sideline.radio.rules.Crash
 import app.sideline.radio.rules.releasePage
 import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.NoticeAction
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.nav.DriveRoute
@@ -71,7 +72,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             },
             onDriveMode = { navigator.navigate(DriveRoute) },
             historyRow = historyRow,
-            onClearHistory = model::clearHistory,
+            onClearHistory = { model.clearHistory { undo -> notices.show("Listening history cleared", NoticeAction("Undo", undo)) } },
             cars = cars,
             onToggleCar = model::toggleCar,
             version = version,

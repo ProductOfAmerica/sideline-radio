@@ -1,5 +1,7 @@
 package app.sideline.radio.core
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -26,6 +28,18 @@ suspend fun Core.refresh(list: CatalogList): CoreState {
 suspend fun Core.needAsDaysPass(lists: () -> List<CatalogList>) {
     state.map { current -> current.now.toLocalDateTime(current.zone).date }.distinctUntilChanged().collect {
         lists().forEach { list -> post(CatalogEvent.Needed(list)) }
+    }
+}
+
+/**
+ * Asks again, once for each time the network comes back, for each of [lists] that could not load or refresh
+ * ([owesRetry]): for a surface that shows them, while it is on screen, so one off screen then is asked for as it next
+ * is. Returns only when cancelled.
+ */
+suspend fun Core.refreshAsNetworkReturns(lists: Flow<List<CatalogList>>) {
+    combine(lists, state.map { it.catalog }.distinctUntilChanged()) { shown, _ -> shown }.collect { shown ->
+        // As the core holds it now: a request just made is not asked for twice.
+        shown.filter { list -> state.value.catalog.owesRetry(list) }.forEach { list -> after(CatalogEvent.Refresh(list)) }
     }
 }
 

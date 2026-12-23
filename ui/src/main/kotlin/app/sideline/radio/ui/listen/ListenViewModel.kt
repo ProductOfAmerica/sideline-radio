@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
+import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.LatestWins
 import app.sideline.radio.data.BroadcastFacts
 import app.sideline.radio.data.Chip
@@ -31,9 +32,11 @@ import app.sideline.radio.lists.startingFirstPage
 import app.sideline.radio.lists.withFirstPage
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
+import app.sideline.radio.rules.couldNotLoad
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
 import app.sideline.radio.ui.components.Answers
+import app.sideline.radio.ui.components.NetworkRetries
 import app.sideline.radio.ui.components.failureReason
 import app.sideline.radio.ui.components.load
 import app.sideline.radio.ui.components.savedChip
@@ -85,6 +88,8 @@ class ListenViewModel(
     private val clock: Clock,
     /** Keeps the list and the chip chosen past the end of the process. */
     saved: SavedStateHandle,
+    /** Counts the network's returns. */
+    core: StateFlow<CoreState>,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
@@ -118,6 +123,7 @@ class ListenViewModel(
     private val fetches = LatestWins<ListenFetch>(viewModelScope)
     private var episodesAsked = false
     private val answers = Answers<ListenFetch>()
+    private val retries = NetworkRetries<ListenFetch>(core)
 
     // The chips whose replays have older pages loaded.
     private val olderLoaded = mutableSetOf<Chip?>()
@@ -127,6 +133,23 @@ class ListenViewModel(
         fetchReplays(null, api)
         choose(chip)
         show(list)
+    }
+
+    /**
+     * For as long as the screen is shown: a list shown that could not load or refresh is asked for again once the network
+     * is back. Returns only when cancelled.
+     */
+    suspend fun whileShown() {
+        retries.whileShown(combine(listName, chipName, replays, episodes) { _, _, _, _ -> }) {
+            when (list) {
+                // All's too, which the chips are offered from.
+                ListenList.Replays -> listOf(null, chip).distinct()
+                    .filter { shown -> retries.owes(ListenFetch.FirstPage(shown), replays.value[shown]?.couldNotLoad == true) }
+                    .forEach { shown -> fetchReplays(shown, api.revalidating) }
+
+                ListenList.Podcasts -> if (retries.owes(ListenFetch.Podcasts, episodes.value.couldNotLoad)) fetchEpisodes(api.revalidating)
+            }
+        }
     }
 
     /** Shows [list], fetching it the first time. */
@@ -191,6 +214,7 @@ class ListenViewModel(
     // page under way, while Load older cannot cancel an in-flight pull to refresh.
 
     private fun fetchReplays(chip: Chip?, from: ContentApi): Job {
+        retries.asked(ListenFetch.FirstPage(chip))
         fetches.cancel(ListenFetch.OlderPage(chip))
         replays.update { lists -> lists + (chip to (lists[chip]?.startingFirstPage() ?: Load.Loading)) }
         return fetches.run(ListenFetch.FirstPage(chip), fetch = { load { from.latestReplays(clock.now(), replayFilters(chip)) } }) { result ->
@@ -217,6 +241,7 @@ class ListenViewModel(
 
     private fun fetchEpisodes(from: ContentApi): Job {
         episodesAsked = true
+        retries.asked(ListenFetch.Podcasts)
         return fetches.run(ListenFetch.Podcasts, fetch = { load { newestEpisodes(from, clock.now(), clock.zone()) } }) { result ->
             if (result is LoadEvent.Arrived) answers.answered(ListenFetch.Podcasts, clock.now())
             episodes.update { held -> held.next(result) }

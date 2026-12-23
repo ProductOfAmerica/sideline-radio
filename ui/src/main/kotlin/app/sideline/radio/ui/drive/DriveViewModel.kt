@@ -12,6 +12,7 @@ import app.sideline.radio.core.SurfaceEvent
 import app.sideline.radio.core.needAsDaysPass
 import app.sideline.radio.core.present
 import app.sideline.radio.core.refresh
+import app.sideline.radio.core.refreshAsNetworkReturns
 import app.sideline.radio.core.shown
 import app.sideline.radio.core.shownAs
 import app.sideline.radio.data.BroadcastStatus
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -75,10 +77,11 @@ class DriveViewModel(
         core.post(CatalogEvent.Needed(CatalogList.Today))
     }
 
-    /** For as long as drive mode is shown: the core wakes for its tiles when one would next read otherwise, such as a pregame opening, and follows their live scores, and needs today's list as it comes on and as the date changes. */
+    /** For as long as drive mode is shown: the core wakes for its tiles when one would next read otherwise, such as a pregame opening, and follows their live scores, needs today's list as it comes on and as the date changes, and asks again for one that could not load once the network is back. */
     suspend fun whileShown() {
         coroutineScope {
             launch { core.needAsDaysPass { listOf(CatalogList.Today) } }
+            launch { core.refreshAsNetworkReturns(flowOf(listOf(CatalogList.Today))) }
             core.shown(surface)
         }
     }

@@ -84,15 +84,36 @@ class ListeningHistory internal constructor(store: DataStore<History>, scope: Co
         writes.trySend { it.copy(live = live) }
     }
 
+    /**
+     * Takes the item [id] out of what Continue listening lists, and so of what a play button resumes, its position kept,
+     * until [putBack]: writing where it is now does not put it back. Returns at once.
+     */
+    fun remove(id: String) {
+        writes.trySend { it.listing(id, removed = true) }
+    }
+
+    /** Lists the item [id] again where it was, after [remove]; nothing for one not removed. Returns at once. */
+    fun putBack(id: String) {
+        writes.trySend { it.listing(id, removed = false) }
+    }
+
     /** What a play button can resume, as kept. Throws IOException when the phone's storage fails. */
     suspend fun resumable(): Resumable = document.data.first().let { kept -> resumableOf(kept.live, kept.entries) }
 
     /** The entry of the item [id], or null when it has none. */
     suspend fun entry(id: String): Listened? = document.data.first().entries.firstOrNull { it.id == id }
 
-    /** Forgets every entry and the last live broadcast. Throws IOException when the phone's storage fails. */
-    suspend fun clear() {
-        document.update { it.copy(entries = emptyList(), live = null) }
+    /**
+     * Forgets every entry and the last live broadcast. Throws IOException when the phone's storage fails. Returns the undo,
+     * which puts them back beside what was recorded since ([restoring]), returns at once and may be called from anywhere.
+     */
+    suspend fun clear(): () -> Unit {
+        var cleared = History()
+        document.update { kept ->
+            cleared = kept
+            kept.copy(entries = emptyList(), live = null)
+        }
+        return { writes.trySend { it.restoring(cleared) } }
     }
 
     suspend fun acknowledgeReset() {
@@ -129,9 +150,28 @@ internal data class History(
 
 /**
  * [this] with [entry] first, in place of its item's older entry, keeping the newest [MAX_ENTRIES]: the oldest goes. The
- * live broadcast goes too, as it is no longer what was played last.
+ * live broadcast goes too, as it is no longer what was played last. An item [Listened.removed] stays removed.
  */
-internal fun History.with(entry: Listened): History = History(
-    entries = listOf(entry) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1),
-    reset = reset,
-)
+internal fun History.with(entry: Listened): History {
+    val kept = entry.copy(removed = entries.any { it.id == entry.id && it.removed })
+    return History(entries = listOf(kept) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1), reset = reset)
+}
+
+/**
+ * [this], what is kept since a clearing, with what was [cleared] put back: what was recorded since comes first, in place of
+ * its item's cleared entry, and the newest [MAX_ENTRIES] are kept. An item [Listened.removed] as it was cleared stays
+ * removed: the service writing it again did not put it back. The cleared live broadcast comes back only while nothing was
+ * recorded since, as it was then played last.
+ */
+internal fun History.restoring(cleared: History): History {
+    val since = entries.map { it.id }.toSet()
+    val removed = cleared.entries.filter { it.removed }.map { it.id }.toSet()
+    val recorded = entries.map { if (it.id in removed) it.copy(removed = true) else it }
+    return copy(
+        entries = (recorded + cleared.entries.filter { it.id !in since }).take(MAX_ENTRIES),
+        live = if (entries.isEmpty()) live ?: cleared.live else live,
+    )
+}
+
+/** [this] with the entry of [id], if there is one, [Listened.removed] or not, where it was. */
+internal fun History.listing(id: String, removed: Boolean): History = copy(entries = entries.map { if (it.id == id) it.copy(removed = removed) else it })

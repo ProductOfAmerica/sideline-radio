@@ -13,6 +13,9 @@ sealed interface CatalogEvent : CoreEvent {
     /** A pull to refresh of [list]: the server is asked again, whatever the catalog holds. */
     data class Refresh(val list: CatalogList) : CatalogEvent
 
+    /** The device has a network for apps again. Counted ([Catalog.returns]), for the lists that could not load without one. */
+    data object NetworkReturned : CatalogEvent
+
     /** Request [request] for today's list answered or failed: [result] is [LoadEvent.Arrived] or [LoadEvent.LoadFailed]. */
     data class TodayFetched(val request: Long, val result: LoadEvent<List<ContentItem>>) : CatalogEvent
 
