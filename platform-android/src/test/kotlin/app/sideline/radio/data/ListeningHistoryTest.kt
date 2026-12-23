@@ -231,6 +231,10 @@ class ListeningHistoryTest {
         assertEquals("the newer position stays", Progress.Unfinished(9_000), restored.entries.first().progress)
         assertNull("the live broadcast was not played last", restored.live)
 
+        val written = since.restoring(cleared.listing("b", removed = true))
+        assertEquals("one removed before the clearing stays removed", listOf(true, false), written.entries.map { it.removed })
+        assertEquals(Progress.Unfinished(9_000), written.entries.first().progress)
+
         val full = History(entries = (1..MAX_ENTRIES).map { kept(Progress.Finished, id = "old$it") })
         assertEquals(listOf("b", "old1"), since.restoring(full).entries.take(2).map { it.id })
         assertEquals(MAX_ENTRIES, since.restoring(full).entries.size)

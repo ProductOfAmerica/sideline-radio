@@ -159,13 +159,16 @@ internal fun History.with(entry: Listened): History {
 
 /**
  * [this], what is kept since a clearing, with what was [cleared] put back: what was recorded since comes first, in place of
- * its item's cleared entry, and the newest [MAX_ENTRIES] are kept. The cleared live broadcast comes back only while
- * nothing was recorded since, as it was then played last.
+ * its item's cleared entry, and the newest [MAX_ENTRIES] are kept. An item [Listened.removed] as it was cleared stays
+ * removed: the service writing it again did not put it back. The cleared live broadcast comes back only while nothing was
+ * recorded since, as it was then played last.
  */
 internal fun History.restoring(cleared: History): History {
     val since = entries.map { it.id }.toSet()
+    val removed = cleared.entries.filter { it.removed }.map { it.id }.toSet()
+    val recorded = entries.map { if (it.id in removed) it.copy(removed = true) else it }
     return copy(
-        entries = (entries + cleared.entries.filter { it.id !in since }).take(MAX_ENTRIES),
+        entries = (recorded + cleared.entries.filter { it.id !in since }).take(MAX_ENTRIES),
         live = if (entries.isEmpty()) live ?: cleared.live else live,
     )
 }
