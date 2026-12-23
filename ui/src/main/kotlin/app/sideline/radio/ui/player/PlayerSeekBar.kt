@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration
@@ -88,12 +89,15 @@ internal fun StaticTrack(full: Boolean) {
     )
 }
 
-/** Where the arrow [key] steps a seek bar at [position] of [duration], as far as a skip does; null for any other key. */
-internal fun arrowStep(key: Key, position: Duration, duration: Duration): Duration? = when (key) {
-    Key.DirectionLeft -> position - SKIP
-    Key.DirectionRight -> position + SKIP
+/**
+ * What the arrow [key] does on [player]'s seek bar: the skip [back] or [forward], and like that skip's button nothing
+ * while it is off; null for any other key. A skip and not a seek, which the service would not hold at the live edge.
+ */
+internal fun arrowSkip(key: Key, player: NowPlaying, back: () -> Unit, forward: () -> Unit): (() -> Unit)? = when (key) {
+    Key.DirectionLeft -> { { if (player.canSeekBack()) back() } }
+    Key.DirectionRight -> { { if (player.canSeekForward()) forward() } }
     else -> null
-}?.coerceIn(Duration.ZERO, duration)
+}
 
 /** Where the time under the seek bar points: the playhead, or while a scrub has a [target], where its release would land. */
 internal fun shownPosition(target: Duration?, position: Duration, duration: Duration): Duration = (target ?: position).coerceIn(Duration.ZERO, duration)
@@ -102,10 +106,10 @@ internal fun shownPosition(target: Duration?, position: Duration, duration: Dura
  * The seek bar of [item], at [position] of [duration], a [live] window's being positions in the window. A tap seeks to
  * the tapped place. A drag scrubs, held in [scrub] and read out above the finger, and seeks on release: finer the
  * higher the finger is, and from the playhead when the finger takes the thumb. It takes the keyboard's focus, ringed
- * at the thumb, and the left and right arrows step it ([arrowStep]).
+ * at the thumb, and a key does what [onKey] gives for it ([arrowSkip]).
  */
 @Composable
-internal fun SeekTrack(position: Duration, duration: Duration, item: String?, live: Boolean, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit) {
+internal fun SeekTrack(position: Duration, duration: Duration, item: String?, live: Boolean, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit, onKey: (Key) -> (() -> Unit)?) {
     val colors = Sideline.colors
     // A scrub cut short by the track leaving the screen leaves nothing behind.
     DisposableEffect(scrub) { onDispose { scrub.value = null } }
@@ -143,7 +147,7 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
                         }
                     }
                 }
-                .arrowSeek(target = { key -> arrowStep(key = key, position = playhead, duration = length) }, seek = { seek(it) }, onFocus = { focused = it })
+                .keySteps(onKey, onFocus = { focused = it })
                 .progressSemantics(value = shown.inSeconds(), valueRange = 0f..duration.inSeconds(), steps = talkBackSteps(duration))
                 .semantics {
                     contentDescription = "Position"
@@ -167,11 +171,11 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
     }
 }
 
-/** Takes the keyboard's focus, which [onFocus] is told of, and seeks to where [target] sends an arrow's key. */
-private fun Modifier.arrowSeek(target: (Key) -> Duration?, seek: (Duration) -> Unit, onFocus: (Boolean) -> Unit): Modifier = onKeyEvent { event ->
-    val to = target(event.key) ?: return@onKeyEvent false
+/** Takes the keyboard's focus, which [onFocus] is told of, and does what [onKey] gives for a key pressed on it. */
+private fun Modifier.keySteps(onKey: (Key) -> (() -> Unit)?, onFocus: (Boolean) -> Unit): Modifier = onKeyEvent { event ->
+    val step = onKey(event.key) ?: return@onKeyEvent false
     // The release is taken too, so that it moves no focus.
-    if (event.type == KeyEventType.KeyDown) seek(to)
+    if (event.type == KeyEventType.KeyDown) step()
     true
 }.onFocusChanged { state -> onFocus(state.isFocused) }.focusable()
 

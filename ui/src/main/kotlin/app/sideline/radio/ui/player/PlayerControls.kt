@@ -64,7 +64,7 @@ internal fun PlayerControls(
             )
         }
         // Nothing plays to place on a line: the top bar says why, and the disc tries again.
-        if (action != MainAction.Retry) TimelineSlot(player, position, choices, onSeek, onGoToLive)
+        if (action != MainAction.Retry) TimelineSlot(player, position, choices, onSeek, onSeekBack, onSeekForward, onGoToLive)
         TransportRow(
             player = player,
             action = action,
