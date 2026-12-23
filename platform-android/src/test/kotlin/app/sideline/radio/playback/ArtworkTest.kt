@@ -35,6 +35,13 @@ class ArtworkTest {
     }
 
     @Test
+    fun `on a car's screen the pair is centered, whatever the phone's card takes`() {
+        assertEquals(CoverLayout.Centered, cardLayout(inCar = true, phone = CoverLayout.Card))
+        assertEquals(CoverLayout.Card, cardLayout(inCar = false, phone = CoverLayout.Card))
+        assertEquals(CoverLayout.Centered, cardLayout(inCar = false, phone = CoverLayout.Centered))
+    }
+
+    @Test
     fun `an image is missing only when its server says so`() {
         for (code in listOf(403, 404, 410)) assertTrue("$code", meansNoImage(code))
         for (code in listOf(200, 400, 408, 429, 500, 503)) assertFalse("$code", meansNoImage(code))

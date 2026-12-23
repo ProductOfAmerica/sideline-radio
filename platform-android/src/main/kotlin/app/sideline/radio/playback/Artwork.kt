@@ -33,6 +33,12 @@ enum class CoverLayout {
 /** The [CoverLayout] of a phone's media card, by its [manufacturer]. */
 internal fun layoutOn(manufacturer: String?): CoverLayout = if ("samsung".equals(manufacturer, ignoreCase = true)) CoverLayout.Card else CoverLayout.Centered
 
+/**
+ * The layout of the loaded item's picture: a car's screen's while Android Auto shows the phone ([inCar]), which has none of
+ * the controls a Samsung's card lays over it, else the [phone]'s card's.
+ */
+internal fun cardLayout(inCar: Boolean, phone: CoverLayout = PHONE_LAYOUT): CoverLayout = if (inCar) CoverLayout.Centered else phone
+
 /** What an artwork address of this app stands for. */
 sealed interface Artwork {
     /** The image at [url], as it is. */

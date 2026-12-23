@@ -113,9 +113,12 @@ class PlaybackService : MediaLibraryService() {
         player.addAnalyticsListener(game.loads)
         val sleepTimer = SleepTimerRunner(player, graph.core.state, graph.clock, scope, graph.core::post)
         player.addListener(sleepTimer)
+        val picture = CardPicture(player, graph.covers, graph.artworkAddresses, scope)
+        player.addListener(picture)
+        val car = CarScreen(this, scope, picture::carChanged)
         // One UI keeps the media session's title, which is the score, in a status bar chip of its own.
         val pin = if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) null else ScorePin(this, graph.core.state, scope)
-        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer, pin)
+        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer, car, pin)
         // Android starts this service again by itself after ending it, with no caller that would be given the session. A play
         // button then reaches the session alone, and what it started played with no notification, outside the foreground.
         addSession(session)
@@ -157,6 +160,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         running?.run {
             pin?.release()
+            car.release()
             sleepTimer.release()
             report.release()
             game.release()
@@ -268,6 +272,7 @@ class PlaybackService : MediaLibraryService() {
         val game: PlayingGame,
         val report: NowPlayingReporter,
         val sleepTimer: SleepTimerRunner,
+        val car: CarScreen,
         val pin: ScorePin?,
     )
 

@@ -87,6 +87,12 @@ class CachedFiles(
         file
     }
 
+    /** The file called [name] if it is there, however old; null while it has not been made. Waits for no one making it. */
+    suspend fun kept(name: String): File? = withContext(ioDispatcher) {
+        sweep()
+        File(directory, name).takeIf { it.exists() }
+    }
+
     /**
      * Deletes what has not been made again for [DELETE_AFTER]. Once per instance, before
      * [get] hands out anything, so a file is never deleted after a caller was given it. Call it

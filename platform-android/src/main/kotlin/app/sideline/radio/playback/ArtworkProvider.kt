@@ -34,8 +34,9 @@ class ArtworkProvider : ContentProvider() {
         val context = context ?: throw FileNotFoundException("No context")
         val app = context.applicationContext as AppGraph
         val artwork = issued(uri, app.artworkAddresses)
+        val standIn = uri.getBooleanQueryParameter(STAND_IN, false)
         val file = try {
-            runBlocking { app.covers.file(artwork) }
+            runBlocking { app.covers.file(artwork, standIn) }
         } catch (failure: IOException) {
             // FileNotFoundException, what a ContentProvider throws, takes no cause in its constructor.
             throw FileNotFoundException("$artwork: ${failure.message}").apply { initCause(failure) }
@@ -50,10 +51,19 @@ class ArtworkProvider : ContentProvider() {
     companion object {
         private const val AUTHORITY = "app.sideline.radio.artwork"
 
-        /** Where the provider serves [artwork]. Signed by [addresses]: the provider refuses an address that is not. */
-        fun uriFor(artwork: Artwork, addresses: ArtworkAddresses): Uri = Uri.Builder().scheme("content").authority(AUTHORITY)
-            .appendPath(addresses.issue(artwork.encoded()))
-            .build()
+        // Not signed: all it changes is which of a signed cover's own images is served.
+        private const val STAND_IN = "standIn"
+
+        /**
+         * Where the provider serves [artwork]. Signed by [addresses]: the provider refuses an address that is not. With
+         * [standIn], a cover not made yet is served as its single image if that is on this device, for whoever then puts
+         * another address in its place ([CardPicture]).
+         */
+        fun uriFor(artwork: Artwork, addresses: ArtworkAddresses, standIn: Boolean = false): Uri {
+            val uri = Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(addresses.issue(artwork.encoded()))
+            if (standIn && artwork is Artwork.Cover) uri.appendQueryParameter(STAND_IN, "true")
+            return uri.build()
+        }
 
         /** What [uriFor] made [uri] for, signed by [addresses]; null for any other URI. */
         fun artworkAt(uri: Uri, addresses: ArtworkAddresses): Artwork? = uri.pathSegments.singleOrNull()?.let(addresses::addressOf)?.let(::decodedArtwork)
