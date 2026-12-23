@@ -55,6 +55,7 @@ fun ListRow(
     Row(
         modifier
             .fillMaxWidth()
+            .refreshAction()
             .then(if (onClick != null) Modifier.keptFocus().clickable(onClickLabel = clickLabel, onClick = onClick) else Modifier)
             .heightIn(min = if (slim) 52.dp else 58.dp)
             .padding(horizontal = 20.dp, vertical = if (slim) 7.dp else 9.dp),

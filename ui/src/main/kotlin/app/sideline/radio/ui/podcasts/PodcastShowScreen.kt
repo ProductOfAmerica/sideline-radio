@@ -43,6 +43,7 @@ import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
+import app.sideline.radio.ui.components.RingOnlyIndication
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
@@ -209,7 +210,8 @@ private fun Description(text: String) {
         onTextLayout = { fold = fold.next(FoldEvent.LaidOut(cut = it.hasVisualOverflow)) },
         modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 16.dp).clickable(
             interactionSource = null,
-            indication = null,
+            // No shade, and a ring where a keyboard has it.
+            indication = RingOnlyIndication,
             enabled = when (fold) {
                 Fold.Fits -> false
                 Fold.Folded, Fold.Unfolded -> true

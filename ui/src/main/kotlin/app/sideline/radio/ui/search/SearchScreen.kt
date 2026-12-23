@@ -26,12 +26,18 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
@@ -205,10 +211,14 @@ private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier
 @Composable
 private fun SearchFieldFrame(state: TextFieldState, field: @Composable () -> Unit) {
     val colors = Sideline.colors
+    var focused by remember { mutableStateOf(false) }
+    // A keyboard's focus is ringed; a tap's shows its cursor.
+    val ringed = focused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
     Row(
         Modifier
             .heightIn(min = 48.dp)
-            .outline()
+            .onFocusChanged { focused = it.hasFocus }
+            .outline(if (ringed) colors.ink else colors.ring, width = if (ringed) 2.dp else 1.dp)
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

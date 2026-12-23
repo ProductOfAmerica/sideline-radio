@@ -18,6 +18,7 @@ import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration.Companion.milliseconds
@@ -111,6 +112,21 @@ class PressShadeTest {
         }
 
         assertEquals(0f, shade.strength)
+    }
+
+    @Test
+    fun `a keyboard's focus is ringed for as long as it stays, and a press is not`() {
+        val shade = PressShade()
+        val focus = FocusInteraction.Focus()
+        runBlocking(Frames()) {
+            shade.take(press, scope = this)
+            assertFalse(shade.focused)
+            shade.take(focus, scope = this)
+            assertTrue(shade.focused)
+            shade.take(FocusInteraction.Unfocus(focus), scope = this)
+        }
+
+        assertFalse(shade.focused)
     }
 
     @Test

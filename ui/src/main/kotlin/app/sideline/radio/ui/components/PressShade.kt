@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,10 @@ internal class PressShade {
     var strength by mutableFloatStateOf(0f)
         private set
 
+    /** Whether a keyboard's or a switch's focus is on it, which a ring says. Read where it is drawn. */
+    var focused by mutableStateOf(false)
+        private set
+
     private var held = emptySet<Interaction>()
     private var fade: Job? = null
 
@@ -39,6 +44,7 @@ internal class PressShade {
         val next = held.after(interaction)
         if (next == held) return
         held = next
+        focused = next.any { it is FocusInteraction.Focus }
         val target = next.shadeStrength()
         fade?.cancel()
         // Rising is set here and now, so that a release right behind its press starts its fade from all of it.
@@ -52,6 +58,7 @@ internal class PressShade {
     /** Shows nothing, as before anything touched it. */
     fun clear() {
         fade?.cancel()
+        focused = false
         held = emptySet()
         strength = 0f
     }

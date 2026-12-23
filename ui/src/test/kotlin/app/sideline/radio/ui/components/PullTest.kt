@@ -23,6 +23,13 @@ class PullTest {
         assertEquals(Pull.Idle, Pull.Idle.next(PullEvent.Dragged(THRESHOLD - 1f)).next(PullEvent.Released(THRESHOLD)))
     }
 
+    @Test
+    fun `a refresh asked for without a pull starts one, and joins one already running`() {
+        assertEquals(Pull.Refreshing, Pull.Idle.next(PullEvent.Asked))
+        assertEquals(Pull.Refreshing, Pull.Idle.next(PullEvent.Dragged(THRESHOLD)).next(PullEvent.Asked))
+        assertEquals(Pull.Refreshing, Pull.Refreshing.next(PullEvent.Asked))
+    }
+
     /** Whether each of the [drags], one after the other from rest, took the pull over the threshold. */
     private fun crossings(vararg drags: Float): List<Boolean> {
         val pulls = drags.asList().runningFold<Float, Pull>(Pull.Idle) { pull, by -> pull.next(PullEvent.Dragged(by)) }

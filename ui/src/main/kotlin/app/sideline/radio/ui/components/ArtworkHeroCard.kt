@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
-import app.sideline.radio.ui.theme.Sideline
 import coil3.compose.AsyncImage
 
 /** kit.css's .art, .artlogo and .artnone: a square with corners a fifth of its side. */
@@ -61,11 +60,13 @@ private fun CoverArt(url: String, size: Dp, isLive: Boolean) {
     }
 }
 
-/** kit.css's .artnone: a ringed square of [size] with headphones, or a radio for a live broadcast ([isLive]). */
+/**
+ * kit.css's .artnone: a ringed square of [size], its corners [corner], with headphones, or a radio for a live broadcast
+ * ([isLive]).
+ */
 @Composable
-private fun NoArtwork(size: Dp, isLive: Boolean) {
-    val colors = Sideline.colors
-    Box(Modifier.size(size).outline(corner = size * ART_CORNER), contentAlignment = Alignment.Center) {
-        Icon(if (isLive) Icons.Radio else Icons.Headphones, colors.secondary, Modifier.size(size * NO_ART_ICON))
+internal fun NoArtwork(size: Dp, isLive: Boolean = false, corner: Dp = size * ART_CORNER) {
+    Box(Modifier.size(size).outline(corner = corner), contentAlignment = Alignment.Center) {
+        Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(size * NO_ART_ICON))
     }
 }

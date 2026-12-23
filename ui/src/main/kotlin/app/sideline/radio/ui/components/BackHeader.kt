@@ -29,7 +29,7 @@ internal fun BackHeader(title: String?, onBack: () -> Unit) {
                 style = Sideline.type.pageTitle.copy(color = Sideline.colors.ink),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.semantics { heading() }.refreshAction(),
             )
         }
     }

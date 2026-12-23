@@ -66,6 +66,7 @@ import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.isScored
 import app.sideline.radio.ui.components.largeText
 import app.sideline.radio.ui.components.matchupWash
+import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.rowMeta
 import app.sideline.radio.ui.components.rowNames
 import app.sideline.radio.ui.components.schoolWash
@@ -208,6 +209,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
+            .refreshAction()
             .clickable(onClickLabel = "play", onClick = hapticClick({ toggleHaptic(turnsOn = true) }) { onPlay(row.playable) })
             .heightIn(min = 76.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp),

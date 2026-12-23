@@ -22,6 +22,7 @@ import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LogoDisc
 import app.sideline.radio.ui.components.StarButton
 import app.sideline.radio.ui.components.largeText
+import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.wholeWords
 import app.sideline.radio.ui.theme.Sideline
 
@@ -55,7 +56,7 @@ internal fun Head(name: String, logoUrl: String?, page: SchoolPage, inLine: Bool
         LogoDisc(logoUrl, if (inLine) LINE_LOGO else HEAD_LOGO, image = HERO_LOGO)
         Column(Modifier.weight(1f)) {
             val style = Sideline.type.title.copy(color = Sideline.colors.ink)
-            BasicText(name, style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
+            BasicText(name, Modifier.refreshAction(), style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
             Box(Modifier.padding(top = if (inLine) 2.dp else 6.dp)) { BroadcastsStatus(page) }
         }
     }

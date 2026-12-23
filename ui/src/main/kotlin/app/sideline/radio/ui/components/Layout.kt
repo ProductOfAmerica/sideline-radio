@@ -27,6 +27,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
+import coil3.compose.AsyncImagePainter
 
 /** What covers the bottom of a screen: the floating bar, or the system bar when there is none. The shell sets it. */
 val LocalBottomChrome = compositionLocalOf { 0.dp }
@@ -117,7 +122,7 @@ fun ScreenHeader(title: String, action: @Composable () -> Unit = {}, besideWides
         BasicText(
             title,
             style = Sideline.type.title.copy(color = Sideline.colors.ink),
-            modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp).wrapContentHeight(unbounded = true).semantics { heading() },
+            modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp).wrapContentHeight(unbounded = true).semantics { heading() }.refreshAction(),
         )
         // 7 and the button's own 13 put a 22 dp icon 20 dp from the edge, as kit.css's .top does.
         Box(Modifier.align(Alignment.CenterEnd).padding(end = 7.dp).wrapContentHeight(unbounded = true)) { action() }
@@ -132,7 +137,7 @@ private fun HeaderLine(title: String, action: @Composable () -> Unit, beside: @C
         BasicText(
             title,
             style = Sideline.type.title.copy(color = Sideline.colors.ink),
-            modifier = Modifier.padding(start = 20.dp, end = 22.dp).semantics { heading() },
+            modifier = Modifier.padding(start = 20.dp, end = 22.dp).semantics { heading() }.refreshAction(),
         )
         Box(Modifier.weight(1f)) { Box(Modifier.widthIn(max = widest)) { beside() } }
         Box(Modifier.padding(start = 12.dp, end = 7.dp)) { action() }
@@ -151,10 +156,19 @@ fun StatusLine(text: String, live: Boolean) {
     }
 }
 
-/** Square show or episode artwork, on an inner-card square until it loads or when there is none. */
+/**
+ * Square show or episode artwork, on an inner-card square until it loads; with none, or none that loads, the quiet
+ * headphones mark ([NoArtwork]).
+ */
 @Composable
 fun Artwork(url: String?, size: Dp, corner: Dp) {
-    ListImage(url, size, size, Modifier.size(size).clip(RoundedCornerShape(corner)).background(Sideline.colors.inner), crop = true)
+    var missing by remember(url) { mutableStateOf(url == null) }
+    if (missing) {
+        NoArtwork(size, corner = corner)
+        return
+    }
+    val square = Modifier.size(size).clip(RoundedCornerShape(corner)).background(Sideline.colors.inner)
+    ListImage(url, size, size, square, crop = true, onState = { state -> missing = state is AsyncImagePainter.State.Error })
 }
 
 /** The way back from a page opened on top of a tab, for its top left: kit.js's backTop() chevron, plain at 24 dp. */
@@ -200,7 +214,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean =
             style = style.copy(color = colors.ink),
             maxLines = if (largeText()) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() },
+            modifier = Modifier.weight(1f).semantics { heading() }.refreshAction(),
         )
         link?.let {
             BasicText(
