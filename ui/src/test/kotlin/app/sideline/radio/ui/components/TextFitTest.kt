@@ -1,5 +1,8 @@
 package app.sideline.radio.ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.Side
@@ -22,9 +25,12 @@ class TextFitTest {
     }
 
     @Test
-    fun `a line breaks at a space, never at a no-break space`() {
-        val text = "Georgia Southern\u00A014,  Toledo\u00A03"
-        assertEquals(listOf("Georgia", "Southern\u00A014,", "Toledo\u00A03"), words(text).map(text::substring))
+    fun `words are measured one to a line, broken at spaces and never at no-break spaces, in their styles`() {
+        val green = listOf(AnnotatedString.Range(SpanStyle(color = Color.Green), start = 8, end = 19))
+        val apart = wordPerLine(AnnotatedString("Georgia Southern\u00A014, Toledo\u00A03", spanStyles = green))
+
+        assertEquals("Georgia\nSouthern\u00A014,\nToledo\u00A03", apart.text)
+        assertEquals(green, apart.spanStyles)
     }
 
     @Test

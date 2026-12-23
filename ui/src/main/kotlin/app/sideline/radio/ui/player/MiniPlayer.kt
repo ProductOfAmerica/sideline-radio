@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.schoolAmong
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.Icon
+import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.theme.Sideline
@@ -114,7 +116,10 @@ internal fun MiniPlayerRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MiniArt(playingArt(player, game?.let(::teamsOf)), art)
+        // The mark for missing art is drawn in the muted ink, which here must read on the school's ground.
+        CompositionLocalProvider(LocalMutedInk provides palette.secondary) {
+            MiniArt(playingArt(player, game?.let(::teamsOf)), art)
+        }
         Column(Modifier.weight(1f)) {
             MiniTitle(player.score, player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp))
             miniLine(player, clock.zone(), onAir)?.let { line ->

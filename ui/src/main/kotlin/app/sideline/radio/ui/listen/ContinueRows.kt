@@ -6,6 +6,7 @@ import app.sideline.radio.data.InProgress
 import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.ui.components.Artwork
 import app.sideline.radio.ui.components.LogoPair
+import app.sideline.radio.ui.components.NO_BREAK_SPACE
 import app.sideline.radio.ui.components.PlayRow
 import app.sideline.radio.ui.components.ProgressLine
 import app.sideline.radio.ui.components.ROW_ART
@@ -46,12 +47,17 @@ internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, ta
         onPlayLoaded = actions.onPlayLoaded,
         clickLabel = tap.label,
         instead = onRemove?.let { remove -> { RingRemoveButton(removeLabel(name), remove) } },
+        // Beside another column the line may not fit, and the time left is at its end.
+        lineLines = 2,
         below = { entry.length?.let { length -> ProgressLine((row.position / length).toFloat()) } },
     )
 }
 
 /** What a tap on the unfinished item [id] does: it opens the player when it is the item [loadedId], else plays it. */
 internal fun continueTap(id: String, loadedId: String?): RowTap = if (id == loadedId) RowTap.OpenPlayer else RowTap.Play
+
+/** [what] an item is, and how much of it is [left] when known, which moves to a second line in one piece, its dot left behind. */
+internal fun withTimeLeft(what: String, left: Duration?): String = listOfNotNull(what, left?.let { timeLeft(it).replace(oldChar = ' ', newChar = NO_BREAK_SPACE) }).joinToString("$NO_BREAK_SPACE· ")
 
 /** What a screen reader calls the remove button of the row titled [title]. */
 private fun removeLabel(title: String?): String = listOfNotNull("Remove", title, "from Continue listening").joinToString(" ")
@@ -98,7 +104,7 @@ private fun kindAndTimeLeft(item: ListenedItem, position: Duration, length: Dura
         is ListenedItem.Replay -> item.sport?.let { "$it replay" } ?: "Replay"
         is ListenedItem.Episode -> item.show ?: "Episode"
     }
-    return listOfNotNull(what, length?.let { timeLeft(it - position) }).joinToString(" · ")
+    return withTimeLeft(what, length?.let { it - position })
 }
 
 private fun failureLine(item: ListenedItem, failure: OpenFailure): String {

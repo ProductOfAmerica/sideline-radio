@@ -49,7 +49,7 @@ private fun NotificationsSheet(store: ReminderStore, navigator: Navigator, close
     }
     OfferSheet(
         title = "Get game reminders",
-        line = "A notification ten minutes before your teams' games. Android asks next whether to allow them.",
+        line = "$REMINDER_EXPLANATION. Android asks next whether to allow notifications.",
         accept = "Next",
         onAccept = { ask.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) },
         onDecline = close,

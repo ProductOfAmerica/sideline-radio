@@ -75,7 +75,10 @@ internal data class MiniLook(val player: NowPlaying, val game: MiniGame?, val pa
 internal fun rememberMiniLook(session: PlayerSession, player: NowPlaying): MiniLook {
     val schoolColors = LocalSchoolColors.current
     val game = session.pick?.takeIf { it.covers(player.id) }?.miniGame(schoolColors)
-    val palette = miniPlayerPalette(home = game?.homeColor ?: player.item?.color, away = game?.awayColor)
+    val home = game?.homeColor ?: player.item?.color
+    val away = game?.awayColor
+    // Remembered: it measures contrast all along the bar, too slow for a frame of the card's move.
+    val palette = remember(key1 = home, key2 = away) { miniPlayerPalette(home = home, away = away) }
     return MiniLook(player, game, palette, rememberMiniColors(palette))
 }
 

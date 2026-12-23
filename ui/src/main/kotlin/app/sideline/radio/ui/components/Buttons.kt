@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -26,7 +27,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import app.sideline.radio.ui.theme.Sideline
 
 // kit.css's controls: white is the primary action or the chosen state, everything else is an outline.
@@ -36,6 +39,9 @@ private val OUTLINE = 1.dp
 
 /** The ring of a ring play button while its item plays. */
 private val PLAYING_RING = 1.5.dp
+
+/** Above and below a button's label. Under half of what the smallest button's height leaves around one line. */
+private val LABEL_ROOM = 7.dp
 
 private val RING_PLAY = 36.dp
 private val RING_PLAY_ICON = 15.dp
@@ -114,13 +120,15 @@ fun OutlineButton(
             .heightIn(min = size.height)
             .outline(ring)
             .clickable(enabled = enabled, interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onClick)
-            .padding(horizontal = size.padding),
+            .padding(horizontal = size.padding)
+            .labelRoom(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon?.let { Icon(it, iconTint, Modifier.size(iconSize)) }
         val style = outlineStyle(size, ink).copy(color = if (enabled) label else colors.secondary, textAlign = TextAlign.Center)
-        BasicText(text, style = style, maxLines = lines(1), autoSize = wholeWords(style))
+        // Weighted, so that the icons are measured first and a long label leaves them their room.
+        BasicText(text, modifier = Modifier.weight(1f, fill = false), style = style, maxLines = lines(1), autoSize = wholeWords(style))
         trailingIcon?.let { Icon(it, iconTint, Modifier.size(iconSize)) }
     }
 }
@@ -157,7 +165,8 @@ fun PrimaryPill(
             .keptFocus()
             .clickable(interactionSource = null, indication = RoundOnButtonIndication, role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
             // kit.css's .pill: 20 before an icon and 26 after the text, or 24 each side with no icon.
-            .padding(start = if (icon != null) 20.dp else 24.dp, end = if (icon != null) 26.dp else 24.dp),
+            .padding(start = if (icon != null) 20.dp else 24.dp, end = if (icon != null) 26.dp else 24.dp)
+            .labelRoom(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -230,6 +239,16 @@ fun RingRemoveButton(description: String, onClick: () -> Unit, modifier: Modifie
     Box(modifier.roundClickable(remove).size(RING_PLAY).outline(colors.ring, OUTLINE), contentAlignment = Alignment.Center) {
         Icon(Icons.Close, colors.ink, Modifier.size(RING_PLAY_ICON), contentDescription = description)
     }
+}
+
+/**
+ * Keeps [LABEL_ROOM] above and below a button's content, so that a label wrapped at larger text does not reach its shape's
+ * edges. None where the caller fixes the height, all of which a large label needs.
+ */
+private fun Modifier.labelRoom(): Modifier = layout { measurable, constraints ->
+    val room = if (constraints.hasFixedHeight) 0 else LABEL_ROOM.roundToPx()
+    val placeable = measurable.measure(constraints.offset(vertical = -2 * room))
+    layout(width = placeable.width, height = constraints.constrainHeight(placeable.height + 2 * room)) { placeable.place(x = 0, y = room) }
 }
 
 private fun outlineStyle(size: OutlineSize, ink: OutlineInk): TextStyle {
