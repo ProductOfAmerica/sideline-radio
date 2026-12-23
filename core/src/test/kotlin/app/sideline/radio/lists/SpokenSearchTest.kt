@@ -32,6 +32,13 @@ class SpokenSearchTest {
     }
 
     @Test
+    fun `a name only the games use gives the school they use it for`() {
+        val mississippi = sources + Source(sourceUid = "ole-miss", name = "University of Mississippi", globalSchoolId = 176)
+
+        assertEquals(listOf("ole-miss"), schoolsSpoken(mississippi, "Ole Miss", starred = emptySet(), calledSo = setOf(176)).map { it.id })
+    }
+
+    @Test
     fun `words no school is called name none`() {
         assertEquals(emptyList<String>(), spoken("Iowan"))
         assertEquals(emptyList<String>(), spoken(""))

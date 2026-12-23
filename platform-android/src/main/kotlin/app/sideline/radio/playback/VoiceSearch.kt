@@ -18,6 +18,7 @@ import app.sideline.radio.data.sameSchool
 import app.sideline.radio.data.toPlayable
 import app.sideline.radio.data.toPodcastEpisode
 import app.sideline.radio.data.toPodcastShow
+import app.sideline.radio.lists.schoolsInGames
 import app.sideline.radio.lists.schoolsSpoken
 import app.sideline.radio.lists.searchTerm
 import app.sideline.radio.lists.showsSpoken
@@ -68,11 +69,12 @@ internal class VoiceSearch(private val api: ContentApi, private val library: Lib
     /** The broadcasts on air and the replays of the school [words] name. */
     private suspend fun ofSchool(words: String, shownAs: ShownAs): Found {
         val sources = api.schoolList.first() ?: api.sources()
-        val schools = schoolsSpoken(sources, words, shownAs.starred)
+        val today = library.todayRows(shownAs)
+        val schools = schoolsSpoken(sources, words, shownAs.starred, schoolsInGames(today, words))
         val first = schools.firstOrNull() ?: return Found.Nothing
         val sameSchool = sameSchool(sources)
         val ids = schools.flatMapTo(HashSet()) { sameSchool.of(it.id) }
-        val onAir = playable(library.todayRows(shownAs).filter { row -> row.sourceUids.any(ids::contains) })
+        val onAir = playable(today.filter { row -> row.sourceUids.any(ids::contains) })
         // The first school's alone: one request however many schools a few letters matched.
         val replays = api.replays(clock.now(), sameSchool.of(first.id).map { ContextFilter(sourceUids = listOf(it)) })
         return Found(onAir, playable(rows(replays, shownAs)))
