@@ -167,7 +167,7 @@ internal fun MiniPlayerRow(
             .fillMaxWidth()
             .height(MINI_HEIGHT)
             .outline(RING, corner = MINI_CORNER)
-            .clickable(interactionSource = null, indication = CornerIndication(MINI_CORNER, palette.press), onClick = onOpen)
+            .clickable(interactionSource = null, indication = CornerIndication(MINI_CORNER, palette.press), onClickLabel = "Open player", onClick = onOpen)
             .padding(start = 12.dp, end = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -186,9 +186,16 @@ internal fun MiniPlayerRow(
                 .clickable(interactionSource = null, indication = CornerIndication(corner = null, palette.press), role = Role.Button, onClick = hapticClick(action::haptic, onMainAction)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(action.icon, ink, Modifier.size(CONTROL_ICON), contentDescription = action.label)
+            Icon(action.icon, ink, Modifier.size(CONTROL_ICON), contentDescription = controlName(action, player.item?.title))
         }
     }
+}
+
+/** What the control is called to a screen reader: what [action] does, and to what, the item named [title]. */
+internal fun controlName(action: MainAction, title: String?): String = when {
+    title == null -> action.label
+    action == MainAction.Retry -> "${action.label}: $title"
+    else -> "${action.label} $title"
 }
 
 /** The line under the title: the status with the game's clock, its status word in [onAir] green while on air, else the item's own line. */
