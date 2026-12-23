@@ -15,6 +15,9 @@ private const val MOST_OF_A_LINE = 300
 /** More frames of one throwable than [TRACE_IN_LINK] could carry. */
 private const val MOST_FRAMES = 60
 
+/** What goes from the end at a time of a trace whose first lines alone do not fit. */
+private const val CUT_AT_ONCE = 100
+
 private const val CAUSE = "Caused by: "
 
 /** The app's last crash, kept on the device until it is reported: the build's version name, when, and the stack trace. */
@@ -37,7 +40,7 @@ fun cutForLink(trace: String): String {
         cut = firstFrames(throwables, frames)
     }
     // Causes without end: what does not fit goes from the end.
-    while (linkEncoded(cut).length > TRACE_IN_LINK) cut = cut.dropLast(cut.length / 8 + 1)
+    while (linkEncoded(cut).length > TRACE_IN_LINK) cut = cut.dropLast(CUT_AT_ONCE)
     return cut
 }
 
@@ -57,7 +60,7 @@ fun readCrash(text: String): Crash? {
 /** The lines of each throwable: the one thrown, then each cause. */
 private fun byThrowable(lines: List<String>): List<List<String>> {
     val starts = listOf(0) + lines.indices.filter { index -> index > 0 && lines[index].startsWith(CAUSE) }
-    return starts.zip(starts.drop(1) + lines.size) { from, to -> lines.subList(from, to) }
+    return starts.zip(starts.drop(1) + lines.size) { from, to -> lines.subList(fromIndex = from, toIndex = to) }
 }
 
 private fun firstFrames(throwables: List<List<String>>, frames: Int): String = throwables.flatMap { lines -> lines.take(frames + 1) }.joinToString("\n")

@@ -10,15 +10,20 @@ class CrashTest {
 
     @Test
     fun `a short trace is kept whole`() {
-        val trace = "java.lang.IllegalStateException: no\n\tat app.One.two(One.kt:3)\nCaused by: java.io.IOException\n\tat app.Three.four(Three.kt:5)"
+        val trace = """
+            |java.lang.IllegalStateException: no
+            |    at app.One.two(One.kt:3)
+            |Caused by: java.io.IOException
+            |    at app.Three.four(Three.kt:5)
+        """.trimMargin()
 
         assertEquals(trace, cutForLink("$trace\n"))
     }
 
     @Test
     fun `a long trace keeps every cause and the first frames of each`() {
-        val frames = (1..200).joinToString("\n") { "\tat app.sideline.radio.Frame.step(Frame.kt:$it)" }
-        val trace = "java.lang.RuntimeException: outer\n$frames\nCaused by: java.io.IOException: inner\n$frames"
+        val frames = (1..200).joinToString("\n") { "  at app.sideline.radio.Frame.step(Frame.kt:$it)" }
+        val trace = listOf("java.lang.RuntimeException: outer", frames, "Caused by: java.io.IOException: inner", frames).joinToString("\n")
 
         val cut = cutForLink(trace)
 
@@ -26,8 +31,8 @@ class CrashTest {
         val lines = cut.lines()
         assertEquals("java.lang.RuntimeException: outer", lines.first())
         val cause = lines.indexOf("Caused by: java.io.IOException: inner")
-        assertEquals("\tat app.sideline.radio.Frame.step(Frame.kt:1)", lines[1])
-        assertEquals("\tat app.sideline.radio.Frame.step(Frame.kt:1)", lines[cause + 1])
+        assertEquals("  at app.sideline.radio.Frame.step(Frame.kt:1)", lines[1])
+        assertEquals("  at app.sideline.radio.Frame.step(Frame.kt:1)", lines[cause + 1])
         // As many of each.
         assertEquals(cause - 1, lines.size - cause - 1)
     }

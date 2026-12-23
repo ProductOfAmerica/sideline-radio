@@ -27,5 +27,6 @@ internal fun reportUrl(version: String, android: String, model: String, crash: C
 /** The crash under the rest, its trace as code; its time is in UTC, to the second. */
 private fun section(crash: Crash): String {
     val at = Instant.fromEpochSeconds(crash.at.epochSeconds)
-    return "\n\nLast crash: Sideline Radio ${crash.version}, $at\n```\n${crash.trace}\n```"
+    // The two empty ones leave an empty line after the model's.
+    return listOf("", "", "Last crash: Sideline Radio ${crash.version}, $at", "```", crash.trace, "```").joinToString("\n")
 }

@@ -143,9 +143,11 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     // Leaves the app for the browser, so it ends with the mark of a link out.
     item(key = "report") { LinkRow("Report a problem", end = Icons.ExternalLink, onClick = actions.onReport, line = "Includes details of the last crash".takeIf { facts.crashKept }) }
     item(key = "version") {
-        when (val newer = facts.newer) {
-            null -> QuietLine("Version ${facts.version}")
-            else -> LinkRow("Version $newer is out", end = Icons.ExternalLink, onClick = { actions.onRelease(newer) }, line = "You have ${facts.version}")
+        val newer = facts.newer
+        if (newer == null) {
+            QuietLine("Version ${facts.version}")
+        } else {
+            LinkRow("Version $newer is out", end = Icons.ExternalLink, onClick = { actions.onRelease(newer) }, line = "You have ${facts.version}")
         }
     }
 }

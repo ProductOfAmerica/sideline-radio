@@ -30,11 +30,19 @@ class ReportTest {
 
     @Test
     fun `a report carries the last crash under the rest`() {
-        val crash = Crash("0.5.0", Instant.parse("2026-12-21T23:05:09.123Z"), "java.lang.Error: a & b\n\tat a.B.c(B.kt:1)")
+        val crash = Crash("0.5.0", Instant.parse("2026-12-21T23:05:09.123Z"), "java.lang.Error: a & b\n    at a.B.c(B.kt:1)")
 
         val query = URI(reportUrl(version = "0.6.0", android = "16", model = "Pixel 9", crash = crash)).query
 
-        val end = "Model: Pixel 9\n\nLast crash: Sideline Radio 0.5.0, 2026-12-21T23:05:09Z\n```\njava.lang.Error: a & b\n\tat a.B.c(B.kt:1)\n```"
+        val end = """
+            |Model: Pixel 9
+            |
+            |Last crash: Sideline Radio 0.5.0, 2026-12-21T23:05:09Z
+            |```
+            |java.lang.Error: a & b
+            |    at a.B.c(B.kt:1)
+            |```
+        """.trimMargin()
         assertEquals(end, query.substring(query.indexOf("Model: ")))
     }
 }

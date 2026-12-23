@@ -49,8 +49,7 @@ class CrashFile(place: () -> File, private val ioDispatcher: CoroutineDispatcher
  * Keeps each uncaught exception in [crashes], as a crash of the build [version] names, then hands it to [next], which was
  * the handler before: Android's, which ends the process. Nothing is sent.
  */
-class CrashKeeper(private val crashes: CrashFile, private val version: () -> String, private val clock: Clock, private val next: Thread.UncaughtExceptionHandler?) :
-    Thread.UncaughtExceptionHandler {
+class CrashKeeper(private val crashes: CrashFile, private val version: () -> String, private val clock: Clock, private val next: Thread.UncaughtExceptionHandler?) : Thread.UncaughtExceptionHandler {
     override fun uncaughtException(thread: Thread, error: Throwable) {
         try {
             crashes.keep(Crash(version(), clock.now(), cutForLink(error.stackTraceToString())))

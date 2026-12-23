@@ -15,10 +15,11 @@ private val UNTAGGED = listOf(0, 0, 0)
 
 private val ASK_EVERY = 1.days
 
-/** Whether GitHub, last asked for the newest release at [askedAt] (null for never), is asked again at [now]. */
-fun releaseAskDue(askedAt: Instant?, now: Instant): Boolean =
-    // A time ahead of now was written by a clock since set back, and would hold the next ask off for as long.
-    askedAt == null || now < askedAt || now - askedAt >= ASK_EVERY
+/**
+ * Whether GitHub, last asked for the newest release at [askedAt] (null for never), is asked again at [now]. A time ahead
+ * of [now] was written by a clock since set back, and would hold the next ask off for as long, so it asks again.
+ */
+fun releaseAskDue(askedAt: Instant?, now: Instant): Boolean = askedAt == null || now < askedAt || now - askedAt >= ASK_EVERY
 
 /** The newest release's tag in [answer], GitHub's "latest release" JSON; null for an answer that names none. */
 // Null for an odd answer, which says nothing to the listener.
@@ -40,7 +41,7 @@ fun releaseTag(answer: String): String? {
 fun newerRelease(tag: String?, installed: String): String? {
     val released = tag?.let(::numbers) ?: return null
     val built = numbers(installed)?.takeIf { it != UNTAGGED } ?: return null
-    val order = compareValuesBy(released, built, { it[0] }, { it[1] }, { it[2] })
+    val order = compareValuesBy(a = released, b = built, { it[0] }, { it[1] }, { it[2] })
     return released.joinToString(".").takeIf { order > 0 }
 }
 

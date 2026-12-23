@@ -32,11 +32,25 @@ interface ListenerStores {
     val listeningHistory: ListeningHistory
 }
 
+/** What the application knows of its own build. */
+interface OwnBuild {
+    /** The installed build's version name: "0.5.0", or a longer name between releases. */
+    val versionName: String
+
+    /** Whether a newer release is out. */
+    val releases: Releases
+
+    /** The last crash, until it is reported. */
+    val crashes: CrashFile
+}
+
 /**
- * What the services, receivers and screens take from the application, with [ListenerStores]. [SidelineApp] in `:app`
+ * What the services, receivers and screens take from the application, with [ListenerStores] and [OwnBuild]. [SidelineApp] in `:app`
  * implements it; the libraries, which cannot name that class, reach it as `application as AppGraph`.
  */
-interface AppGraph : ListenerStores {
+interface AppGraph :
+    ListenerStores,
+    OwnBuild {
     val contentApi: ContentApi
     val player: PlayerConnection
     val artworkAddresses: ArtworkAddresses
@@ -51,15 +65,6 @@ interface AppGraph : ListenerStores {
 
     /** The images ArtworkProvider serves a car: one store for the process, as [CachedFiles] asks of a directory. */
     val artworkFiles: CachedFiles
-
-    /** The installed build's version name: "0.5.0", or a longer name between releases. */
-    val versionName: String
-
-    /** Whether a newer release is out. */
-    val releases: Releases
-
-    /** The last crash, until it is reported. */
-    val crashes: CrashFile
 
     /** Called by an activity once its first frame is up. */
     fun firstFrameShown()

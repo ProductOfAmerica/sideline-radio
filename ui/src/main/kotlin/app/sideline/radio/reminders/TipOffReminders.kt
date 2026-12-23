@@ -64,10 +64,6 @@ fun TipOffReminders(wanted: Flow<Boolean>, uncovered: Flow<Boolean>, store: Remi
     }
 }
 
-/** Whether Android has yet to grant notifications, which it asks about from Android 13. */
-private fun Context.notificationsNotYetGranted(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-
 /** Whether reminders can be seen, and what lets them be: see [rememberNotifications]. */
 data class Notifications(
     /** [reminderNotificationsShown], read again each time the app comes back on screen. */
@@ -136,3 +132,7 @@ fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notification
     }
     return Notifications(seen, saysOff = !seen && off, allow, openSettings)
 }
+
+/** Whether Android has yet to grant notifications, which it asks about from Android 13. */
+private fun Context.notificationsNotYetGranted(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

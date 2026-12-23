@@ -64,7 +64,7 @@ class Releases internal constructor(
             document.edit { preferences ->
                 preferences[ASKED_AT] = now.toEpochMilliseconds()
                 // An odd answer keeps what was heard before.
-                releaseTag(answer)?.let { preferences[NEWEST_TAG] = it }
+                releaseTag(answer)?.let { tag -> preferences[NEWEST_TAG] = tag }
             }
         } catch (unanswered: IOException) {
             return
@@ -78,8 +78,8 @@ class Releases internal constructor(
         var news: String? = null
         return try {
             document.edit { preferences ->
-                news = newerIn(preferences)?.takeIf { it != preferences[TOLD] }
-                news?.let { preferences[TOLD] = it }
+                news = newerIn(preferences)?.takeIf { version -> version != preferences[TOLD] }
+                news?.let { version -> preferences[TOLD] = version }
             }
             news
         } catch (unwritten: IOException) {
@@ -87,7 +87,7 @@ class Releases internal constructor(
         }
     }
 
-    private fun newerIn(preferences: Preferences): String? = newerRelease(preferences[NEWEST_TAG], installed())
+    private fun newerIn(preferences: Preferences): String? = newerRelease(tag = preferences[NEWEST_TAG], installed = installed())
 
     /** The body GitHub answered with, whatever its status: a refusal too is an answer, which names no release. */
     private suspend fun answered(): String {

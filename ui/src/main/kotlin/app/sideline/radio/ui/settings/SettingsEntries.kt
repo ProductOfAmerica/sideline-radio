@@ -25,8 +25,8 @@ import app.sideline.radio.rules.Crash
 import app.sideline.radio.rules.releasePage
 import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
 import kotlinx.coroutines.launch

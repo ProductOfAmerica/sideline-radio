@@ -3,7 +3,9 @@ package app.sideline.radio.data
 import app.sideline.radio.core.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -26,7 +28,7 @@ class ReleasesTest {
     val folder = TemporaryFolder()
 
     private val server = MockWebServer()
-    private var now = Instant.parse("2026-12-22T18:00:00Z")
+    private val now = MutableStateFlow(Instant.parse("2026-12-22T18:00:00Z"))
 
     @Before
     fun start() = server.start()
@@ -40,7 +42,7 @@ class ReleasesTest {
         answer("""{"tag_name":"v0.7.0"}""")
 
         releases.askIfDue()
-        now += 23.hours
+        now.update { it + 23.hours }
         releases.askIfDue()
 
         assertEquals(1, server.requestCount)
@@ -48,7 +50,7 @@ class ReleasesTest {
         assertEquals("0.7.0", releases.claimNews())
         assertNull(releases.claimNews())
 
-        now += 1.days
+        now.update { it + 1.days }
         answer("""{"tag_name":"v0.8.0"}""")
         releases.askIfDue()
 
@@ -60,7 +62,7 @@ class ReleasesTest {
         val releases = releases(backgroundScope)
         answer("""{"tag_name":"v0.7.0"}""")
         releases.askIfDue()
-        now += 1.days
+        now.update { it + 1.days }
         server.enqueue(MockResponse.Builder().code(403).body("""{"message":"rate limit"}""").build())
 
         releases.askIfDue()
@@ -98,7 +100,7 @@ class ReleasesTest {
         OkHttpClient(),
         server.url("/latest"),
         installed = { "0.6.0" },
-        clock = Clock { now },
+        clock = Clock { now.value },
         ioDispatcher = Dispatchers.IO,
     )
 }
