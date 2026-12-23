@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
@@ -36,6 +35,7 @@ import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.components.ArtworkHeroCard
 import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.EpisodeRow
+import app.sideline.radio.ui.components.Feed
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LabeledLink
 import app.sideline.radio.ui.components.LinkButtons
@@ -46,11 +46,13 @@ import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
@@ -99,8 +101,10 @@ fun PodcastShowScreen(
         Box(Modifier.fillMaxSize()) {
             // From the top of the screen, as its page paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
+            val padding = screenPadding()
+            val feed = rememberFeed(padding)
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+                Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
                     item(key = "header", contentType = "header") { BackHeader(title = null, onBack) }
                     when (state) {
                         Load.Loading -> message(key = "loading", text = "Loading the show")

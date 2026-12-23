@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,6 +25,7 @@ import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.ChipFilterLine
 import app.sideline.radio.ui.components.ChipRow
+import app.sideline.radio.ui.components.Feed
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.MatchupLockup
@@ -39,15 +39,18 @@ import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.broadcastRows
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
+import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.theme.Sideline
 import okhttp3.HttpUrl
 
@@ -97,10 +100,14 @@ fun TeamScreen(
         Box(Modifier.fillMaxSize()) {
             // Below the status bar, where its page paints the wash's top color.
             Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(wash))
+            val padding = screenPadding()
+            val feed = rememberFeed(padding)
+            val wide = wideWindow()
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
-                    item(key = "header", contentType = "header") { TopBar(name, page, onBack, onStar) }
-                    item(key = "head", contentType = "head") { Head(name, logoUrl, page) }
+                Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
+                    // A wide window's top line holds the head too. Its own item stays, empty, so every item keeps its place.
+                    item(key = "header", contentType = "header") { TopBar(name, page, onBack, onStar, head = if (wide) ({ Head(name, logoUrl, page, inLine = true) }) else null) }
+                    item(key = "head", contentType = "head") { if (!wide) Head(name, logoUrl, page) }
                     when (page) {
                         SchoolPage.Reading -> Unit
                         is SchoolPage.Shown -> todayRows(page, TodayPart(player, rows, onListen, onPause, onWebsite, onChip, onRetry))

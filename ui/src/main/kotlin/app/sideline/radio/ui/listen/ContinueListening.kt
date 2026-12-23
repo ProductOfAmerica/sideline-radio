@@ -28,6 +28,7 @@ import app.sideline.radio.data.present
 import app.sideline.radio.data.scores.Board
 import app.sideline.radio.data.toPodcastEpisode
 import app.sideline.radio.rules.Playable
+import app.sideline.radio.ui.components.InColumns
 import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.ResetNotice
 import app.sideline.radio.ui.components.RowActions
@@ -230,10 +231,12 @@ private fun ReadCard(card: ContinueCard.Read, player: PlayerIds, onOpen: (Listen
         ResetBanner(card.reset, onDismissReset)
         if (card.rows.isEmpty()) return@Column
         SectionLabel("Continue listening", top = LABEL_TOP)
-        card.rows.forEach { row ->
-            key(row.entry.id) {
-                val id = row.entry.id
-                ContinueRow(row, card.opening, playing = id == player.pausable, tap = continueTap(id, player.loaded), onOpen = { onOpen(row.entry) }, actions = rows)
+        InColumns {
+            card.rows.forEach { row ->
+                key(row.entry.id) {
+                    val id = row.entry.id
+                    ContinueRow(row, card.opening, playing = id == player.pausable, tap = continueTap(id, player.loaded), onOpen = { onOpen(row.entry) }, actions = rows)
+                }
             }
         }
     }

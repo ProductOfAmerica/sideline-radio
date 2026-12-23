@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -27,12 +26,15 @@ import app.sideline.radio.ui.theme.Sideline
 /** kit.css's .teamhead logo. */
 private val HEAD_LOGO = 84.dp
 
-/** kit.css's .top.back: the way back at the left, the school's star at the right. */
+/** The logo where the head shares the top line with the way back and the star. */
+private val LINE_LOGO = 44.dp
+
+/** kit.css's .top.back: the way back at the left, the school's star at the right, and between them [head] when given. */
 @Composable
-internal fun TopBar(name: String, page: SchoolPage, onBack: () -> Unit, onStar: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 2.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun TopBar(name: String, page: SchoolPage, onBack: () -> Unit, onStar: () -> Unit, head: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 2.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BackButton(onBack)
-        Spacer(Modifier.weight(1f))
+        Box(Modifier.weight(1f)) { head?.invoke() }
         when (page) {
             // No star until it can be drawn right; the back button keeps the row's height.
             SchoolPage.Reading -> Unit
@@ -43,14 +45,15 @@ internal fun TopBar(name: String, page: SchoolPage, onBack: () -> Unit, onStar: 
     }
 }
 
-/** kit.css's .teamhead: the logo, and beside it the name over what is on air. */
+/** kit.css's .teamhead: the logo, and beside it the name over what is on air. [inLine] on the top line, the logo smaller. */
 @Composable
-internal fun Head(name: String, logoUrl: String?, page: SchoolPage) {
-    Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        LogoDisc(logoUrl, HEAD_LOGO, image = HERO_LOGO)
+internal fun Head(name: String, logoUrl: String?, page: SchoolPage, inLine: Boolean = false) {
+    val around = if (inLine) Modifier.padding(start = 8.dp, end = 8.dp) else Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp)
+    Row(around, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        LogoDisc(logoUrl, if (inLine) LINE_LOGO else HEAD_LOGO, image = HERO_LOGO)
         Column(Modifier.weight(1f)) {
             BasicText(name, style = Sideline.type.title.copy(color = Sideline.colors.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.padding(top = 6.dp)) { BroadcastsStatus(page) }
+            Box(Modifier.padding(top = if (inLine) 2.dp else 6.dp)) { BroadcastsStatus(page) }
         }
     }
 }

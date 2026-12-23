@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -27,6 +25,7 @@ import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.rules.Load
+import app.sideline.radio.ui.components.Feed
 import app.sideline.radio.ui.components.FlashSurface
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LocalBottomChrome
@@ -51,6 +50,7 @@ import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
+import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.shownScore
@@ -106,13 +106,14 @@ fun LiveScreen(
             Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)
-            val list = rememberLazyListState()
-            ScrollToTopWhenAsked(asked, list)
-            KeepPlaceAsRowsMove(list, state)
+            val padding = screenPadding()
+            val feed = rememberFeed(padding)
+            ScrollToTopWhenAsked(asked, feed)
+            KeepPlaceAsRowsMove(feed, state)
             val wide = wideWindow()
             val days: @Composable (Modifier) -> Unit = { modifier -> SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, modifier) }
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), state = list, contentPadding = screenPadding()) {
+                Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
                     item(key = "header", contentType = "header") {
                         ScreenHeader("Live", action = { SettingsButton(onSettings) }, beside = if (wide) ({ days(Modifier) }) else null)
                     }

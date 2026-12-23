@@ -2,7 +2,6 @@ package app.sideline.radio.ui.podcasts
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -14,11 +13,14 @@ import app.sideline.radio.ui.components.Artwork
 import app.sideline.radio.ui.components.ArtworkHeroCard
 import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.ChevronRow
+import app.sideline.radio.ui.components.Feed
 import app.sideline.radio.ui.components.PreloadImages
 import app.sideline.radio.ui.components.PullToRefresh
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.screenPadding
 
 /** kit.js's 44 px show art, in dp. Preloaded at the size it is drawn, so a row finds it decoded. */
@@ -48,8 +50,10 @@ fun AllShowsScreen(
         val artworkUrls = remember(loaded.shows) { loaded.shows.take(SHOWS_PRELOAD).mapNotNull { it.artworkUrl } }
         PreloadImages(artworkUrls, SHOW_ROW_ART, SHOW_ROW_ART, crop = true)
     }
+    val padding = screenPadding()
+    val feed = rememberFeed(padding)
     PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+        Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
             item(key = "header", contentType = "header") { BackHeader("All shows", onBack) }
             when (state) {
                 AllShowsState.Loading -> message(key = "loading", text = "Loading the shows")
