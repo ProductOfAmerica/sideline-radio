@@ -35,6 +35,8 @@ data class NowPlaying(
     val liveEdge: LiveEdge = LiveEdge.Unknown,
     /** Whether the player is set to play when it can, though a call may hold it back: the listener wants it heard. */
     val wantsAudio: Boolean = false,
+    /** A live stream with nothing to rewind to. Unlike [duration], known as soon as the item is loaded. */
+    val isRadioStream: Boolean = false,
     /** The game [item] plays live, with its score, as [nowPlaying] gives it; null for none. */
     val score: PlayingScore? = null,
     /** Why the stream will not start or has stopped; set only while [status] is [Status.Loading] or [Status.Failed]. */

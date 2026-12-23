@@ -112,9 +112,11 @@ internal fun Player.nowPlaying(liveEdgeBefore: LiveEdge, notOnAirErrorAt: Durati
     val loaded = item?.toPlayable(artwork)
     if (item == null || loaded == null) return NowPlaying()
     val window = currentTimeline.getWindow(currentMediaItemIndex, Timeline.Window())
+    val snapshot = snapshot(notOnAirErrorAt, state).copy(pausedByListener = !playWhenReady && !gaveUp)
     return NowPlaying(
         item = loaded,
-        status = snapshot(notOnAirErrorAt, state).copy(pausedByListener = !playWhenReady && !gaveUp).status(),
+        status = snapshot.status(),
+        isRadioStream = snapshot.isRadioStream,
         duration = knownTime(duration)?.takeIf { isCurrentMediaItemSeekable },
         // A radio stream's live window has no length, so it reads Unknown: it is always joined at the edge.
         liveEdge = if (state.isLive(item) && window.isLive) {

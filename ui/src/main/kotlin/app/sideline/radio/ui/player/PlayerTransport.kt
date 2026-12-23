@@ -43,10 +43,10 @@ internal val SKIP = 10.seconds
 private val OUTER_SLOT = TOUCH_TARGET
 private val MAIN_DISC = 84.dp
 
-/** The row's sides with no skips, a radio stream's. */
+/** A radio stream's sides: its row has no skips. */
 private val TRANSPORT_SIDES = 22.dp
 
-/** The row's sides with skips: the sleep and stop icons then line up with the ends of the times under the seek bar. */
+/** Any other item's sides: the sleep and stop icons then line up with the ends of the times under the seek bar. */
 private val SEEKING_SIDES = 12.dp
 
 /** Between the disc's edge and a skip's target, where the row has room for it. */
@@ -73,6 +73,12 @@ internal val TRANSPORT_MIN_WIDTH: Dp get() = (SEEKING_SIDES + OUTER_SLOT + OUTER
 internal fun skipGap(row: Dp): Dp = ((row - MAIN_DISC) / 2 - TOUCH_TARGET - OUTER_SLOT - OUTER_GAP).coerceIn(0.dp, SKIP_GAP)
 
 /**
+ * The row's sides for what [player] plays. Not by whether its length is known, which comes later than the item and would
+ * move the row's ends as it loads.
+ */
+internal fun transportSides(player: NowPlaying): Dp = if (player.isRadioStream) TRANSPORT_SIDES else SEEKING_SIDES
+
+/**
  * kit.css's .transport: back and forward [SKIP] close either side of the main disc, which does what [action] says, the
  * [sleep] timer at the start and stop at the end. A stream that cannot be seeked has no skips. Under a disc that tries
  * again, its words.
@@ -89,8 +95,7 @@ internal fun TransportRow(
     onSeekForward: () -> Unit,
     onStop: () -> Unit,
 ) {
-    val seekable = player.transport() != Transport.Unseekable
-    val sides = if (seekable) SEEKING_SIDES else TRANSPORT_SIDES
+    val sides = transportSides(player)
     Column(Modifier.fillMaxWidth().padding(start = sides, end = sides, top = 26.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = skipGap(maxWidth)
