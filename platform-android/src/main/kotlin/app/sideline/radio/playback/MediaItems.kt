@@ -22,7 +22,8 @@ fun Playable.toMediaItem(artwork: ArtworkAddresses): MediaItem = MediaItem.Build
             .setTitle(title)
             .setArtist(subtitle)
             // Through the provider, because a car shows only artwork it can open as content.
-            .setArtworkUri(artworkOf(artworkUrl, crests, CoverLayout.Card)?.let { ArtworkProvider.uriFor(it, artwork) })
+            // With a stand-in: this item is one to be loaded, and the service swaps the pair in ([CardPicture]).
+            .setArtworkUri(artworkOf(artworkUrl, crests, CoverLayout.Card)?.let { ArtworkProvider.uriFor(it, artwork, standIn = true) })
             .build(),
     )
     .build()

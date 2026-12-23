@@ -56,7 +56,7 @@ internal fun TimelineSlot(
     onSeekForward: () -> Unit,
     onGoToLive: () -> Unit,
 ) {
-    val onKey = { key: Key -> arrowSkip(key, player, onSeekBack, onSeekForward) }
+    val onKey = { key: Key -> arrowSkip(key, player, back = onSeekBack, forward = onSeekForward) }
     // A scrub on the seek bar, while one is under way: the times read where it would land in place of the playhead.
     val scrub = remember { mutableStateOf<Scrub?>(null) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {

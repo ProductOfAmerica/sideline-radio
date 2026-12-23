@@ -21,7 +21,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
@@ -81,7 +80,6 @@ import app.sideline.radio.ui.player.PlayerPlace
 import app.sideline.radio.ui.player.PlayerSurface
 import app.sideline.radio.ui.player.StatusAnnouncer
 import app.sideline.radio.ui.player.collectPlaying
-import app.sideline.radio.ui.player.miniHeight
 import app.sideline.radio.ui.player.playerEntries
 import app.sideline.radio.ui.player.rememberPlayerMotion
 import app.sideline.radio.ui.podcasts.podcastsEntries

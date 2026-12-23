@@ -19,6 +19,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -101,6 +102,26 @@ class CachedFilesTest {
         assertEquals(1L, made.count)
         read.forEach { assertArrayEquals(whole, it) }
         assertEquals(listOf("logo-120x78-fit"), left())
+    }
+
+    @Test
+    fun `a file is told of once it is whole, and one being made is not waited for`() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val finish = CompletableDeferred<Unit>()
+        val making = async(Dispatchers.IO) {
+            files.getNew("logo-120x78-fit") {
+                started.complete(Unit)
+                finish.await()
+                slowly
+            }
+        }
+        started.await()
+
+        assertNull(withTimeout(5_000) { files.kept("logo-120x78-fit") })
+        finish.complete(Unit)
+        making.await()
+
+        assertArrayEquals(whole, files.kept("logo-120x78-fit")?.readBytes())
     }
 
     @Test
