@@ -15,7 +15,7 @@ private val LIVE_SCORES = booleanPreferencesKey("live_scores")
 private val TIP_OFF_REMINDERS = booleanPreferencesKey("tip_off_reminders")
 private val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
 
-/** The listener's switches and playback speed, kept on this device only. */
+/** The listener's switches and playback speed, kept on this device and in Android's backup of it. */
 class Settings internal constructor(store: DataStore<Preferences>) {
 
     private val document = store.asDocument()

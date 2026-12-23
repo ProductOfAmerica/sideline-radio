@@ -26,7 +26,7 @@ private val TEAMS = stringSetPreferencesKey("teams")
 private val SAME_SCHOOL = stringSetPreferencesKey("same_school")
 
 /**
- * The listener's teams, kept on this device only as a set of sourceUids. A school listed twice is one
+ * The listener's teams, kept on this device and in Android's backup of it, as a set of sourceUids. A school listed twice is one
  * school ([SameSchool]), told from [schoolList], the school list as this process has it, or else from
  * the copy [keepSameSchool] keeps beside the stars. See [sameSchool] for when the list is read.
  */

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a new phone gets, before Android 12: the files data_extraction_rules.xml names for later ones. -->
+<full-backup-content>
+    <include domain="file" path="datastore/favorites.preferences_pb" />
+    <include domain="file" path="datastore/settings.preferences_pb" />
+    <include domain="file" path="datastore/listening_history.json" />
+</full-backup-content>
