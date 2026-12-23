@@ -34,11 +34,13 @@ class ArtworkTest {
     }
 
     @Test
-    fun `only a Samsung's media card takes the pair small at the right`() {
-        assertEquals(CoverLayout.Card, layoutOn("samsung"))
-        assertEquals(CoverLayout.Card, layoutOn("Samsung"))
-        assertEquals(CoverLayout.Centered, layoutOn("Google"))
-        assertEquals(CoverLayout.Centered, layoutOn(manufacturer = null))
+    fun `a card's discs keep clear of the band One UI's notification shows`() {
+        val band = 0.5f - 430f / 1040f / 2..0.5f + 430f / 1040f / 2
+        for (place in discPlaces(CoverLayout.Card, pair = true) + discPlaces(CoverLayout.Card, pair = false)) {
+            val top = place.centerY - place.diameter / 2
+            val bottom = place.centerY + place.diameter / 2
+            assertTrue("$place", bottom < band.start || top > band.endInclusive)
+        }
     }
 
     @Test
@@ -51,7 +53,7 @@ class ArtworkTest {
 
     @Test
     fun `the away disc lies over the home disc from its right`() {
-        for (layout in CoverLayout.entries) {
+        for (layout in listOf(CoverLayout.Centered, CoverLayout.Icon)) {
             val (home, away) = discPlaces(layout, pair = true)
 
             assertTrue("$layout", home.centerX < away.centerX && away.centerX - home.centerX < home.diameter)

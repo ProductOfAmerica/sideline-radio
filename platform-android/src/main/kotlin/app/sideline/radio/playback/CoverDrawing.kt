@@ -24,6 +24,14 @@ private val AWAY_WASH = SideWash(degrees = 295.0, edgeShade = 0.86f, middleShade
 private const val MIDDLE_AT = 0.34f
 private const val FADED_AT = 0.62f
 
+// A card's two tones run into each other from corner to corner, darkest where they meet: with one tone on both sides, as
+// an opponent of no known color has, that is a soft shade and no stripe.
+private const val CARD_DEGREES = 135.0
+private const val CARD_EDGE_SHADE = 0.95f
+private const val CARD_MEETING_SHADE = 0.6f
+private const val CARD_HOME_TO = 0.4f
+private const val CARD_AWAY_FROM = 0.6f
+
 /** Keeps a color and drops its alpha. */
 private const val CLEAR_MASK = 0x00FFFFFF
 
@@ -43,14 +51,14 @@ private const val CENTERED_PAIR_DISC = 0.36f
 private const val CENTERED_HOME_X = 0.345f
 private const val CENTERED_AWAY_X = 0.655f
 private const val CENTERED_SINGLE_DISC = 0.5f
-private const val CARD_PAIR_DISC = 0.19f
-private const val CARD_HOME_X = 0.73f
-private const val CARD_AWAY_X = 0.875f
-private const val CARD_SINGLE_DISC = 0.22f
-private const val CARD_SINGLE_X = 0.84f
 
-// Between the card's output button above and a replay's times and skip buttons below, right of a long title's end.
-private const val CARD_Y = 0.49f
+// Over and under the middle 41 percent of the square, all of it that One UI's notification shows (1040 by 430 px, Galaxy
+// A16), so that no disc lies under the card's title, bar or buttons there.
+private const val CARD_DISC = 0.27f
+private const val CARD_HOME_X = 0.33f
+private const val CARD_AWAY_X = 0.67f
+private const val CARD_TOP_Y = 0.15f
+private const val CARD_BOTTOM_Y = 0.85f
 
 // A notification's large icon is small, so its discs take most of it.
 private const val ICON_PAIR_DISC = 0.56f
@@ -74,9 +82,9 @@ internal fun discPlaces(layout: CoverLayout, pair: Boolean): List<DiscPlace> = w
     }
 
     CoverLayout.Card -> if (pair) {
-        pairAt(homeX = CARD_HOME_X, awayX = CARD_AWAY_X, centerY = CARD_Y, diameter = CARD_PAIR_DISC)
+        listOf(DiscPlace(CARD_HOME_X, CARD_TOP_Y, CARD_DISC), DiscPlace(CARD_AWAY_X, CARD_BOTTOM_Y, CARD_DISC))
     } else {
-        listOf(DiscPlace(centerX = CARD_SINGLE_X, centerY = CARD_Y, diameter = CARD_SINGLE_DISC))
+        listOf(DiscPlace(MIDDLE, CARD_TOP_Y, CARD_DISC))
     }
 
     CoverLayout.Icon -> if (pair) {
@@ -94,32 +102,50 @@ internal fun drawCover(layout: CoverLayout, home: DrawnTeam, away: DrawnTeam?): 
     val bitmap = createBitmap(SIDE, SIDE)
     val canvas = Canvas(bitmap)
     canvas.drawColor(GROUND)
-    // The home side last, so that it lies over the away side, as CSS draws its first background on top.
-    canvas.drawTone((away ?: home).tone, AWAY_WASH)
-    canvas.drawTone(home.tone, HOME_WASH)
+    val awayTone = (away ?: home).tone
+    if (layout == CoverLayout.Card) {
+        canvas.drawMeeting(home.tone, awayTone)
+    } else {
+        // The home side last, so that it lies over the away side, as CSS draws its first background on top.
+        canvas.drawTone(awayTone, AWAY_WASH)
+        canvas.drawTone(home.tone, HOME_WASH)
+    }
     val teams = listOfNotNull(home, away)
-    discPlaces(layout, pair = away != null).zip(teams).forEachIndexed { index, (place, team) -> canvas.drawDisc(place, team.logo, separated = index > 0) }
+    // A card's discs stand apart, with no edge of one over the other to set off.
+    val overlap = layout != CoverLayout.Card
+    discPlaces(layout, pair = away != null).zip(teams).forEachIndexed { index, (place, team) -> canvas.drawDisc(place, team.logo, separated = overlap && index > 0) }
     return bitmap
 }
 
 private fun pairAt(homeX: Float, awayX: Float, centerY: Float, diameter: Float): List<DiscPlace> = listOf(homeX, awayX).map { centerX -> DiscPlace(centerX = centerX, centerY = centerY, diameter = diameter) }
 
 private fun Canvas.drawTone(tone: ArgbColor, side: SideWash) {
+    val middle = shaded(tone, side.middleShade)
+    // Clear in the middle's own color, so that the fade does not pass through another.
+    drawAlong(side.degrees, intArrayOf(shaded(tone, side.edgeShade), middle, middle and CLEAR_MASK), floatArrayOf(0f, MIDDLE_AT, FADED_AT))
+}
+
+private fun Canvas.drawMeeting(home: ArgbColor, away: ArgbColor) = drawAlong(
+    CARD_DEGREES,
+    intArrayOf(shaded(home, CARD_EDGE_SHADE), shaded(home, CARD_MEETING_SHADE), shaded(away, CARD_MEETING_SHADE), shaded(away, CARD_EDGE_SHADE)),
+    floatArrayOf(0f, CARD_HOME_TO, CARD_AWAY_FROM, 1f),
+)
+
+/** Fills this with a gradient of [colors] at [stops] along the CSS gradient line of [degrees]. */
+private fun Canvas.drawAlong(degrees: Double, colors: IntArray, stops: FloatArray) {
     // See https://www.w3.org/TR/css-images-3/#linear-gradient-syntax for the gradient line's length and direction.
-    val radians = Math.toRadians(side.degrees)
+    val radians = Math.toRadians(degrees)
     val acrossX = sin(radians).toFloat()
     val acrossY = -cos(radians).toFloat()
     val half = (abs(acrossX) + abs(acrossY)) * SIDE / 2
     val center = SIDE / 2f
-    val middle = shaded(tone, side.middleShade)
     val shader = LinearGradient(
         center - acrossX * half,
         center - acrossY * half,
         center + acrossX * half,
         center + acrossY * half,
-        // Clear in the middle's own color, so that the fade does not pass through another.
-        intArrayOf(shaded(tone, side.edgeShade), middle, middle and CLEAR_MASK),
-        floatArrayOf(0f, MIDDLE_AT, FADED_AT),
+        colors,
+        stops,
         Shader.TileMode.CLAMP,
     )
     drawPaint(Paint(Paint.DITHER_FLAG).apply { this.shader = shader })

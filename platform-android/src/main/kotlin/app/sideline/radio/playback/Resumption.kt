@@ -75,7 +75,7 @@ internal fun Service.holdForeground(): Boolean {
 }
 
 /** This card as a media item: System UI's, which it would resume, or a car's row, its picture laid out as [layout]. */
-internal fun ResumeCard.toMediaItem(artwork: ArtworkAddresses, layout: CoverLayout = PHONE_LAYOUT): MediaItem = MediaItem.Builder()
+internal fun ResumeCard.toMediaItem(artwork: ArtworkAddresses, layout: CoverLayout = CoverLayout.Card): MediaItem = MediaItem.Builder()
     .setMediaId(id)
     .setMediaMetadata(
         MediaMetadata.Builder()

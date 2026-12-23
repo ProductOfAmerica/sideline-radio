@@ -1,13 +1,9 @@
 package app.sideline.radio.playback
 
-import android.os.Build
 import app.sideline.radio.data.Crests
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-
-/** The layout this phone's media card calls for. */
-internal val PHONE_LAYOUT: CoverLayout = layoutOn(Build.MANUFACTURER)
 
 // An address is either a web address, which starts "http", or this and a Cover's JSON.
 private const val COVER = "cover:"
@@ -17,21 +13,18 @@ private val COVER_JSON = Json { ignoreUnknownKeys = true }
 /** Where a cover's teams stand in its square. */
 @Serializable
 enum class CoverLayout {
-    /** Large and in the middle: a car's lists, and the media card of any phone but a Samsung. */
+    /** Large and in the middle: a car's lists. */
     Centered,
 
     /**
-     * Small and at the right, for Samsung's media card. It shows the middle band of the square, darkened, with its title
-     * at the left, an output button at the top right and the controls at the bottom.
+     * In opposite corners, each on its own team's color: the media card. A phone may show the whole square (a lock screen,
+     * a car) or, as One UI's notifications do, only its middle band, darkened, with the title and the controls over it.
      */
     Card,
 
     /** As large as the square holds them: a notification's large icon, as a reminder has. */
     Icon,
 }
-
-/** The [CoverLayout] of a phone's media card, by its [manufacturer]. */
-internal fun layoutOn(manufacturer: String?): CoverLayout = if ("samsung".equals(manufacturer, ignoreCase = true)) CoverLayout.Card else CoverLayout.Centered
 
 /** What an artwork address of this app stands for. */
 sealed interface Artwork {

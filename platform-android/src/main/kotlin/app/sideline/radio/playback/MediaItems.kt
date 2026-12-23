@@ -22,7 +22,7 @@ fun Playable.toMediaItem(artwork: ArtworkAddresses): MediaItem = MediaItem.Build
             .setTitle(title)
             .setArtist(subtitle)
             // Through the provider, because a car shows only artwork it can open as content.
-            .setArtworkUri(artworkOf(artworkUrl, crests, PHONE_LAYOUT)?.let { ArtworkProvider.uriFor(it, artwork) })
+            .setArtworkUri(artworkOf(artworkUrl, crests, CoverLayout.Card)?.let { ArtworkProvider.uriFor(it, artwork) })
             .build(),
     )
     .build()

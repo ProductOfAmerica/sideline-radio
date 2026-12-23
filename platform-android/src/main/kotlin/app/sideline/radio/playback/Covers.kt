@@ -22,7 +22,7 @@ import java.security.MessageDigest
 private const val LOGO_PIXELS = 512
 
 // Raised when how a cover is drawn changes, so that the ones kept on a device are made anew.
-private const val DRAWING = 1
+private const val DRAWING = 3
 
 private val CLIENT_ERRORS = 400..499
 
