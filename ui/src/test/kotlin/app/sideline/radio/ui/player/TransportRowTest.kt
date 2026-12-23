@@ -7,9 +7,6 @@ import org.junit.Test
 
 class TransportRowTest {
 
-    /** What is left between a skip and the button at the row's end: half the row less the disc's half, the two targets and the gap at the disc. */
-    private fun outerGap(row: Dp): Dp = (row - 84.dp) / 2 - 48.dp * 2 - skipGap(row)
-
     // The row is the window less 12 dp each side.
     @Test
     fun `the skips stand 8 dp off the disc, and stop 34 dp off forward on a 384 dp phone and 22 dp at 360 dp`() {
@@ -24,4 +21,7 @@ class TransportRowTest {
         assertEquals(16.dp, outerGap(312.dp))
         assertEquals(0.dp, skipGap(296.dp))
     }
+
+    /** What is left between a skip and the button at the row's end: half the row less the disc's half, the two targets and the gap at the disc. */
+    private fun outerGap(row: Dp): Dp = (row - 84.dp) / 2 - 48.dp * 2 - skipGap(row)
 }

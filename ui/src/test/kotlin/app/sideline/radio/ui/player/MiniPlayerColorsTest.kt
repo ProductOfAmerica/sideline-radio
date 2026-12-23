@@ -77,17 +77,9 @@ class MiniPlayerColorsTest {
         val channels = listOf(0x00, 0x88, 0xFF)
         val bright = listOf(0xFFCCFF00, 0xFFFFD200, 0xFFFFCB05, 0xFFFF8200, 0xFF3DA1ED).map { ArgbColor(it.toInt()) }
         val colors = channels.flatMap { red -> channels.flatMap { green -> channels.map { blue -> ArgbColor((0xFF shl 24) or (red shl 16) or (green shl 8) or blue) } } } + bright + null
-        for (home in colors) {
-            for (away in colors) {
-                val palette = miniPlayerPalette(home = home, away = away)
-                for (step in 0..510) {
-                    val ground = palette.end.copy(alpha = step / 510f).compositeOver(palette.start)
-                    for (text in listOf(palette.ink, palette.secondary, palette.onAir)) {
-                        val contrast = contrastRatio(first = text.compositeOver(ground), second = ground)
-                        assertTrue("$home to $away at $step: $text is $contrast", contrast >= 4.5f)
-                    }
-                }
-            }
+        for ((home, away) in colors.flatMap { home -> colors.map { away -> home to away } }) {
+            val faintest = faintest(miniPlayerPalette(home = home, away = away))
+            assertTrue("$home to $away: $faintest", faintest >= 4.5f)
         }
     }
 
@@ -154,6 +146,12 @@ class MiniPlayerColorsTest {
         assertEquals(ArgbColor(0xFFB54D00.toInt()), show.color)
         assertEquals(ArgbColor(0xFF01274C.toInt()), episode.color)
         assertEquals(ArgbColor(0xFF01274C.toInt()), episode.toPlayable(show)?.color)
+    }
+
+    /** The least contrast any of [palette]'s texts has anywhere along its ground. */
+    private fun faintest(palette: MiniPlayerPalette): Float = (0..510).minOf { step ->
+        val ground = palette.end.copy(alpha = step / 510f).compositeOver(palette.start)
+        listOf(palette.ink, palette.secondary, palette.onAir).minOf { text -> contrastRatio(first = text.compositeOver(ground), second = ground) }
     }
 
     private fun assertColor(expected: Color, actual: Color) {

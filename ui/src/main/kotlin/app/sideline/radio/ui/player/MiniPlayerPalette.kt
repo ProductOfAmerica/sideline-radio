@@ -54,12 +54,12 @@ internal fun miniPlayerPalette(home: ArgbColor?, away: ArgbColor?): MiniPlayerPa
     val colors = Sideline.colors
     val first = miniGround(home ?: away)
     val last = miniGround(away ?: home)
-    val own = listOf(colors.ink, colors.onButton).firstOrNull { ink -> readsAlong(ink, first, last) }
+    val own = listOf(colors.ink, colors.onButton).firstOrNull { ink -> readsAlong(text = ink, start = first, end = last) }
     val start = if (own == null) darkened(first) else first
     val end = if (own == null) darkened(last) else last
     val ink = own ?: colors.ink
-    val onAir = if (readsAlong(ON_AIR_ON_GROUND, start, end)) ON_AIR_ON_GROUND else ink
-    return MiniPlayerPalette(start = start, end = end, ink = ink, secondary = quiet(ink, start, end), onAir = onAir)
+    val onAir = if (readsAlong(text = ON_AIR_ON_GROUND, start = start, end = end)) ON_AIR_ON_GROUND else ink
+    return MiniPlayerPalette(start = start, end = end, ink = ink, secondary = quiet(ink = ink, start = start, end = end), onAir = onAir)
 }
 
 /** kit.js's solid(): [color]'s wash tone ([washTone]) at half strength, lifted off black; the inner grey for none. */
@@ -76,6 +76,20 @@ internal fun contrastRatio(first: Color, second: Color): Float {
     return (maxOf(firstLuminance, secondLuminance) + VIEWING_FLARE) / (minOf(firstLuminance, secondLuminance) + VIEWING_FLARE)
 }
 
+/** The mini player's colors, each fading to the palette's as that changes. The card's ground draws [start] and [end]. */
+@Stable
+internal data class MiniColors(val start: State<Color>, val end: State<Color>, val ink: State<Color>, val secondary: State<Color>, val onAir: State<Color>)
+
+@Composable
+internal fun rememberMiniColors(palette: MiniPlayerPalette): MiniColors {
+    val start = animateColorAsState(palette.start, tween(COLOR_TRANSITION_MS), label = "miniPlayerStart")
+    val end = animateColorAsState(palette.end, tween(COLOR_TRANSITION_MS), label = "miniPlayerEnd")
+    val ink = animateColorAsState(palette.ink, tween(COLOR_TRANSITION_MS), label = "miniPlayerInk")
+    val secondary = animateColorAsState(palette.secondary, tween(COLOR_TRANSITION_MS), label = "miniPlayerSecondary")
+    val onAir = animateColorAsState(palette.onAir, tween(COLOR_TRANSITION_MS), label = "miniPlayerOnAir")
+    return remember(start, end, ink, secondary, onAir) { MiniColors(start = start, end = end, ink = ink, secondary = secondary, onAir = onAir) }
+}
+
 /** Whether [text] reads on every point of the bar, whose gradient runs from [start] to [end] in sRGB values. */
 private fun readsAlong(text: Color, start: Color, end: Color): Boolean = (0..RUN_STEPS).all { step ->
     val ground = end.copy(alpha = step / RUN_STEPS.toFloat()).compositeOver(start)
@@ -85,7 +99,7 @@ private fun readsAlong(text: Color, start: Color, end: Color): Boolean = (0..RUN
 /** [ink] at [SECONDARY_ALPHA], or as much nearer to full as it takes to read along the bar. */
 private fun quiet(ink: Color, start: Color, end: Color): Color {
     var alpha = SECONDARY_ALPHA
-    while (alpha < 1f && !readsAlong(ink.copy(alpha = alpha), start, end)) alpha += STEP
+    while (alpha < 1f && !readsAlong(text = ink.copy(alpha = alpha), start = start, end = end)) alpha += STEP
     return ink.copy(alpha = alpha.coerceAtMost(1f))
 }
 
@@ -99,18 +113,4 @@ private fun darkened(ground: Color): Color {
         result = Color(red = ground.red * share, green = ground.green * share, blue = ground.blue * share)
     }
     return result
-}
-
-/** The mini player's colors, each fading to the palette's as that changes. The card's ground draws [start] and [end]. */
-@Stable
-internal data class MiniColors(val start: State<Color>, val end: State<Color>, val ink: State<Color>, val secondary: State<Color>, val onAir: State<Color>)
-
-@Composable
-internal fun rememberMiniColors(palette: MiniPlayerPalette): MiniColors {
-    val start = animateColorAsState(palette.start, tween(COLOR_TRANSITION_MS), label = "miniPlayerStart")
-    val end = animateColorAsState(palette.end, tween(COLOR_TRANSITION_MS), label = "miniPlayerEnd")
-    val ink = animateColorAsState(palette.ink, tween(COLOR_TRANSITION_MS), label = "miniPlayerInk")
-    val secondary = animateColorAsState(palette.secondary, tween(COLOR_TRANSITION_MS), label = "miniPlayerSecondary")
-    val onAir = animateColorAsState(palette.onAir, tween(COLOR_TRANSITION_MS), label = "miniPlayerOnAir")
-    return remember(start, end, ink, secondary, onAir) { MiniColors(start = start, end = end, ink = ink, secondary = secondary, onAir = onAir) }
 }

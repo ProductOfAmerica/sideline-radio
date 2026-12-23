@@ -143,14 +143,7 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
                         }
                     }
                 }
-                .onKeyEvent { event ->
-                    val target = arrowStep(event.key, playhead, length) ?: return@onKeyEvent false
-                    // The release is taken too, so that it moves no focus.
-                    if (event.type == KeyEventType.KeyDown) seek(target)
-                    true
-                }
-                .onFocusChanged { focused = it.isFocused }
-                .focusable()
+                .arrowSeek(target = { key -> arrowStep(key = key, position = playhead, duration = length) }, seek = { seek(it) }, onFocus = { focused = it })
                 .progressSemantics(value = shown.inSeconds(), valueRange = 0f..duration.inSeconds(), steps = talkBackSteps(duration))
                 .semantics {
                     contentDescription = "Position"
@@ -173,6 +166,14 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
         )
     }
 }
+
+/** Takes the keyboard's focus, which [onFocus] is told of, and seeks to where [target] sends an arrow's key. */
+private fun Modifier.arrowSeek(target: (Key) -> Duration?, seek: (Duration) -> Unit, onFocus: (Boolean) -> Unit): Modifier = onKeyEvent { event ->
+    val to = target(event.key) ?: return@onKeyEvent false
+    // The release is taken too, so that it moves no focus.
+    if (event.type == KeyEventType.KeyDown) seek(to)
+    true
+}.onFocusChanged { state -> onFocus(state.isFocused) }.focusable()
 
 /**
  * A scrub's readout, large and above the finger: the time it would seek to, in a [live] window as how far behind live,

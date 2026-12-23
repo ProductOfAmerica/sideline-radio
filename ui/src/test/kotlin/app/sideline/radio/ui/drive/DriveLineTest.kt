@@ -2,8 +2,6 @@ package app.sideline.radio.ui.drive
 
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.rowAt
-import app.sideline.radio.data.scores.GameScore
-import app.sideline.radio.data.scores.ScoreState
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
@@ -29,14 +27,14 @@ class DriveLineTest {
     @Test
     fun `where the game is comes first`() {
         val (onAir, pregame, final) = rows
-        val scored = onAir.copy(row = onAir.row.copy(gameScore = GameScore("31", "36", ScoreState.Current("9:55 - 2nd"))))
+        val scored = onAir.copy(clock = "9:55 - 2nd")
 
         assertTrue(line(scored).startsWith("9:55 - 2nd · "))
         assertTrue(line(pregame).startsWith("Pregame · "))
         assertTrue(line(final).startsWith("Final · "))
-        // With no score from the feed, a game on air has nothing to say before its sport.
+        // With no clock from the feed, a game on air has nothing to say before its sport.
         assertEquals(line(scored).removePrefix("9:55 - 2nd · "), line(onAir))
     }
 
-    private fun line(row: DriveRow): String = driveLine(row, Sideline.colors.onAir, zone).text
+    private fun line(row: DriveRow): String = driveLine(row, Sideline.colors.onAir).text
 }

@@ -24,6 +24,7 @@ import app.sideline.radio.data.todayRows
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.map
+import app.sideline.radio.rules.scoreClock
 import app.sideline.radio.ui.components.isLoadedIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -41,8 +42,11 @@ import kotlinx.datetime.TimeZone
 /** What drive mode offers: broadcasts that can be played now and have a stream, one per game, split as Live splits them. */
 data class OnAir(val mine: List<DriveRow>, val others: List<DriveRow>)
 
-/** [row] is the broadcast as listed, its crews included; [playable] is what a tap on it plays. */
-data class DriveRow(val row: Matchup, val playable: Playable, val airing: Airing)
+/**
+ * [row] is the broadcast as listed, its crews included; [playable] is what a tap on it plays; [clock] its game's clock
+ * as the feed has it, null with no score in play.
+ */
+data class DriveRow(val row: Matchup, val playable: Playable, val airing: Airing, val clock: String?)
 
 /**
  * How far along a broadcast drive mode lists is: open for its pregame, its game started, its game
@@ -108,7 +112,7 @@ internal fun drive(state: CoreState, facts: FactsMemo = FactsMemo()): Load<OnAir
  * games start, then games over, still open as listed. The days are [zone]'s.
  */
 internal fun onAir(rows: List<Matchup>, starred: Set<String>, zone: TimeZone): OnAir {
-    val playable = rows.mapNotNull { row -> row.toDriveRow()?.let { driveRow -> row.id to driveRow } }.toMap()
+    val playable = rows.mapNotNull { row -> row.toDriveRow(zone)?.let { driveRow -> row.id to driveRow } }.toMap()
     // Linked after what cannot be played is left out, so a game whose chosen crew has not opened
     // is listed under one that has, rather than not at all.
     val (mine, others) = rows.filter { it.id in playable }.linkedAsRows(starred).todayRows(starred, zone)
@@ -123,7 +127,7 @@ internal fun OnAir.without(player: NowPlaying): OnAir = OnAir(mine = mine.filter
 internal fun OnAir.playing(player: NowPlaying): DriveRow? = (mine + others).firstOrNull { it.row.isLoadedIn(player) }
 
 /** Null for a broadcast that cannot be played now, or that lists no stream. */
-private fun Matchup.toDriveRow(): DriveRow? {
+private fun Matchup.toDriveRow(zone: TimeZone): DriveRow? {
     val airing = when (val current = status) {
         is BroadcastStatus.Pregame -> Airing.Pregame
 
@@ -139,5 +143,6 @@ private fun Matchup.toDriveRow(): DriveRow? {
         // Not open when listed. Today's live list holds no replays.
         is BroadcastStatus.StartsAt, is BroadcastStatus.UntimedNotOpen, is BroadcastStatus.Replay -> return null
     }
-    return toPlayable()?.let { DriveRow(this, it, airing) }
+    val clock = gameScore?.let { score -> scoreClock(score.state, zone) }
+    return toPlayable()?.let { playable -> DriveRow(this, playable, airing, clock) }
 }

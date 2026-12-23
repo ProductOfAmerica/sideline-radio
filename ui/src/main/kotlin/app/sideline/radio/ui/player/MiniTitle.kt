@@ -75,7 +75,8 @@ internal fun MiniTitle(score: PlayingScore?, title: String, style: TextStyle) {
             away.measure(Constraints(maxWidth = cutWidth(parts.away, awayWidth))),
             second,
         )
-        layout(line.sumOf { it.width }.coerceAtMost(constraints.maxWidth), line.maxOf { it.height }) {
+        val width = line.sumOf { part -> part.width }.coerceAtMost(constraints.maxWidth)
+        layout(width = width, height = line.maxOf { part -> part.height }) {
             var left = 0
             line.forEach { part ->
                 part.placeRelative(x = left, y = 0)

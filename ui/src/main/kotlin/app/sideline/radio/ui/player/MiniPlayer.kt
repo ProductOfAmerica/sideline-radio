@@ -46,6 +46,12 @@ import kotlinx.datetime.TimeZone
 // kit.css's .mini: 58 dp tall (miniHeight) with 10 dp corners, 6 dp in from each side of the bar it sits on, a faint white ring inside
 // its edge, and a shadow cast upward only, 0 -8px 24px -6px rgba(0, 0, 0, .55), so it lifts off what scrolls under it
 // but not off the bottom bar.
+internal val MINI_CORNER = 10.dp
+internal val MINI_INSET = 6.dp
+internal val BarShape = RoundedCornerShape(MINI_CORNER)
+internal val BarShadow = Shadow(radius = 24.dp, color = Color.Black, spread = (-6).dp, offset = DpOffset(x = 0.dp, y = (-8).dp), alpha = 0.55f)
+private val RING = Color(0x17FFFFFF)
+
 private val MINI_LEAST_HEIGHT = 58.dp
 
 /** Over the title and under the status line, where the two are taller than the art. */
@@ -53,11 +59,6 @@ private val MINI_PADDING = 10.dp
 
 /** Between the title and the status line. */
 private val LINE_GAP = 2.dp
-internal val MINI_CORNER = 10.dp
-internal val MINI_INSET = 6.dp
-internal val BarShape = RoundedCornerShape(MINI_CORNER)
-internal val BarShadow = Shadow(radius = 24.dp, color = Color.Black, spread = (-6).dp, offset = DpOffset(x = 0.dp, y = (-8).dp), alpha = 0.55f)
-private val RING = Color(0x17FFFFFF)
 
 // kit.css's .mini parts: the play or pause control's 44 dp target (the art's are MiniArt.kt's).
 private val CONTROL = 44.dp

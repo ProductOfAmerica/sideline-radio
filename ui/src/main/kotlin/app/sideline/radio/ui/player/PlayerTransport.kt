@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -95,15 +96,7 @@ internal fun TransportRow(
             val gap = skipGap(maxWidth)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 SleepButton(sleep, onSleepTimer)
-                if (seekable) {
-                    Spacer(Modifier.weight(1f))
-                    SkipButton(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekBack(), onSeekBack)
-                    Box(Modifier.padding(horizontal = gap)) { MainDisc(action, onPlayPause, onRetry) }
-                    SkipButton(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekForward(), onSeekForward)
-                    Spacer(Modifier.weight(1f))
-                } else {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MainDisc(action, onPlayPause, onRetry) }
-                }
+                DiscAndSkips(player, gap, onSeekBack, onSeekForward) { MainDisc(action, onPlayPause, onRetry) }
                 IconButton(Icons.Stop, "Stop", hapticClick(MainAction.Pause::haptic, onStop), size = 24.dp)
             }
         }
@@ -116,6 +109,20 @@ internal fun TransportRow(
             )
         }
     }
+}
+
+/** [disc] in the middle of what the row has left, and where [player] can seek, a skip [gap] off each side of it. */
+@Composable
+private fun RowScope.DiscAndSkips(player: NowPlaying, gap: Dp, onSeekBack: () -> Unit, onSeekForward: () -> Unit, disc: @Composable () -> Unit) {
+    if (player.transport() == Transport.Unseekable) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { disc() }
+        return
+    }
+    Spacer(Modifier.weight(1f))
+    SkipButton(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekBack(), onSeekBack)
+    Box(Modifier.padding(horizontal = gap)) { disc() }
+    SkipButton(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekForward(), onSeekForward)
+    Spacer(Modifier.weight(1f))
 }
 
 /** The moon, with the time left under it while a timer runs. */
