@@ -73,7 +73,9 @@ fun LazyListScope.broadcastRows(
  */
 @Composable
 fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
-    val title = remember(row) { rowNames(row, unbreakable = true) }
+    val muted = LocalMutedInk.current
+    val title = remember(row, muted) { rowNames(row, unbreakable = true, muted = muted) }
+    val broken = remember(row, muted) { if (row.isScored()) rowNames(row, muted = muted) else null }
     val line = remember(row, today) { rowLine(row, today) }
     val listening = row.isPlaying(player.listening)
     val pausable = row.isPlaying(player.pausable)
@@ -85,7 +87,7 @@ fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: Liste
         lead = { BroadcastArt(row) },
         end = { RowEndMark(end, loaded = row.isPlaying(player.loaded), onPause, onPlayLoaded) },
     ) {
-        RowTexts(title, line)
+        RowTexts(title, line, broken = broken)
     }
 }
 
@@ -123,18 +125,19 @@ private fun BroadcastArt(row: Matchup) {
 private fun RowEndMark(end: RowEnd, loaded: Boolean, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
     val colors = Sideline.colors
     val type = Sideline.type
+    val muted = LocalMutedInk.current
     when (end) {
         is RowEnd.OnAir -> Column(horizontalAlignment = Alignment.End) {
-            DotLabel(if (end.listening) "Listening" else "On air", if (end.held) colors.secondary else colors.onAir, type.state)
-            end.clock?.let { Tag(it, colors.secondary, Modifier.padding(top = TAG_GAP)) }
+            DotLabel(if (end.listening) "Listening" else "On air", if (end.held) muted else colors.onAir, type.state)
+            end.clock?.let { Tag(it, muted, Modifier.padding(top = TAG_GAP)) }
         }
 
-        RowEnd.Final -> BasicText("FINAL", style = type.state.copy(color = colors.secondary), maxLines = 1)
+        RowEnd.Final -> BasicText("FINAL", style = type.state.copy(color = muted), maxLines = 1)
 
         is RowEnd.Start -> StartMark(end)
 
         is RowEnd.Untimed -> Column(horizontalAlignment = Alignment.End) {
-            end.day?.let { Tag(it, colors.secondary, Modifier.padding(bottom = TAG_GAP)) }
+            end.day?.let { Tag(it, muted, Modifier.padding(bottom = TAG_GAP)) }
             BasicText(end.word, style = type.time.copy(color = colors.ink, fontSize = WORD_SIZE), maxLines = 1)
         }
 
@@ -147,11 +150,12 @@ private fun RowEndMark(end: RowEnd, loaded: Boolean, onPause: () -> Unit, onPlay
 private fun StartMark(end: RowEnd.Start) {
     val colors = Sideline.colors
     val type = Sideline.type
+    val muted = LocalMutedInk.current
     Column(horizontalAlignment = Alignment.End) {
-        end.day?.let { Tag(it, colors.secondary, Modifier.padding(bottom = TAG_GAP)) }
+        end.day?.let { Tag(it, muted, Modifier.padding(bottom = TAG_GAP)) }
         Row {
             BasicText(end.time, style = type.time.copy(color = colors.ink), maxLines = 1, modifier = Modifier.alignByBaseline())
-            BasicText(end.marker, style = type.timeMarker.copy(color = colors.secondary), maxLines = 1, modifier = Modifier.alignByBaseline().padding(start = 2.dp))
+            BasicText(end.marker, style = type.timeMarker.copy(color = muted), maxLines = 1, modifier = Modifier.alignByBaseline().padding(start = 2.dp))
         }
         if (end.pregame) Tag("Pregame", colors.onAir, Modifier.padding(top = TAG_GAP))
     }

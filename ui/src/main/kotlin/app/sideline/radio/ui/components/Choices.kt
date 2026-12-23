@@ -88,15 +88,15 @@ fun ChipFilterLine(chip: Chip, onClear: () -> Unit, modifier: Modifier = Modifie
 /** A quiet line of [text] and, at its end, a small outline [action] that calls [onAction]: kit.css's .showing. */
 @Composable
 fun QuietActionLine(text: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            text,
-            style = Sideline.type.notice.copy(color = Sideline.colors.mutedOnWash, fontWeight = FontWeight.Medium),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        OutlineButton(action, onAction, size = OutlineSize.Small)
+    val style = Sideline.type.notice.copy(color = Sideline.colors.mutedOnWash, fontWeight = FontWeight.Medium)
+    BesideOrUnder(
+        style.fontSize,
+        gap = 16.dp,
+        under = Alignment.Start,
+        modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        end = { OutlineButton(action, onAction, size = OutlineSize.Small) },
+    ) {
+        BasicText(text, style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
     }
 }
 

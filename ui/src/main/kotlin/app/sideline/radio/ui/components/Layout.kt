@@ -198,14 +198,14 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean =
         BasicText(
             text.uppercase(),
             style = style.copy(color = colors.ink),
-            maxLines = 1,
+            maxLines = if (largeText()) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
         link?.let {
             BasicText(
                 it.uppercase(),
-                style = style.copy(color = colors.secondary),
+                style = style.copy(color = LocalMutedInk.current),
                 maxLines = 1,
                 modifier = Modifier.padding(start = 12.dp).clickable(role = Role.Button, onClick = onLink),
             )

@@ -101,7 +101,7 @@ internal fun TabRail(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Un
 @Composable
 private fun RailButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
     val colors = Sideline.colors
-    val tint = if (selected) colors.ink else colors.secondary
+    val tint = if (selected) colors.ink else colors.unchosenTab
     Column(
         Modifier
             .width(RAIL_TAB_WIDTH)
@@ -166,7 +166,7 @@ private fun BottomBar(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> U
 @Composable
 private fun RowScope.TabButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
     val colors = Sideline.colors
-    val tint = if (selected) colors.ink else colors.secondary
+    val tint = if (selected) colors.ink else colors.unchosenTab
     Column(
         Modifier
             .weight(1f)
