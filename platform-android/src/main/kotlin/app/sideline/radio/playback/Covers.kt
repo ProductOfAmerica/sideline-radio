@@ -24,7 +24,8 @@ private const val LOGO_PIXELS = 512
 // Raised when how a cover is drawn changes, so that the ones kept on a device are made anew.
 private const val DRAWING = 1
 
-private val CLIENT_ERRORS = 400..499
+// The answers that say a server does not have an image. Any other failure, a rate limit or a timeout among them, may pass.
+private val NO_IMAGE_CODES = setOf(403, 404, 410)
 
 /**
  * The images this app shows outside its screens, as files in [files]: an image of the web as it is, and the picture of a
@@ -130,7 +131,7 @@ class Covers(
     /** Downloads [url] straight into [out]. */
     private fun download(url: String, out: OutputStream) {
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (response.code in CLIENT_ERRORS) throw NoImageThere("$url answered ${response.code}")
+            if (meansNoImage(response.code)) throw NoImageThere("$url answered ${response.code}")
             if (!response.isSuccessful) throw IOException("$url answered ${response.code}")
             response.body.byteStream().copyTo(out)
         }
@@ -138,6 +139,9 @@ class Covers(
 
     private fun nameOf(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 }
+
+/** Whether a server answering [code] has no image to give, as opposed to one it could not send this time. */
+internal fun meansNoImage(code: Int): Boolean = code in NO_IMAGE_CODES
 
 /** Each of [crests]' colors: its own, else the one [bySchool] has for its school. */
 internal fun crestColors(crests: List<Crest>, bySchool: Map<Int, ArgbColor>): List<ArgbColor?> = crests.map { it.color ?: it.schoolId?.let(bySchool::get) }

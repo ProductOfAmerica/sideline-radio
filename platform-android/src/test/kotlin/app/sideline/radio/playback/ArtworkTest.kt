@@ -4,6 +4,7 @@ import app.sideline.radio.data.Crest
 import app.sideline.radio.data.Crests
 import app.sideline.radio.data.api.ArgbColor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,6 +32,12 @@ class ArtworkTest {
         assertEquals(Artwork.Cover(CoverLayout.Card, crests, logo), artworkOf(logo, crests, CoverLayout.Card))
         assertEquals(Artwork.Image(logo), artworkOf(logo, crests = null, CoverLayout.Card))
         assertNull(artworkOf(address = null, crests = null, CoverLayout.Card))
+    }
+
+    @Test
+    fun `an image is missing only when its server says so`() {
+        for (code in listOf(403, 404, 410)) assertTrue("$code", meansNoImage(code))
+        for (code in listOf(200, 400, 408, 429, 500, 503)) assertFalse("$code", meansNoImage(code))
     }
 
     @Test
