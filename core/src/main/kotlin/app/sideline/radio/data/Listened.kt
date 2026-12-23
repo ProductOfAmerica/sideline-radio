@@ -149,6 +149,12 @@ fun ItemPhase.after(event: PhaseEvent): ItemPhase = when (event) {
     }
 }
 
+/**
+ * Whether a seek plays an item again: one in [phase] played to its end, on a player still told to play ([playWhenReady]).
+ * Play on such an item is a seek back with no change of that, which is how a press of play is otherwise heard.
+ */
+fun seekPlaysAgain(phase: ItemPhase, playWhenReady: Boolean): Boolean = phase == ItemPhase.Ended && playWhenReady
+
 /** What the playback service reads of its player at one moment. */
 data class PlayerSnapshot(
     val id: String,

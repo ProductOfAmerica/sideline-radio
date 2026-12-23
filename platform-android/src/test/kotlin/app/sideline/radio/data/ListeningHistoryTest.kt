@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -86,6 +87,14 @@ class ListeningHistoryTest {
             Triple(ItemPhase.Ended, PhaseEvent.Ended, ItemPhase.Ended),
         )
         for ((before, event, after) in cases) assertEquals("$before then $event", after, before.after(event))
+    }
+
+    @Test
+    fun `a seek plays an item again only when it had ended and the player is still told to play`() {
+        assertTrue(seekPlaysAgain(ItemPhase.Ended, playWhenReady = true))
+        assertFalse("paused: a press of play follows, and is heard", seekPlaysAgain(ItemPhase.Ended, playWhenReady = false))
+        assertFalse(seekPlaysAgain(ItemPhase.Open, playWhenReady = true))
+        assertFalse(seekPlaysAgain(ItemPhase.Opening, playWhenReady = true))
     }
 
     @Test
