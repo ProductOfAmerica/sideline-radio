@@ -67,6 +67,13 @@ class LiveHeroTest {
         assertDp(expected = 36.dp, actual = heroTeamDisc(300.dp, fontScale = 1f))
     }
 
+    @Test
+    fun `a wide window draws the discs larger when it is tall, and as one line's when it is short`() {
+        assertDp(expected = 70.dp, actual = HeroShape.Full.teamDisc(900.dp, fontScale = 1f))
+        assertDp(expected = 88.dp, actual = HeroShape.Centred.teamDisc(900.dp, fontScale = 1f))
+        assertDp(expected = 58.dp, actual = HeroShape.Line.teamDisc(300.dp, fontScale = 2f))
+    }
+
     private fun assertDp(expected: Dp, actual: Dp) = assertEquals(expected.value, actual.value, 0.001f)
 
     private fun items(name: String): List<ContentItem> = JSON.decodeFromString(checkNotNull(javaClass.getResource("/$name")).readText())

@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -23,23 +21,28 @@ import app.sideline.radio.ui.components.ChevronRow
 import app.sideline.radio.ui.components.ChipFilterLine
 import app.sideline.radio.ui.components.ChipRow
 import app.sideline.radio.ui.components.EpisodeRow
+import app.sideline.radio.ui.components.Feed
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
-import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.besideItem
 import app.sideline.radio.ui.components.broadcastRows
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.failure
+import app.sideline.radio.ui.components.headerItem
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
+import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.flow.Flow
@@ -82,18 +85,19 @@ fun ListenScreen(
         Box(Modifier.fillMaxSize()) {
             // From the top of the screen, as its page paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
-            val list = rememberLazyListState()
-            ScrollToTopWhenAsked(asked, list)
+            val padding = screenPadding()
+            val feed = rememberFeed(padding)
+            ScrollToTopWhenAsked(asked, feed)
+            val wide = wideWindow()
+            val lists: @Composable (Modifier) -> Unit = { modifier -> SegmentedControl(ListenList.entries, state.list, ::listName, actions.onList, modifier) }
+            val switchTop = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
             PullToRefresh(actions.onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
-                    item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
+                Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
+                    headerItem("Listen", wide, action = { SettingsButton(actions.onSettings) }, beside = lists)
                     item(key = "continue-listening", contentType = "continue-listening") {
                         ContinueListening(card = continueCard, player = player, actions = actions)
                     }
-                    item(key = "lists", contentType = "segment") {
-                        val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
-                        SegmentedControl(ListenList.entries, state.list, ::listName, actions.onList, Modifier.padding(start = 16.dp, end = 16.dp, top = top))
-                    }
+                    besideItem(key = "lists", contentType = "segment", wide = wide, beside = lists, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = switchTop))
                     when (state.list) {
                         ListenList.Replays -> replays(state.replays, player, actions, state.today)
                         ListenList.Podcasts -> podcasts(state.podcasts, player, actions, state.today)

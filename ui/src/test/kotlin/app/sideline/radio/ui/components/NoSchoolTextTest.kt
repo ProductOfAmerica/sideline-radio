@@ -32,12 +32,13 @@ class NoSchoolTextTest {
         val row = noSchool.rowAt(beforeTipOff, newYork)
 
         assertEquals(" v Michigan", rowNames(row).text)
-        assertEquals("Oklahoma vs. Michigan · Women's basketball", rowMeta(row))
+        assertEquals("Women's basketball · Oklahoma vs. Michigan", rowMeta(row))
         assertEquals(" v Michigan", playerTitle(player, PlayerDetails.Broadcast(row)))
         assertEquals("Women's basketball", playerSubtitle(player, PlayerDetails.Broadcast(row)))
 
         val scored = row.copy(home = row.home.copy(score = "70"), away = row.away?.copy(score = "64"))
-        assertEquals(" 70, Michigan 64", rowNames(scored).text)
+        // Each score is kept with the word before it.
+        assertEquals(" 70, Michigan 64", rowNames(scored).text.replace(oldChar = '\u00A0', newChar = ' '))
     }
 
     @Test

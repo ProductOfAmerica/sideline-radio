@@ -39,10 +39,14 @@ import app.sideline.radio.ui.components.RowTexts
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SettingText
 import app.sideline.radio.ui.components.SwitchRow
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.theme.Sideline
 
 private const val CLEAR_HISTORY = "Clear listening history"
+
+/** The widest the settings' one column is. */
+private val COLUMN_WIDEST = 720.dp
 
 // kit.css's .set.icon: a 24 dp icon, then the title 16 dp on; the car rows start under that title.
 private val SET_ICON = 24.dp
@@ -85,7 +89,7 @@ internal fun SettingsScreen(
     onAndroidAuto: () -> Unit,
 ) {
     val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
+    LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), contentPadding = screenPadding(widest = COLUMN_WIDEST)) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {

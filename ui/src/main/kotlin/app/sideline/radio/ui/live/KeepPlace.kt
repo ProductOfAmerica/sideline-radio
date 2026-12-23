@@ -1,27 +1,26 @@
 package app.sideline.radio.ui.live
 
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.rules.Load
+import app.sideline.radio.ui.components.FeedState
 
 /**
- * Keeps [list] where it is when the first row on screen moves to another section of [state]'s list, as a game starting or
+ * Keeps [feed] where it is when the first row on screen moves to another section of [state]'s list, as a game starting or
  * ending moves it: a lazy list otherwise follows that row's key, and the view goes with it.
  */
 @Composable
-internal fun KeepPlaceAsRowsMove(list: LazyListState, state: LiveState) {
+internal fun KeepPlaceAsRowsMove(feed: FeedState, state: LiveState) {
     val sections = remember(state) { sections(state) }
     // The sections of the rows last composed.
     val drawn = remember { HashMap(sections) }
     // After the composition and before the list measures the new rows, so the layout read is the old rows'.
     SideEffect {
-        val first = list.layoutInfo.visibleItemsInfo.firstOrNull { item -> item.index == list.firstVisibleItemIndex }?.key
-        if (!list.isScrollInProgress && movedSection(row = first, before = drawn, after = sections)) {
-            list.requestScrollToItem(index = list.firstVisibleItemIndex, scrollOffset = list.firstVisibleItemScrollOffset)
+        if (!feed.isScrollInProgress && movedSection(row = feed.firstKey, before = drawn, after = sections)) {
+            feed.requestScrollTo(feed.spot)
         }
         drawn.clear()
         drawn.putAll(sections)

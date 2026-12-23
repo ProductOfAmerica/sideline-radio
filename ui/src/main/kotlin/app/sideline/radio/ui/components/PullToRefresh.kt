@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,6 +38,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
@@ -49,10 +54,27 @@ private const val RESISTANCE = 0.5f
 
 private const val FULL_SWEEP = 300f
 
+/** Asks the list this is in to refresh, as a pull does, or null where no list refreshes. */
+private val LocalRefresh = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** Offers a screen reader "Refresh" on what is in a list that refreshes on a pull, which a reader cannot do. */
+@Composable
+internal fun Modifier.refreshAction(): Modifier {
+    val refresh = LocalRefresh.current ?: return this
+    return semantics {
+        customActions = listOf(
+            CustomAccessibilityAction("Refresh") {
+                refresh()
+                true
+            },
+        )
+    }
+}
+
 /**
  * Pull the list in [content] down from its top to run [onRefresh]. A small spinner fades in as
  * the finger pulls and turns until [onRefresh] returns. The hand feels the pull reach where letting
- * go refreshes. Compose Foundation has none of its own.
+ * go refreshes. A screen reader asks for it through [refreshAction]. Compose Foundation has none of its own.
  */
 @Composable
 fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -95,8 +117,16 @@ fun PullToRefresh(onRefresh: suspend () -> Unit, modifier: Modifier = Modifier, 
             }
         }
     }
+    val ask = remember {
+        {
+            if (pull != Pull.Refreshing) {
+                pull = pull.next(PullEvent.Asked)
+                scope.launch { refreshUntilDone(refresh) { pull = pull.next(PullEvent.Finished) } }
+            }
+        }
+    }
     Box(modifier.nestedScroll(connection)) {
-        content()
+        CompositionLocalProvider(LocalRefresh provides ask, content = content)
         PullIndicator(pull, threshold)
     }
 }

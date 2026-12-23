@@ -78,13 +78,15 @@ fun MessageLine(text: String, modifier: Modifier = Modifier) {
 /** Why something could not load, [reason], and an outline "Try again" that calls [onRetry]: kit.css's .retry. */
 @Composable
 fun RetryLine(reason: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
+    val style = Sideline.type.body.copy(color = Sideline.colors.ink, fontWeight = FontWeight.Bold)
+    BesideOrUnder(
+        style.fontSize,
+        gap = 12.dp,
+        under = Alignment.Start,
         modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        end = { OutlineButton("Try again", onRetry, size = OutlineSize.Small) },
     ) {
-        BasicText(reason, style = Sideline.type.body.copy(color = Sideline.colors.ink, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-        OutlineButton("Try again", onRetry, size = OutlineSize.Small)
+        BasicText(reason, style = style, autoSize = wholeWords(style))
     }
 }
 
@@ -101,7 +103,15 @@ fun InfoLine(text: String, modifier: Modifier = Modifier, action: String? = null
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Info, colors.secondary, Modifier.size(18.dp))
-        BasicText(text, style = Sideline.type.notice.copy(color = colors.mutedOnWash), modifier = Modifier.weight(1f))
-        action?.let { OutlineButton(it, onAction, size = OutlineSize.Small) }
+        val style = Sideline.type.notice.copy(color = colors.mutedOnWash)
+        BesideOrUnder(
+            style.fontSize,
+            gap = 12.dp,
+            under = Alignment.Start,
+            Modifier.weight(1f),
+            end = { action?.let { OutlineButton(it, onAction, size = OutlineSize.Small) } },
+        ) {
+            BasicText(text, style = style, autoSize = wholeWords(style))
+        }
     }
 }

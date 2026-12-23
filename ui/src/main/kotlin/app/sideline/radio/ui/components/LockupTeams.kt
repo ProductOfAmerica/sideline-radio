@@ -22,6 +22,9 @@ import app.sideline.radio.ui.theme.Sideline
 /** kit.css's .tn: the gap between a team's name and its star. */
 private val TRAILING_GAP = 6.dp
 
+/** How far the middle may reach over the discs' top before the discs move down to make it room. */
+private val OVERHANG = 10.dp
+
 /** What stays clear between the two names where a long one reaches toward the other. */
 private val NAMES_GAP = 16.dp
 
@@ -34,7 +37,8 @@ internal data class LockupTeam(val side: Side, val disc: Modifier, val trailing:
 /**
  * A [MatchupLockup]'s two discs with [middle] between them, and each team's name under its disc. Only the name is centered
  * there, as kit.css's .tn centers the name with its 16 px star beside. A wide score brings the discs apart to the edges,
- * and a name that its disc's side of the lockup would cut then reaches toward the other, under the score.
+ * and a name that its disc's side of the lockup would cut then reaches toward the other, under the score. A middle much
+ * taller than the discs, as with large text, moves them down rather than rise over what is above.
  */
 @Composable
 internal fun LockupTeams(home: LockupTeam, away: LockupTeam, disc: Dp, size: LockupSize, middle: @Composable () -> Unit) {
@@ -55,12 +59,14 @@ internal fun LockupTeams(home: LockupTeam, away: LockupTeam, disc: Dp, size: Loc
         val right = measureTeam(awayParts, NameRoom(center = room - column / 2, column = column, room = room, needs = awayNeeds, gap = gap))
         val discHeight = disc.roundToPx()
         val underDiscs = discHeight + size.nameGap.roundToPx()
+        val middleBottom = (discHeight + between.height) / 2
         // With large text the middle hangs below the discs, where a name that reaches under it would run into it.
-        val namesTop = if (left.nameEnd > column || right.nameStart < room - column) maxOf(underDiscs, (discHeight + between.height) / 2) else underDiscs
-        layout(width, height = namesTop + maxOf(left.nameHeight, right.nameHeight)) {
-            between.place(x = column, y = (discHeight - between.height) / 2)
-            place(left, from = 0, namesTop = namesTop)
-            place(right, from = width - room, namesTop = namesTop)
+        val namesTop = if (left.nameEnd > column || right.nameStart < room - column) maxOf(underDiscs, middleBottom) else underDiscs
+        val discTop = ((between.height - discHeight) / 2 - OVERHANG.roundToPx()).coerceAtLeast(0)
+        layout(width, height = discTop + maxOf(namesTop + maxOf(left.nameHeight, right.nameHeight), middleBottom)) {
+            between.place(x = column, y = discTop + (discHeight - between.height) / 2)
+            place(left, from = 0, top = discTop, namesTop = discTop + namesTop)
+            place(right, from = width - room, top = discTop, namesTop = discTop + namesTop)
         }
     }
 }
@@ -81,7 +87,7 @@ internal fun twoLineWidth(words: List<String>, width: (String) -> Int): Int {
 @Composable
 private fun TeamParts(team: LockupTeam, disc: Dp, style: TextStyle) {
     LogoDisc(team.side.logoUrl, disc, Modifier.requiredSize(disc).then(team.disc), image = HERO_LOGO)
-    BasicText(team.side.name.orEmpty(), style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    BasicText(team.side.name.orEmpty(), style = style, maxLines = lines(2), overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
     team.trailing?.invoke()
 }
 
@@ -115,9 +121,9 @@ private fun measureTeam(parts: List<Measurable>, room: NameRoom): MeasuredTeam {
     return MeasuredTeam(disc = parts[0].measure(Constraints()), name = name, after = after, trailing = trailing, room = room)
 }
 
-/** Places [team] in its room, which starts at [from], with its name [namesTop] down. */
-private fun Placeable.PlacementScope.place(team: MeasuredTeam, from: Int, namesTop: Int) {
-    team.disc.place(x = from + team.room.center - team.disc.width / 2, y = 0)
+/** Places [team] in its room, which starts at [from], with its disc [top] down and its name [namesTop] down. */
+private fun Placeable.PlacementScope.place(team: MeasuredTeam, from: Int, top: Int, namesTop: Int) {
+    team.disc.place(x = from + team.room.center - team.disc.width / 2, y = top)
     val start = from + team.nameStart
     team.name.place(x = start, y = namesTop + (team.nameHeight - team.name.height) / 2)
     team.after?.let { after -> after.place(x = start + team.name.width + team.trailing - after.width, y = namesTop + (team.nameHeight - after.height) / 2) }

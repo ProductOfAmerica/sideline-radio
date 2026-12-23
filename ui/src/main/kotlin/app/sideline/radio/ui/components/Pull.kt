@@ -15,6 +15,9 @@ internal sealed interface PullEvent {
     /** The pull grows or shrinks [by] pixels. */
     data class Dragged(val by: Float) : PullEvent
 
+    /** A refresh asked for without a pull, as by a screen reader. */
+    data object Asked : PullEvent
+
     /** The finger lifted. A pull of at least [threshold] pixels refreshes. */
     data class Released(val threshold: Float) : PullEvent
     data object Finished : PullEvent
@@ -38,6 +41,8 @@ private fun Pull.Idle.nextWhileIdle(event: PullEvent): Pull = when (event) {
     // Every lift of the finger, also when the list simply scrolled.
     is PullEvent.Released -> Pull.Idle
 
+    PullEvent.Asked -> Pull.Refreshing
+
     PullEvent.Finished -> invalidTransition(this, event)
 }
 
@@ -47,6 +52,8 @@ private fun Pull.Refreshing.nextWhileRefreshing(event: PullEvent): Pull = when (
     // A scroll or fling of the list while it refreshes.
     is PullEvent.Released -> Pull.Refreshing
 
+    PullEvent.Asked -> Pull.Refreshing
+
     PullEvent.Finished -> Pull.Idle
 }
 
@@ -55,5 +62,6 @@ private fun pulledTo(distance: Float): Pull = if (distance > 0f) Pull.Pulling(di
 private fun Pull.Pulling.continued(event: PullEvent): Pull = when (event) {
     is PullEvent.Dragged -> pulledTo(distance + event.by)
     is PullEvent.Released -> if (reaches(event.threshold)) Pull.Refreshing else Pull.Idle
+    PullEvent.Asked -> Pull.Refreshing
     PullEvent.Finished -> invalidTransition(this, event)
 }

@@ -90,7 +90,7 @@ fun LogoPair(
 
 /**
  * A show's school logo on a white square of [size] with rounded corners, kit.css's .artlogo; [corner] is their share of
- * the side, read as the square is drawn.
+ * the side, read as the square is drawn. With no logo, or none that loads, the square is kit.css's .artnone.
  */
 @Composable
 fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier, corner: () -> Float = { SQUARE_CORNER }) {
@@ -98,9 +98,10 @@ fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier, corner: () -
     Box(
         modifier
             .size(size)
-            .drawBehind { drawRoundRect(ground.color, cornerRadius = CornerRadius(this.size.minDimension * corner())) },
+            .drawBehind { if (!ground.missing) drawRoundRect(ground.color, cornerRadius = CornerRadius(this.size.minDimension * corner())) },
         contentAlignment = Alignment.Center,
     ) {
+        if (ground.missing) NoArtwork(size, corner = size * corner())
         ListImage(url, ROW_LOGO, ROW_LOGO, Modifier.size(size * LOGO_IN_SQUARE), onState = ground::onState)
     }
 }
@@ -127,17 +128,22 @@ internal fun Art(url: String?) {
  * ground is white in that frame, and one that arrives later draws the ground again without composing anew.
  */
 @Stable
-internal class LogoGround {
+internal class LogoGround(none: Boolean) {
     val color: Color get() = if (drawn) Color.White else Sideline.colors.placeholder
+
+    /** Whether there is no image to draw: no address, or one that did not load. */
+    var missing by mutableStateOf(none)
+        private set
 
     private var drawn by mutableStateOf(false)
 
     /** For [ListImage]'s onState. */
     fun onState(state: AsyncImagePainter.State) {
         drawn = state is AsyncImagePainter.State.Success
+        missing = state is AsyncImagePainter.State.Error
     }
 }
 
 /** The [LogoGround] of [url]'s image: a new url's is dark until its image is drawn. */
 @Composable
-internal fun rememberLogoGround(url: String?): LogoGround = remember(url) { LogoGround() }
+internal fun rememberLogoGround(url: String?): LogoGround = remember(url) { LogoGround(none = url == null) }

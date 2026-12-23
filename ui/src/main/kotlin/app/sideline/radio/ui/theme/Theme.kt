@@ -20,6 +20,7 @@ private val Colors = SidelineColors(
     inner = Color(0xFF2C2C2C),
     ink = Color.White,
     secondary = Color(0xFF9A9A9A),
+    unchosenTab = Color(0xFF8C8C8C),
     mutedOnWash = Color(0xFFB3B3B3),
     hairline = Color(0x12FFFFFF),
     ring = Color(0x2EFFFFFF),
@@ -74,6 +75,8 @@ data class SidelineColors(
     val inner: Color,
     val ink: Color,
     val secondary: Color,
+    /** A tab not chosen: 3 to 1 or more against the chosen one's white, and 4.5 to 1 or more on the field. */
+    val unchosenTab: Color,
     /** Quiet text on a wash, where [secondary] is too dark on the lightest: see LocalMutedInk. Also the hero's quiet lines. */
     val mutedOnWash: Color,
     val hairline: Color,
@@ -123,7 +126,7 @@ data class SidelineType(
     val title: TextStyle = dmSans(FontWeight.Bold, 27.sp).copy(letterSpacing = (-0.3).sp),
     val status: TextStyle = dmSans(FontWeight.Bold, 12.5.sp),
     val label: TextStyle = dmSans(FontWeight.Medium, 12.5.sp),
-    val caption: TextStyle = dmSans(FontWeight.Normal, 10.5.sp),
+    val caption: TextStyle = dmSans(FontWeight.Normal, 11.sp),
     /** Text with no other style: a message where a list would be, a primary pill's label. */
     val body: TextStyle = dmSans(FontWeight.Medium, 14.5.sp),
     /** A title: of a screen, a card, a show or an episode. */
@@ -141,7 +144,7 @@ data class SidelineType(
     /** "pm" after a start time. */
     val timeMarker: TextStyle = dmSans(FontWeight.Medium, 11.sp),
     /** A small capital word over or under a row's time: the weekday, the game clock, PREGAME. */
-    val tag: TextStyle = dmSans(FontWeight.Bold, 10.5.sp).copy(letterSpacing = 0.08.em, lineHeight = 12.075.sp, lineHeightStyle = LINE_BOX),
+    val tag: TextStyle = dmSans(FontWeight.Bold, 11.sp).copy(letterSpacing = 0.08.em, lineHeight = 12.65.sp, lineHeightStyle = LINE_BOX),
     /** A row's state in capitals: ON AIR, LISTENING, FINAL. */
     val state: TextStyle = dmSans(FontWeight.Bold, 11.sp).copy(letterSpacing = 0.1.em, lineHeight = 12.65.sp, lineHeightStyle = LINE_BOX),
     /** An outline button's label. */
@@ -159,7 +162,7 @@ data class SidelineType(
     /** A team's name under its logo in a matchup. */
     val team: TextStyle = dmSans(FontWeight.Bold, 15.sp).copy(lineHeight = 18.sp, lineHeightStyle = LINE_BOX),
     /** The small capital line over a matchup's score or time: ON AIR, TODAY, FINAL. */
-    val over: TextStyle = dmSans(FontWeight.Bold, 10.5.sp).copy(letterSpacing = 0.16.em),
+    val over: TextStyle = dmSans(FontWeight.Bold, 11.sp).copy(letterSpacing = 0.16.em),
     /** A matchup's score. */
     val bigScore: TextStyle = dmSans(FontWeight.Bold, 38.sp).copy(letterSpacing = (-1.2).sp, lineHeight = 38.sp, lineHeightStyle = LINE_BOX),
     /** A matchup's start time, in place of its score. */

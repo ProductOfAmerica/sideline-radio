@@ -39,7 +39,7 @@ private val GAP = 12.dp
 
 /**
  * One row of a flat list: [lead] (logos or art) in its 52 dp column, or none, [content] (its texts; see [RowTexts]), and
- * [end] at the right. [onClick] makes the whole row its tap, said to screen readers as [clickLabel]. [slim] is the shorter
+ * [end] at the right, or under the texts where it would leave them too little room ([BesideOrUnder]). [onClick] makes the whole row its tap, said to screen readers as [clickLabel]. [slim] is the shorter
  * row of kit.css's .row.slim, for a row of one line.
  */
 @Composable
@@ -55,6 +55,7 @@ fun ListRow(
     Row(
         modifier
             .fillMaxWidth()
+            .refreshAction()
             .then(if (onClick != null) Modifier.keptFocus().clickable(onClickLabel = clickLabel, onClick = onClick) else Modifier)
             .heightIn(min = if (slim) 52.dp else 58.dp)
             .padding(horizontal = 20.dp, vertical = if (slim) 7.dp else 9.dp),
@@ -62,22 +63,22 @@ fun ListRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         lead?.let { Box(Modifier.width(LEAD)) { it() } }
-        Column(Modifier.weight(1f), content = content)
-        end()
+        BesideOrUnder(Sideline.type.rowTitle.fontSize, GAP, under = Alignment.End, Modifier.weight(1f), end, content)
     }
 }
 
 /**
  * A row's [title], up to [titleLines] lines (none for an item with no title), over its quiet [line], up to [lineLines].
- * [below] goes under both, such as a progress line.
+ * [below] goes under both, such as a progress line. With larger text the title takes what lines it needs and the line at
+ * least two. A title with scores is given [broken] too, its names broken between words ([RowNames]), and is never cut.
  */
 @Composable
-fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, lineLines: Int = 1, below: @Composable () -> Unit = {}) {
+fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, lineLines: Int = 1, broken: AnnotatedString? = null, below: @Composable () -> Unit = {}) {
     val type = Sideline.type
-    val colors = Sideline.colors
-    title?.let { BasicText(it, style = type.rowTitle.copy(color = colors.ink), maxLines = titleLines, overflow = TextOverflow.Ellipsis) }
+    title?.let { RowNames(it, broken, type.rowTitle.copy(color = Sideline.colors.ink), titleLines) }
     if (!line.isNullOrEmpty()) {
-        BasicText(line, style = type.rowLine.copy(color = colors.secondary), maxLines = lineLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        val lines = if (largeText()) lineLines.coerceAtLeast(2) else lineLines
+        BasicText(line, style = type.rowLine.copy(color = LocalMutedInk.current), maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
     }
     below()
 }
@@ -149,8 +150,9 @@ fun KeyValueRow(name: String, value: String, modifier: Modifier = Modifier, firs
     Column(modifier.padding(horizontal = 20.dp)) {
         if (!first) Hairline()
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            BasicText(name, style = style.copy(color = colors.secondary))
-            BasicText(value, style = style.copy(color = colors.ink, textAlign = TextAlign.End), modifier = Modifier.weight(1f))
+            BasicText(name, style = style.copy(color = LocalMutedInk.current))
+            val valueStyle = style.copy(color = colors.ink, textAlign = TextAlign.End)
+            BasicText(value, style = valueStyle, modifier = Modifier.weight(1f), autoSize = wholeWords(valueStyle))
         }
     }
 }

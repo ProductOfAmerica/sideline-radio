@@ -25,6 +25,7 @@ import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.failure
 import app.sideline.radio.ui.components.message
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.shortAndWide
 
 private const val MY_TEAMS = "My teams"
 
@@ -35,6 +36,9 @@ private const val LOADING_KEY = "loading"
 
 /** The content type broadcastRows gives its labels, so the lazy list can reuse one label for another. */
 private const val LABEL_TYPE = "label"
+
+/** Over the chips in a short window, which spends little height on space. */
+private val CHIPS_IN_SHORT = 2.dp
 
 /** kit.js's chips(): 22 dp under the hero, 16 under the day switch. */
 private val CHIPS_UNDER_HERO = 22.dp
@@ -102,10 +106,10 @@ private fun LazyListScope.starPrompt(onFindTeams: () -> Unit) {
     item(key = "star-prompt", contentType = "prompt") { QuietActionLine(text = "Star your teams to see them first", action = "Find teams", onAction = onFindTeams, Modifier.padding(top = 6.dp)) }
 }
 
-/** The chips of a [list], [top] under what is over them, and the line saying what the chosen one keeps. */
+/** The chips of a [list], [top] under what is over them in a window tall enough, and the line saying what the chosen one keeps. */
 private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, onChip: (Chip?) -> Unit, top: Dp) {
     // Each list its own row, so each keeps its own scroll.
-    if (chips.isNotEmpty()) item(key = "chips-$list", contentType = "chips") { ChipRow(chips, chosen, onChip, Modifier.padding(top = top)) }
+    if (chips.isNotEmpty()) item(key = "chips-$list", contentType = "chips") { ChipRow(chips, chosen, onChip, Modifier.padding(top = if (shortAndWide()) CHIPS_IN_SHORT else top)) }
     chosen?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 14.dp)) } }
 }
 

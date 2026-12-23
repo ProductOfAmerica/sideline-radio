@@ -36,6 +36,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.Clock
@@ -56,15 +57,20 @@ import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.REFRESH_FAILED
 import app.sideline.radio.ui.components.REFRESH_FAILED_KEY
+import app.sideline.radio.ui.components.RowNames
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.announced
+import app.sideline.radio.ui.components.brokenNames
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.matchupWash
+import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.rowMeta
 import app.sideline.radio.ui.components.rowNames
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
+import app.sideline.radio.ui.components.shortAndWide
 import app.sideline.radio.ui.components.toggleHaptic
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.theme.Sideline
@@ -78,6 +84,9 @@ private val ROW_TITLE = 21.sp
 private val ROW_LINE = 15.sp
 private val LABEL_SIZE = 14.sp
 private val MESSAGE_SIZE = 19.sp
+
+/** The widest drive mode's column is in a tall window. */
+private val COLUMN_WIDEST = 640.dp
 
 /**
  * Drive mode (kit's "Drive mode"): the outline "Exit drive mode", what is playing with the player's controls on its
@@ -122,8 +131,9 @@ fun DriveScreen(
                 onPlay(playable)
                 scope.launch { list.animateScrollToItem(0) }
             }
+            val padding = screenPadding(widest = if (shortAndWide()) Dp.Infinity else COLUMN_WIDEST)
             PullToRefresh(onRefresh, Modifier.fillMaxSize().keepScreenOn()) {
-                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
+                LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), state = list, contentPadding = padding) {
                     item(key = "exit") { OutlineButton("Exit drive mode", onExit, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), size = OutlineSize.Big, wide = true) }
                     item(key = "now") { DriveNowPlaying(player, playing, clock, onMain, onStop, onSeekBack, onGoToLive) }
                     onAirItems(onAir, player, onRetry, onRefresh, play)
@@ -222,10 +232,12 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     val type = Sideline.type
     // Each side kept whole on its line, as Live's rows keep it.
     val title = remember(row) { rowNames(row.row, unbreakable = true) }
+    val broken = remember(row) { brokenNames(row.row) }
     val line = remember(row) { driveLine(row, colors.onAir) }
     Row(
         Modifier
             .fillMaxWidth()
+            .refreshAction()
             .clickable(onClickLabel = "play", onClick = hapticClick({ toggleHaptic(turnsOn = true) }) { onPlay(row.playable) })
             .heightIn(min = 76.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp),
@@ -237,7 +249,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
             if (away != null) LogoPair(home = row.row.home.logoUrl, away = away.logoUrl, size = ROW_ART, image = ROW_ART) else ShowLogo(row.row.home.logoUrl, ROW_ART)
         }
         Column(Modifier.weight(1f)) {
-            BasicText(title, style = type.rowTitle.copy(color = colors.ink, fontSize = ROW_TITLE, lineHeight = 26.sp, letterSpacing = (-0.3).sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            RowNames(title, broken, style = type.rowTitle.copy(color = colors.ink, fontSize = ROW_TITLE, lineHeight = 26.sp, letterSpacing = (-0.3).sp), titleLines = 2)
             if (line.isNotEmpty()) {
                 BasicText(line, style = type.rowLine.copy(color = colors.secondary, fontSize = ROW_LINE, lineHeight = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             }

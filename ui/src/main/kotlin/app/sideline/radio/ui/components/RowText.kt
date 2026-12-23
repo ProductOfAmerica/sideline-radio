@@ -7,6 +7,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.Side
 import app.sideline.radio.data.isShownAtFullStrength
 import app.sideline.radio.data.scores.ScoreState
 import app.sideline.radio.data.shownStart
@@ -27,18 +28,22 @@ import kotlin.time.Instant
 internal const val NO_BREAK_SPACE = '\u00A0'
 
 /**
- * "Gonzaga v Yale", or "Gonzaga 87, Yale 45" with the trailing side dimmed once both have a score, the
+ * "Gonzaga v Yale", or "Gonzaga 87, Yale 45" with the trailing side dimmed, in [muted], once both have a score, the
  * feed's when it has one ([Matchup.gameScore]), all of it dimmed when that score is only as of a past moment; a
- * show's own title. With [unbreakable] sides, a line breaks only between the two: "Gonzaga 87," and "Yale 45".
+ * show's own title. With [unbreakable] sides, a line breaks only between the two: "Gonzaga 87," and "Yale 45";
+ * without, between words too, but never between a side's last word and its score.
  */
-fun rowNames(row: Matchup, unbreakable: Boolean = false): AnnotatedString {
+fun rowNames(row: Matchup, unbreakable: Boolean = false, muted: Color = Sideline.colors.secondary): AnnotatedString {
     val shown = row.withFeedScore()
     val home = shown.home
     val away = shown.away
     val homeScore = home.score
     val awayScore = away?.score
     val asOf = row.gameScore?.state is ScoreState.AsOf
-    fun side(text: String) = if (unbreakable) text.replace(oldChar = ' ', newChar = NO_BREAK_SPACE) else text
+    fun side(team: Side, score: String): String {
+        val written = "${team.name.orEmpty()} $score"
+        return if (unbreakable) written.replace(oldChar = ' ', newChar = NO_BREAK_SPACE) else written.removeSuffix(" $score") + NO_BREAK_SPACE + score
+    }
     return when {
         away == null -> AnnotatedString(row.title)
 
@@ -47,9 +52,9 @@ fun rowNames(row: Matchup, unbreakable: Boolean = false): AnnotatedString {
         else -> {
             val colors = Sideline.colors
             buildAnnotatedString {
-                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = home, other = away)) colors.ink else colors.secondary)) { append(side("${home.name.orEmpty()} $homeScore")) }
-                withStyle(SpanStyle(color = colors.secondary)) { append(", ") }
-                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = away, other = home)) colors.ink else colors.secondary)) { append(side("${away.name} $awayScore")) }
+                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = home, other = away)) colors.ink else muted)) { append(side(home, homeScore)) }
+                withStyle(SpanStyle(color = muted)) { append(", ") }
+                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = away, other = home)) colors.ink else muted)) { append(side(away, awayScore)) }
             }
         }
     }
@@ -59,11 +64,11 @@ fun rowNames(row: Matchup, unbreakable: Boolean = false): AnnotatedString {
 fun Matchup.withFeedScore(): Matchup = gameScore?.let { score -> copy(home = home.copy(score = score.home), away = away?.copy(score = score.away)) } ?: this
 
 /**
- * A row's second line: for a game whose call it is, its sport and tournament; a show has none of its own, so its
- * school, and blank when it names none.
+ * A row's second line: for a game its sport, its tournament and whose call it is, so that what matters is cut last; a
+ * show has none of its own, so its school, and blank when it names none.
  */
 fun rowMeta(row: Matchup): String {
-    val parts = if (row.away != null) listOfNotNull(row.crew, row.genderedSport?.label, row.game?.tournament) else listOfNotNull(row.home.name)
+    val parts = if (row.away != null) listOfNotNull(row.genderedSport?.label, row.game?.tournament, row.crew) else listOfNotNull(row.home.name)
     return parts.joinToString(" · ")
 }
 

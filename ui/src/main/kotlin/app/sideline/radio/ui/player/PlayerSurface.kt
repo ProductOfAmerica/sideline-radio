@@ -59,9 +59,15 @@ private const val WARM_FRAMES = 2
 private val MIN_FLING = 125.dp
 
 /**
+ * Where the mini player stands at rest, inside the system's insets: [start] in from the window's start side, [end] from
+ * its end side and [under] up from its bottom.
+ */
+internal data class MiniPlace(val start: Dp, val end: Dp, val under: Dp)
+
+/**
  * The player as one card in the window, between the mini player and the whole screen ([motion]): the mini player is its
  * one end, the page its other, and between them the card grows from the one to the other. The shell draws it over the
- * screens and under the tab bar, [barHeight] tall above the system's. [underDrive] says drive mode is over all of it, and [kept], read as it changes, that the
+ * screens and under the tab bar, the mini player standing at [place]. [underDrive] says drive mode is over all of it, and [kept], read as it changes, that the
  * player is still on a stack. [page] draws the player page; [entry] is the
  * player route's while it is on a stack, whose content keeps the page's model; [lastFocus] is what of the screens under it last had focus.
  */
@@ -76,7 +82,7 @@ internal fun PlayerSurface(
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
     lastFocus: LastFocus,
-    barHeight: Dp,
+    place: MiniPlace,
     underDrive: Boolean,
     kept: () -> Boolean,
     page: @Composable (player: NowPlaying, page: PlayerPageState, scroll: ScrollState, handles: PageHandles) -> Unit,
@@ -106,19 +112,19 @@ internal fun PlayerSurface(
     val letGo = { velocity: Float -> letGo(motion, navigator, velocity, minFling, slop) }
     val mini = rememberMiniLook(session, card.player)
 
-    SurfaceBox(motion, barHeight) {
+    SurfaceBox(motion, place) {
         if (composed.card) {
             CompositionLocalProvider(LocalPlayerSession provides session) {
                 entry?.Content()
                 Scrim(motion, open)
                 Box(Modifier.fillMaxSize().passingWhile { motion.leaving }.graphicsLayer { translationY = motion.away * (size.height - motion.miniTop) }) {
-                    MiniShadow(motion)
+                    MiniShadow(motion, place)
                     PlayerCard(motion, letGo) {
                         CardGround(motion, mini.colors, wash)
                         PageEnd(motion, flight, open, close, wash) {
                             if (composed.page) page(card.player, shownPage, scroll, handles)
                         }
-                        MiniEnd(motion, flight, mini, clock, connection, navigator, miniFocus.modifier)
+                        MiniEnd(motion, flight, mini, place, clock, connection, navigator, miniFocus.modifier)
                     }
                     if (composed.page) Flyers(flight, motion, heroArt(card.player, shownPage.shownFor(card.player.id)))
                 }
@@ -127,9 +133,9 @@ internal fun PlayerSurface(
     }
 }
 
-/** The surface's root, the whole window, which computes [motion]'s way from the bar under the mini player, [barHeight] over the system's. */
+/** The surface's root, the whole window, which computes [motion]'s way from where the mini player stands, [place]. */
 @Composable
-private fun SurfaceBox(motion: PlayerMotion, barHeight: Dp, content: @Composable () -> Unit) {
+private fun SurfaceBox(motion: PlayerMotion, place: MiniPlace, content: @Composable () -> Unit) {
     val navigationBar = WindowInsets.navigationBars
     val sides = sideInsets
     Box(
@@ -137,10 +143,9 @@ private fun SurfaceBox(motion: PlayerMotion, barHeight: Dp, content: @Composable
             .fillMaxSize()
             // Computed, never measured from the bar, which moves.
             .layout { measurable, constraints ->
-                motion.miniTop = (constraints.maxHeight - barHeight.roundToPx() - navigationBar.getBottom(this) - miniHeight().roundToPx()).toFloat()
-                val inset = MINI_INSET.roundToPx()
-                motion.miniLeft = (sides.getLeft(this, layoutDirection) + inset).toFloat()
-                motion.miniRight = (sides.getRight(this, layoutDirection) + inset).toFloat()
+                motion.miniTop = (constraints.maxHeight - place.under.roundToPx() - navigationBar.getBottom(this) - miniHeight().roundToPx()).toFloat()
+                motion.miniLeft = (sides.getLeft(this, layoutDirection) + place.start.roundToPx()).toFloat()
+                motion.miniRight = (sides.getRight(this, layoutDirection) + place.end.roundToPx()).toFloat()
                 val placeable = measurable.measure(constraints)
                 layout(width = placeable.width, height = placeable.height) { placeable.place(x = 0, y = 0) }
             },

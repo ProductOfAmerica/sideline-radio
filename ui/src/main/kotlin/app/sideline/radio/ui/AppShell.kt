@@ -6,10 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -27,8 +24,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +50,7 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalLastFocus
 import app.sideline.radio.ui.components.LocalListenerActed
+import app.sideline.radio.ui.components.LocalRail
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
@@ -78,6 +74,7 @@ import app.sideline.radio.ui.nav.SearchRoute
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import app.sideline.radio.ui.nav.rememberNavigationState
+import app.sideline.radio.ui.player.MiniPlace
 import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.player.PlayerPage
 import app.sideline.radio.ui.player.PlayerPlace
@@ -101,8 +98,9 @@ private val TABS = listOf(
 )
 
 /**
- * The field, the screens on it, the player's card over them, the bottom bar and [notices]. Each feature adds its own
- * screens. [gate] holds the launch screen for the first. [arrivals] is what taps from outside the app ask to see.
+ * The field, the screens on it, the player's card over them, the tabs and [notices]: the tabs in a bar at the bottom, or
+ * in a wide window in a rail at the start side, under the card. Each feature adds its own screens. [gate] holds the
+ * launch screen for the first. [arrivals] is what taps from outside the app ask to see.
  */
 @Composable
 fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Flow<Arrival>) {
@@ -127,6 +125,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val motion = rememberPlayerMotion(wanted)
     SideEffect { motion.follow(wanted, atOnce = driveOpen) }
     val drive = rememberDriveCover(driveOpen)
+    val chrome = shellChrome(loaded)
+    val onTab: (NavKey) -> Unit = { route -> tapTab(route, navigation, navigator) }
     val guard = remember(tap) { DoubleTapGuard(onPress = tap::movedOn) }
     val lastFocus = remember { LastFocus() }
     val uriHandler = LocalUriHandler.current
@@ -140,14 +140,14 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion) {
-                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalLastFocus provides lastFocus) {
+                    CompositionLocalProvider(LocalBottomChrome provides chrome.bottom, LocalRail provides chrome.rail, LocalLastFocus provides lastFocus) {
                         ProvideHeard(app.listeningHistory) { VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies) }
                     }
+                    TabRail(TABS, selected = navigation.topLevelRoute, onSelect = onTab)
                     ScreenNotice(navigation, notices)
                 }
-                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept }, onTop = { navigation.current == PlayerRoute })
-                // A tap on a tab while the player is open would change the screen it covers.
-                TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
+                PlayerCardOver(app, navigator, motion, wanted, chrome.mini, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept }, onTop = { navigation.current == PlayerRoute })
+                TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = onTab)
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
                 if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
             }
@@ -182,16 +182,6 @@ private fun NavigationState.playerEntry(decoratedByTab: Map<NavKey, List<NavEntr
 }
 
 /**
- * What a screen must keep clear at its bottom edge: the mini player, while something is [loaded], and the bar, which
- * float over the list. The bar's height includes the system inset.
- */
-@Composable
-private fun bottomChrome(loaded: Boolean): Dp {
-    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return BAR_HEIGHT + navigationBar + if (loaded) with(LocalDensity.current) { miniHeight() } else 0.dp
-}
-
-/**
  * The screens and what belongs to them, under the player's card. Under an open player at rest they are not drawn, read out
  * or focused. They stay placed, so that the first frame of a close does not record them anew.
  */
@@ -218,6 +208,7 @@ private fun PlayerCardOver(
     navigator: Navigator,
     motion: PlayerMotion,
     wanted: PlayerPlace,
+    mini: MiniPlace,
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
     lastFocus: LastFocus,
@@ -235,7 +226,7 @@ private fun PlayerCardOver(
         gate = gate,
         entry = entry,
         lastFocus = lastFocus,
-        barHeight = BAR_HEIGHT,
+        place = mini,
         underDrive = underDrive,
         kept = kept,
     ) { player, page, scroll, handles ->
