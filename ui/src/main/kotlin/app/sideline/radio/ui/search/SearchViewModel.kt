@@ -165,7 +165,14 @@ class SearchViewModel(
     suspend fun whileShown() {
         coroutineScope {
             launch { core.refreshAsNetworkReturns(flowOf(listOf(CatalogList.Schools))) }
-            launch { retries.whileShown(combine(text, searched) { _, _ -> }) { retryOwed() } }
+            // The results shown: those of the query asked last, while the field still holds it.
+            val results = combine(text, searched) { typed, last -> (last as? Searched.For)?.takeIf { asked -> asked.term == searchTerm(typed) } }.filterNotNull()
+            launch {
+                retries.whileShown(results) { shown ->
+                    val owesBroadcasts = retries.owes(SearchFetch.Broadcasts, shown.broadcasts.couldNotLoad)
+                    if (owesBroadcasts || retries.owes(SearchFetch.Episodes, shown.episodes.couldNotLoad)) refresh()
+                }
+            }
             core.shown(surface)
         }
     }
@@ -176,19 +183,6 @@ class SearchViewModel(
 
     fun acknowledgeReset() {
         viewModelScope.launch { favorites.acknowledgeReset() }
-    }
-
-    /** Asks again for each group of the results shown that is owed a try now that the network is back. */
-    private fun retryOwed() {
-        val last = searched.value as? Searched.For ?: return
-        // Shown only while the field still holds the query.
-        if (last.term != searchTerm(search.text.toString())) return
-        if (retries.owes(SearchFetch.Broadcasts, last.broadcasts.couldNotLoad)) {
-            fetchBroadcasts(if (last.broadcasts is Load.Failed) api else api.revalidating, last.term)
-        }
-        if (retries.owes(SearchFetch.Episodes, last.episodes.couldNotLoad)) {
-            fetchEpisodes(if (last.episodes is Load.Failed) api else api.revalidating, last.term)
-        }
     }
 
     // Each fetch replaces the one under way for its group, so an older answer cannot land after it, and a newer

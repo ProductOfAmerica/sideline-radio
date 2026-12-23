@@ -25,9 +25,9 @@ internal class NetworkRetries<K>(private val core: StateFlow<CoreState>) {
 
     /**
      * For as long as a screen is shown: calls [retry] with what it [shows] now, and again each time that changes or the
-     * network comes back. Returns only when cancelled.
+     * network comes back, one call at a time. Returns only when cancelled.
      */
-    suspend fun <T> whileShown(shows: Flow<T>, retry: (T) -> Unit) {
+    suspend fun <T> whileShown(shows: Flow<T>, retry: suspend (T) -> Unit) {
         combine(shows, core.map { it.catalog.returns }.distinctUntilChanged()) { shown, _ -> shown }.collect { retry(it) }
     }
 }

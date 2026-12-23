@@ -128,7 +128,9 @@ class TeamViewModel(
         if (answers.isStale(TeamFetch.Next, clock.now())) fetchNext(api.revalidating)
         coroutineScope {
             launch { core.shown(nextSurface) }
-            launch { retries.whileShown(combine(today, replays, next) { _, _, _ -> }) { retryOwed() } }
+            val lists = combine(today, replays, next) { day, held, ahead -> listOf(TeamFetch.Today to day, TeamFetch.Replays to held.replays, TeamFetch.Next to ahead.items) }
+            // As a pull does, all three at once.
+            launch { retries.whileShown(lists) { shown -> if (shown.any { (list, load) -> retries.owes(list, load.couldNotLoad) }) refresh() } }
             core.shown(surface)
         }
     }
@@ -136,22 +138,6 @@ class TeamViewModel(
     /** Stars or unstars this school. */
     fun toggleStar() {
         viewModelScope.launch { favorites.toggle(sourceUid) }
-    }
-
-    /** Asks again for each list owed a try now that the network is back. */
-    private fun retryOwed() {
-        val day = today.value
-        if (retries.owes(TeamFetch.Today, day.couldNotLoad)) {
-            if (day is Load.Failed) today.value = Load.Loading
-            fetchToday(if (day is Load.Failed) api else api.revalidating)
-        }
-        val shown = replays.value.replays
-        if (retries.owes(TeamFetch.Replays, shown.couldNotLoad)) {
-            if (shown is Load.Failed) replays.update { it.next(ReplaysEvent.Retried) }
-            fetchReplays(if (shown is Load.Failed) api else api.revalidating)
-        }
-        val ahead = next.value.items
-        if (retries.owes(TeamFetch.Next, ahead.couldNotLoad)) fetchNext(if (ahead is Load.Failed) api else api.revalidating)
     }
 
     // A new fetch replaces the one under way for its list, so an older answer cannot land after it.

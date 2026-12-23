@@ -140,7 +140,16 @@ class ListenViewModel(
      * is back. Returns only when cancelled.
      */
     suspend fun whileShown() {
-        retries.whileShown(combine(listName, chipName, replays, episodes) { _, _, _, _ -> }) { retryOwed() }
+        retries.whileShown(combine(listName, chipName, replays, episodes) { _, _, _, _ -> }) {
+            when (list) {
+                // All's too, which the chips are offered from.
+                ListenList.Replays -> listOf(null, chip).distinct()
+                    .filter { shown -> retries.owes(ListenFetch.FirstPage(shown), replays.value[shown]?.couldNotLoad == true) }
+                    .forEach { shown -> fetchReplays(shown, api.revalidating) }
+
+                ListenList.Podcasts -> if (retries.owes(ListenFetch.Podcasts, episodes.value.couldNotLoad)) fetchEpisodes(api.revalidating)
+            }
+        }
     }
 
     /** Shows [list], fetching it the first time. */
@@ -198,20 +207,6 @@ class ListenViewModel(
 
             // A tap that reached the button as another chip was chosen.
             Load.Loading, is Load.Failed, null -> Unit
-        }
-    }
-
-    /** Asks again for the list shown when it is owed a try now that the network is back: All's too, which the chips are offered from. */
-    private fun retryOwed() {
-        when (list) {
-            ListenList.Replays -> listOf(null, chip).distinct().forEach { shown ->
-                val held = replays.value[shown]
-                if (held != null && retries.owes(ListenFetch.FirstPage(shown), held.couldNotLoad)) fetchReplays(shown, if (held is Load.Failed) api else api.revalidating)
-            }
-
-            ListenList.Podcasts -> episodes.value.let { held ->
-                if (retries.owes(ListenFetch.Podcasts, held.couldNotLoad)) fetchEpisodes(if (held is Load.Failed) api else api.revalidating)
-            }
         }
     }
 

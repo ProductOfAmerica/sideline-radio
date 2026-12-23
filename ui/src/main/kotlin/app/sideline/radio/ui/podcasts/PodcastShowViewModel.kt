@@ -86,11 +86,7 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
      * Returns only when cancelled.
      */
     suspend fun whileShown() {
-        retries.whileShown(_state) { shown ->
-            if (retries.owes(ShowFetch.Page, shown.couldNotLoad)) {
-                if (_state.value is Load.Failed) retry() else fetch(api.revalidating)
-            }
-        }
+        retries.whileShown(_state) { shown -> if (retries.owes(ShowFetch.Page, shown.couldNotLoad)) refresh() }
     }
 
     /** Asks for the episodes published before the oldest shown. */

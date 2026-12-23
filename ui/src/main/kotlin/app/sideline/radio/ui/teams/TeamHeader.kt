@@ -56,6 +56,15 @@ internal fun Head(name: String, logoUrl: String?, page: SchoolPage) {
     }
 }
 
+/** The status line for today's [broadcasts]. A pregame is listed under "later", as its game is, yet its broadcast is on the air. */
+internal fun statusOf(broadcasts: ByStatus): StatusText = when {
+    broadcasts.onAir.isNotEmpty() -> StatusText("On air now", live = true)
+    broadcasts.later.any { row -> row.status is BroadcastStatus.Pregame } -> StatusText("Pregame on air", live = true)
+    broadcasts.later.isNotEmpty() -> StatusText("On air later today", live = false)
+    broadcasts.finished.isNotEmpty() -> StatusText("Nothing more on air today", live = false)
+    else -> StatusText("Nothing on air today", live = false)
+}
+
 /** What the status line says, and whether it is drawn as live. */
 internal data class StatusText(val text: String, val live: Boolean)
 
@@ -76,13 +85,4 @@ private fun broadcastsStatus(today: Load<SchoolToday>): StatusText = when (today
     Load.Loading -> StatusText("Loading broadcasts", live = false)
     is Load.Failed -> StatusText("Could not load broadcasts", live = false)
     is Load.Loaded -> statusOf(today.value.day)
-}
-
-/** The status line for today's [broadcasts]. A pregame is listed under "later", as its game is, yet its broadcast is on the air. */
-internal fun statusOf(broadcasts: ByStatus): StatusText = when {
-    broadcasts.onAir.isNotEmpty() -> StatusText("On air now", live = true)
-    broadcasts.later.any { row -> row.status is BroadcastStatus.Pregame } -> StatusText("Pregame on air", live = true)
-    broadcasts.later.isNotEmpty() -> StatusText("On air later today", live = false)
-    broadcasts.finished.isNotEmpty() -> StatusText("Nothing more on air today", live = false)
-    else -> StatusText("Nothing on air today", live = false)
 }

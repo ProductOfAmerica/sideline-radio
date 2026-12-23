@@ -113,9 +113,9 @@ fun heardOf(entries: List<Listened>): Map<String, HeardSoFar> = entries.mapNotNu
     val length = entry.length
     val heard = when (val progress = entry.progress) {
         Progress.Finished -> HeardSoFar.Whole
-        is Progress.Unfinished -> length?.let { HeardSoFar.Part(fraction = (progress.position / it).toFloat(), left = it - progress.position) }
+        is Progress.Unfinished -> length?.let { whole -> HeardSoFar.Part(fraction = (progress.position / whole).toFloat(), left = whole - progress.position) }
     }
-    heard?.let { entry.id to it }
+    heard?.let { kept -> entry.id to kept }
 }.toMap()
 
 /** Where a listener [position] into an item of [length] stands: finished once less than [FINISHED_WITHIN] is left. */
@@ -203,10 +203,10 @@ data class InProgress(val entry: Listened, val position: Duration)
  * What Continue listening lists: the [LISTED] most recently played unfinished entries not [Listened.removed], the most
  * recently played first. Older unfinished ones stay kept and show once one of these is finished, removed or cleared.
  */
-fun inProgress(entries: List<Listened>): List<InProgress> = entries.filterNot { it.removed }.mapNotNull { entry ->
+fun inProgress(entries: List<Listened>): List<InProgress> = entries.mapNotNull { entry ->
     when (val progress = entry.progress) {
         Progress.Finished -> null
-        is Progress.Unfinished -> InProgress(entry, progress.position)
+        is Progress.Unfinished -> InProgress(entry, progress.position).takeUnless { entry.removed }
     }
 }.take(LISTED)
 

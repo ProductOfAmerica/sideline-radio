@@ -278,15 +278,8 @@ class LiveViewModel(
     private fun retryEpisodesIfOwed(live: LiveState) {
         val today = (live.today as? Load.Loaded)?.value?.takeIf { live.day == LiveDay.Today } ?: return
         val latest = today.latest as? LatestEpisodes.NothingOnAir ?: return
-        if (!retries.owes(Unit, latest.episodes.couldNotLoad)) return
-        fetchEpisodes(if (latest.episodes is Load.Failed) api else api.revalidating)
+        if (retries.owes(Unit, latest.episodes.couldNotLoad)) fetchEpisodes(api.revalidating)
     }
-}
-
-/** The catalog's list that [day] shows. */
-private fun catalogList(day: LiveDay): CatalogList = when (day) {
-    LiveDay.Today -> CatalogList.Today
-    LiveDay.Upcoming -> CatalogList.Week
 }
 
 /**
@@ -354,3 +347,9 @@ private fun Listing<*>.answered(): Boolean = asking.settled != null && (load as?
 
 /** Whether nothing in today's whole list is on air at [state]'s time and in its zone, by Varsity Network's statuses, whatever a chip keeps. */
 private fun Listing<List<ContentItem>>.nothingOnAir(state: CoreState): Boolean = (load as? Load.Loaded)?.value.orEmpty().none { item -> item.statusAt(state.now, state.zone) is BroadcastStatus.OnAir }
+
+/** The catalog's list that [day] shows. */
+private fun catalogList(day: LiveDay): CatalogList = when (day) {
+    LiveDay.Today -> CatalogList.Today
+    LiveDay.Upcoming -> CatalogList.Week
+}

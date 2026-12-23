@@ -79,23 +79,7 @@ class AllShowsViewModel(private val api: ContentApi, private val clock: Clock, c
      * Returns only when cancelled.
      */
     suspend fun whileShown() {
-        retries.whileShown(_state) { shown ->
-            if (retries.owes(Unit, shown.couldNotLoad)) retryOwed()
-        }
-    }
-
-    private fun retryOwed() {
-        when (_state.value) {
-            is AllShowsState.Failed -> retry()
-
-            is AllShowsState.Loaded -> {
-                send(AllShowsEvent.Refresh)
-                load(api.revalidating)
-            }
-
-            // Under way already.
-            AllShowsState.Loading, is AllShowsState.Refreshing -> Unit
-        }
+        retries.whileShown(_state) { shown -> if (retries.owes(Unit, shown.couldNotLoad)) refresh() }
     }
 
     private fun load(from: ContentApi): Job = viewModelScope.launch {

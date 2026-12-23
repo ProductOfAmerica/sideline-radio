@@ -19,11 +19,11 @@ class NetworkRetriesTest {
     private val core = MutableStateFlow(stateAt(EPOCH))
     private val retries = NetworkRetries<String>(core)
     private val missed = MutableStateFlow(false)
-    private var tries = 0
 
     @Test
     fun `a failed list is tried once after the network comes back, one failing later too`() = runTest {
         retries.asked("list")
+        var tries = 0
         val shown = launch {
             retries.whileShown(missed) { failed ->
                 if (retries.owes("list", failed)) {
@@ -57,7 +57,8 @@ class NetworkRetriesTest {
         missed.value = true
         networkReturns()
 
-        val shown = launch { retries.whileShown(missed) { failed -> tries += listOf("list", "other").count { retries.owes(it, failed) } } }
+        var tries = 0
+        val shown = launch { retries.whileShown(missed) { failed -> tries += listOf("list", "other").count { list -> retries.owes(list, failed) } } }
         runCurrent()
 
         assertEquals(1, tries)

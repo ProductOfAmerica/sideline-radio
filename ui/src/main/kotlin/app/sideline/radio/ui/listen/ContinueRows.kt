@@ -50,11 +50,11 @@ internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, ta
     )
 }
 
-/** What a screen reader calls the remove button of the row titled [title]. */
-private fun removeLabel(title: String?): String = listOfNotNull("Remove", title, "from Continue listening").joinToString(" ")
-
 /** What a tap on the unfinished item [id] does: it opens the player when it is the item [loadedId], else plays it. */
 internal fun continueTap(id: String, loadedId: String?): RowTap = if (id == loadedId) RowTap.OpenPlayer else RowTap.Play
+
+/** What a screen reader calls the remove button of the row titled [title]. */
+private fun removeLabel(title: String?): String = listOfNotNull("Remove", title, "from Continue listening").joinToString(" ")
 
 /** Why the row [id] could not be played, when the last tap was on it and failed. */
 private fun Opening.failureOf(id: String): OpenFailure? = when (this) {

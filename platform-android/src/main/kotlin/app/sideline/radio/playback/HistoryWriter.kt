@@ -73,8 +73,8 @@ internal class HistoryWriter(private val player: Player, private val history: Li
 
     // The listener played it again, so it is back in Continue listening. Removing it while it plays leaves this as it was.
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-        val id = followed?.id
-        if (playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST && id != null) history.putBack(id)
+        val id = followed?.id ?: return
+        if (playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) history.putBack(id)
     }
 
     override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
