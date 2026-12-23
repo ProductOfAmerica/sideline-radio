@@ -17,7 +17,7 @@ private val COVER_JSON = Json { ignoreUnknownKeys = true }
 /** Where a cover's teams stand in its square. */
 @Serializable
 enum class CoverLayout {
-    /** Large and in the middle: a car's lists, a reminder, and the media card of any phone but a Samsung. */
+    /** Large and in the middle: a car's lists, and the media card of any phone but a Samsung. */
     Centered,
 
     /**
@@ -25,6 +25,9 @@ enum class CoverLayout {
      * at the left, an output button at the top right and the controls at the bottom.
      */
     Card,
+
+    /** As large as the square holds them: a notification's large icon, as a reminder has. */
+    Icon,
 }
 
 /** The [CoverLayout] of a phone's media card, by its [manufacturer]. */

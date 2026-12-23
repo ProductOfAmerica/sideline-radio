@@ -45,7 +45,7 @@ class ArtworkTest {
     fun `every disc is inside the square`() {
         val places = CoverLayout.entries.flatMap { layout -> discPlaces(layout, pair = true) + discPlaces(layout, pair = false) }
 
-        assertEquals(6, places.size)
+        assertEquals(CoverLayout.entries.size * 3, places.size)
         assertTrue("$places", places.all { it.centerX - it.diameter / 2 >= 0 && it.centerX + it.diameter / 2 <= 1 })
     }
 

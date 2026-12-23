@@ -72,12 +72,12 @@ class Covers(
         return kept(nameOf("$DRAWING|${cover.encoded()}|${tones.first.argb}|${tones.second.argb}"), draw)
     }
 
-    /** The picture of [crests] as a bitmap at least [pixels] a side, its teams large and in the middle; null while it cannot be made. */
+    /** The picture of [crests] as a notification's icon, a bitmap at least [pixels] a side; null while it cannot be made. */
     suspend fun bitmap(crests: Crests, pixels: Int): Bitmap? {
         // Null when a logo cannot be fetched: who asked goes without a picture.
         @Suppress("NullForError")
         val file = try {
-            cover(Artwork.Cover(CoverLayout.Centered, crests, address = null))
+            cover(Artwork.Cover(CoverLayout.Icon, crests, address = null))
         } catch (_: IOException) {
             null
         }

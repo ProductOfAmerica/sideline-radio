@@ -43,14 +43,20 @@ private const val CENTERED_PAIR_DISC = 0.36f
 private const val CENTERED_HOME_X = 0.345f
 private const val CENTERED_AWAY_X = 0.655f
 private const val CENTERED_SINGLE_DISC = 0.5f
-private const val CARD_PAIR_DISC = 0.22f
-private const val CARD_HOME_X = 0.7f
-private const val CARD_AWAY_X = 0.865f
-private const val CARD_SINGLE_DISC = 0.25f
-private const val CARD_SINGLE_X = 0.8f
+private const val CARD_PAIR_DISC = 0.19f
+private const val CARD_HOME_X = 0.73f
+private const val CARD_AWAY_X = 0.875f
+private const val CARD_SINGLE_DISC = 0.22f
+private const val CARD_SINGLE_X = 0.84f
 
-// Below the middle: clear of the output button above it and of a long title's end at its left.
-private const val CARD_Y = 0.53f
+// Between the card's output button above and a replay's times and skip buttons below, right of a long title's end.
+private const val CARD_Y = 0.49f
+
+// A notification's large icon is small, so its discs take most of it.
+private const val ICON_PAIR_DISC = 0.56f
+private const val ICON_HOME_X = 0.3f
+private const val ICON_AWAY_X = 0.7f
+private const val ICON_SINGLE_DISC = 0.8f
 private const val MIDDLE = 0.5f
 
 /** A disc on a cover, its middle and its width as shares of the square's side. */
@@ -71,6 +77,12 @@ internal fun discPlaces(layout: CoverLayout, pair: Boolean): List<DiscPlace> = w
         pairAt(homeX = CARD_HOME_X, awayX = CARD_AWAY_X, centerY = CARD_Y, diameter = CARD_PAIR_DISC)
     } else {
         listOf(DiscPlace(centerX = CARD_SINGLE_X, centerY = CARD_Y, diameter = CARD_SINGLE_DISC))
+    }
+
+    CoverLayout.Icon -> if (pair) {
+        pairAt(homeX = ICON_HOME_X, awayX = ICON_AWAY_X, centerY = MIDDLE, diameter = ICON_PAIR_DISC)
+    } else {
+        listOf(DiscPlace(centerX = MIDDLE, centerY = MIDDLE, diameter = ICON_SINGLE_DISC))
     }
 }
 
