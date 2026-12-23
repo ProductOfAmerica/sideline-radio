@@ -2,6 +2,7 @@ package app.sideline.radio.ui.podcasts
 
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
+import app.sideline.radio.core.stateAt
 import app.sideline.radio.data.api.HeldCalls
 import app.sideline.radio.lists.Older
 import app.sideline.radio.lists.Paged
@@ -9,6 +10,7 @@ import app.sideline.radio.rules.Load
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -136,7 +138,7 @@ class PodcastShowFetchesTest {
 
     /** The page as it opens, its show and newest episodes answered and shown. */
     private fun TestScope.pageWithFirstEpisodes(): PodcastShowViewModel {
-        val page = PodcastShowViewModel(held.api(StandardTestDispatcher(testScheduler)), TEXAS, clock)
+        val page = PodcastShowViewModel(held.api(StandardTestDispatcher(testScheduler)), TEXAS, clock, MutableStateFlow(stateAt(now)))
         runCurrent()
         answerShowAndEpisodes(since = 0)
         runCurrent()

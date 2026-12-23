@@ -3,6 +3,7 @@ package app.sideline.radio.ui.podcasts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
+import app.sideline.radio.core.CoreState
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.podcastShows
@@ -11,6 +12,7 @@ import app.sideline.radio.data.toPodcastShow
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.components.Answers
+import app.sideline.radio.ui.components.NetworkRetries
 import app.sideline.radio.ui.components.failureReason
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,13 +35,14 @@ sealed interface AllShowsState {
     data class Failed(val reason: String) : AllShowsState
 }
 
-/** Every show, as asked for at the time and in the zone [clock] gives. */
-class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) : ViewModel() {
+/** Every show, as asked for at the time and in the zone [clock] gives. [core] counts the network's returns. */
+class AllShowsViewModel(private val api: ContentApi, private val clock: Clock, core: StateFlow<CoreState>) : ViewModel() {
 
     private val _state = MutableStateFlow<AllShowsState>(AllShowsState.Loading)
     val state: StateFlow<AllShowsState> = _state
 
     private val answers = Answers<Unit>()
+    private val retries = NetworkRetries<Unit>(core)
 
     init {
         load(api)
@@ -71,7 +74,32 @@ class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) :
         if (answers.isStale(Unit, clock.now())) viewModelScope.launch { refresh() }
     }
 
+    /**
+     * For as long as the page is shown: a list that could not load or refresh is asked for again once the network is back.
+     * Returns only when cancelled.
+     */
+    suspend fun whileShown() {
+        retries.whileShown(_state) { shown ->
+            if (retries.owes(Unit, shown.couldNotLoad)) retryOwed()
+        }
+    }
+
+    private fun retryOwed() {
+        when (_state.value) {
+            is AllShowsState.Failed -> retry()
+
+            is AllShowsState.Loaded -> {
+                send(AllShowsEvent.Refresh)
+                load(api.revalidating)
+            }
+
+            // Under way already.
+            AllShowsState.Loading, is AllShowsState.Refreshing -> Unit
+        }
+    }
+
     private fun load(from: ContentApi): Job = viewModelScope.launch {
+        retries.asked(Unit)
         when (_state.value) {
             AllShowsState.Loading -> from.savedPodcastShows(clock.now())?.let { saved -> send(AllShowsEvent.Saved(saved.map { item -> item.toPodcastShow() })) }
             is AllShowsState.Loaded, is AllShowsState.Refreshing, is AllShowsState.Failed -> Unit
@@ -87,6 +115,13 @@ class AllShowsViewModel(private val api: ContentApi, private val clock: Clock) :
 
     private fun send(event: AllShowsEvent) = _state.update { it.next(event) }
 }
+
+private val AllShowsState.couldNotLoad: Boolean
+    get() = when (this) {
+        AllShowsState.Loading, is AllShowsState.Refreshing -> false
+        is AllShowsState.Loaded -> lastRefresh == LastRefresh.Failed
+        is AllShowsState.Failed -> true
+    }
 
 private sealed interface AllShowsEvent {
     /** The list as last kept on this device, shown while the real request runs. */

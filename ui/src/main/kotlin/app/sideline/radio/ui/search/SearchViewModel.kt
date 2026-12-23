@@ -13,6 +13,7 @@ import app.sideline.radio.core.LatestWins
 import app.sideline.radio.core.Listed
 import app.sideline.radio.core.SurfaceEvent
 import app.sideline.radio.core.refresh
+import app.sideline.radio.core.refreshAsNetworkReturns
 import app.sideline.radio.core.shown
 import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.PodcastShow
@@ -35,10 +36,13 @@ import app.sideline.radio.lists.searchTerm
 import app.sideline.radio.lists.whenAsked
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
+import app.sideline.radio.rules.couldNotLoad
+import app.sideline.radio.ui.components.NetworkRetries
 import app.sideline.radio.ui.components.load
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +52,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
@@ -89,6 +94,7 @@ class SearchViewModel(
     private val searchKeys = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private val fetches = LatestWins<SearchFetch>(viewModelScope)
+    private val retries = NetworkRetries<SearchFetch>(core.state)
     private val surface = core.surface()
 
     init {
@@ -154,10 +160,14 @@ class SearchViewModel(
     /**
      * For as long as the screen is shown: the core wakes for the result rows at each moment one of them next reads
      * otherwise, and as today's list lending the logos changes, with no request, and follows the live scores the rows
-     * want. Returns only when cancelled.
+     * want; what is shown and could not load is asked for again once the network is back. Returns only when cancelled.
      */
     suspend fun whileShown() {
-        core.shown(surface)
+        coroutineScope {
+            launch { core.refreshAsNetworkReturns(flowOf(listOf(CatalogList.Schools))) }
+            launch { retries.whileShown(combine(text, searched) { _, _ -> }) { retryOwed() } }
+            core.shown(surface)
+        }
     }
 
     fun toggleStar(school: School) {
@@ -168,11 +178,27 @@ class SearchViewModel(
         viewModelScope.launch { favorites.acknowledgeReset() }
     }
 
+    /** Asks again for each group of the results shown that is owed a try now that the network is back. */
+    private fun retryOwed() {
+        val last = searched.value as? Searched.For ?: return
+        // Shown only while the field still holds the query.
+        if (last.term != searchTerm(search.text.toString())) return
+        if (retries.owes(SearchFetch.Broadcasts, last.broadcasts.couldNotLoad)) {
+            fetchBroadcasts(if (last.broadcasts is Load.Failed) api else api.revalidating, last.term)
+        }
+        if (retries.owes(SearchFetch.Episodes, last.episodes.couldNotLoad)) {
+            fetchEpisodes(if (last.episodes is Load.Failed) api else api.revalidating, last.term)
+        }
+    }
+
     // Each fetch replaces the one under way for its group, so an older answer cannot land after it, and a newer
     // query's fetch cancels the older query's.
 
-    private fun fetchBroadcasts(from: ContentApi, term: String): Job = fetches.run(SearchFetch.Broadcasts, fetch = { load { from.searchBroadcasts(term, clock.now(), clock.zone()) } }) { result ->
-        settle(SearchEvent.BroadcastsLoaded(term, result))
+    private fun fetchBroadcasts(from: ContentApi, term: String): Job {
+        retries.asked(SearchFetch.Broadcasts)
+        return fetches.run(SearchFetch.Broadcasts, fetch = { load { from.searchBroadcasts(term, clock.now(), clock.zone()) } }) { result ->
+            settle(SearchEvent.BroadcastsLoaded(term, result))
+        }
     }
 
     /**
@@ -184,8 +210,11 @@ class SearchViewModel(
         searched.update { last -> last.next(event) }
     }
 
-    private fun fetchEpisodes(from: ContentApi, term: String): Job = fetches.run(SearchFetch.Episodes, fetch = { load { from.searchEpisodes(term, clock.now(), clock.zone()).map(ContentItem::withShow) } }) { result ->
-        searched.update { last -> last.next(SearchEvent.EpisodesLoaded(term, result)) }
+    private fun fetchEpisodes(from: ContentApi, term: String): Job {
+        retries.asked(SearchFetch.Episodes)
+        return fetches.run(SearchFetch.Episodes, fetch = { load { from.searchEpisodes(term, clock.now(), clock.zone()).map(ContentItem::withShow) } }) { result ->
+            searched.update { last -> last.next(SearchEvent.EpisodesLoaded(term, result)) }
+        }
     }
 }
 

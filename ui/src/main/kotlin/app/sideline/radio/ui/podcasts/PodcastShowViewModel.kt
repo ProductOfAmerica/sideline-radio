@@ -3,6 +3,7 @@ package app.sideline.radio.ui.podcasts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.sideline.radio.core.Clock
+import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.LatestWins
 import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.api.ContentApi
@@ -19,9 +20,11 @@ import app.sideline.radio.lists.next
 import app.sideline.radio.lists.withFirstPage
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
+import app.sideline.radio.rules.couldNotLoad
 import app.sideline.radio.rules.map
 import app.sideline.radio.rules.next
 import app.sideline.radio.ui.components.Answers
+import app.sideline.radio.ui.components.NetworkRetries
 import app.sideline.radio.ui.components.failureReason
 import app.sideline.radio.ui.components.load
 import kotlinx.coroutines.Job
@@ -36,8 +39,11 @@ import java.io.IOException
 /** A show's page: the show, its description, and its episodes, newest first, as far as they have loaded, dated from [today]. */
 data class ShowPage(val show: PodcastShow, val description: String?, val episodes: Paged, val today: ListenerDay)
 
-/** The page of the show [showUid], its episodes asked for at the time and in the zone [clock] gives. */
-class PodcastShowViewModel(private val api: ContentApi, private val showUid: String, private val clock: Clock) : ViewModel() {
+/**
+ * The page of the show [showUid], its episodes asked for at the time and in the zone [clock] gives. [core] counts the
+ * network's returns.
+ */
+class PodcastShowViewModel(private val api: ContentApi, private val showUid: String, private val clock: Clock, core: StateFlow<CoreState>) : ViewModel() {
 
     private val _state = MutableStateFlow<Load<ShowPage>>(Load.Loading)
     val state: StateFlow<Load<ShowPage>> = _state
@@ -46,6 +52,7 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
     // any older page under way, while Load older cannot cancel an in-flight pull to refresh.
     private val fetches = LatestWins<ShowFetch>(viewModelScope)
     private val answers = Answers<ShowFetch>()
+    private val retries = NetworkRetries<ShowFetch>(core)
     private var olderLoaded = false
 
     init {
@@ -74,6 +81,18 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
         if (!olderLoaded && answers.isStale(ShowFetch.Page, clock.now())) viewModelScope.launch { refresh() }
     }
 
+    /**
+     * For as long as the page is shown: one that could not load or refresh is asked for again once the network is back.
+     * Returns only when cancelled.
+     */
+    suspend fun whileShown() {
+        retries.whileShown(_state) { shown ->
+            if (retries.owes(ShowFetch.Page, shown.couldNotLoad)) {
+                if (_state.value is Load.Failed) retry() else fetch(api.revalidating)
+            }
+        }
+    }
+
     /** Asks for the episodes published before the oldest shown. */
     fun loadOlder() {
         when (val shown = _state.value) {
@@ -85,6 +104,7 @@ class PodcastShowViewModel(private val api: ContentApi, private val showUid: Str
     }
 
     private fun fetch(from: ContentApi): Job {
+        retries.asked(ShowFetch.Page)
         fetches.cancel(ShowFetch.OlderPage)
         // The episodes are asked for again from the newest, so an older page under way is dropped and
         // new older-page asks wait until the refresh settles.

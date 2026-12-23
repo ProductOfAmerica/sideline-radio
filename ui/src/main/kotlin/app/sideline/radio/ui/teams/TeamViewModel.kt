@@ -20,8 +20,10 @@ import app.sideline.radio.data.api.nextGames
 import app.sideline.radio.data.api.replays
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.LoadEvent
+import app.sideline.radio.rules.couldNotLoad
 import app.sideline.radio.rules.next
 import app.sideline.radio.ui.components.Answers
+import app.sideline.radio.ui.components.NetworkRetries
 import app.sideline.radio.ui.components.load
 import app.sideline.radio.ui.components.savedChip
 import app.sideline.radio.ui.components.savedName
@@ -77,6 +79,7 @@ class TeamViewModel(
     // A surface of its own, so that neither list's answer can list over the other's.
     private val nextSurface = core.surface()
     private val answers = Answers<TeamFetch>()
+    private val retries = NetworkRetries<TeamFetch>(core.state)
 
     init {
         addCloseable(AutoCloseable { core.post(SurfaceEvent.Lists(surface, listed = null)) })
@@ -116,7 +119,8 @@ class TeamViewModel(
     /**
      * For as long as the page is shown: the core wakes for today's rows and the next game at each moment one of them
      * next reads otherwise, with no request, and follows the live scores they want. A replay reads the same at any time.
-     * A list whose answer has gone stale is asked for again as the page comes on. Returns only when cancelled.
+     * A list whose answer has gone stale is asked for again as the page comes on, and one that could not load once the
+     * network is back. Returns only when cancelled.
      */
     suspend fun whileShown() {
         if (answers.isStale(TeamFetch.Today, clock.now())) fetchToday(api.revalidating)
@@ -124,6 +128,7 @@ class TeamViewModel(
         if (answers.isStale(TeamFetch.Next, clock.now())) fetchNext(api.revalidating)
         coroutineScope {
             launch { core.shown(nextSurface) }
+            launch { retries.whileShown(combine(today, replays, next) { _, _, _ -> }) { retryOwed() } }
             core.shown(surface)
         }
     }
@@ -133,9 +138,26 @@ class TeamViewModel(
         viewModelScope.launch { favorites.toggle(sourceUid) }
     }
 
+    /** Asks again for each list owed a try now that the network is back. */
+    private fun retryOwed() {
+        val day = today.value
+        if (retries.owes(TeamFetch.Today, day.couldNotLoad)) {
+            if (day is Load.Failed) today.value = Load.Loading
+            fetchToday(if (day is Load.Failed) api else api.revalidating)
+        }
+        val shown = replays.value.replays
+        if (retries.owes(TeamFetch.Replays, shown.couldNotLoad)) {
+            if (shown is Load.Failed) replays.update { it.next(ReplaysEvent.Retried) }
+            fetchReplays(if (shown is Load.Failed) api else api.revalidating)
+        }
+        val ahead = next.value.items
+        if (retries.owes(TeamFetch.Next, ahead.couldNotLoad)) fetchNext(if (ahead is Load.Failed) api else api.revalidating)
+    }
+
     // A new fetch replaces the one under way for its list, so an older answer cannot land after it.
 
     private fun fetchToday(from: ContentApi): Job {
+        retries.asked(TeamFetch.Today)
         val fetch = suspend {
             val result = load { schoolDayFrom(from, clock, favorites, sourceUid) }
             readSaved()
@@ -164,6 +186,7 @@ class TeamViewModel(
     }
 
     private fun fetchNext(from: ContentApi): Job {
+        retries.asked(TeamFetch.Next)
         val fetch = suspend {
             val result = load { from.nextGames(clock.now(), clock.zone(), schoolFilters(favorites.entriesOf(sourceUid), chip = null)) }
             readSaved()
@@ -190,6 +213,7 @@ class TeamViewModel(
     }
 
     private fun fetchReplays(from: ContentApi): Job {
+        retries.asked(TeamFetch.Replays)
         val chip = replays.value.chip
         val fetch = suspend {
             val result = load { from.replays(clock.now(), schoolFilters(favorites.entriesOf(sourceUid), chip)) }

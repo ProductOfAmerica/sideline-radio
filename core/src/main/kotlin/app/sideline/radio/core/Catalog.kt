@@ -8,7 +8,9 @@ import app.sideline.radio.data.api.hasEnded
 import app.sideline.radio.data.api.upcomingRequest
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
+import app.sideline.radio.rules.couldNotLoad
 import app.sideline.radio.rules.next
+import app.sideline.radio.rules.owedRetry
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -58,6 +60,8 @@ data class Catalog(
     val restored: Boolean = false,
     /** The number of the last request made for any list: each takes the next. */
     val requests: Long = 0,
+    /** How many times the network has come back in this process. */
+    val returns: Int = 0,
 )
 
 /** One list of the [Catalog]: what it holds, as of when, and its requests. */
@@ -79,6 +83,8 @@ data class Asking(
     val waiting: Boolean = false,
     /** Whether the latest request asked the server again past the HTTP cache, as a pull to refresh does ([CatalogEvent.Refresh]). */
     val revalidating: Boolean = false,
+    /** [Catalog.returns] as the latest request was made. */
+    val returns: Int = 0,
 ) {
     val underWay: Boolean get() = !hasSettled(asked)
 
@@ -95,6 +101,9 @@ fun Listing<*>.isFresh(now: Instant): Boolean {
     val current = load is Load.Loaded && load.lastRefresh == LastRefresh.Ok
     return current && asking.settled != null && !asking.underWay && now < answered.plus(FRESH_FOR)
 }
+
+/** Whether [list] is owed another try: it could not load or refresh, and the network has come back since it was asked for. */
+fun Catalog.owesRetry(list: CatalogList): Boolean = owedRetry(this[list].load.couldNotLoad, askedAt = this[list].asking.returns, returns = returns)
 
 operator fun Catalog.get(list: CatalogList): Listing<*> = when (list) {
     CatalogList.Today -> today

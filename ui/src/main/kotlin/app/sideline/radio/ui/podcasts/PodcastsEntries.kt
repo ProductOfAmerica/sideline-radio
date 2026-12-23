@@ -1,9 +1,13 @@
 package app.sideline.radio.ui.podcasts
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -38,8 +42,10 @@ data class PodcastShowRoute(val showUid: String, val color: ArgbColor? = null) :
 
 fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigator) {
     entry<AllShowsRoute> {
-        val model: AllShowsViewModel = viewModel(factory = viewModelFactory { initializer { AllShowsViewModel(app.contentApi, app.clock) } })
+        val model: AllShowsViewModel = viewModel(factory = viewModelFactory { initializer { AllShowsViewModel(app.contentApi, app.clock, app.core.state) } })
         val state by model.state.collectAsStateWithLifecycle()
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         LifecycleStartEffect(model) {
             model.refreshIfStale()
             onStopOrDispose {}
@@ -55,9 +61,11 @@ fun EntryProviderScope<NavKey>.podcastsEntries(app: AppGraph, navigator: Navigat
     }
     entry<PodcastShowRoute> { route ->
         val model: PodcastShowViewModel = viewModel(
-            factory = viewModelFactory { initializer { PodcastShowViewModel(app.contentApi, route.showUid, app.clock) } },
+            factory = viewModelFactory { initializer { PodcastShowViewModel(app.contentApi, route.showUid, app.clock, app.core.state) } },
         )
         val state by model.state.collectAsStateWithLifecycle()
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         LifecycleStartEffect(model) {
             model.refreshIfStale()
             onStopOrDispose {}

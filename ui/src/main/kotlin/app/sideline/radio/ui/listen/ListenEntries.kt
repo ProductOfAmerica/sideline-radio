@@ -1,10 +1,14 @@
 package app.sideline.radio.ui.listen
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -33,12 +37,14 @@ import kotlinx.coroutines.flow.map
 
 fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<ListenRoute> {
-        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock, createSavedStateHandle()) } })
+        val model: ListenViewModel = viewModel(factory = viewModelFactory { initializer { ListenViewModel(app.contentApi, app.favorites.teams, app.settings.liveScores, app.clock, createSavedStateHandle(), app.core.state) } })
         val state by model.state.collectAsStateWithLifecycle()
         LifecycleStartEffect(model) {
             model.refreshIfStale()
             onStopOrDispose {}
         }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.whileShown() } }
         val continueModel: ContinueListeningViewModel = viewModel(
             factory = viewModelFactory { initializer { ContinueListeningViewModel(app.listeningHistory, app.contentApi, app.core, app.clock) } },
         )

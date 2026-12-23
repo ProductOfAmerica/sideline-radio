@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
+import app.sideline.radio.core.CatalogEvent
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
@@ -179,7 +180,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         restoreInCore()
         warmUpFromDevice()
         mirrorInCore()
-        watchNetworkForScores()
+        watchNetwork()
     }
 
     /**
@@ -222,14 +223,21 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         mirror({ combine(settings.liveScores, settings.tipOffReminders, ::Switches).distinctUntilChanged() }, CoreEvent::SwitchesRead)
     }
 
-    /** Tells the [core] each time the device has a network for apps again, for the live scores' next try, for as long as the process lives. */
-    private fun watchNetworkForScores() {
+    /**
+     * Tells the [core] each time the device has a network for apps again, for the next try of the live scores and of the
+     * lists that could not load, for as long as the process lives.
+     */
+    private fun watchNetwork() {
         // Off the main thread, which is building the first screen. Also called once at once, when a network is up.
         scope.launch {
-            getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(
+            val connectivity = getSystemService(ConnectivityManager::class.java)
+            // Up as the watch starts, it has not come back: nothing failed for the lack of it.
+            val atStart = connectivity.activeNetwork
+            connectivity.registerDefaultNetworkCallback(
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {
                         core.post(ScoreEvent.NetworkReturned)
+                        if (network != atStart) core.post(CatalogEvent.NetworkReturned)
                     }
                 },
             )
