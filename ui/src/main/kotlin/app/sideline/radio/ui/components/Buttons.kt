@@ -120,7 +120,7 @@ fun OutlineButton(
     ) {
         icon?.let { Icon(it, iconTint, Modifier.size(iconSize)) }
         val style = outlineStyle(size, ink).copy(color = if (enabled) label else colors.secondary, textAlign = TextAlign.Center)
-        BasicText(text, style = style, maxLines = if (largeText()) Int.MAX_VALUE else 1, autoSize = wholeWords(style))
+        BasicText(text, style = style, maxLines = lines(1), autoSize = wholeWords(style))
         trailingIcon?.let { Icon(it, iconTint, Modifier.size(iconSize)) }
     }
 }
@@ -163,7 +163,7 @@ fun PrimaryPill(
     ) {
         icon?.let { Icon(it, colors.onButton, Modifier.size(if (big) 26.dp else 20.dp)) }
         val centred = style.copy(textAlign = TextAlign.Center)
-        BasicText(text, style = centred, maxLines = if (largeText()) Int.MAX_VALUE else 1, autoSize = wholeWords(centred))
+        BasicText(text, style = centred, maxLines = lines(1), autoSize = wholeWords(centred))
     }
 }
 

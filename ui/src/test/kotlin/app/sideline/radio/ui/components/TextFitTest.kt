@@ -6,6 +6,7 @@ import app.sideline.radio.data.Side
 import app.sideline.radio.data.Sport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -38,8 +39,8 @@ class TextFitTest {
 
         assertEquals("Georgia\u00A0Southern\u00A014, Bowling\u00A0Green\u00A03", rowNames(row, unbreakable = true).text)
         assertEquals("Georgia Southern\u00A014, Bowling Green\u00A03", rowNames(row).text)
-        assertTrue(row.isScored())
-        assertFalse(game(homeScore = null, awayScore = null).isScored())
+        assertEquals(rowNames(row), brokenNames(row))
+        assertNull(brokenNames(game(homeScore = null, awayScore = null)))
     }
 
     @Test
@@ -56,7 +57,7 @@ class TextFitTest {
         status = BroadcastStatus.OnAir(null),
         streamUrl = null,
         sourceUids = emptyList(),
-        genderedSport = Sport("mfootball", "Football"),
+        genderedSport = Sport(key = "mfootball", label = "Football"),
         conference = null,
         school = null,
         crew = "Georgia Southern crew",

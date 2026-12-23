@@ -270,7 +270,7 @@ private fun Stage(
             StagePlaces(hero = stage, controls = IntOffset(x = 0, y = stage), below = stage + controlsHeight)
         }
         val height = places.below + maxOf(belowHeight, under)
-        layout(constraints.maxWidth, maxOf(height, constraints.minHeight)) {
+        layout(width = constraints.maxWidth, height = maxOf(height, constraints.minHeight)) {
             heroParts.forEach { part -> part.place(x = margin + (widths.hero - part.width) / 2, y = (places.hero - part.height) / 2) }
             stack(controlParts, places.controls + IntOffset(x = margin, y = 0))
             stack(belowParts, IntOffset(x = margin, y = places.below))

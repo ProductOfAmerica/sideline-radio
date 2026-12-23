@@ -45,9 +45,9 @@ internal fun BesideOrUnder(
     Layout(contents = listOf({ Column(content = content) }, end), modifier) { (texts, ends), constraints ->
         val width = constraints.maxWidth
         val column = texts.single()
-        val after = ends.map { it.measure(Constraints(maxWidth = width)) }
-        val endWidth = after.sumOf { it.width }
-        val endHeight = after.maxOfOrNull { it.height } ?: 0
+        val after = ends.map { part -> part.measure(Constraints(maxWidth = width)) }
+        val endWidth = after.sumOf { part -> part.width }
+        val endHeight = after.maxOfOrNull { part -> part.height } ?: 0
         val room = (width - endWidth - if (endWidth > 0) gap.roundToPx() else 0).coerceAtLeast(0)
         val needed = maxOf(column.minIntrinsicWidth(Constraints.Infinity), (textSize.toPx() * ROOM_IN_TEXT_SIZES).roundToInt())
         val below = goesUnder(end = endWidth, control = CONTROL.roundToPx(), room = room, needed = needed)
@@ -56,22 +56,22 @@ internal fun BesideOrUnder(
         layout(width, height.coerceAtLeast(constraints.minHeight)) {
             if (below) {
                 placed.place(x = 0, y = 0)
-                row(after, x = under.align(endWidth, width, layoutDirection), y = placed.height + UNDER_GAP.roundToPx())
+                row(after, left = under.align(size = endWidth, space = width, layoutDirection = layoutDirection), top = placed.height + UNDER_GAP.roundToPx())
             } else {
                 val tall = height.coerceAtLeast(constraints.minHeight)
                 placed.place(x = 0, y = (tall - placed.height) / 2)
-                row(after, x = width - endWidth, y = (tall - endHeight) / 2)
+                row(after, left = width - endWidth, top = (tall - endHeight) / 2)
             }
         }
     }
 }
 
-/** Places [parts] side by side from [x], each centred on the height of the tallest, from [y] down. */
-private fun Placeable.PlacementScope.row(parts: List<Placeable>, x: Int, y: Int) {
-    val tallest = parts.maxOfOrNull { it.height } ?: 0
-    var left = x
+/** Places [parts] side by side from [left], each centred on the height of the tallest, from [top] down. */
+private fun Placeable.PlacementScope.row(parts: List<Placeable>, left: Int, top: Int) {
+    val tallest = parts.maxOfOrNull { part -> part.height } ?: 0
+    var next = left
     parts.forEach { part ->
-        part.place(x = left, y = y + (tallest - part.height) / 2)
-        left += part.width
+        part.place(x = next, y = top + (tallest - part.height) / 2)
+        next += part.width
     }
 }

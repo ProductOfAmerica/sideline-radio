@@ -6,10 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -26,8 +23,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,7 +57,6 @@ import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.schoolColorsOf
-import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.drive.driveEntries
 import app.sideline.radio.ui.game.gameEntries
 import app.sideline.radio.ui.listen.listenEntries
@@ -77,8 +71,6 @@ import app.sideline.radio.ui.nav.SearchRoute
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import app.sideline.radio.ui.nav.rememberNavigationState
-import app.sideline.radio.ui.player.MINI_HEIGHT
-import app.sideline.radio.ui.player.MINI_INSET
 import app.sideline.radio.ui.player.MiniPlace
 import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.player.PlayerPage
@@ -94,9 +86,6 @@ import app.sideline.radio.ui.settings.settingsEntries
 import app.sideline.radio.ui.teams.teamsEntries
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.flow.Flow
-
-/** Clear around the mini player in a wide window, where it stands on no bar. */
-private val MINI_CLEAR = 8.dp
 
 private val TABS = listOf(
     Tab(LiveRoute, Icons.Radio, "Live"),
@@ -132,9 +121,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val motion = rememberPlayerMotion(wanted)
     SideEffect { motion.follow(wanted, atOnce = driveOpen) }
     val drive = rememberDriveCover(driveOpen)
-    val wide = wideWindow()
-    // A tap on a tab while the player is open would change the screen it covers.
-    val onTab: (NavKey) -> Unit = { if (!navigation.playerOpen) navigator.navigate(it) }
+    val chrome = shellChrome(loaded)
+    val onTab: (NavKey) -> Unit = { route -> tapTab(route, navigation, navigator) }
     val guard = remember(tap) { DoubleTapGuard(onPress = tap::movedOn) }
     val lastFocus = remember { LastFocus() }
     val uriHandler = LocalUriHandler.current
@@ -148,14 +136,14 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion) {
-                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded, wide), LocalRail provides if (wide) RAIL_WIDTH else 0.dp, LocalLastFocus provides lastFocus) {
+                    CompositionLocalProvider(LocalBottomChrome provides chrome.bottom, LocalRail provides chrome.rail, LocalLastFocus provides lastFocus) {
                         VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
                     }
-                    if (wide) TabRail(TABS, selected = navigation.topLevelRoute, onSelect = onTab)
+                    TabRail(TABS, selected = navigation.topLevelRoute, onSelect = onTab)
                     ScreenNotice(navigation, notices)
                 }
-                PlayerCardOver(app, navigator, motion, wanted, miniPlace(wide), gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept }, onTop = { navigation.current == PlayerRoute })
-                if (!wide) TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = onTab)
+                PlayerCardOver(app, navigator, motion, wanted, chrome.mini, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept }, onTop = { navigation.current == PlayerRoute })
+                TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = onTab)
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
                 if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
             }
@@ -187,28 +175,6 @@ private fun playerPlace(open: Boolean, loaded: Boolean): PlayerPlace = when {
 private fun NavigationState.playerEntry(decoratedByTab: Map<NavKey, List<NavEntry<NavKey>>>): NavEntry<NavKey>? {
     if (!playerOpen) return null
     return decoratedByTab.getValue(topLevelRoute).getOrNull(backStacks.getValue(topLevelRoute).indexOf(PlayerRoute))
-}
-
-/**
- * What a screen must keep clear at its bottom edge: the mini player, while something is [loaded], and the bar, which
- * float over the list, over the system inset. A [wide] window has no bar, and clear space around the mini player.
- */
-@Composable
-private fun bottomChrome(loaded: Boolean, wide: Boolean): Dp {
-    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val mini = when {
-        !loaded -> 0.dp
-        wide -> MINI_HEIGHT + MINI_CLEAR * 2
-        else -> MINI_HEIGHT
-    }
-    return navigationBar + mini + if (wide) 0.dp else BAR_HEIGHT
-}
-
-/** Where the mini player stands: on the bar, or in a [wide] window beside the rail and clear of the bottom edge. */
-private fun miniPlace(wide: Boolean): MiniPlace = if (wide) {
-    MiniPlace(start = RAIL_WIDTH + MINI_CLEAR, end = MINI_CLEAR, under = MINI_CLEAR)
-} else {
-    MiniPlace(start = MINI_INSET, end = MINI_INSET, under = BAR_HEIGHT)
 }
 
 /**

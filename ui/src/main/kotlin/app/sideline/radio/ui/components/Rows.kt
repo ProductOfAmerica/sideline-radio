@@ -75,7 +75,7 @@ fun LazyListScope.broadcastRows(
 fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: ListenerDay, tap: RowTap?, onTap: () -> Unit, onPause: () -> Unit, onPlayLoaded: () -> Unit) {
     val muted = LocalMutedInk.current
     val title = remember(row, muted) { rowNames(row, unbreakable = true, muted = muted) }
-    val broken = remember(row, muted) { if (row.isScored()) rowNames(row, muted = muted) else null }
+    val broken = remember(row, muted) { brokenNames(row, muted) }
     val line = remember(row, today) { rowLine(row, today) }
     val listening = row.isPlaying(player.listening)
     val pausable = row.isPlaying(player.pausable)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +22,7 @@ import app.sideline.radio.ui.components.HERO_LOGO
 import app.sideline.radio.ui.components.LocalMutedInk
 import app.sideline.radio.ui.components.LogoDisc
 import app.sideline.radio.ui.components.StarButton
-import app.sideline.radio.ui.components.largeText
+import app.sideline.radio.ui.components.lines
 import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.wholeWords
 import app.sideline.radio.ui.theme.Sideline
@@ -31,6 +32,18 @@ private val HEAD_LOGO = 84.dp
 
 /** The logo where the head shares the top line with the way back and the star. */
 private val LINE_LOGO = 44.dp
+
+/**
+ * The page's top: [bar], the way back and the star, then [head]. In a [wide] window the top line holds the head too, and
+ * the head's own item stays, empty, so that every item keeps its place as the window turns.
+ */
+internal fun LazyListScope.headItems(wide: Boolean, head: @Composable (inLine: Boolean) -> Unit, bar: @Composable (head: (@Composable () -> Unit)?) -> Unit) {
+    item(key = "header", contentType = "header") {
+        val inLine: (@Composable () -> Unit)? = if (wide) ({ head(true) }) else null
+        bar(inLine)
+    }
+    item(key = "head", contentType = "head") { if (!wide) head(false) }
+}
 
 /** kit.css's .top.back: the way back at the left, the school's star at the right, and between them [head] when given. */
 @Composable
@@ -56,7 +69,7 @@ internal fun Head(name: String, logoUrl: String?, page: SchoolPage, inLine: Bool
         LogoDisc(logoUrl, if (inLine) LINE_LOGO else HEAD_LOGO, image = HERO_LOGO)
         Column(Modifier.weight(1f)) {
             val style = Sideline.type.title.copy(color = Sideline.colors.ink)
-            BasicText(name, Modifier.refreshAction(), style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
+            BasicText(name, Modifier.refreshAction(), style = style, maxLines = lines(2), overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
             Box(Modifier.padding(top = if (inLine) 2.dp else 6.dp)) { BroadcastsStatus(page) }
         }
     }

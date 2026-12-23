@@ -13,15 +13,12 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -35,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -55,20 +51,11 @@ val LocalRail = compositionLocalOf { 0.dp }
 /** The smallest size of a thing that is tapped, as the spec sets it. */
 internal val TOUCH_TARGET = 48.dp
 
-/** kit.css's .top, 56 dp, less the 16 dp of [screenPadding] above it. */
-private val HEADER = 40.dp
-
-/** Under a tab's title, so the title's centre is .top's, 30 dp under the status bar. */
-private val HEADER_BELOW = 12.dp
-
 /** The space over a [SectionLabel]: kit.css's .sec. */
 private val SECTION_TOP = 26.dp
 
 /** The space over a [SectionLabel] where the window is short. */
 private val SHORT_SECTION_TOP = 12.dp
-
-/** A wide window's title line, centred 30 dp under the status bar as a phone's title is, its control beside it. */
-private val HEADER_LINE = 52.dp
 
 /** Over a wide window's title line, under the status bar. */
 private val HEADER_LINE_TOP = 4.dp
@@ -107,42 +94,6 @@ fun screenPadding(widest: Dp = Dp.Infinity): PaddingValues {
  */
 @Composable
 internal fun Modifier.endsAboveChrome(): Modifier = if (wideWindow()) padding(bottom = LocalBottomChrome.current) else this
-
-/**
- * A tab's title, with [action] (the settings button) at the right, centred on the title's line. A wide window's line
- * also holds [beside], what a narrow one has under it (a segmented control or the search field), at most [besideWidest].
- */
-@Composable
-fun ScreenHeader(title: String, action: @Composable () -> Unit = {}, besideWidest: Dp = 280.dp, beside: (@Composable () -> Unit)? = null) {
-    if (beside != null) {
-        HeaderLine(title, action, beside, besideWidest)
-        return
-    }
-    Box(Modifier.fillMaxWidth().height(HEADER).padding(bottom = HEADER_BELOW)) {
-        BasicText(
-            title,
-            style = Sideline.type.title.copy(color = Sideline.colors.ink),
-            modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp).wrapContentHeight(unbounded = true).semantics { heading() }.refreshAction(),
-        )
-        // 7 and the button's own 13 put a 22 dp icon 20 dp from the edge, as kit.css's .top does.
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = 7.dp).wrapContentHeight(unbounded = true)) { action() }
-    }
-}
-
-@Composable
-private fun HeaderLine(title: String, action: @Composable () -> Unit, beside: @Composable () -> Unit, besideWidest: Dp) {
-    // Wider with larger text, so that the words in it keep their room.
-    val widest = besideWidest * LocalDensity.current.fontScale.coerceAtLeast(1f)
-    Row(Modifier.fillMaxWidth().heightIn(min = HEADER_LINE), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            title,
-            style = Sideline.type.title.copy(color = Sideline.colors.ink),
-            modifier = Modifier.padding(start = 20.dp, end = 22.dp).semantics { heading() }.refreshAction(),
-        )
-        Box(Modifier.weight(1f)) { Box(Modifier.widthIn(max = widest)) { beside() } }
-        Box(Modifier.padding(start = 12.dp, end = 7.dp)) { action() }
-    }
-}
 
 /** The quiet line under a screen title, green with a dot when it is about something on air. */
 @Composable
@@ -212,7 +163,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean =
         BasicText(
             text.uppercase(),
             style = style.copy(color = colors.ink),
-            maxLines = if (largeText()) Int.MAX_VALUE else 1,
+            maxLines = lines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() }.refreshAction(),
         )

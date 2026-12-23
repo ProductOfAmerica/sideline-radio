@@ -1,9 +1,12 @@
 package app.sideline.radio.ui.live
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.ByStatus
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.ui.components.shortAndWide
+import app.sideline.radio.ui.components.wideWindow
 
 /** The team discs' size with room for them: kit.js draws Live's hero at 70. */
 private val TEAM_DISC = 70.dp
@@ -38,6 +41,14 @@ internal enum class HeroShape {
 
     /** A short, wide window: the teams and score on one line, the pill at its end. */
     Line,
+}
+
+/** The hero's shape in this window. */
+@Composable
+internal fun heroShape(): HeroShape = when {
+    shortAndWide() -> HeroShape.Line
+    wideWindow() -> HeroShape.Centred
+    else -> HeroShape.Full
 }
 
 /** The size of the hero's team discs in this shape, in a [viewport] with text scaled by [fontScale] ([heroTeamDisc]). */

@@ -28,7 +28,7 @@ import app.sideline.radio.ui.components.HERO_LOGO
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LogoDisc
-import app.sideline.radio.ui.components.largeText
+import app.sideline.radio.ui.components.lines
 import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.wholeWords
 import app.sideline.radio.ui.theme.Sideline
@@ -83,7 +83,7 @@ private fun TeamCell(school: School, actions: SearchActions, modifier: Modifier)
         BasicText(
             school.name,
             style = style,
-            maxLines = if (largeText()) Int.MAX_VALUE else 2,
+            maxLines = lines(2),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp),
             autoSize = wholeWords(style),

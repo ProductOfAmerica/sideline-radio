@@ -27,17 +27,18 @@ import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.RowActions
-import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SectionLabel
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.besideItem
 import app.sideline.radio.ui.components.broadcastRows
 import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.failure
+import app.sideline.radio.ui.components.headerItem
 import app.sideline.radio.ui.components.message
-import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.refreshNotice
+import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.schoolWash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.wash
@@ -89,19 +90,14 @@ fun ListenScreen(
             ScrollToTopWhenAsked(asked, feed)
             val wide = wideWindow()
             val lists: @Composable (Modifier) -> Unit = { modifier -> SegmentedControl(ListenList.entries, state.list, ::listName, actions.onList, modifier) }
+            val switchTop = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
             PullToRefresh(actions.onRefresh, Modifier.fillMaxSize()) {
                 Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
-                    item(key = "header", contentType = "header") {
-                        ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }, beside = if (wide) ({ lists(Modifier) }) else null)
-                    }
+                    headerItem("Listen", wide, action = { SettingsButton(actions.onSettings) }, beside = lists)
                     item(key = "continue-listening", contentType = "continue-listening") {
                         ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, rows = actions.rows, onDismissReset = actions.onDismissReset)
                     }
-                    // Empty in a wide window, whose header's line holds it.
-                    item(key = "lists", contentType = "segment") {
-                        val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
-                        if (!wide) lists(Modifier.padding(start = 16.dp, end = 16.dp, top = top))
-                    }
+                    besideItem(key = "lists", contentType = "segment", wide = wide, beside = lists, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = switchTop))
                     when (state.list) {
                         ListenList.Replays -> replays(state.replays, player, actions, state.today)
                         ListenList.Podcasts -> podcasts(state.podcasts, player, actions, state.today)

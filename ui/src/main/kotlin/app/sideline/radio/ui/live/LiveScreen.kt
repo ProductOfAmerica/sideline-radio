@@ -45,12 +45,13 @@ import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.RowTap
-import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.besideItem
 import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
+import app.sideline.radio.ui.components.headerItem
 import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
@@ -58,7 +59,6 @@ import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.screenPadding
-import app.sideline.radio.ui.components.shortAndWide
 import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.components.wideWindow
@@ -115,11 +115,7 @@ fun LiveScreen(
             Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
             val wide = wideWindow()
-            val shape = when {
-                shortAndWide() -> HeroShape.Line
-                wide -> HeroShape.Centred
-                else -> HeroShape.Full
-            }
+            val shape = heroShape()
             val teamDisc = shape.teamDisc(viewport, LocalDensity.current.fontScale)
             val padding = screenPadding()
             val feed = rememberFeed(padding)
@@ -128,13 +124,8 @@ fun LiveScreen(
             val days: @Composable (Modifier) -> Unit = { modifier -> SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, modifier) }
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
-                    item(key = "header", contentType = "header") {
-                        ScreenHeader("Live", action = { SettingsButton(onSettings) }, beside = if (wide) ({ days(Modifier) }) else null)
-                    }
-                    // Empty in a wide window, whose header's line holds it: every item keeps its place as the window turns.
-                    item(key = "days", contentType = "segment") {
-                        if (!wide) days(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
-                    }
+                    headerItem("Live", wide, action = { SettingsButton(onSettings) }, beside = days)
+                    besideItem(key = "days", contentType = "segment", wide = wide, beside = days, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
                     if (todayShown != null && hero != null) {
                         item(key = "hero", contentType = "hero") {
                             Hero(hero, todayShown.today, shape, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), rows.clock, onListen, onPause)
@@ -161,27 +152,34 @@ private fun Hero(row: Matchup, today: ListenerDay, shape: HeroShape, teamDisc: D
     val away = checkNotNull(row.away) { "Live's hero is a game" }
     val middle = remember(row, today) { lockupMiddle(row, today) }
     val pill: @Composable (Modifier) -> Unit = { modifier -> if (row.streamUrl != null) HeroPill(row, playing, loaded, clock, onListen, onPause, modifier) }
+    val lockup: @Composable (Modifier, String?) -> Unit = { modifier, context -> MatchupLockup(row.home, away, middle, teamDisc, modifier, context = context) }
     when (shape) {
-        HeroShape.Line -> Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(26.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                MatchupLockup(row.home, away, middle, teamDisc, Modifier.widthIn(max = HERO_WIDEST))
-            }
-            pill(Modifier)
-        }
+        HeroShape.Line -> HeroLine(lockup, pill)
+        HeroShape.Full -> HeroColumn(row, Modifier, lockup, pill)
+        HeroShape.Centred -> HeroColumn(row, Modifier.wrapContentWidth().widthIn(max = HERO_WIDEST), lockup, pill)
+    }
+}
 
-        // kit.css's .hero.lead.
-        HeroShape.Full, HeroShape.Centred -> {
-            val context = remember(row) { heroContext(row) }
-            val width = if (shape == HeroShape.Centred) Modifier.wrapContentWidth().widthIn(max = HERO_WIDEST) else Modifier
-            Column(Modifier.fillMaxWidth().then(width).padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                MatchupLockup(row.home, away, middle, teamDisc, context = context)
-                pill(Modifier.padding(top = 16.dp))
-            }
-        }
+/** A short, wide window's hero: the teams and score on one line, with no line under them, and the [pill] at its end. */
+@Composable
+private fun HeroLine(lockup: @Composable (Modifier, String?) -> Unit, pill: @Composable (Modifier) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(26.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { lockup(Modifier.widthIn(max = HERO_WIDEST), null) }
+        pill(Modifier)
+    }
+}
+
+/** kit.css's .hero.lead, as wide as [width] leaves it: the teams and score, [row]'s line under them, and the [pill]. */
+@Composable
+private fun HeroColumn(row: Matchup, width: Modifier, lockup: @Composable (Modifier, String?) -> Unit, pill: @Composable (Modifier) -> Unit) {
+    val context = remember(row) { heroContext(row) }
+    Column(Modifier.fillMaxWidth().then(width).padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        lockup(Modifier, context)
+        pill(Modifier.padding(top = 16.dp))
     }
 }
 

@@ -105,9 +105,7 @@ fun TeamScreen(
             val wide = wideWindow()
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
-                    // A wide window's top line holds the head too. Its own item stays, empty, so every item keeps its place.
-                    item(key = "header", contentType = "header") { TopBar(name, page, onBack, onStar, head = if (wide) ({ Head(name, logoUrl, page, inLine = true) }) else null) }
-                    item(key = "head", contentType = "head") { if (!wide) Head(name, logoUrl, page) }
+                    headItems(wide, head = { inLine -> Head(name, logoUrl, page, inLine) }) { head -> TopBar(name, page, onBack, onStar, head) }
                     when (page) {
                         SchoolPage.Reading -> Unit
                         is SchoolPage.Shown -> todayRows(page, TodayPart(player, rows, onListen, onPause, onWebsite, onChip, onRetry))

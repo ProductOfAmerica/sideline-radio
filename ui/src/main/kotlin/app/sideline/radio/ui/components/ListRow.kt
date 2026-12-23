@@ -70,22 +70,15 @@ fun ListRow(
 /**
  * A row's [title], up to [titleLines] lines (none for an item with no title), over its quiet [line], up to one. [below]
  * goes under both, such as a progress line. With larger text the title takes what lines it needs and the line two. A
- * title with scores is given [broken] too, its names broken between words ([ScoredNames]), and is never cut.
+ * title with scores is given [broken] too, its names broken between words ([RowNames]), and is never cut.
  */
 @Composable
 fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, broken: AnnotatedString? = null, below: @Composable () -> Unit = {}) {
     val type = Sideline.type
-    val large = largeText()
-    title?.let {
-        val style = type.rowTitle.copy(color = Sideline.colors.ink)
-        if (broken != null) {
-            ScoredNames(whole = it, broken = broken, style = style)
-        } else {
-            BasicText(it, style = style, maxLines = if (large) Int.MAX_VALUE else titleLines, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
-        }
-    }
+    title?.let { RowNames(it, broken, type.rowTitle.copy(color = Sideline.colors.ink), titleLines) }
     if (!line.isNullOrEmpty()) {
-        BasicText(line, style = type.rowLine.copy(color = LocalMutedInk.current), maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        val lineLines = if (largeText()) 2 else 1
+        BasicText(line, style = type.rowLine.copy(color = LocalMutedInk.current), maxLines = lineLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
     }
     below()
 }

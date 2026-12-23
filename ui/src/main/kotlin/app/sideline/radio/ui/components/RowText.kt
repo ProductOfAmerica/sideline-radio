@@ -7,6 +7,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.Side
 import app.sideline.radio.data.isShownAtFullStrength
 import app.sideline.radio.data.scores.ScoreState
 import app.sideline.radio.data.shownStart
@@ -39,7 +40,10 @@ fun rowNames(row: Matchup, unbreakable: Boolean = false, muted: Color = Sideline
     val homeScore = home.score
     val awayScore = away?.score
     val asOf = row.gameScore?.state is ScoreState.AsOf
-    fun side(name: String, score: String) = if (unbreakable) "$name $score".replace(oldChar = ' ', newChar = NO_BREAK_SPACE) else "$name$NO_BREAK_SPACE$score"
+    fun side(team: Side, score: String): String {
+        val written = "${team.name.orEmpty()} $score"
+        return if (unbreakable) written.replace(oldChar = ' ', newChar = NO_BREAK_SPACE) else written.removeSuffix(" $score") + NO_BREAK_SPACE + score
+    }
     return when {
         away == null -> AnnotatedString(row.title)
 
@@ -48,16 +52,13 @@ fun rowNames(row: Matchup, unbreakable: Boolean = false, muted: Color = Sideline
         else -> {
             val colors = Sideline.colors
             buildAnnotatedString {
-                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = home, other = away)) colors.ink else muted)) { append(side(home.name.orEmpty(), homeScore)) }
+                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = home, other = away)) colors.ink else muted)) { append(side(home, homeScore)) }
                 withStyle(SpanStyle(color = muted)) { append(", ") }
-                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = away, other = home)) colors.ink else muted)) { append(side(away.name.orEmpty(), awayScore)) }
+                withStyle(SpanStyle(color = if (!asOf && isShownAtFullStrength(side = away, other = home)) colors.ink else muted)) { append(side(away, awayScore)) }
             }
         }
     }
 }
-
-/** Whether [rowNames] writes this row's names with their scores. */
-fun Matchup.isScored(): Boolean = withFeedScore().let { it.home.score != null && it.away?.score != null }
 
 /** This row with the feed's score in its sides when it has one ([Matchup.gameScore]), as its row and its matchup show it. */
 fun Matchup.withFeedScore(): Matchup = gameScore?.let { score -> copy(home = home.copy(score = score.home), away = away?.copy(score = score.away)) } ?: this

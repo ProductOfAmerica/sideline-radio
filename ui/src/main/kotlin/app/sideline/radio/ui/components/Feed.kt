@@ -38,8 +38,8 @@ private val COLUMN_GAP = 8.dp
 private val COLUMN_ITEMS = setOf("broadcast-row", "episode-row", "school-row", "show-row", "team-grid-row")
 
 private val PlaceSaver = listSaver<FeedPlace, Int>(
-    save = { place -> place.spot().let { listOf(it.index, it.offset) } },
-    restore = { (index, offset) -> FeedPlace(Spot(index, offset)) },
+    save = { place -> place.spot().let { spot -> listOf(spot.index, spot.offset) } },
+    restore = { (index, offset) -> FeedPlace(Spot(index = index, offset = offset)) },
 )
 
 /** Where a feed is scrolled: its first item showing, and how many pixels of that item are past the top. */
@@ -64,11 +64,11 @@ internal sealed interface FeedState {
 
 /** A feed of one column: a LazyColumn's own [list]. */
 internal class ListFeed(val list: LazyListState) : FeedState {
-    override val spot: Spot get() = Spot(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+    override val spot: Spot get() = Spot(index = list.firstVisibleItemIndex, offset = list.firstVisibleItemScrollOffset)
     override val firstKey: Any? get() = list.layoutInfo.visibleItemsInfo.firstOrNull { item -> item.index == list.firstVisibleItemIndex }?.key
     override val isScrollInProgress: Boolean get() = list.isScrollInProgress
 
-    override fun requestScrollTo(spot: Spot) = list.requestScrollToItem(spot.index, spot.offset)
+    override fun requestScrollTo(spot: Spot) = list.requestScrollToItem(index = spot.index, scrollOffset = spot.offset)
 
     override suspend fun scrollToTop() = list.scrollToItem(index = 0)
 
@@ -84,12 +84,12 @@ internal class GridFeed(val grid: LazyGridState, val columns: Int, private val o
             val shown = grid.layoutInfo.visibleItemsInfo
             val first = shown.firstOrNull { item -> item.index == grid.firstVisibleItemIndex }
             val onFirstLine = first != null && shown.any { item -> item.index == opened.index && item.row == first.row }
-            return Spot(if (onFirstLine) opened.index else grid.firstVisibleItemIndex, grid.firstVisibleItemScrollOffset)
+            return Spot(index = if (onFirstLine) opened.index else grid.firstVisibleItemIndex, offset = grid.firstVisibleItemScrollOffset)
         }
     override val firstKey: Any? get() = grid.layoutInfo.visibleItemsInfo.firstOrNull { item -> item.index == grid.firstVisibleItemIndex }?.key
     override val isScrollInProgress: Boolean get() = grid.isScrollInProgress
 
-    override fun requestScrollTo(spot: Spot) = grid.requestScrollToItem(spot.index, spot.offset)
+    override fun requestScrollTo(spot: Spot) = grid.requestScrollToItem(index = spot.index, scrollOffset = spot.offset)
 
     override suspend fun scrollToTop() = grid.scrollToItem(index = 0)
 
@@ -141,7 +141,7 @@ internal fun InColumns(content: @Composable () -> Unit) {
         val width = (constraints.maxWidth - gap * (columns - 1)) / columns
         val lines = measurables.map { row -> row.measure(Constraints.fixedWidth(width)) }.chunked(columns)
         val heights = lines.map { line -> line.maxOf { row -> row.height } }
-        layout(constraints.maxWidth, heights.sum()) {
+        layout(width = constraints.maxWidth, height = heights.sum()) {
             var top = 0
             lines.zip(heights).forEach { (line, height) ->
                 line.forEachIndexed { column, row -> row.place(x = column * (width + gap), y = top) }
@@ -152,9 +152,9 @@ internal fun InColumns(content: @Composable () -> Unit) {
 }
 
 private fun feedOf(columns: Int, spot: Spot): FeedState = if (columns == 1) {
-    ListFeed(LazyListState(spot.index, spot.offset))
+    ListFeed(LazyListState(firstVisibleItemIndex = spot.index, firstVisibleItemScrollOffset = spot.offset))
 } else {
-    GridFeed(LazyGridState(spot.index, spot.offset), columns, spot)
+    GridFeed(LazyGridState(firstVisibleItemIndex = spot.index, firstVisibleItemScrollOffset = spot.offset), columns, spot)
 }
 
 /** What of a feed outlives its layout: the spot [saved], until a feed is [shown] and has its own. */

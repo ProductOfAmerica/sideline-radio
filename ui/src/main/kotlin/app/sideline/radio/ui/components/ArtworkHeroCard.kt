@@ -42,6 +42,17 @@ internal fun ArtworkHeroCard(
     }
 }
 
+/**
+ * kit.css's .artnone: a ringed square of [size], its corners [corner], with headphones, or a radio for a live broadcast
+ * ([isLive]).
+ */
+@Composable
+internal fun NoArtwork(size: Dp, isLive: Boolean = false, corner: Dp = size * ART_CORNER) {
+    Box(Modifier.size(size).outline(corner = corner), contentAlignment = Alignment.Center) {
+        Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(size * NO_ART_ICON))
+    }
+}
+
 /** [url] cropped to the square of [size], over [NoArtwork] until it has drawn. */
 @Composable
 private fun CoverArt(url: String, size: Dp, isLive: Boolean) {
@@ -57,16 +68,5 @@ private fun CoverArt(url: String, size: Dp, isLive: Boolean) {
             onError = { drawn = false },
             modifier = Modifier.fillMaxSize(),
         )
-    }
-}
-
-/**
- * kit.css's .artnone: a ringed square of [size], its corners [corner], with headphones, or a radio for a live broadcast
- * ([isLive]).
- */
-@Composable
-internal fun NoArtwork(size: Dp, isLive: Boolean = false, corner: Dp = size * ART_CORNER) {
-    Box(Modifier.size(size).outline(corner = corner), contentAlignment = Alignment.Center) {
-        Icon(if (isLive) Icons.Radio else Icons.Headphones, LocalMutedInk.current, Modifier.size(size * NO_ART_ICON))
     }
 }

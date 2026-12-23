@@ -43,6 +43,7 @@ import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.PlacedWhile
 import app.sideline.radio.ui.components.sideInsets
 import app.sideline.radio.ui.components.wholeWords
+import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.theme.Sideline
 
@@ -63,9 +64,13 @@ private val RAIL_CHOSEN = Color(0x17FFFFFF)
 /** One of the bar's tabs: the [route] it switches to, under its [icon] and [label]. */
 internal data class Tab(val route: NavKey, val icon: ImageVector, val label: String)
 
-/** The bar of [tabs] at the bottom, over the player's card as it moves, and not placed under an open player at rest. */
+/**
+ * The bar of [tabs] at the bottom of a narrow window, over the player's card as it moves, and not placed under an open
+ * player at rest. A wide window has [TabRail] instead.
+ */
 @Composable
 internal fun BoxScope.TabBar(motion: PlayerMotion, tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit) {
+    if (wideWindow()) return
     PlacedWhile({ !motion.covering }, Modifier.align(Alignment.BottomCenter)) {
         val navigationBar = WindowInsets.navigationBars
         // Out of the card's way as it opens, its top the card's bottom edge all the way, and in under the ground at the
@@ -81,6 +86,7 @@ internal fun BoxScope.TabBar(motion: PlayerMotion, tabs: List<Tab>, selected: Na
  */
 @Composable
 internal fun TabRail(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit, modifier: Modifier = Modifier) {
+    if (!wideWindow()) return
     val hairline = Sideline.colors.hairline
     Column(
         modifier
@@ -96,32 +102,6 @@ internal fun TabRail(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Un
     ) {
         tabs.forEach { tab -> RailButton(tab, selected = tab.route == selected, onSelect) }
     }
-}
-
-@Composable
-private fun RailButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
-    val colors = Sideline.colors
-    val tint = if (selected) colors.ink else colors.unchosenTab
-    Column(
-        Modifier
-            .width(RAIL_TAB_WIDTH)
-            .heightIn(min = RAIL_TAB_HEIGHT)
-            .then(if (selected) Modifier.drawBehind { drawRoundRect(RAIL_CHOSEN, cornerRadius = CornerRadius(RAIL_TAB_CORNER.toPx())) } else Modifier)
-            .selectable(selected = selected, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(tab.route) })
-            .padding(horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        TabContent(tab, tint)
-    }
-}
-
-/** A tab's icon over its label, which is drawn smaller rather than cut where it is too long for the tab. */
-@Composable
-private fun TabContent(tab: Tab, tint: Color) {
-    val style = Sideline.type.tab.copy(color = tint)
-    Icon(tab.icon, tint, Modifier.size(22.dp))
-    BasicText(tab.label, style = style, maxLines = 1, autoSize = wholeWords(style))
 }
 
 /** The field under the navigation bar, whose three buttons the system shades without hiding a list scrolled under them. */
@@ -177,4 +157,30 @@ private fun RowScope.TabButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -
     ) {
         TabContent(tab, tint)
     }
+}
+
+@Composable
+private fun RailButton(tab: Tab, selected: Boolean, onSelect: (NavKey) -> Unit) {
+    val colors = Sideline.colors
+    val tint = if (selected) colors.ink else colors.unchosenTab
+    Column(
+        Modifier
+            .width(RAIL_TAB_WIDTH)
+            .heightIn(min = RAIL_TAB_HEIGHT)
+            .then(if (selected) Modifier.drawBehind { drawRoundRect(RAIL_CHOSEN, cornerRadius = CornerRadius(RAIL_TAB_CORNER.toPx())) } else Modifier)
+            .selectable(selected = selected, interactionSource = null, indication = ControlIndication, role = Role.Tab, onClick = { onSelect(tab.route) })
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TabContent(tab, tint)
+    }
+}
+
+/** A tab's icon over its label, which is drawn smaller rather than cut where it is too long for the tab. */
+@Composable
+private fun TabContent(tab: Tab, tint: Color) {
+    val style = Sideline.type.tab.copy(color = tint)
+    Icon(tab.icon, tint, Modifier.size(22.dp))
+    BasicText(tab.label, style = style, maxLines = 1, autoSize = wholeWords(style))
 }

@@ -96,7 +96,7 @@ fun QuietActionLine(text: String, action: String, onAction: () -> Unit, modifier
         modifier.fillMaxWidth().padding(horizontal = 20.dp),
         end = { OutlineButton(action, onAction, size = OutlineSize.Small) },
     ) {
-        BasicText(text, style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
+        BasicText(text, style = style, maxLines = lines(2), overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
     }
 }
 

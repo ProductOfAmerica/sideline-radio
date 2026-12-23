@@ -87,7 +87,7 @@ internal fun twoLineWidth(words: List<String>, width: (String) -> Int): Int {
 @Composable
 private fun TeamParts(team: LockupTeam, disc: Dp, style: TextStyle) {
     LogoDisc(team.side.logoUrl, disc, Modifier.requiredSize(disc).then(team.disc), image = HERO_LOGO)
-    BasicText(team.side.name.orEmpty(), style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
+    BasicText(team.side.name.orEmpty(), style = style, maxLines = lines(2), overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
     team.trailing?.invoke()
 }
 

@@ -57,14 +57,13 @@ import app.sideline.radio.ui.components.PublishStatusStrip
 import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.REFRESH_FAILED
 import app.sideline.radio.ui.components.REFRESH_FAILED_KEY
-import app.sideline.radio.ui.components.ScoredNames
+import app.sideline.radio.ui.components.RowNames
 import app.sideline.radio.ui.components.ShowLogo
 import app.sideline.radio.ui.components.Wash
 import app.sideline.radio.ui.components.announced
+import app.sideline.radio.ui.components.brokenNames
 import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
-import app.sideline.radio.ui.components.isScored
-import app.sideline.radio.ui.components.largeText
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.rowMeta
@@ -74,7 +73,6 @@ import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.shortAndWide
 import app.sideline.radio.ui.components.toggleHaptic
 import app.sideline.radio.ui.components.wash
-import app.sideline.radio.ui.components.wholeWords
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
 
@@ -205,6 +203,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     val type = Sideline.type
     // Each side kept whole on its line, as Live's rows keep it.
     val title = remember(row) { rowNames(row.row, unbreakable = true) }
+    val broken = remember(row) { brokenNames(row.row) }
     val line = remember(row) { driveLine(row, colors.onAir) }
     Row(
         Modifier
@@ -221,12 +220,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
             if (away != null) LogoPair(home = row.row.home.logoUrl, away = away.logoUrl, size = ROW_ART, image = ROW_ART) else ShowLogo(row.row.home.logoUrl, ROW_ART)
         }
         Column(Modifier.weight(1f)) {
-            val style = type.rowTitle.copy(color = colors.ink, fontSize = ROW_TITLE, lineHeight = 26.sp, letterSpacing = (-0.3).sp)
-            if (row.row.isScored()) {
-                ScoredNames(whole = title, broken = remember(row) { rowNames(row.row) }, style = style)
-            } else {
-                BasicText(title, style = style, maxLines = if (largeText()) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
-            }
+            RowNames(title, broken, style = type.rowTitle.copy(color = colors.ink, fontSize = ROW_TITLE, lineHeight = 26.sp, letterSpacing = (-0.3).sp), titleLines = 2)
             if (line.isNotEmpty()) {
                 BasicText(line, style = type.rowLine.copy(color = colors.secondary, fontSize = ROW_LINE, lineHeight = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             }

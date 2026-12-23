@@ -17,6 +17,10 @@ private const val SPARE = 0.98f
 @Composable
 internal fun largeText(): Boolean = LocalDensity.current.fontScale > 1f
 
+/** The most lines a text takes: [atDesignSize] at the design's size, and as many as it needs at a larger one. */
+@Composable
+internal fun lines(atDesignSize: Int): Int = if (largeText()) Int.MAX_VALUE else atDesignSize
+
 /**
  * For a BasicText of [style] in a narrow place: at larger text, a word longer than its line is drawn smaller rather than
  * split. Null at the design's size, where no word of the app's is that long.
@@ -37,7 +41,7 @@ internal fun shrink(longest: Int, room: Int): Float = if (longest <= room) 1f el
 private data class WholeWords(private val size: TextUnit) : TextAutoSize {
     override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
         if (!constraints.hasBoundedWidth) return size
-        val longest = words(text.text).maxOfOrNull { word -> performLayout(Constraints(), text.subSequence(word.first, word.last + 1), size).size.width } ?: return size
+        val longest = words(text.text).maxOfOrNull { word -> performLayout(Constraints(), text.subSequence(startIndex = word.first, endIndex = word.last + 1), size).size.width } ?: return size
         val share = shrink(longest = longest, room = constraints.maxWidth)
         return if (share == 1f) size else (size.toPx() * share).toSp()
     }

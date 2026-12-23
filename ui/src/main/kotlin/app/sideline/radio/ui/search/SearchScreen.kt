@@ -64,11 +64,12 @@ import app.sideline.radio.ui.components.PullToRefresh
 import app.sideline.radio.ui.components.ROW_LOGO
 import app.sideline.radio.ui.components.RoundIndication
 import app.sideline.radio.ui.components.RowActions
-import app.sideline.radio.ui.components.ScreenHeader
+import app.sideline.radio.ui.components.besideItem
 import app.sideline.radio.ui.components.collectEachScroll
 import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.endsAboveChrome
-import app.sideline.radio.ui.components.largeText
+import app.sideline.radio.ui.components.headerItem
+import app.sideline.radio.ui.components.lines
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.rememberFeed
@@ -133,11 +134,8 @@ fun SearchScreen(
     val searchField: @Composable (Modifier) -> Unit = { modifier -> SearchField(search, onSearchKey, modifier.focusRequester(field)) }
     PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
         Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), contentPadding) {
-            item(key = "header", contentType = "header") {
-                ScreenHeader("Search", action = { SettingsButton(onSettings) }, besideWidest = SEARCH_WIDEST, beside = if (wide) ({ searchField(Modifier) }) else null)
-            }
-            // Empty in a wide window, whose header's line holds it.
-            item(key = "search", contentType = "search-field") { if (!wide) searchField(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
+            headerItem("Search", wide, action = { SettingsButton(onSettings) }, beside = searchField, besideWidest = SEARCH_WIDEST)
+            besideItem(key = "search", contentType = "search-field", wide = wide, beside = searchField, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
             refreshNotice(state.lastRefresh)
             when (val page = state.page) {
                 is SearchPage.Browse -> browseRows(page, favoritesReset, onDismissReset, actions)
@@ -229,7 +227,7 @@ private fun SearchFieldFrame(state: TextFieldState, field: @Composable () -> Uni
                 BasicText(
                     "Search schools, games and episodes",
                     style = Sideline.type.body.copy(color = colors.secondary),
-                    maxLines = if (largeText()) Int.MAX_VALUE else 1,
+                    maxLines = lines(1),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
