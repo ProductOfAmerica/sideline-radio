@@ -34,6 +34,7 @@ internal fun OfferSheet(title: String, line: String, accept: String, onAccept: (
         BasicText(title, style = Sideline.type.bigHead.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
         BasicText(line, style = Sideline.type.body.copy(color = colors.secondary, fontSize = 14.sp), modifier = Modifier.padding(top = 10.dp))
         // Accepting is the primary action, so the one filled; both buttons are 48 dp tall.
+        // Each is one line in half the sheet, so [accept] is a short word that fits there at the largest text size.
         Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlineButton("Not now", onDecline, Modifier.weight(1f).height(48.dp), wide = true)
             PrimaryPill(accept, onAccept, Modifier.weight(1f).height(48.dp), wide = true)

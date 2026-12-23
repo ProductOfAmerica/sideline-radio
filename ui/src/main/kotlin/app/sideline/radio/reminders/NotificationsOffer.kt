@@ -19,7 +19,7 @@ import kotlinx.serialization.Serializable
 data object NotificationsOfferRoute : Offer
 
 /**
- * The sheet that comes before Android's question about notifications. Continue asks it, and the sheet goes once it is
+ * The sheet that comes before Android's question about notifications. Next asks it, and the sheet goes once it is
  * answered; "Not now", Back and the scrim close the sheet without asking.
  */
 fun EntryProviderScope<NavKey>.notificationsOfferEntries(store: ReminderStore, navigator: Navigator) {
@@ -50,7 +50,7 @@ private fun NotificationsSheet(store: ReminderStore, navigator: Navigator, close
     OfferSheet(
         title = "Get game reminders",
         line = "A notification ten minutes before your teams' games. Android asks next whether to allow them.",
-        accept = "Continue",
+        accept = "Next",
         onAccept = { ask.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) },
         onDecline = close,
     )

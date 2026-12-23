@@ -80,7 +80,7 @@ private fun AndroidAutoSteps(onOpenSettings: (() -> Unit)?) {
                 }
             }
         }
-        onOpenSettings?.let { open -> PrimaryPill("Open Android Auto settings", open, Modifier.padding(top = 24.dp).height(48.dp), wide = true) }
+        onOpenSettings?.let { open -> PrimaryPill("Open settings", open, Modifier.padding(top = 24.dp).height(48.dp), wide = true) }
     }
 }
 
