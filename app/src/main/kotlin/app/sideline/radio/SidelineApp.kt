@@ -20,8 +20,11 @@ import app.sideline.radio.core.WidgetEvent
 import app.sideline.radio.core.remakesOldFiles
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
+import app.sideline.radio.data.CrashFile
+import app.sideline.radio.data.CrashKeeper
 import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.ListeningHistory
+import app.sideline.radio.data.Releases
 import app.sideline.radio.data.Settings
 import app.sideline.radio.data.SnapshotFile
 import app.sideline.radio.data.api.ApiFreshnessInterceptor
@@ -72,6 +75,7 @@ import kotlin.concurrent.thread
 
 private val API_BASE_URL = "https://orange-content-api-staging.sidearmsports.com/".toHttpUrl()
 private const val API_CACHE_BYTES = 16L * 1024 * 1024
+private val NEWEST_RELEASE = "https://api.github.com/repos/ProductOfAmerica/sideline-radio/releases/latest".toHttpUrl()
 
 class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) :
     Application(),
@@ -100,6 +104,14 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
     override val reminding: Reminding get() = wiring.reminding
 
     override val listeningHistory: ListeningHistory by lazy { ListeningHistory(this, scope) }
+
+    override val versionName: String by lazy { checkNotNull(packageManager.getPackageInfo(packageName, 0).versionName) { "Every build names its version" } }
+
+    // Not backed up: a crash says nothing of another phone.
+    override val crashes: CrashFile by lazy { CrashFile({ File(noBackupFilesDir, "crash.txt") }, ioDispatcher) }
+
+    // The media client: its answers are not kept in the API's cache.
+    override val releases: Releases by lazy { Releases(this, mediaClient, NEWEST_RELEASE, installed = { versionName }, clock = clock, ioDispatcher = ioDispatcher) }
 
     private val apiClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -172,6 +184,8 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     override fun onCreate() {
         super.onCreate()
+        // First, so that a crash in what follows is kept too.
+        Thread.setDefaultUncaughtExceptionHandler(CrashKeeper(crashes, version = { versionName }, clock, next = Thread.getDefaultUncaughtExceptionHandler()))
         // Started by a widget, an alarm, the daily job, the player or the game-time service, the process does no
         // more than that asked, and what only reads this device. What else can reach the network waits for a
         // screen (the core's hosts, firstFrameShown): the game-time service follows the widget's live scores with

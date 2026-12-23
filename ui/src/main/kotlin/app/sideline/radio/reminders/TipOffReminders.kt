@@ -1,6 +1,7 @@
 package app.sideline.radio.reminders
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -22,33 +23,24 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.sideline.radio.ui.FirstFrameGate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Asks for the notification permission by itself once, when there is first something to remind of ([wanted] true) and
- * [gate] has let the launch screen go; [store] keeps that it was answered. Once a launch: a rotation asks nothing, and a
- * dialog Android takes down unanswered, as when a tap outside brings the app up over it, is asked again at the next
- * fresh start. With notifications shown then, or allowed in that answer, offers exact alarms once ([offerExactAlarms], which [offer] shows). Switching reminders on asks again: see
- * [rememberNotifications]. The reminders themselves the core works out again as the app comes on screen and as the
- * listener changes their teams or the switch (`reminded`, in the core's RemindersReduce.kt).
+ * Asks about notifications by itself once ever, when there is first something to remind of ([wanted] true) and [gate]
+ * has let the launch screen go: with [explain], the sheet that says what they are for before Android asks
+ * ([NotificationsOfferRoute]). That waits until nothing covers the screens ([uncovered]), and [store] keeps that it was
+ * shown, whatever is answered. Once a launch: a rotation asks nothing. With no need to ask, offers exact alarms once
+ * ([offerExactAlarms], which [offer] shows). Switching reminders on asks Android itself: see [rememberNotifications].
+ * The reminders themselves the core works out again as the app comes on screen and as the listener changes their teams
+ * or the switch (`reminded`, in the core's RemindersReduce.kt).
  */
 @Composable
-fun TipOffReminders(wanted: Flow<Boolean>, store: ReminderStore, gate: FirstFrameGate, offer: () -> Unit) {
+fun TipOffReminders(wanted: Flow<Boolean>, uncovered: Flow<Boolean>, store: ReminderStore, gate: FirstFrameGate, explain: () -> Unit, offer: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     // Saved, so that an activity made again neither asks nor offers again.
     var done by rememberSaveable { mutableStateOf(false) }
-    // The answer is Android's to keep: a reminder checks it when it goes off. Several permissions' contract, as its empty
-    // answer tells a dialog taken down from a refusal.
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
-        answers[Manifest.permission.POST_NOTIFICATIONS]?.let { granted ->
-            scope.launch {
-                store.markAskedForNotifications()
-                if (granted) context.offerExactAlarms(store, offer)
-            }
-        }
-    }
 
     LaunchedEffect(wanted, store) {
         if (done) return@LaunchedEffect
@@ -58,13 +50,13 @@ fun TipOffReminders(wanted: Flow<Boolean>, store: ReminderStore, gate: FirstFram
         gate.shown()
         // Drive mode may have opened during that wait.
         wanted.first { it }
-        // Read after the waits: switching reminders on in settings may have asked meanwhile.
-        val permission = Manifest.permission.POST_NOTIFICATIONS
-        val missing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED
-        if (missing && !store.askedForNotifications()) {
-            // The answer goes on in ask's callback.
-            ask.launch(arrayOf(permission))
+        // Read after each wait: switching reminders on in settings may have asked meanwhile.
+        suspend fun askDue() = context.notificationsNotYetGranted() && !store.askedForNotifications()
+        // Not over the player, drive mode or another sheet.
+        if (askDue()) combine(wanted, uncovered) { something, clear -> something && clear }.first { it }
+        if (askDue()) {
+            store.markAskedForNotifications()
+            explain()
         } else {
             context.offerExactAlarms(store, offer)
         }
@@ -123,14 +115,12 @@ fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notification
         take(askingAnswered(granted = answers[permission], shown = seen))
     }
     val allow: () -> Unit = {
-        val permissionMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(activity, permission) != PackageManager.PERMISSION_GRANTED
-        val step = askingTapped(shown = activity.reminderNotificationsShown(), permissionMissing = permissionMissing)
+        val step = askingTapped(shown = activity.reminderNotificationsShown(), permissionMissing = activity.notificationsNotYetGranted())
         if (step == AskingStep.Ask) {
             // Asked as the listener switches reminders on, under the row saying what they are:
             // the context the guidance asks for, so no screen of its own explains it first.
             ask.launch(arrayOf(permission))
-            // So the first-launch ask never asks by itself after this.
+            // So the app never asks by itself after this.
             scope.launch { store.markAskedForNotifications() }
         } else {
             take(step)
@@ -142,3 +132,7 @@ fun rememberNotifications(store: ReminderStore, offer: () -> Unit): Notification
     }
     return Notifications(seen, saysOff = !seen && off, allow, openSettings)
 }
+
+/** Whether Android has yet to grant notifications, which it asks about from Android 13. */
+private fun Context.notificationsNotYetGranted(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

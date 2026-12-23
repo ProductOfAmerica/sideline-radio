@@ -46,6 +46,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.Arrival
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.reminders.exactAlarmsEntries
+import app.sideline.radio.reminders.notificationsOfferEntries
 import app.sideline.radio.ui.components.DoubleTapGuard
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LastFocus
@@ -114,7 +115,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     // Something to remind of: reminders switched on and a team starred.
     val remindersWanted = remember(app, navigation) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams, snapshotFlow { navigation.driveOpen }) }
     val tap = viewModel<OutsideTap>(factory = viewModelFactory { initializer { OutsideTap() } })
-    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore, arrivals, tap, notices)
+    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore, arrivals, tap, notices, app.releases)
     // The player is a card the shell draws over the screens and under the bar; drive mode is a layer over both, and a
     // sheet is a window over all of it.
     val hasItem by app.core.collectPlaying { it.id != null }
@@ -281,8 +282,9 @@ private fun rememberEntries(app: AppGraph, navigator: Navigator, notices: Notice
         podcastsEntries(app, navigator)
         playerEntries(app, navigator)
         driveEntries(app, navigator)
-        settingsEntries(app, navigator)
+        settingsEntries(app, navigator, notices)
         exactAlarmsEntries(navigator)
+        notificationsOfferEntries(app.reminderStore, navigator)
     }
 }
 

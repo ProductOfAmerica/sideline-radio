@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -48,8 +49,9 @@ private val SET_ICON = 24.dp
 private val SET_GAP = 16.dp
 
 /**
- * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, today's
- * reminders, "Clear listening history", "Report a problem" and the version. [cars] are the car rows, null until read.
+ * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, "Android
+ * Auto", today's reminders, "Clear listening history", "Report a problem" and the version. [cars] are the car rows, null until read, and
+ * [newer] the release newer than this build, null while there is none, which the version's row then tells of.
  */
 @Composable
 internal fun SettingsScreen(
@@ -75,15 +77,20 @@ internal fun SettingsScreen(
     onToggleCar: (String) -> Unit,
     /** The app's version name, as it was built. */
     version: String,
+    newer: String?,
+    onRelease: (String) -> Unit,
+    /** Whether a crash is kept, which a report then includes. */
+    crashKept: Boolean,
     onReport: () -> Unit,
+    onAndroidAuto: () -> Unit,
 ) {
-    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport)
+    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
             SettingsPage.Reading -> Unit
-            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version), clock, actions)
+            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version, newer = newer, crashKept = crashKept), clock, actions)
         }
     }
 }
@@ -98,9 +105,11 @@ internal data class SettingsActions(
     val onClearHistory: () -> Unit,
     val onToggleCar: (String) -> Unit,
     val onReport: () -> Unit,
+    val onAndroidAuto: () -> Unit,
+    val onRelease: (String) -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list and the app's version. */
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version, the newer release, null while there is none, and whether a crash is kept. */
 internal data class SettingsFacts(
     val notificationsShown: Boolean,
     val exactAlarmsAllowed: Boolean,
@@ -108,6 +117,8 @@ internal data class SettingsFacts(
     val cars: List<CarRow>?,
     val noticesAbove: Boolean,
     val version: String,
+    val newer: String?,
+    val crashKept: Boolean,
 )
 
 internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
@@ -124,12 +135,21 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     if (page.tipOffReminders && !facts.notificationsShown) {
         item(key = "notifications-off") { InfoLine("Notifications are off, so no reminder can appear.", action = "Allow", onAction = actions.onAllowNotifications) }
     }
-    item(key = "drive-mode") { DriveModeRow(actions.onDriveMode) }
+    item(key = "drive-mode") { LinkRow("Drive mode", end = Icons.ChevronRight, onClick = actions.onDriveMode, icon = Icons.Car) }
     carRowItems(facts.cars, actions.onToggleCar)
+    item(key = "android-auto") { LinkRow("Android Auto", end = Icons.ChevronRight, onClick = actions.onAndroidAuto, line = "Show Sideline Radio on your car's screen") }
     scheduledGroup(page.scheduledToday, clock)
     item(key = "clear-history") { ClearHistoryRow(facts.historyRow, actions.onClearHistory) }
-    item(key = "report") { ReportRow(actions.onReport) }
-    item(key = "version") { QuietLine("Version ${facts.version}") }
+    // Leaves the app for the browser, so it ends with the mark of a link out.
+    item(key = "report") { LinkRow("Report a problem", end = Icons.ExternalLink, onClick = actions.onReport, line = "Includes details of the last crash".takeIf { facts.crashKept }) }
+    item(key = "version") {
+        val newer = facts.newer
+        if (newer == null) {
+            QuietLine("Version ${facts.version}")
+        } else {
+            LinkRow("Version $newer is out", end = Icons.ExternalLink, onClick = { actions.onRelease(newer) }, line = "You have ${facts.version}")
+        }
+    }
 }
 
 @Composable
@@ -144,32 +164,21 @@ private val ResetStore.notice: String
         ResetStore.Car -> "The car you marked for drive mode could not be read and was cleared."
     }
 
-/** kit.css's .set.icon: a page's row with an icon before its [title] and the chevron after; the whole row is the button. */
+/**
+ * A row that leads somewhere, its whole self the button: an [icon] before it (kit.css's .set.icon), its [title] with a
+ * [line] under it, and [end] after, saying where it goes.
+ */
 @Composable
-private fun DriveModeRow(onClick: () -> Unit) {
+private fun LinkRow(title: String, end: ImageVector, onClick: () -> Unit, line: String? = null, icon: ImageVector? = null) {
     val colors = Sideline.colors
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
         horizontalArrangement = Arrangement.spacedBy(SET_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Car, colors.ink, Modifier.size(SET_ICON))
-        SettingText("Drive mode", line = null, Modifier.weight(1f))
-        Icon(Icons.ChevronRight, colors.secondary, Modifier.size(20.dp))
-    }
-}
-
-/** A row that leaves the app for the browser, so it ends with the mark of a link out. */
-@Composable
-private fun ReportRow(onClick: () -> Unit) {
-    val colors = Sideline.colors
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SettingText("Report a problem", line = null, Modifier.weight(1f))
-        Icon(Icons.ExternalLink, colors.secondary, Modifier.size(20.dp))
+        icon?.let { Icon(it, colors.ink, Modifier.size(SET_ICON)) }
+        SettingText(title, line, Modifier.weight(1f))
+        Icon(end, colors.secondary, Modifier.size(20.dp))
     }
 }
 

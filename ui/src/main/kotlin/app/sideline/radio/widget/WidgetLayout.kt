@@ -115,18 +115,18 @@ internal fun Widget(draw: WidgetDraw, onRows: (Int) -> Unit) {
             .clickable(actionStartActivity(ComponentName(context, MAIN_ACTIVITY))),
     ) {
         Text(
-            "TONIGHT",
+            "TODAY",
             style = HEADER,
             modifier = GlanceModifier
                 .fillMaxWidth()
                 .padding(start = SIDE, end = SIDE, top = HEADER_TOP, bottom = HEADER_BOTTOM),
         )
         when (val content = draw.content) {
-            WidgetContent.NothingSaved -> Message("No schedule saved")
+            WidgetContent.NothingSaved -> Message("No schedule saved. Tap to load today's games.")
 
-            WidgetContent.OutOfDate -> Message("Saved schedule out of date")
+            WidgetContent.OutOfDate -> Message("The saved schedule is out of date. Tap to update it.")
 
-            WidgetContent.NothingOn -> Message("Nothing on today")
+            WidgetContent.NothingOn -> Message("Nothing on today. Tap to open the app.")
 
             is WidgetContent.Rows -> {
                 // None when the font is so large that not even one row fits the height.

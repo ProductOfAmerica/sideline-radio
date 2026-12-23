@@ -32,6 +32,17 @@ Listen to college sports on the radio: live games, replays and podcasts, with li
 
 Runs on Android 8.0 (API 26) and later. [Obtainium](https://github.com/ImranR98/Obtainium) installs it straight from this repository's releases and tells you when there's a new one.
 
+## Android Auto
+
+Android Auto hides apps that did not come from a store until you allow them:
+
+1. Open Android Auto's settings on your phone.
+2. Near the bottom, tap **Version**, then keep tapping it until you are asked to allow developer settings. Accept.
+3. In the menu at the top, open **Developer settings** and turn on **Unknown sources**.
+4. Connect the phone to your car again.
+
+The app's Settings shows the same steps under **Android Auto**.
+
 ## Features
 
 <table>

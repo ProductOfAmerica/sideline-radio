@@ -5,8 +5,10 @@ import app.sideline.radio.core.Core
 import app.sideline.radio.core.Reminding
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
+import app.sideline.radio.data.CrashFile
 import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.ListeningHistory
+import app.sideline.radio.data.Releases
 import app.sideline.radio.data.Settings
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.playback.ArtworkAddresses
@@ -30,11 +32,25 @@ interface ListenerStores {
     val listeningHistory: ListeningHistory
 }
 
+/** What the application knows of its own build. */
+interface OwnBuild {
+    /** The installed build's version name: "0.5.0", or a longer name between releases. */
+    val versionName: String
+
+    /** Whether a newer release is out. */
+    val releases: Releases
+
+    /** The last crash, until it is reported. */
+    val crashes: CrashFile
+}
+
 /**
- * What the services, receivers and screens take from the application, with [ListenerStores]. [SidelineApp] in `:app`
+ * What the services, receivers and screens take from the application, with [ListenerStores] and [OwnBuild]. [SidelineApp] in `:app`
  * implements it; the libraries, which cannot name that class, reach it as `application as AppGraph`.
  */
-interface AppGraph : ListenerStores {
+interface AppGraph :
+    ListenerStores,
+    OwnBuild {
     val contentApi: ContentApi
     val player: PlayerConnection
     val artworkAddresses: ArtworkAddresses
