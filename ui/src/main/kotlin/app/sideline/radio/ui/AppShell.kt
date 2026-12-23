@@ -46,6 +46,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.Arrival
 import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.reminders.exactAlarmsEntries
+import app.sideline.radio.reminders.notificationsOfferEntries
 import app.sideline.radio.ui.components.DoubleTapGuard
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LastFocus
@@ -283,6 +284,7 @@ private fun rememberEntries(app: AppGraph, navigator: Navigator, notices: Notice
         driveEntries(app, navigator)
         settingsEntries(app, navigator)
         exactAlarmsEntries(navigator)
+        notificationsOfferEntries(app.reminderStore, navigator)
     }
 }
 

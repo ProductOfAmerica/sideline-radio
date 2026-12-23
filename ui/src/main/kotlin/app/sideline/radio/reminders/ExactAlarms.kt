@@ -7,36 +7,19 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.sideline.radio.exactAlarmsAllowed
-import app.sideline.radio.ui.components.LocalBottomChrome
-import app.sideline.radio.ui.components.OutlineButton
-import app.sideline.radio.ui.components.PrimaryPill
 import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.Offer
 import app.sideline.radio.ui.nav.SheetSceneStrategy
-import app.sideline.radio.ui.theme.Sideline
 import kotlinx.serialization.Serializable
 
 // Exact alarms for the reminders. Android shows no dialog for SCHEDULE_EXACT_ALARM: the app says why in its own words,
@@ -93,18 +76,11 @@ fun EntryProviderScope<NavKey>.exactAlarmsEntries(navigator: Navigator) {
 
 @Composable
 private fun ExactAlarmsOffer(onAllow: () -> Unit, onDecline: () -> Unit) {
-    val colors = Sideline.colors
-    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = LocalBottomChrome.current + 16.dp)) {
-        BasicText("Get reminders on time", style = Sideline.type.bigHead.copy(color = colors.ink), modifier = Modifier.semantics { heading() })
-        BasicText(
-            "Android can hold reminders back unless Sideline Radio is allowed Alarms & reminders. You can allow it on Android's page.",
-            style = Sideline.type.body.copy(color = colors.secondary, fontSize = 14.sp),
-            modifier = Modifier.padding(top = 10.dp),
-        )
-        // Allow is the primary action, so the one filled; both buttons are 48 dp tall.
-        Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlineButton("Not now", onDecline, Modifier.weight(1f).height(48.dp), wide = true)
-            PrimaryPill("Allow", onAllow, Modifier.weight(1f).height(48.dp), wide = true)
-        }
-    }
+    OfferSheet(
+        title = "Get reminders on time",
+        line = "Android can hold reminders back unless Sideline Radio is allowed Alarms & reminders. You can allow it on Android's page.",
+        accept = "Allow",
+        onAccept = onAllow,
+        onDecline = onDecline,
+    )
 }
