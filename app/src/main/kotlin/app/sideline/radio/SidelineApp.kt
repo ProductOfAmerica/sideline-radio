@@ -37,6 +37,7 @@ import app.sideline.radio.data.scores.FastcastTransport
 import app.sideline.radio.data.scores.JavaZlibInflater
 import app.sideline.radio.data.scores.logScoreStep
 import app.sideline.radio.playback.ArtworkAddresses
+import app.sideline.radio.playback.Covers
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.reminders.AlarmsOnDevice
 import app.sideline.radio.reminders.DailyWork
@@ -153,8 +154,11 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         core.state.map(::shown).stateIn(scope, SharingStarted.Eagerly, shown(core.state.value))
     }
 
-    // A car's images, not the launch screen's: nothing to wait for before making old ones again.
-    override val artworkFiles: CachedFiles by lazy { CachedFiles(File(cacheDir, "artwork"), scope, refreshAfter = null, clock = clock) }
+    // Images for a car, the media controls and reminders, not the launch screen's: nothing to wait for before making old ones again.
+    override val covers: Covers by lazy {
+        val files = CachedFiles(File(cacheDir, "artwork"), scope, refreshAfter = null, clock = clock)
+        Covers(files, mediaClient, contentApi, remakes = { core.state.value.hosts.remakesOldFiles })
+    }
 
     // Thumbnails made again wait for the first frame, so they never hold up the launch screen or
     // the images it waits for; they run after it, off the main thread.
@@ -174,7 +178,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         scope,
         content = { contentApi },
         store = { SnapshotFile(File(filesDir, "snapshot.json")) },
-        ports = { ReminderPorts(reminderStore, AlarmsOnDevice(this), NoticesOnDevice(this, clock), DailyWork(this)) },
+        ports = { ReminderPorts(reminderStore, AlarmsOnDevice(this), NoticesOnDevice(this, clock, covers, scope), DailyWork(this)) },
         transport = { FastcastTransport(mediaClient) },
         zlib = JavaZlibInflater,
         // The link is the main thread's. A screen's stop that releases it first drops the command, as one sent then does.

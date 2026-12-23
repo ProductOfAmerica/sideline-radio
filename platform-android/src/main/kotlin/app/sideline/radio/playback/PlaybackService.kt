@@ -82,9 +82,10 @@ class PlaybackService : MediaLibraryService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val graph: AppGraph get() = application as AppGraph
-    private val library by lazy { Library(graph.contentApi, graph.core, graph.artworkAddresses, graph.clock) }
+    private val library by lazy { Library(graph.contentApi, graph.core, listeningHistory.entries, graph.artworkAddresses, graph.clock) }
     private val listeningHistory get() = graph.listeningHistory
-    private val starts by lazy { SessionStarts(graph.core, library, listeningHistory, graph.artworkAddresses, graph.clock) }
+    private val search by lazy { VoiceSearch(graph.contentApi, library, graph.clock) }
+    private val starts by lazy { SessionStarts(graph.core, library, search, listeningHistory, graph.artworkAddresses, graph.clock) }
 
     /** Whether the service holds the foreground for a play button, with nothing loaded yet ([holdForeground]). */
     private var holding = false
@@ -271,8 +272,9 @@ class PlaybackService : MediaLibraryService() {
     )
 
     /**
-     * Serves the browse tree, turns "play this id" from a car or a headset, or a play button with nothing loaded, into a
-     * stream, as a play intent from the session, and sets the sleep timer this app's own controllers ask for.
+     * Serves the browse tree and a car's search, turns "play this id" from a car or a headset, a voice request, or a play
+     * button with nothing loaded, into a stream, as a play intent from the session, and sets the sleep timer this app's
+     * own controllers ask for.
      */
     private inner class LibraryCallback : MediaLibrarySession.Callback {
 
@@ -311,11 +313,41 @@ class PlaybackService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = answer {
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.answer {
             try {
-                val children = library.children(parentId)
-                val from = (page.toLong() * pageSize).coerceAtMost(children.size.toLong()).toInt()
-                LibraryResult.ofItemList(children.drop(from).take(pageSize), params)
+                LibraryResult.ofItemList(library.children(parentId).page(page, pageSize), params)
+            } catch (_: IOException) {
+                LibraryResult.ofError(SessionError.ERROR_IO)
+            }
+        }
+
+        // The legacy browser a car is takes the results only after it is told they are there.
+        // Media3's callback answers with a Void result.
+        @Suppress("ForbiddenVoid")
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> = scope.answer {
+            try {
+                session.notifySearchResultChanged(browser, query, search.results(query).size, params)
+                LibraryResult.ofVoid(params)
+            } catch (_: IOException) {
+                LibraryResult.ofError(SessionError.ERROR_IO)
+            }
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.answer {
+            try {
+                LibraryResult.ofItemList(search.results(query).page(page, pageSize), params)
             } catch (_: IOException) {
                 LibraryResult.ofError(SessionError.ERROR_IO)
             }
@@ -325,7 +357,7 @@ class PlaybackService : MediaLibraryService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
-        ): ListenableFuture<List<MediaItem>> = answer { playable(mediaItems) }
+        ): ListenableFuture<List<MediaItem>> = scope.answer { mediaItems.map { starts.item(it) } }
 
         // Where the phone, the widget and a car all start an item, so all three resume by one rule.
         override fun onSetMediaItems(
@@ -334,8 +366,10 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: List<MediaItem>,
             startIndex: Int,
             startPositionMs: Long,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = answer {
-            val items = playable(mediaItems)
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.answer {
+            // A voice request with no words starts where the listener was, which only the resumption itself says.
+            if (mediaItems.singleOrNull()?.let(starts::isResumption) == true) return@answer starts.resume()
+            val items = mediaItems.map { starts.item(it) }
             // Asked for, so it is back in Continue listening if it was removed. HistoryWriter hears a press of play, but not
             // this: another item chosen while one plays.
             items.singleOrNull()?.let { listeningHistory.putBack(it.mediaId) }
@@ -354,7 +388,7 @@ class PlaybackService : MediaLibraryService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             isForPlayback: Boolean,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = answer {
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.answer {
             // Only an outside button resumes: in the app a broadcast starts by a tap on it.
             if (controller.connectionHints.getBoolean(FROM_APP_SCREEN)) throw IOException("The app's screens start nothing by themselves")
             if (!isForPlayback) return@answer starts.offered()
@@ -374,25 +408,6 @@ class PlaybackService : MediaLibraryService() {
         // the rows still took the broadcast as tuned in, and a tap on its row opened a stopped player.
         override fun onPlayerInteractionFinished(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, playerCommands: Player.Commands) {
             if (unloadsAfter(playerCommands::contains)) session.player.clearMediaItems()
-        }
-
-        // The app's own screens send the stream URL with the item, whose play intent the core has handed on. A car
-        // sends only the id.
-        private suspend fun playable(mediaItems: List<MediaItem>): List<MediaItem> = mediaItems.map { item ->
-            if (item.localConfiguration != null) item else starts.picked(item.mediaId).item.toMediaItem(graph.artworkAddresses)
-        }
-
-        /** Runs [block] on the main thread and hands its result, or its failure, to Media3. */
-        private fun <T : Any> answer(block: suspend () -> T): ListenableFuture<T> {
-            val future = SettableFuture.create<T>()
-            scope.launch {
-                try {
-                    future.set(block())
-                } catch (failure: IOException) {
-                    future.setException(failure)
-                }
-            }
-            return future
         }
     }
 }
@@ -451,4 +466,20 @@ private class FillingRenderersFactory(context: Context) : DefaultRenderersFactor
         .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
         .setAudioProcessors(arrayOf(SilentChannelFillProcessor()))
         .build()
+}
+
+/** The [page]th run of [pageSize] items, as a library browser asks for them. */
+private fun <T> List<T>.page(page: Int, pageSize: Int): List<T> = drop((page.toLong() * pageSize).coerceAtMost(size.toLong()).toInt()).take(pageSize)
+
+/** Runs [block] on this scope and hands its result, or its failure, to Media3. */
+private fun <T : Any> CoroutineScope.answer(block: suspend () -> T): ListenableFuture<T> {
+    val future = SettableFuture.create<T>()
+    launch {
+        try {
+            future.set(block())
+        } catch (failure: IOException) {
+            future.setException(failure)
+        }
+    }
+    return future
 }

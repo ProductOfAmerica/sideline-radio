@@ -3,7 +3,6 @@ package app.sideline.radio
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.Reminding
-import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
 import app.sideline.radio.data.CrashFile
 import app.sideline.radio.data.Favorites
@@ -12,6 +11,7 @@ import app.sideline.radio.data.Releases
 import app.sideline.radio.data.Settings
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.playback.ArtworkAddresses
+import app.sideline.radio.playback.Covers
 import app.sideline.radio.playback.PlayerConnection
 import app.sideline.radio.reminders.ReminderStore
 import app.sideline.radio.rules.ShownBoard
@@ -63,8 +63,8 @@ interface AppGraph :
 
     val shownBoard: StateFlow<ShownBoard>
 
-    /** The images ArtworkProvider serves a car: one store for the process, as [CachedFiles] asks of a directory. */
-    val artworkFiles: CachedFiles
+    /** The logos and pictures shown outside the app's screens: what ArtworkProvider serves, and a reminder's icon. */
+    val covers: Covers
 
     /** Called by an activity once its first frame is up. */
     fun firstFrameShown()

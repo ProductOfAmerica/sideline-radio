@@ -1,8 +1,10 @@
 package app.sideline.radio.reminders
 
 import app.sideline.radio.data.BroadcastStatus
+import app.sideline.radio.data.Crests
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.crests
 import app.sideline.radio.data.facts
 import app.sideline.radio.data.headline
 import app.sideline.radio.data.isGame
@@ -44,6 +46,8 @@ data class Reminder(
     val sport: String?,
     /** What favorites match on. Checked again when the reminder goes off. */
     val sourceUids: List<String>,
+    /** The teams of its picture, as the player draws them. */
+    val crests: Crests? = null,
 )
 
 /** The line under the title: "Men's basketball, tip-off at 7:00 pm", or "Wrestling, 7:00 pm", the start in [zone]. */
@@ -113,6 +117,7 @@ private fun ContentItem.toReminder(now: Instant, zone: TimeZone): Reminder? {
         // A show's contexts name a sport too, but it is no game of that sport.
         sport = row.genderedSport?.label?.takeIf { row.game != null || isGame() } ?: row.sport,
         sourceUids = row.sourceUids,
+        crests = row.crests(),
     )
 }
 

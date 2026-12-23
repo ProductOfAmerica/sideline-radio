@@ -6,22 +6,15 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import app.sideline.radio.AppGraph
-import app.sideline.radio.core.remakesOldFiles
-import app.sideline.radio.data.CachedFiles
 import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.FileNotFoundException
 import java.io.IOException
-import java.io.OutputStream
-import java.security.MessageDigest
 
 /**
- * Serves team logos and podcast artwork to a car.
+ * Serves team logos, podcast artwork and the pictures of games ([Covers]) to a car and to the phone's media controls.
  *
  * Android Auto does not load images from the web: it only opens content URIs. Each image is
- * fetched on the first request and kept in the cache directory, and fetched again in the
- * background once it is old (see [CachedFiles]) while one of the app's screens is attached.
+ * fetched or made on the first request and kept in the cache directory (see [Covers]).
  *
  * Exported, so the car can open it, and so can any other app: it serves only the addresses [uriFor]
  * signed ([ArtworkAddresses]) and refuses any other with [FileNotFoundException].
@@ -40,42 +33,29 @@ class ArtworkProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException("No context")
         val app = context.applicationContext as AppGraph
-        val url = issuedAddress(uri, app.artworkAddresses)
-        val name = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+        val artwork = issued(uri, app.artworkAddresses)
         val file = try {
-            // The notification and the car can ask for the same image at once.
-            val download: suspend () -> (OutputStream) -> Unit = { { out -> download(app.mediaClient, url, out) } }
-            // An image not on the device is fetched for the car that asked for it; an old one is
-            // fetched again only while a screen is attached, never for the car alone.
-            runBlocking { app.artworkFiles.get(name, make = download, remake = download.takeIf { app.core.state.value.hosts.remakesOldFiles }) }
+            runBlocking { app.covers.file(artwork) }
         } catch (failure: IOException) {
             // FileNotFoundException, what a ContentProvider throws, takes no cause in its constructor.
-            throw FileNotFoundException("$url: ${failure.message}").apply { initCause(failure) }
+            throw FileNotFoundException("$artwork: ${failure.message}").apply { initCause(failure) }
         }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    /** The address [uri] names; [FileNotFoundException] for one this app did not give out. */
-    private fun issuedAddress(uri: Uri, artwork: ArtworkAddresses): String = addressOf(uri, artwork)
+    /** What [uri] names; [FileNotFoundException] for one this app did not give out. */
+    private fun issued(uri: Uri, addresses: ArtworkAddresses): Artwork = artworkAt(uri, addresses)
         ?: throw FileNotFoundException("Not an artwork address this app gave out: $uri")
-
-    /** Downloads [url] with [client] straight into [out]. */
-    private fun download(client: OkHttpClient, url: String, out: OutputStream) {
-        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (!response.isSuccessful) throw FileNotFoundException("$url answered ${response.code}")
-            response.body.byteStream().copyTo(out)
-        }
-    }
 
     companion object {
         private const val AUTHORITY = "app.sideline.radio.artwork"
 
-        /** Where the provider serves [url]. Signed by [artwork]: the provider refuses an address that is not. */
-        fun uriFor(url: String, artwork: ArtworkAddresses): Uri = Uri.Builder().scheme("content").authority(AUTHORITY)
-            .appendPath(artwork.issue(url))
+        /** Where the provider serves [artwork]. Signed by [addresses]: the provider refuses an address that is not. */
+        fun uriFor(artwork: Artwork, addresses: ArtworkAddresses): Uri = Uri.Builder().scheme("content").authority(AUTHORITY)
+            .appendPath(addresses.issue(artwork.encoded()))
             .build()
 
-        /** The address [uriFor] made [uri] for, signed by [artwork]; null for any other URI. */
-        fun addressOf(uri: Uri, artwork: ArtworkAddresses): String? = uri.pathSegments.singleOrNull()?.let(artwork::addressOf)
+        /** What [uriFor] made [uri] for, signed by [addresses]; null for any other URI. */
+        fun artworkAt(uri: Uri, addresses: ArtworkAddresses): Artwork? = uri.pathSegments.singleOrNull()?.let(addresses::addressOf)?.let(::decodedArtwork)
     }
 }

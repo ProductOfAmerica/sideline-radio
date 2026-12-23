@@ -1,8 +1,10 @@
 package app.sideline.radio.core
 
+import app.sideline.radio.data.Crests
 import app.sideline.radio.data.LastLive
 import app.sideline.radio.data.Listened
 import app.sideline.radio.data.ListenedItem
+import app.sideline.radio.data.crests
 import app.sideline.radio.data.inProgress
 import java.io.IOException
 import kotlin.time.Instant
@@ -16,8 +18,8 @@ data class Resumable(val live: LastLive?, val onDemand: Listened?)
 /** [Resumable] from what is kept: the last [live] broadcast and the [entries], the most recently played first. */
 fun resumableOf(live: LastLive?, entries: List<Listened>): Resumable = Resumable(live, inProgress(entries).firstOrNull()?.entry)
 
-/** What Android shows of the item a play button would resume. */
-data class ResumeCard(val id: String, val title: String?, val subtitle: String?, val artworkUrl: String?)
+/** What Android shows of the item a play button would resume, and what a car lists of a replay or episode left unfinished. */
+data class ResumeCard(val id: String, val title: String?, val subtitle: String?, val artworkUrl: String?, val crests: Crests? = null)
 
 /**
  * What a play button would resume at [now], as far as this device can tell with no request: a live broadcast until its
@@ -33,6 +35,20 @@ fun Resumable.card(now: Instant): ResumeCard? = live?.takeUnless { it.isOverAt(n
 suspend fun resumed(kept: Resumable, now: Instant, find: suspend (id: String) -> Picked?): Picked? = kept.live?.let { last -> stillOnAir(last, now, find) }
     ?: kept.onDemand?.let { entry -> find(entry.id) }
 
+/** This entry as a card shows it, from what is kept of it alone. */
+fun Listened.card(): ResumeCard = when (val item = item) {
+    is ListenedItem.Replay -> ResumeCard(
+        id = id,
+        // As the rows word a game.
+        title = item.away?.let { away -> "${item.home.name.orEmpty()} v ${away.name.orEmpty()}" } ?: item.title,
+        subtitle = item.sport,
+        artworkUrl = item.home.logoUrl,
+        crests = item.crests(),
+    )
+
+    is ListenedItem.Episode -> ResumeCard(id = id, title = item.title, subtitle = item.show, artworkUrl = item.artworkUrl)
+}
+
 /** [last] as [find] has it, while it is on air at [now]. */
 private suspend fun stillOnAir(last: LastLive, now: Instant, find: suspend (id: String) -> Picked?): Picked? {
     // Past its scheduled end, a record that cannot be fetched is taken as gone, which reads as not on air.
@@ -46,20 +62,8 @@ private suspend fun stillOnAir(last: LastLive, now: Instant, find: suspend (id: 
     return found?.takeIf { it.isOnAirAt(now) }
 }
 
-private fun LastLive.card(): ResumeCard = ResumeCard(id = id, title = title, subtitle = subtitle, artworkUrl = artworkUrl)
+private fun LastLive.card(): ResumeCard = ResumeCard(id = id, title = title, subtitle = subtitle, artworkUrl = artworkUrl, crests = crests)
 
 private fun LastLive.isOverAt(now: Instant): Boolean = endsAt != null && endsAt <= now
 
 private fun Picked.isOnAirAt(now: Instant): Boolean = facts.statusFacts.isLive && facts.statusFacts.window.endsAt.let { it == null || it > now }
-
-private fun Listened.card(): ResumeCard = when (val item = item) {
-    is ListenedItem.Replay -> ResumeCard(
-        id = id,
-        // As the rows word a game.
-        title = item.away?.let { away -> "${item.home.name.orEmpty()} v ${away.name.orEmpty()}" } ?: item.title,
-        subtitle = item.sport,
-        artworkUrl = item.home.logoUrl,
-    )
-
-    is ListenedItem.Episode -> ResumeCard(id = id, title = item.title, subtitle = item.show, artworkUrl = item.artworkUrl)
-}

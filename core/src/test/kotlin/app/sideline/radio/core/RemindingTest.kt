@@ -76,7 +76,7 @@ class RemindingTest {
             calls += "channel"
         }
 
-        override fun show(reminder: Reminder) {
+        override suspend fun show(reminder: Reminder) {
             calls += "show ${reminder.contentUid}"
         }
     }

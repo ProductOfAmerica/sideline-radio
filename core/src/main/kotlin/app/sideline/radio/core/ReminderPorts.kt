@@ -31,13 +31,13 @@ interface ReminderAlarms {
     fun cancel(contentUid: String)
 }
 
-/** The device's notifications for reminders. Neither call suspends or throws. */
+/** The device's notifications for reminders. Neither call throws. */
 interface ReminderNotices {
     /** Makes the reminders' channel, so that its settings can be changed before the first reminder. */
     fun makeChannel()
 
-    /** Shows [reminder], unless the device does not let the app post notifications. */
-    fun show(reminder: Reminder)
+    /** Shows [reminder], unless the device does not let the app post notifications. Suspends no longer than a receiver is given. */
+    suspend fun show(reminder: Reminder)
 }
 
 /** The once-a-day job that asks for the starred teams' week ([ReminderRefresh.Daily]). Does not suspend or throw. */

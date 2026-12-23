@@ -79,7 +79,7 @@ class RemindersAfterV030Test {
     private val notices = object : ReminderNotices {
         override fun makeChannel() = Unit
 
-        override fun show(reminder: Reminder) {
+        override suspend fun show(reminder: Reminder) {
             calls += "show ${reminder.contentUid}"
         }
     }

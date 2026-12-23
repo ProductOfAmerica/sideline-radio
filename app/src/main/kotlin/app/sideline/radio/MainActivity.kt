@@ -1,9 +1,11 @@
 package app.sideline.radio
 
+import android.app.SearchManager
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
@@ -29,6 +31,7 @@ import app.sideline.radio.core.restored
 import app.sideline.radio.core.todayAnsweredAt
 import app.sideline.radio.core.todayListed
 import app.sideline.radio.data.api.item
+import app.sideline.radio.playback.playFromSearch
 import app.sideline.radio.rules.ShownBoard
 import app.sideline.radio.ui.AppShell
 import app.sideline.radio.ui.FirstFrameGate
@@ -150,10 +153,15 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Acts on what [intent] was tapped for, if it names anything. A widget row's and a reminder's broadcast plays, and
-     * what is loaded is not looked up nor loaded again.
+     * Acts on what [intent] was tapped or said for, if it names anything. A widget row's and a reminder's broadcast plays,
+     * and what is loaded is not looked up nor loaded again. An assistant's words are the media session's to answer.
      */
     private fun answer(intent: Intent) {
+        if (intent.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+            // The player drops a command while the activity is stopped, as it still is here.
+            lifecycleScope.launch { withStarted { app.player.playFromSearch(intent.getStringExtra(SearchManager.QUERY)) } }
+            return
+        }
         val state = app.core.state.value
         val broadcast = intent.getStringExtra(EXTRA_CONTENT_UID)
         val loaded = broadcast?.let(state::loadedFor)

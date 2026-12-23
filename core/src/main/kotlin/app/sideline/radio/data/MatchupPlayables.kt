@@ -69,6 +69,7 @@ private fun playable(row: Matchup, broadcast: Crew, artworkUrl: String?, color: 
         gameOver = gameOver,
         color = color,
         feedKey = row.feedKey.takeIf { isLive },
+        crests = row.crests(),
     )
 }
 

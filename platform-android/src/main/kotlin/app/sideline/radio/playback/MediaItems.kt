@@ -22,27 +22,33 @@ fun Playable.toMediaItem(artwork: ArtworkAddresses): MediaItem = MediaItem.Build
             .setTitle(title)
             .setArtist(subtitle)
             // Through the provider, because a car shows only artwork it can open as content.
-            .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(it, artwork) })
+            .setArtworkUri(artworkOf(artworkUrl, crests, PHONE_LAYOUT)?.let { ArtworkProvider.uriFor(it, artwork) })
             .build(),
     )
     .build()
 
 /**
  * What [toMediaItem] put in this item, as a [Playable]: its id, address and display text, with the artwork's own address
- * in place of the provider's. None of its facts: it reads as an on-demand item with no description, and the core gives
- * it those its listening state holds ([loadedFacts]). Null for an item with no stream address, which the player cannot
- * load.
+ * and crests in place of the provider's. None of its facts: it reads as an on-demand item with no description, and the
+ * core gives it those its listening state holds ([loadedFacts]). Null for an item with no stream address, which the
+ * player cannot load.
  */
 fun MediaItem.toPlayable(artwork: ArtworkAddresses): Playable? {
     val streamUrl = localConfiguration?.uri?.toString() ?: return null
+    val kept = mediaMetadata.artworkUri?.let { uri -> ArtworkProvider.artworkAt(uri, artwork) }
     return Playable(
         id = mediaId,
         streamUrl = streamUrl,
         title = mediaMetadata.title?.toString(),
         subtitle = mediaMetadata.artist?.toString(),
-        artworkUrl = mediaMetadata.artworkUri?.let { uri -> ArtworkProvider.addressOf(uri, artwork) },
+        artworkUrl = when (kept) {
+            null -> null
+            is Artwork.Image -> kept.url
+            is Artwork.Cover -> kept.address
+        },
         isLive = false,
         description = null,
+        crests = (kept as? Artwork.Cover)?.crests,
     )
 }
 

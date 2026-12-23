@@ -1,5 +1,8 @@
 package app.sideline.radio.reminders
 
+import app.sideline.radio.data.Crest
+import app.sideline.radio.data.Crests
+import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentContext
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.DateInfo
@@ -38,6 +41,10 @@ class RemindersTest {
                 title = "Liberty v Jacksonville State",
                 sport = "Football",
                 sourceUids = listOf("oas-2308"),
+                crests = Crests(
+                    home = Crest("https://clients.sidearmsports.com/sidearm_files/logos/conference/Liberty_Site_Logo.png", ArgbColor(-16112306), schoolId = 1958),
+                    away = Crest("https://libertyflames.com/services/logo_handler.ashx?image_path=/images/logos/jax_state_200x200.png&thumb_prefix=rp_sched", schoolId = 115),
+                ),
             ),
             reminder,
         )
