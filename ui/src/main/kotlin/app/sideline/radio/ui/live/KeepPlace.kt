@@ -20,7 +20,7 @@ internal fun KeepPlaceAsRowsMove(feed: FeedState, state: LiveState) {
     // After the composition and before the list measures the new rows, so the layout read is the old rows'.
     SideEffect {
         if (!feed.isScrollInProgress && movedSection(row = feed.firstKey, before = drawn, after = sections)) {
-            feed.requestScrollTo(feed.spot)
+            feed.requestScrollTo(feed.top)
         }
         drawn.clear()
         drawn.putAll(sections)

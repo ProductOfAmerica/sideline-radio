@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +32,6 @@ import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.toPodcastEpisode
-import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.invalidTransition
 import app.sideline.radio.ui.components.ArtworkHeroCard
@@ -65,6 +67,9 @@ private const val FOLDED_LINES = 4
 
 /** kit.js's show cover: 156 dp. */
 private val COVER = 156.dp
+
+/** The widest the description stands under the hero in a wide window. */
+private val DESCRIPTION_WIDEST = 560.dp
 
 /**
  * One show on a wash of the show's color: its artwork and title on the wash with no card, the white pill that plays (or
@@ -104,13 +109,15 @@ fun PodcastShowScreen(
             Spacer(Modifier.fillMaxSize().then(wash))
             val padding = screenPadding()
             val feed = rememberFeed(padding)
+            // Held over the feed: what an item saves is lost as the feed turns from a list to a grid or back.
+            val fold = rememberSaveable { mutableStateOf(Fold.Fits) }
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
                     item(key = "header", contentType = "header") { BackHeader(title = null, onBack) }
                     when (state) {
                         Load.Loading -> message(key = "loading", text = "Loading the show")
                         is Load.Failed -> failure(what = "Could not load this show", reason = state.reason, onRetry = onRetry)
-                        is Load.Loaded -> show(state.value, state.lastRefresh, loadedId, playingId, ShowActions(onPlay, onPlayNewest, onPlayLoaded, onPause, onLink, onOlder))
+                        is Load.Loaded -> show(state, loadedId, playingId, fold, ShowActions(onPlay, onPlayNewest, onPlayLoaded, onPause, onLink, onOlder))
                     }
                 }
             }
@@ -128,7 +135,8 @@ private data class ShowActions(
     val onOlder: () -> Unit,
 )
 
-private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedId: String?, playingId: String?, actions: ShowActions) {
+private fun LazyListScope.show(loaded: Load.Loaded<ShowPage>, loadedId: String?, playingId: String?, fold: MutableState<Fold>, actions: ShowActions) {
+    val page = loaded.value
     val episodes = page.episodes.items.map(ContentItem::toPodcastEpisode)
     // What a tap on the newest episode's row does, so the pill is offered when that row plays.
     val newest = episodes.firstOrNull()?.takeIf { it.streamUrl != null }
@@ -136,8 +144,8 @@ private fun LazyListScope.show(page: ShowPage, lastRefresh: LastRefresh, loadedI
     item(key = "hero", contentType = "hero") {
         ShowHero(page.show, newest, playingId, links, actions.onLink, onPlay = { episode -> actions.onPlayNewest(page.show, episode) }, onPause = actions.onPause)
     }
-    page.description?.let { description -> item(key = "about", contentType = "show-description") { Description(description) } }
-    refreshNotice(lastRefresh)
+    page.description?.let { description -> item(key = "about", contentType = "show-description") { Description(description, fold) } }
+    refreshNotice(loaded.lastRefresh)
     item(key = "label", contentType = "label") { SectionLabel(if (episodes.isEmpty()) "No episodes right now" else "Latest episodes") }
     if (episodes.isEmpty()) return
     items(episodes, key = PodcastEpisode::id, contentType = { "episode-row" }) { episode ->
@@ -197,8 +205,8 @@ private fun episodes(count: Int): String = if (count == 1) "1 episode" else "$co
 
 /** [FOLDED_LINES] lines; a tap on a longer text shows all of it, a second tap folds it again. */
 @Composable
-private fun Description(text: String) {
-    var fold by rememberSaveable { mutableStateOf(Fold.Fits) }
+private fun Description(text: String, state: MutableState<Fold>) {
+    var fold by state
     BasicText(
         text,
         style = Sideline.type.notice.copy(color = LocalMutedInk.current, textAlign = TextAlign.Center),
@@ -208,7 +216,7 @@ private fun Description(text: String) {
         },
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { fold = fold.next(FoldEvent.LaidOut(cut = it.hasVisualOverflow)) },
-        modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 16.dp).clickable(
+        modifier = Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = DESCRIPTION_WIDEST).padding(start = 28.dp, end = 28.dp, top = 16.dp).clickable(
             interactionSource = null,
             // No shade, and a ring where a keyboard has it.
             indication = RingOnlyIndication,

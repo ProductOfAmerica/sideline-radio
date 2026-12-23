@@ -186,12 +186,14 @@ private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier
     val keyboard = LocalSoftwareKeyboardController.current
     val colors = Sideline.colors
     val acted = LocalListenerActed.current
+    var focused by remember { mutableStateOf(false) }
     BasicTextField(
         state = state,
         // Typing is not a press here: the soft keyboard has a window of its own. Nor does an edit made by code come by.
         inputTransformation = InputTransformation { acted() },
         // A double tap selects a word.
-        modifier = modifier.fillMaxWidth().countsEveryTap(),
+        // The field's own focus is watched here: it is over the decorator, inside which only the clear button's shows.
+        modifier = modifier.fillMaxWidth().countsEveryTap().onFocusChanged { focused = it.isFocused },
         textStyle = Sideline.type.body.copy(color = colors.ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
         // Schools are matched as you type; the search key asks the service at once and puts the keyboard away.
@@ -201,21 +203,19 @@ private fun SearchField(state: TextFieldState, onSearchKey: () -> Unit, modifier
         },
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(colors.ink),
-        decorator = { field -> SearchFieldFrame(state, field) },
+        decorator = { field -> SearchFieldFrame(state, focused, field) },
     )
 }
 
 /** The field's outline pill, kit.css's .field: the search icon, the hint while empty, [field] itself, and the clear button once there is text. */
 @Composable
-private fun SearchFieldFrame(state: TextFieldState, field: @Composable () -> Unit) {
+private fun SearchFieldFrame(state: TextFieldState, focused: Boolean, field: @Composable () -> Unit) {
     val colors = Sideline.colors
-    var focused by remember { mutableStateOf(false) }
     // A keyboard's focus is ringed; a tap's shows its cursor.
     val ringed = focused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
     Row(
         Modifier
             .heightIn(min = 48.dp)
-            .onFocusChanged { focused = it.hasFocus }
             .outline(if (ringed) colors.ink else colors.ring, width = if (ringed) 2.dp else 1.dp)
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

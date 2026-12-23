@@ -65,12 +65,13 @@ fun <T> SegmentedControl(options: List<T>, selected: T, label: (T) -> String, on
 
 /**
  * "All" and then [chips], scrolling sideways, with [selected] (null for All) the one filled. A list shows what the chosen
- * chip keeps; see [ChipFilterLine].
+ * chip keeps; see [ChipFilterLine]. [name] tells apart two rows of one [Feed], each of which keeps its own scroll.
  */
 @Composable
-fun ChipRow(chips: List<Chip>, selected: Chip?, onSelect: (Chip?) -> Unit, modifier: Modifier = Modifier) {
+fun ChipRow(chips: List<Chip>, selected: Chip?, onSelect: (Chip?) -> Unit, modifier: Modifier = Modifier, name: String = "chips") {
     LazyRow(
         modifier.selectableGroup(),
+        state = rememberSidewaysRow(name),
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

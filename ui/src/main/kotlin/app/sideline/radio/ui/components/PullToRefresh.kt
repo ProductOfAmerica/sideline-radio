@@ -54,6 +54,12 @@ private const val RESISTANCE = 0.5f
 
 private const val FULL_SWEEP = 300f
 
+/** The spinner's top under the status bar. */
+private val SPINNER_TOP = 12.dp
+
+/** The same in a wide window, whose title line holds a control where the spinner would be: under its 4 dp and 52 dp. */
+private val SPINNER_TOP_WIDE = 60.dp
+
 /** Asks the list this is in to refresh, as a pull does, or null where no list refreshes. */
 private val LocalRefresh = staticCompositionLocalOf<(() -> Unit)?> { null }
 
@@ -143,8 +149,9 @@ private suspend fun refreshUntilDone(refresh: suspend () -> Unit, onDone: () -> 
 /** The spinner at the top of the box for [pull]: following the finger while pulling, turning while refreshing. */
 @Composable
 private fun BoxScope.PullIndicator(pull: Pull, threshold: Float) {
-    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp
-    val modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(sideInsets).padding(top = top)
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + if (wideWindow()) SPINNER_TOP_WIDE else SPINNER_TOP
+    // Centred over the content, which starts after the tabs' rail.
+    val modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(sideInsets).padding(start = LocalRail.current, top = top)
     when (pull) {
         Pull.Idle -> Unit
         is Pull.Pulling -> PullingSpinner(pull, threshold, modifier)

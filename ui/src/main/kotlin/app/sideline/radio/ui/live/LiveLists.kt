@@ -37,12 +37,9 @@ private const val LOADING_KEY = "loading"
 /** The content type broadcastRows gives its labels, so the lazy list can reuse one label for another. */
 private const val LABEL_TYPE = "label"
 
-/** Over the chips in a short window, which spends little height on space. */
-private val CHIPS_IN_SHORT = 2.dp
-
-/** kit.js's chips(): 22 dp under the hero, 16 under the day switch. */
-private val CHIPS_UNDER_HERO = 22.dp
-private val CHIPS_UNDER_DAYS = 16.dp
+/** kit.js's chips(): 22 dp under the hero, 16 under the day switch. A short window spends little height on space. */
+private val CHIPS_UNDER_HERO = ChipsGap(tall = 22.dp, short = 2.dp)
+private val CHIPS_UNDER_DAYS = ChipsGap(tall = 16.dp, short = 7.dp)
 
 /** What Today's list does besides its rows: its chips, Edit on my teams, the latest episodes, and Try again. */
 internal data class TodayActions(
@@ -71,7 +68,7 @@ internal fun LazyListScope.upcoming(upcoming: Load<Upcoming>, player: PlayerIds,
 
 private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotConnect: Boolean, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     val value = today.value
-    chips(value.chips, value.chip, "today", actions.onChip, top = if (value.hero != null) CHIPS_UNDER_HERO else CHIPS_UNDER_DAYS)
+    chips(value.chips, value.chip, "today", actions.onChip, gap = if (value.hero != null) CHIPS_UNDER_HERO else CHIPS_UNDER_DAYS)
     refreshNotice(today.lastRefresh)
     // Beside the failed refresh, as both say what on screen may be out of date.
     if (scoresCannotConnect) item(key = "scores-cannot-connect", contentType = "info") { InfoLine("Could not connect to live scores. Trying again.") }
@@ -89,7 +86,7 @@ private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotCon
 
 private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, player: PlayerIds, rows: RowActions, onChip: (Chip?) -> Unit) {
     val value = upcoming.value
-    chips(value.chips, value.chip, "upcoming", onChip, top = CHIPS_UNDER_DAYS)
+    chips(value.chips, value.chip, "upcoming", onChip, gap = CHIPS_UNDER_DAYS)
     refreshNotice(upcoming.lastRefresh)
     val today = value.today
     // When the list is cut, where it stops matters more than what it holds.
@@ -106,12 +103,15 @@ private fun LazyListScope.starPrompt(onFindTeams: () -> Unit) {
     item(key = "star-prompt", contentType = "prompt") { QuietActionLine(text = "Star your teams to see them first", action = "Find teams", onAction = onFindTeams, Modifier.padding(top = 6.dp)) }
 }
 
-/** The chips of a [list], [top] under what is over them in a window tall enough, and the line saying what the chosen one keeps. */
-private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, onChip: (Chip?) -> Unit, top: Dp) {
+/** The chips of a [list], [gap] under what is over them, and the line saying what the chosen one keeps. */
+private fun LazyListScope.chips(chips: List<Chip>, chosen: Chip?, list: String, onChip: (Chip?) -> Unit, gap: ChipsGap) {
     // Each list its own row, so each keeps its own scroll.
-    if (chips.isNotEmpty()) item(key = "chips-$list", contentType = "chips") { ChipRow(chips, chosen, onChip, Modifier.padding(top = if (shortAndWide()) CHIPS_IN_SHORT else top)) }
+    if (chips.isNotEmpty()) item(key = "chips-$list", contentType = "chips") { ChipRow(chips, chosen, onChip, Modifier.padding(top = if (shortAndWide()) gap.short else gap.tall), name = list) }
     chosen?.let { chip -> item(key = "filter", contentType = "filter") { ChipFilterLine(chip, onClear = { onChip(null) }, Modifier.padding(top = 14.dp)) } }
 }
+
+/** The space over the chips in a window [tall] enough, and in a [short] one. */
+private data class ChipsGap(val tall: Dp, val short: Dp)
 
 /** Under the lists while nothing is on air: a few of the newest episodes, each playing on a tap, the one playing pausing on its ring. */
 private fun LazyListScope.latestEpisodes(latest: LatestEpisodes, player: PlayerIds, rows: RowActions, actions: TodayActions) {
