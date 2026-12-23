@@ -1,6 +1,8 @@
 package app.sideline.radio.ui.player
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import app.sideline.radio.core.Picked
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentItem
@@ -70,16 +72,44 @@ class MiniPlayerColorsTest {
     }
 
     @Test
-    fun `the bar's text and its on-air green read on every ground, white wherever white does`() {
-        val schools = listOf(0xFF01274C, 0xFFC9001F, 0xFFB54D00, 0xFF00693E, 0xFFFFD200, 0xFF3DA1ED, 0xFFCCFF00, 0xFF000000).map { ArgbColor(it.toInt()) }
-        for (palette in schools.map { miniPlayerPalette(home = it, away = null) } + miniPlayerPalette(home = null, away = null)) {
-            assertTrue(contrastRatio(first = palette.ink, second = palette.start) >= 4.5f)
-            assertTrue(palette.onAir == palette.ink || contrastRatio(first = palette.onAir, second = palette.start) >= 4.5f)
+    fun `every text reads on every point of the bar, whatever two colors it runs between`() {
+        // Every hue at a few strengths, the neutrals, the bright school colors, and no color at all.
+        val channels = listOf(0x00, 0x88, 0xFF)
+        val bright = listOf(0xFFCCFF00, 0xFFFFD200, 0xFFFFCB05, 0xFFFF8200, 0xFF3DA1ED).map { ArgbColor(it.toInt()) }
+        val colors = channels.flatMap { red -> channels.flatMap { green -> channels.map { blue -> ArgbColor((0xFF shl 24) or (red shl 16) or (green shl 8) or blue) } } } + bright + null
+        for (home in colors) {
+            for (away in colors) {
+                val palette = miniPlayerPalette(home = home, away = away)
+                for (step in 0..510) {
+                    val ground = palette.end.copy(alpha = step / 510f).compositeOver(palette.start)
+                    for (text in listOf(palette.ink, palette.secondary, palette.onAir)) {
+                        val contrast = contrastRatio(first = text.compositeOver(ground), second = ground)
+                        assertTrue("$home to $away at $step: $text is $contrast", contrast >= 4.5f)
+                    }
+                }
+            }
         }
-        // The mockup's grounds take white ink and the light green.
+    }
+
+    @Test
+    fun `white wherever it reads, the dark on a bright ground, and a bright end beside a dark one darkened`() {
+        // The mockup's grounds keep their own color, white ink, the quiet ink at 78 percent and the light green.
         val michigan = miniPlayerPalette(home = ArgbColor(0xFF01274C.toInt()), away = null)
+        assertEquals(miniGround(ArgbColor(0xFF01274C.toInt())), michigan.start)
         assertEquals(Sideline.colors.ink, michigan.ink)
+        assertEquals(Sideline.colors.ink.copy(alpha = 0.78f), michigan.secondary)
         assertTrue(michigan.onAir != michigan.ink)
+
+        val lime = ArgbColor(0xFFCCFF00.toInt())
+        val alone = miniPlayerPalette(home = lime, away = null)
+        assertEquals(miniGround(lime), alone.start)
+        assertEquals(Sideline.colors.onButton, alone.ink)
+
+        val navy = ArgbColor(0xFF01274C.toInt())
+        val both = miniPlayerPalette(home = navy, away = lime)
+        assertEquals(Sideline.colors.ink, both.ink)
+        assertEquals(miniGround(navy), both.start)
+        assertTrue(both.end.luminance() < miniGround(lime).luminance())
     }
 
     @Test
