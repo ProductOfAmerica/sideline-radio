@@ -3,6 +3,8 @@
     The widget picker's preview from Android 12: WidgetLayout.kt's header and two rows of made-up schools, at its sizes and
     colours. A change there is made here too, and in drawable-nodpi/widget_preview.png, the picture older versions show:
     this layout drawn at 320 by 158 dp.
+    A row is at least 54 dp and grows with the font size. Its padding is 6 dp, not the widget's 8: a TextView's own
+    font padding would else push a row past 54 dp at normal text size.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -28,11 +30,14 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="wrap_content"
+        android:minHeight="54dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="18dp"
-        android:paddingEnd="18dp">
+        android:paddingTop="6dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="6dp">
 
         <FrameLayout
             android:layout_width="53.6dp"
@@ -125,11 +130,14 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="wrap_content"
+        android:minHeight="54dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="18dp"
-        android:paddingEnd="18dp">
+        android:paddingTop="6dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="6dp">
 
         <FrameLayout
             android:layout_width="53.6dp"
