@@ -46,6 +46,7 @@ internal fun MiniTitle(score: PlayingScore?, title: String, style: TextStyle) {
     }
     val parts = remember(score) { score.titleParts() }
     val measurer = rememberTextMeasurer()
+
     // A cut text is as wide as it was allowed to be, so a name is allowed what its cut line takes, with no gap after it.
     fun cutWidth(name: String, room: Int): Int {
         val line = measurer.measure(name, style, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = room))

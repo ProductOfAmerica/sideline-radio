@@ -60,6 +60,7 @@ private val ART_SIZE = 72.dp
 /** The mini player's cover corner, 7 dp at 34, at [ART_SIZE]. */
 private val ART_CORNER = 15.dp
 private val MAIN_SIZE = 116.dp
+
 /** Between the game and the controls set side by side. */
 private val BESIDE_GAP = 20.dp
 private val TITLE_SIZE = 28.5.sp
