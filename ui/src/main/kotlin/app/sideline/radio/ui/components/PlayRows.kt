@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.HeardSoFar
 import app.sideline.radio.data.PodcastEpisode
 import app.sideline.radio.data.PodcastShow
+import app.sideline.radio.data.addressesOnTheWay
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.rules.replayDate
 
@@ -68,6 +69,7 @@ fun EpisodeRow(
     withArt: Boolean = true,
 ) {
     val playable = episode.streamUrl != null
+    remember(episode) { episode.addressesOnTheWay() }.forEach { address -> RowAddress(address) }
     val line = remember(show?.title, episode.publishedAt, today) {
         listOfNotNull(show?.title, replayDate(episode.publishedAt, today.date, today.zone)).joinToString(" · ")
     }

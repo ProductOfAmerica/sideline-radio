@@ -59,6 +59,19 @@ fun ContentItem.toPodcastEpisode() = PodcastEpisode(
 )
 
 /**
+ * An address at each server that playing this episode goes through, as far as they are known without downloading it. The
+ * first is its stream's, often a tracker's with the next server's name in its path. At art19 (24 of 36 shows on
+ * 2026-12-23) only a download is sent on to the server with the audio, which also has the artwork. So where the stream
+ * names the artwork's site, the server it names and the artwork's address follow.
+ */
+fun PodcastEpisode.addressesOnTheWay(): List<String> {
+    val stream = streamUrl ?: return emptyList()
+    val artwork = artworkUrl ?: return listOf(stream)
+    val named = stream.split('/').firstOrNull { part -> part.endsWith(siteOf(artwork)) } ?: return listOf(stream)
+    return listOf(stream, "https://$named/", artwork)
+}
+
+/**
  * Plays the URL from the JSON as it is: the redirects behind it hand out a short-lived token. Under its [show]'s title;
  * with no subtitle, and no show kept in the history, when the show is not known.
  */
@@ -78,3 +91,6 @@ fun PodcastEpisode.toPlayable(show: PodcastShow?): Playable? = streamUrl?.let { 
 
 // One show sends {"url": ""} when it has no artwork.
 private fun ContentItem.artworkUrl(): String? = image?.url?.takeIf { it.isNotBlank() }
+
+/** The site of [address]: "art19.com" for "https://content.production.cdn.art19.com/images/1.jpg". */
+private fun siteOf(address: String): String = address.substringAfter("://").substringBefore('/').split('.').takeLast(2).joinToString(".")

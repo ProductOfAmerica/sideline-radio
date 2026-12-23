@@ -7,14 +7,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import app.sideline.radio.Arrival
 import app.sideline.radio.core.Core
 import app.sideline.radio.data.Releases
+import app.sideline.radio.playback.WarmConnections
 import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.NotificationsOfferRoute
 import app.sideline.radio.reminders.ReminderStore
 import app.sideline.radio.reminders.TipOffReminders
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.components.RowAddresses
 import app.sideline.radio.ui.drive.rememberDriveSwitchOver
 import app.sideline.radio.ui.nav.LiveRoute
 import app.sideline.radio.ui.nav.NavigationState
@@ -72,6 +77,15 @@ internal fun ShellEffects(
         offer = { navigator.navigate(ExactAlarmsRoute) },
     )
     ReleaseNews(releases, gate, driveOpen = { navigation.driveOpen }, notices)
+}
+
+/** Keeps [connections] to the servers of the replays and episodes that the [rows] on screen play, while nothing is over them. */
+@Composable
+internal fun KeepRowServers(connections: WarmConnections, rows: RowAddresses, navigation: NavigationState) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(connections, rows, navigation, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { connections.keepToOnDemand(rows.tappable(uncovered = snapshotFlow { navigation.uncovered })) }
+    }
 }
 
 /**

@@ -50,11 +50,13 @@ import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalLastFocus
 import app.sideline.radio.ui.components.LocalListenerActed
 import app.sideline.radio.ui.components.LocalRail
+import app.sideline.radio.ui.components.LocalRowAddresses
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.NoticingUriHandler
 import app.sideline.radio.ui.components.ProvideHeard
+import app.sideline.radio.ui.components.RowAddresses
 import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
@@ -127,6 +129,8 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val onTab: (NavKey) -> Unit = { route -> tapTab(route, navigation, navigator) }
     val guard = remember(tap) { DoubleTapGuard(onPress = tap::movedOn) }
     val lastFocus = remember { LastFocus() }
+    val rowAddresses = remember { RowAddresses() }
+    KeepRowServers(app.warmConnections, rowAddresses, navigation)
     val uriHandler = LocalUriHandler.current
     val links = remember(uriHandler, notices) { NoticingUriHandler(uriHandler, notices) }
     // Read once here for every screen's washes, the sheets' too, and the mini player's colors.
@@ -138,7 +142,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion) {
-                    CompositionLocalProvider(LocalBottomChrome provides chrome.bottom, LocalRail provides chrome.rail, LocalLastFocus provides lastFocus) {
+                    CompositionLocalProvider(LocalBottomChrome provides chrome.bottom, LocalRail provides chrome.rail, LocalLastFocus provides lastFocus, LocalRowAddresses provides rowAddresses) {
                         ProvideHeard(app.listeningHistory) { VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies) }
                     }
                     TabRail(TABS, selected = navigation.topLevelRoute, onSelect = onTab)

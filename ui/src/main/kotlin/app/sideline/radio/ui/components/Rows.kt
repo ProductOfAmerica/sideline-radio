@@ -85,6 +85,7 @@ fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: Liste
     val end = remember(row, listening, pausable, withDay, today) { rowEnd(row, listening = listening, pausable = pausable, withDay = withDay, today = today) }
     val feltTap = hapticClick({ tapHaptic(tap) }, onTap)
     val heard = if (row.status is BroadcastStatus.Replay) LocalHeard.current[row.id] else null
+    if (row.status is BroadcastStatus.Replay) row.streamUrl?.let { stream -> RowAddress(stream) }
     ListRow(
         onClick = if (tap != null) feltTap else null,
         clickLabel = tap?.label,

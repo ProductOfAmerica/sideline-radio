@@ -20,6 +20,7 @@ import app.sideline.radio.core.ScoreEvent
 import app.sideline.radio.core.Switches
 import app.sideline.radio.core.WidgetEvent
 import app.sideline.radio.core.remakesOldFiles
+import app.sideline.radio.core.streamsOnAir
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
 import app.sideline.radio.data.CrashFile
@@ -39,6 +40,7 @@ import app.sideline.radio.data.scores.logScoreStep
 import app.sideline.radio.playback.ArtworkAddresses
 import app.sideline.radio.playback.Covers
 import app.sideline.radio.playback.PlayerConnection
+import app.sideline.radio.playback.WarmConnections
 import app.sideline.radio.reminders.AlarmsOnDevice
 import app.sideline.radio.reminders.DailyWork
 import app.sideline.radio.reminders.NoticesOnDevice
@@ -71,13 +73,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.Cache
+import okhttp3.ConnectionPool
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 private val API_BASE_URL = "https://orange-content-api-staging.sidearmsports.com/".toHttpUrl()
 private const val API_CACHE_BYTES = 16L * 1024 * 1024
+
+// OkHttp keeps 5 on its own, which a podcast list's artwork filled, closing those [WarmConnections] had opened (2026-12-23).
+private const val IDLE_CONNECTIONS = 20
+
+// OkHttp's own.
+private const val IDLE_MINUTES = 5L
 private val NEWEST_RELEASE = "https://api.github.com/repos/ProductOfAmerica/sideline-radio/releases/latest".toHttpUrl()
 
 class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) :
@@ -124,6 +134,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
             // on each hour and day, leaving copies nobody asks for until they are pushed out. At over
             // twice that, a list still in use stays, so its refresh is a 304 and not the whole list again.
             .cache(Cache(File(cacheDir, "api"), API_CACHE_BYTES))
+            .connectionPool(ConnectionPool(IDLE_CONNECTIONS, IDLE_MINUTES, TimeUnit.MINUTES))
             .addNetworkInterceptor(ApiFreshnessInterceptor(API_BASE_URL.host))
             .build()
     }
@@ -133,6 +144,8 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
      * disk cache: an endless stream must never be written there, and Coil keeps its own image cache.
      */
     override val mediaClient: OkHttpClient by lazy { apiClient.newBuilder().cache(null).build() }
+
+    override val warmConnections: WarmConnections by lazy { WarmConnections(mediaClient, ioDispatcher = ioDispatcher) }
 
     /** Whether an activity of this process had its first frame up: one created after it is not held (FirstFrameGate). */
     val firstFrameWasUp: Boolean get() = firstFrameUp.isCompleted
@@ -204,10 +217,11 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     /**
      * Called by an activity once its first frame is up (its FirstFrameGate let the launch screen go). The first in this
-     * process lets old thumbnails be made again and warms up the other tabs.
+     * process lets old thumbnails be made again, connects to the servers of what is on air and warms up the other tabs.
      */
     override fun firstFrameShown() {
         if (!firstFrameUp.complete()) return
+        scope.launch { warmConnections.keepToLive(core.state.map(CoreState::streamsOnAir)) }
         scope.launch {
             warmOtherTabs(favorites.teams, core, clock, this@SidelineApp)
             // Not before the first rows, which count schools by the kept copy (Favorites.sameSchool). After Search's
@@ -244,7 +258,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     /**
      * Tells the [core] each time the device has a network for apps again, for the next try of the live scores and of the
-     * lists that could not load, for as long as the process lives.
+     * lists that could not load, and has the [warmConnections] made again over it, for as long as the process lives.
      */
     private fun watchNetwork() {
         // Off the main thread, which is building the first screen. Also called once at once, when a network is up.
@@ -256,7 +270,10 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {
                         core.post(ScoreEvent.NetworkReturned)
-                        if (returns.cameBack(network)) core.post(CatalogEvent.NetworkReturned)
+                        if (returns.cameBack(network)) {
+                            core.post(CatalogEvent.NetworkReturned)
+                            warmConnections.networkChanged()
+                        }
                     }
                 },
             )

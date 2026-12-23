@@ -13,6 +13,7 @@ import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.playback.ArtworkAddresses
 import app.sideline.radio.playback.Covers
 import app.sideline.radio.playback.PlayerConnection
+import app.sideline.radio.playback.WarmConnections
 import app.sideline.radio.reminders.ReminderStore
 import app.sideline.radio.rules.ShownBoard
 import kotlinx.coroutines.flow.Flow
@@ -44,18 +45,26 @@ interface OwnBuild {
     val crashes: CrashFile
 }
 
+/** What streams are reached and played through. */
+interface Streaming {
+    val player: PlayerConnection
+    val mediaClient: OkHttpClient
+
+    /** Keeps connections ready to the servers of what a tap could start. */
+    val warmConnections: WarmConnections
+}
+
 /**
- * What the services, receivers and screens take from the application, with [ListenerStores] and [OwnBuild]. [SidelineApp] in `:app`
+ * What the services, receivers and screens take from the application, with [ListenerStores], [OwnBuild] and [Streaming]. [SidelineApp] in `:app`
  * implements it; the libraries, which cannot name that class, reach it as `application as AppGraph`.
  */
 interface AppGraph :
     ListenerStores,
-    OwnBuild {
+    OwnBuild,
+    Streaming {
     val contentApi: ContentApi
-    val player: PlayerConnection
     val artworkAddresses: ArtworkAddresses
     val reminding: Reminding
-    val mediaClient: OkHttpClient
     val core: Core
 
     /** Where everything the application builds reads the time and the listener's zone: the core's. */

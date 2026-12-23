@@ -183,6 +183,8 @@ class PlaybackService : MediaLibraryService() {
 
     private fun buildPlayer(board: ReconnectBoard): ExoPlayer {
         val mediaSources = DefaultMediaSourceFactory(this)
+            // No User-Agent is set: with this app's name or a browser's in place of OkHttp's, img.leanstream.co held a live
+            // stream's first audio back about 1.2 s longer (measured 2026-12-23).
             .setDataSourceFactory(OkHttpDataSource.Factory(graph.mediaClient))
             .setLoadErrorHandlingPolicy(ReconnectLoadPolicy(board))
         val player = ExoPlayer.Builder(this, FillingRenderersFactory(this))
