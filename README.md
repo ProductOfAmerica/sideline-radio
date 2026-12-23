@@ -86,7 +86,7 @@ Podcasts, and search across schools, broadcasts and episodes.
 <td valign="top">
 <img src=".github/assets/icons/headphones.svg" width="28" height="28" alt=""><br>
 <b>Continue listening</b><br>
-Unfinished replays and episodes pick up where you stopped.
+Unfinished replays and episodes pick up where you stopped, at the speed you like, with a sleep timer.
 </td>
 <td valign="top">
 <img src=".github/assets/icons/car.svg" width="28" height="28" alt=""><br>
