@@ -100,7 +100,7 @@ internal fun MiniPlayerRow(
     ) {
         MiniArt(playingArt(player, game?.let(::teamsOf)), art)
         Column(Modifier.weight(1f)) {
-            BasicText(player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            MiniTitle(player.score, player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp))
             miniLine(player, clock.zone(), onAir)?.let { line ->
                 BasicText(line, style = Sideline.type.rowLine.copy(color = secondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
