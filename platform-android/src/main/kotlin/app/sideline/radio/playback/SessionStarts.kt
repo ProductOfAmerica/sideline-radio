@@ -18,19 +18,34 @@ import java.io.IOException
 import kotlin.time.Duration
 
 /**
- * The items the media session starts by itself, with no screen and no controller of the app's: an id a car or a headset
- * asks for, and what a play button resumes. Each goes through the core as a play intent from the session.
+ * The items the media session starts by itself: an id a car or a headset asks for, what the words of a voice request
+ * name, and what a play button resumes. Each goes through the core as a play intent from the session.
  */
 internal class SessionStarts(
     private val core: Core,
     private val library: Library,
+    private val search: VoiceSearch,
     private val history: ListeningHistory,
     private val artwork: ArtworkAddresses,
     private val clock: Clock,
 ) {
 
-    /** The item of [id], as [handOn] has it. */
-    suspend fun picked(id: String): Picked = handOn(id) { library.playable(id) }
+    /**
+     * [asked] as the player takes it. The app's own screens send the stream URL with the item, whose play intent the core
+     * has handed on. A car sends only an id, and a voice request only its words ([SessionRequest]).
+     */
+    suspend fun item(asked: MediaItem): MediaItem = if (asked.localConfiguration != null) {
+        asked
+    } else {
+        when (val request = sessionRequest(mediaId = asked.mediaId, searchQuery = asked.requestMetadata.searchQuery)) {
+            SessionRequest.Resume -> resume().mediaItems.single()
+            is SessionRequest.Id -> handOn(request.id) { library.playable(request.id) }.item.toMediaItem(artwork)
+            is SessionRequest.Words -> handOn(request.query) { search.best(request.query)?.let { library.playable(it) } }.item.toMediaItem(artwork)
+        }
+    }
+
+    /** Whether [asked] is a voice request with no words, which [resume] answers, where the listener was included. */
+    fun isResumption(asked: MediaItem): Boolean = asked.localConfiguration == null && sessionRequest(mediaId = asked.mediaId, searchQuery = asked.requestMetadata.searchQuery) == SessionRequest.Resume
 
     /** What was played last, from where the listener was. IOException with nothing to play. */
     @androidx.annotation.OptIn(UnstableApi::class)
@@ -79,4 +94,21 @@ internal class SessionStarts(
         if (!handedOn) throw IOException("A newer play intent won over $named")
         return item
     }
+}
+
+/** What a controller's item without a stream asks to play. */
+internal sealed interface SessionRequest {
+    /** A voice request with no words: what was played last. */
+    data object Resume : SessionRequest
+
+    data class Id(val id: String) : SessionRequest
+
+    data class Words(val query: String) : SessionRequest
+}
+
+/** What an item with the id [mediaId], empty when it names none, and the spoken words [searchQuery] asks for. */
+internal fun sessionRequest(mediaId: String, searchQuery: String?): SessionRequest = when {
+    !searchQuery.isNullOrBlank() -> SessionRequest.Words(searchQuery)
+    mediaId.isEmpty() -> SessionRequest.Resume
+    else -> SessionRequest.Id(mediaId)
 }

@@ -18,6 +18,7 @@ import app.sideline.radio.core.shownAs
 import app.sideline.radio.core.todayListed
 import app.sideline.radio.data.Listened
 import app.sideline.radio.data.Matchup
+import app.sideline.radio.data.PodcastShow
 import app.sideline.radio.data.SCHOOL_ORDER
 import app.sideline.radio.data.School
 import app.sideline.radio.data.api.ContentApi
@@ -74,21 +75,21 @@ internal class Library(
     private val api: ContentApi,
     private val core: Core,
     private val history: Flow<List<Listened>>,
-    private val artwork: ArtworkAddresses,
+    val artwork: ArtworkAddresses,
     private val clock: Clock,
 ) {
 
-    val root: MediaItem = folder(id = ROOT, title = "Sideline Radio")
+    val root: MediaItem = carFolder(artwork, id = ROOT, title = "Sideline Radio")
 
     suspend fun children(parentId: String): List<MediaItem> {
         val now = clock.now()
         val zone = clock.zone()
         return when {
             parentId == ROOT -> listOf(
-                folder(id = ON_AIR, title = "On air"),
-                folder(id = MY_TEAMS, title = "My teams"),
-                folder(id = TEAMS, title = "Teams"),
-                folder(id = PODCASTS, title = "Podcasts"),
+                carFolder(artwork, id = ON_AIR, title = "On air"),
+                carFolder(artwork, id = MY_TEAMS, title = "My teams"),
+                carFolder(artwork, id = TEAMS, title = "Teams"),
+                carFolder(artwork, id = PODCASTS, title = "Podcasts"),
             )
 
             parentId == ON_AIR -> onAirItems(now, zone) { rows, mine -> rows.sortedByDescending { row -> row.sourceUids.any(mine::contains) } }
@@ -99,7 +100,7 @@ internal class Library(
                 val mine = shownAs().starred
                 api.sources().asSequence().map { it.toSchool() }
                     .sortedWith(compareByDescending<School> { it.id in mine }.then(SCHOOL_ORDER))
-                    .map { folder(id = TEAM + it.id, title = it.name, artworkUrl = it.logoUrl) }
+                    .map { carFolder(artwork, id = TEAM + it.id, title = it.name, artworkUrl = it.logoUrl) }
                     .toList()
             }
 
@@ -108,14 +109,14 @@ internal class Library(
                 val shownAs = shownAs()
                 val live = onAir(carRows(api.liveAndUpcoming(now, zone, team), shownAs, now, zone), now)
                 val replays = carRows(api.replays(now, team), shownAs, now, zone)
-                (live + replays).mapNotNull(::playable)
+                (live + replays).mapNotNull(::rowEntry)
             }
 
             parentId == PODCASTS ->
                 api.podcastShows(now, zone).map { it.toPodcastShow() }
-                    .map { folder(id = SHOW + it.id, title = it.title, subtitle = it.school, artworkUrl = it.artworkUrl) }
+                    .map { carShow(it, artwork) }
 
-            parentId.startsWith(SHOW) -> episodes(parentId.removePrefix(SHOW), now, zone).map(::entry)
+            parentId.startsWith(SHOW) -> episodes(parentId.removePrefix(SHOW), now, zone).map { carEntry(it, artwork) }
 
             else -> emptyList()
         }
@@ -144,7 +145,13 @@ internal class Library(
         }
     }
 
-    private fun playable(row: Matchup): MediaItem? = row.toPlayable()?.let(::entry)
+    /** Today's broadcasts on air at [now], shown as [shownAs] has them. */
+    suspend fun todayRows(shownAs: ShownAs, now: Instant = clock.now(), zone: TimeZone = clock.zone()): List<Matchup> = onAir(carRows(today(), shownAs, now, zone), now)
+
+    /** The listener's stars, scores switch and board as the core holds them, once the stores are read. */
+    suspend fun shownAs(): ShownAs = core.state.mapNotNull { state -> state.shownAs }.first()
+
+    private fun rowEntry(row: Matchup): MediaItem? = row.toPlayable()?.let { carEntry(it, artwork) }
 
     /**
      * The listener's teams on air at [now], then the replays and episodes left unfinished, as Continue listening lists
@@ -171,8 +178,7 @@ internal class Library(
     /** Today's broadcasts on air at [now], as [arrange] orders or narrows them given the listener's stars, as playable items. */
     private suspend fun onAirItems(now: Instant, zone: TimeZone, arrange: (rows: List<Matchup>, starred: Set<String>) -> List<Matchup>): List<MediaItem> {
         val shownAs = shownAs()
-        val rows = onAir(carRows(today(), shownAs, now, zone), now)
-        return arrange(rows, shownAs.starred).mapNotNull(::playable)
+        return arrange(todayRows(shownAs, now, zone), shownAs.starred).mapNotNull(::rowEntry)
     }
 
     /** Today's list as the catalog holds it once a need of it is met. With none, the failure, as an IOException like a failed request's. */
@@ -185,43 +191,10 @@ internal class Library(
         Load.Loading -> throw IOException("Today's list was never asked for")
     }
 
-    /** The listener's stars, scores switch and board as the core holds them, once the stores are read. */
-    private suspend fun shownAs(): ShownAs = core.state.mapNotNull { state -> state.shownAs }.first()
-
     private suspend fun episodes(showUid: String, now: Instant, zone: TimeZone): List<Playable> {
         val show = api.item(showUid).toPodcastShow()
         return api.podcastEpisodes(showUid, now, zone).mapNotNull { it.toPodcastEpisode().toPlayable(show) }
     }
-
-    // What can be played now: a broadcast open for its pregame too.
-    private fun onAir(rows: List<Matchup>, now: Instant): List<Matchup> = rows.filter { it.playableAt(now) != null }
-
-    /** A playable row. The stream URL is left out on purpose: the service adds it when the row is played. */
-    private fun entry(playable: Playable): MediaItem = MediaItem.Builder()
-        .setMediaId(playable.id)
-        .setMediaMetadata(
-            MediaMetadata.Builder()
-                .setTitle(playable.title)
-                .setArtist(playable.subtitle)
-                .setArtworkUri(artworkOf(playable.artworkUrl, playable.crests, CoverLayout.Centered)?.let { ArtworkProvider.uriFor(it, artwork) })
-                .setIsBrowsable(false)
-                .setIsPlayable(true)
-                .build(),
-        )
-        .build()
-
-    private fun folder(id: String, title: String?, subtitle: String? = null, artworkUrl: String? = null): MediaItem = MediaItem.Builder()
-        .setMediaId(id)
-        .setMediaMetadata(
-            MediaMetadata.Builder()
-                .setTitle(title)
-                .setArtist(subtitle)
-                .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(Artwork.Image(it), artwork) })
-                .setIsBrowsable(true)
-                .setIsPlayable(false)
-                .build(),
-        )
-        .build()
 }
 
 /**
@@ -230,12 +203,45 @@ internal class Library(
  */
 internal fun carRows(items: List<ContentItem>, shownAs: ShownAs, now: Instant, zone: TimeZone): List<Matchup> = items.map { item -> present(item.facts(), now, zone, shownAs.board, shownAs.scores, shownAs.hold) }
 
+/** A playable row. The stream URL is left out on purpose: the service adds it when the row is played. */
+internal fun carEntry(playable: Playable, artwork: ArtworkAddresses): MediaItem = MediaItem.Builder()
+    .setMediaId(playable.id)
+    .setMediaMetadata(
+        MediaMetadata.Builder()
+            .setTitle(playable.title)
+            .setArtist(playable.subtitle)
+            .setArtworkUri(artworkOf(playable.artworkUrl, playable.crests, CoverLayout.Centered)?.let { ArtworkProvider.uriFor(it, artwork) })
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .build(),
+    )
+    .build()
+
+/** A podcast show as a folder of its episodes. */
+internal fun carShow(show: PodcastShow, artwork: ArtworkAddresses): MediaItem = carFolder(artwork, id = SHOW + show.id, title = show.title, subtitle = show.school, artworkUrl = show.artworkUrl)
+
 /** This row under the heading [title] in a car's list, where rows of one heading stand together. */
 @OptIn(UnstableApi::class)
-private fun MediaItem.inGroup(title: String): MediaItem = buildUpon()
+internal fun MediaItem.inGroup(title: String): MediaItem = buildUpon()
     .setMediaMetadata(
         mediaMetadata.buildUpon()
             .setExtras(Bundle().apply { putString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE, title) })
             .build(),
     )
     .build()
+
+private fun carFolder(artwork: ArtworkAddresses, id: String, title: String?, subtitle: String? = null, artworkUrl: String? = null): MediaItem = MediaItem.Builder()
+    .setMediaId(id)
+    .setMediaMetadata(
+        MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtist(subtitle)
+            .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(Artwork.Image(it), artwork) })
+            .setIsBrowsable(true)
+            .setIsPlayable(false)
+            .build(),
+    )
+    .build()
+
+// What can be played now: a broadcast open for its pregame too.
+private fun onAir(rows: List<Matchup>, now: Instant): List<Matchup> = rows.filter { it.playableAt(now) != null }
