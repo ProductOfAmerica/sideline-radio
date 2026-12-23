@@ -5,6 +5,7 @@ import app.sideline.radio.core.Core
 import app.sideline.radio.core.Reminding
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
+import app.sideline.radio.data.CrashFile
 import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.ListeningHistory
 import app.sideline.radio.data.Releases
@@ -56,6 +57,9 @@ interface AppGraph : ListenerStores {
 
     /** Whether a newer release is out. */
     val releases: Releases
+
+    /** The last crash, until it is reported. */
+    val crashes: CrashFile
 
     /** Called by an activity once its first frame is up. */
     fun firstFrameShown()

@@ -2,9 +2,15 @@ package app.sideline.radio.ui.settings
 
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.AndroidUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -15,18 +21,22 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.rememberExactAlarms
 import app.sideline.radio.reminders.rememberNotifications
+import app.sideline.radio.rules.Crash
 import app.sideline.radio.rules.releasePage
 import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.NoticingUriHandler
+import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 /** The listener's switches. Opened with [SettingsButton], on top of whichever tab shows it. */
 @Serializable
 data object SettingsRoute : NavKey
 
-fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigator) {
+fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<SettingsRoute> {
         val model: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(app.settings, app.core.state, app.listeningHistory, app.reminderStore, app.car, app.bluetoothOutputs, app.clock) } })
         val page by model.state.collectAsStateWithLifecycle()
@@ -37,7 +47,12 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
         val exactAlarms = rememberExactAlarms()
         val version = app.versionName
         val newer by app.releases.newer.collectAsStateWithLifecycle(null)
-        val links = LocalUriHandler.current
+        val context = LocalContext.current
+        // Its own handler, not the shell's, to learn whether the report opened.
+        val links = remember(context) { NoticingUriHandler(AndroidUriHandler(context), notices) }
+        var crash by remember { mutableStateOf<Crash?>(null) }
+        LaunchedEffect(Unit) { crash = app.crashes.last() }
+        val scope = rememberCoroutineScope()
         SettingsScreen(
             page = page,
             clock = app.clock,
@@ -62,7 +77,14 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             version = version,
             newer = newer,
             onRelease = { release -> links.openUri(releasePage(release)) },
-            onReport = { links.openUri(reportUrl(version, android = Build.VERSION.RELEASE, model = Build.MODEL)) },
+            crashKept = crash != null,
+            onReport = {
+                val opened = links.opens(reportUrl(version, android = Build.VERSION.RELEASE, model = Build.MODEL, crash = crash))
+                if (opened && crash != null) {
+                    crash = null
+                    scope.launch { app.crashes.forget() }
+                }
+            },
             onAndroidAuto = { navigator.navigate(AndroidAutoRoute) },
         )
     }

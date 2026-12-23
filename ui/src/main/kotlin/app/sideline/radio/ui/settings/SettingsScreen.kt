@@ -79,6 +79,8 @@ internal fun SettingsScreen(
     version: String,
     newer: String?,
     onRelease: (String) -> Unit,
+    /** Whether a crash is kept, which a report then includes. */
+    crashKept: Boolean,
     onReport: () -> Unit,
     onAndroidAuto: () -> Unit,
 ) {
@@ -88,7 +90,7 @@ internal fun SettingsScreen(
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
             SettingsPage.Reading -> Unit
-            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version, newer = newer), clock, actions)
+            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version, newer = newer, crashKept = crashKept), clock, actions)
         }
     }
 }
@@ -107,7 +109,7 @@ internal data class SettingsActions(
     val onRelease: (String) -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version and the newer release, null while there is none. */
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version, the newer release, null while there is none, and whether a crash is kept. */
 internal data class SettingsFacts(
     val notificationsShown: Boolean,
     val exactAlarmsAllowed: Boolean,
@@ -116,6 +118,7 @@ internal data class SettingsFacts(
     val noticesAbove: Boolean,
     val version: String,
     val newer: String?,
+    val crashKept: Boolean,
 )
 
 internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
@@ -138,7 +141,7 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     scheduledGroup(page.scheduledToday, clock)
     item(key = "clear-history") { ClearHistoryRow(facts.historyRow, actions.onClearHistory) }
     // Leaves the app for the browser, so it ends with the mark of a link out.
-    item(key = "report") { LinkRow("Report a problem", end = Icons.ExternalLink, onClick = actions.onReport) }
+    item(key = "report") { LinkRow("Report a problem", end = Icons.ExternalLink, onClick = actions.onReport, line = "Includes details of the last crash".takeIf { facts.crashKept }) }
     item(key = "version") {
         when (val newer = facts.newer) {
             null -> QuietLine("Version ${facts.version}")
