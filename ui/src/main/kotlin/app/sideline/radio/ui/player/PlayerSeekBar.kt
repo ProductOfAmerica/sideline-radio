@@ -3,6 +3,7 @@ package app.sideline.radio.ui.player
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -23,13 +24,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -56,6 +65,10 @@ private val LINE = 4.dp
 private val READOUT_GAP = 24.dp
 private val READOUT_CORNER = 16.dp
 
+/** The ring around the thumb while the seek bar has the keyboard's focus: its line, and its distance from the thumb. */
+private val FOCUS_RING = 2.dp
+private val FOCUS_RING_GAP = 5.dp
+
 /** kit.css's .track with no thumb, for a stream that cannot be seeked: drawn [full] for a live stream, else empty. */
 @Composable
 internal fun StaticTrack(full: Boolean) {
@@ -75,13 +88,21 @@ internal fun StaticTrack(full: Boolean) {
     )
 }
 
+/** Where the arrow [key] steps a seek bar at [position] of [duration], as far as a skip does; null for any other key. */
+internal fun arrowStep(key: Key, position: Duration, duration: Duration): Duration? = when (key) {
+    Key.DirectionLeft -> position - SKIP
+    Key.DirectionRight -> position + SKIP
+    else -> null
+}?.coerceIn(Duration.ZERO, duration)
+
 /** Where the time under the seek bar points: the playhead, or while a scrub has a [target], where its release would land. */
 internal fun shownPosition(target: Duration?, position: Duration, duration: Duration): Duration = (target ?: position).coerceIn(Duration.ZERO, duration)
 
 /**
  * The seek bar of [item], at [position] of [duration], a [live] window's being positions in the window. A tap seeks to
  * the tapped place. A drag scrubs, held in [scrub] and read out above the finger, and seeks on release: finer the
- * higher the finger is, and from the playhead when the finger takes the thumb.
+ * higher the finger is, and from the playhead when the finger takes the thumb. It takes the keyboard's focus, ringed
+ * at the thumb, and the left and right arrows step it ([arrowStep]).
  */
 @Composable
 internal fun SeekTrack(position: Duration, duration: Duration, item: String?, live: Boolean, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit) {
@@ -97,6 +118,7 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
         ScrubBar(playhead = { playhead }, length = { length }, show = { scrub.value = it }, feel = haptics::performHapticFeedback)
     }
     var pressed by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
     // Read where it is drawn, so the spring composes nothing.
     val thumb = animateDpAsState(if (pressed) THUMB_PRESSED_RADIUS else THUMB_RADIUS, THUMB_SPRING, "seekThumb")
     val shown = shownPosition(scrub.value?.target, position, duration)
@@ -121,8 +143,17 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
                         }
                     }
                 }
+                .onKeyEvent { event ->
+                    val target = arrowStep(event.key, playhead, length) ?: return@onKeyEvent false
+                    // The release is taken too, so that it moves no focus.
+                    if (event.type == KeyEventType.KeyDown) seek(target)
+                    true
+                }
+                .onFocusChanged { focused = it.isFocused }
+                .focusable()
                 .progressSemantics(value = shown.inSeconds(), valueRange = 0f..duration.inSeconds(), steps = talkBackSteps(duration))
                 .semantics {
+                    contentDescription = "Position"
                     stateDescription = spokenPosition(shown, duration, live)
                     setProgress { target ->
                         seek(target.toDouble().seconds.coerceIn(Duration.ZERO, length))
@@ -137,6 +168,7 @@ internal fun SeekTrack(position: Duration, duration: Duration, item: String?, li
                     drawLine(color = colors.progressTrack, start = Offset(inset, centerY), end = Offset(size.width - inset, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
                     drawLine(color = colors.ink, start = Offset(inset, centerY), end = Offset(thumbX, centerY), strokeWidth = stroke, cap = StrokeCap.Round)
                     drawCircle(colors.ink, thumb.value.toPx(), Offset(thumbX, centerY))
+                    if (focused) drawCircle(colors.ink, (thumb.value + FOCUS_RING_GAP).toPx(), Offset(thumbX, centerY), style = Stroke(FOCUS_RING.toPx()))
                 },
         )
     }

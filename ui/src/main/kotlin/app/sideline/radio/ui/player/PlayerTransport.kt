@@ -35,7 +35,7 @@ import app.sideline.radio.ui.theme.Sideline
 import kotlin.time.Duration.Companion.seconds
 
 /** What each skip steps: the playback service's SEEK_BACK and SEEK_FORWARD, which the lock screen and headsets use too. */
-private val SKIP = 10.seconds
+internal val SKIP = 10.seconds
 
 // kit.css's .transport: the sleep timer at the start and stop at the end, the main disc in the middle and a skip close
 // to each side of it, the two halves alike so the disc stays centered.
