@@ -17,7 +17,7 @@ class ControlsBesideTest {
     }
 
     @Test
-    fun `the player's transport needs 336 dp for a round disc`() {
-        assertEquals(336.dp, TRANSPORT_MIN_WIDTH)
+    fun `the player's transport needs 348 dp for the gaps around its skips`() {
+        assertEquals(348.dp, TRANSPORT_MIN_WIDTH)
     }
 }
