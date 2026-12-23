@@ -30,7 +30,6 @@ import app.sideline.radio.data.toPodcastEpisode
 import app.sideline.radio.rules.Playable
 import app.sideline.radio.ui.components.PlayerIds
 import app.sideline.radio.ui.components.ResetNotice
-import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.SectionLabel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -52,17 +51,18 @@ private val LABEL_TOP = 14.dp
  * Continue listening, as kit.js draws it: the replays and episodes left unfinished on this device that were played
  * last, the most recently played first, each a plain row with how much is left ([inProgress]). A first tap on a row
  * fetches the item again (its stream address expires) and plays it where the listener stopped; a tap on the item already
- * loaded opens the player, which [onOpen] decides and the row says ([continueTap]). The ring of the item that plays
- * ([PlayerIds.pausable] of [player]) pauses it, and of the loaded one that is stopped plays it on ([rows]).
+ * loaded opens the player, which [ListenActions.onResume] decides and the row says ([continueTap]). The ring of the item that plays
+ * ([PlayerIds.pausable] of [player]) pauses it, and of the loaded one that is stopped plays it on ([ListenActions.rows]).
+ * The label's Edit turns each row's ring into a remove button ([ListenActions.onRemove]) until Done.
  * Draws nothing when nothing is unfinished.
  *
  * One item of Listen's list; [ContinueListeningViewModel] makes [card].
  */
 @Composable
-fun ContinueListening(card: ContinueCard, player: PlayerIds, onOpen: (Listened) -> Unit, rows: RowActions, onDismissReset: () -> Unit) {
+fun ContinueListening(card: ContinueCard, player: PlayerIds, actions: ListenActions) {
     when (card) {
         ContinueCard.Reading -> Unit
-        is ContinueCard.Read -> ReadCard(card, player, onOpen, rows, onDismissReset)
+        is ContinueCard.Read -> ReadCard(card, player, actions)
     }
 }
 
@@ -80,8 +80,11 @@ sealed interface ContinueCard {
     /** The history is being read from the device. Nothing is drawn meanwhile. */
     data object Reading : ContinueCard
 
-    /** [rows] are the unfinished entries listed. [reset] says whether the history was cleared as unreadable; [opening], what a tap is doing. */
-    data class Read(val rows: List<InProgress>, val reset: Reset, val opening: Opening) : ContinueCard
+    /**
+     * [rows] are the unfinished entries listed. [reset] says whether the history was cleared as unreadable; [opening], what
+     * a tap is doing; [editing], whether the rows offer to be removed.
+     */
+    data class Read(val rows: List<InProgress>, val reset: Reset, val opening: Opening, val editing: Boolean = false) : ContinueCard
 }
 
 /** A tap on a row: its item fetched again by id, then played. */
@@ -137,10 +140,11 @@ class ContinueListeningViewModel(
 ) : ViewModel() {
 
     private val opening = MutableStateFlow<Opening>(Opening.Idle)
+    private val editing = MutableStateFlow(false)
 
     // Follows each write the playback service makes, every 15 seconds while an item plays.
     val state: StateFlow<ContinueCard> =
-        combine(history.entries, history.reset, opening) { entries, reset, opening -> ContinueCard.Read(inProgress(entries), reset, opening) }
+        combine(history.entries, history.reset, opening, editing) { entries, reset, opening, editing -> ContinueCard.Read(inProgress(entries), reset, opening, editing) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ContinueCard.Reading)
 
     private var fetch: Job? = null
@@ -149,6 +153,10 @@ class ContinueListeningViewModel(
     private var asked: Long = 0L
 
     init {
+        // With no row left, by a removal or a clearing, there is nothing to edit: the next one listed comes with its ring.
+        viewModelScope.launch {
+            history.entries.collect { entries -> if (inProgress(entries).isEmpty()) editing.value = false }
+        }
         viewModelScope.launch {
             core.state.map { state -> state.intents.latest }.distinctUntilChanged().collect { latest ->
                 if (latest > asked) {
@@ -182,6 +190,17 @@ class ContinueListeningViewModel(
             send(if (playable == null) OpeningEvent.FetchFailed(entry.id, OpenFailure.NothingToPlay) else OpeningEvent.Played(entry.id))
         }
     }
+
+    /** Edit and Done: whether the rows offer to be removed. */
+    fun edit(on: Boolean) {
+        editing.value = on
+    }
+
+    /** Takes [entry] out of the list ([ListeningHistory.remove]); it goes on playing if it is. */
+    fun remove(entry: Listened) = history.remove(entry.id)
+
+    /** Undoes [remove], whether or not this model is still in use. */
+    fun putBack(entry: Listened) = history.putBack(entry.id)
 
     fun acknowledgeReset() {
         viewModelScope.launch { history.acknowledgeReset() }
@@ -225,15 +244,16 @@ class ContinueListeningViewModel(
 private fun Opening.invalid(event: OpeningEvent): Nothing = error("Continue listening: $event is not valid in $this")
 
 @Composable
-private fun ReadCard(card: ContinueCard.Read, player: PlayerIds, onOpen: (Listened) -> Unit, rows: RowActions, onDismissReset: () -> Unit) {
+private fun ReadCard(card: ContinueCard.Read, player: PlayerIds, actions: ListenActions) {
     Column {
-        ResetBanner(card.reset, onDismissReset)
+        ResetBanner(card.reset, actions.onDismissReset)
         if (card.rows.isEmpty()) return@Column
-        SectionLabel("Continue listening", top = LABEL_TOP)
+        SectionLabel("Continue listening", link = if (card.editing) "Done" else "Edit", onLink = { actions.onEditContinue(!card.editing) }, top = LABEL_TOP)
         card.rows.forEach { row ->
             key(row.entry.id) {
                 val id = row.entry.id
-                ContinueRow(row, card.opening, playing = id == player.pausable, tap = continueTap(id, player.loaded), onOpen = { onOpen(row.entry) }, actions = rows)
+                val remove = if (card.editing) ({ actions.onRemove(row.entry) }) else null
+                ContinueRow(row, card.opening, playing = id == player.pausable, tap = continueTap(id, player.loaded), onOpen = { actions.onResume(row.entry) }, actions = actions.rows, onRemove = remove)
             }
         }
     }

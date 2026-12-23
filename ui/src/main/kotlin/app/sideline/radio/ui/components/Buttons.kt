@@ -219,6 +219,16 @@ fun RingPlayButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = M
     RingPlay(playing, modifier.roundClickable(toggle).semantics { contentDescription = if (playing) "Pause" else "Play" })
 }
 
+/** A [RingPlay]-sized ring with a cross, which takes its row's item out of a list, said to screen readers as [description]. */
+@Composable
+fun RingRemoveButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = Sideline.colors
+    val remove = hapticClick({ toggleHaptic(turnsOn = false) }, onClick)
+    Box(modifier.roundClickable(remove).size(RING_PLAY).outline(colors.ring, OUTLINE), contentAlignment = Alignment.Center) {
+        Icon(Icons.Close, colors.ink, Modifier.size(RING_PLAY_ICON), contentDescription = description)
+    }
+}
+
 private fun outlineStyle(size: OutlineSize, ink: OutlineInk): TextStyle {
     val type = Sideline.type
     val style = when (size) {

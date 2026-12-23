@@ -84,6 +84,19 @@ class ListeningHistory internal constructor(store: DataStore<History>, scope: Co
         writes.trySend { it.copy(live = live) }
     }
 
+    /**
+     * Takes the item [id] out of what Continue listening lists, and so of what a play button resumes, its position kept,
+     * until [putBack]: writing where it is now does not put it back. Returns at once.
+     */
+    fun remove(id: String) {
+        writes.trySend { it.listing(id, removed = true) }
+    }
+
+    /** Lists the item [id] again where it was, after [remove]; nothing for one not removed. Returns at once. */
+    fun putBack(id: String) {
+        writes.trySend { it.listing(id, removed = false) }
+    }
+
     /** What a play button can resume, as kept. Throws IOException when the phone's storage fails. */
     suspend fun resumable(): Resumable = document.data.first().let { kept -> resumableOf(kept.live, kept.entries) }
 
@@ -129,9 +142,12 @@ internal data class History(
 
 /**
  * [this] with [entry] first, in place of its item's older entry, keeping the newest [MAX_ENTRIES]: the oldest goes. The
- * live broadcast goes too, as it is no longer what was played last.
+ * live broadcast goes too, as it is no longer what was played last. An item [Listened.removed] stays removed.
  */
-internal fun History.with(entry: Listened): History = History(
-    entries = listOf(entry) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1),
-    reset = reset,
-)
+internal fun History.with(entry: Listened): History {
+    val kept = entry.copy(removed = entries.any { it.id == entry.id && it.removed })
+    return History(entries = listOf(kept) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1), reset = reset)
+}
+
+/** [this] with the entry of [id], if there is one, [Listened.removed] or not, where it was. */
+internal fun History.listing(id: String, removed: Boolean): History = copy(entries = entries.map { if (it.id == id) it.copy(removed = removed) else it })

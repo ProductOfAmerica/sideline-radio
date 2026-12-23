@@ -22,7 +22,7 @@ internal val ROW_ART_CORNER = 8.dp
  * [onTap] (none: the row is not a tap target), said to screen readers as [clickLabel]. While the row's item is [playing]
  * the ring shows pause in green and a tap on it calls [onPause]; while it is [loaded] and stopped, a tap on the ring
  * calls [onPlayLoaded]. [ring] false leaves the end empty, for an item with
- * nothing to play.
+ * nothing to play. [instead] takes the ring's place, as while a list is edited.
  */
 @Composable
 fun PlayRow(
@@ -37,9 +37,11 @@ fun PlayRow(
     lead: (@Composable () -> Unit)? = null,
     clickLabel: String? = null,
     ring: Boolean = true,
+    instead: (@Composable () -> Unit)? = null,
     below: @Composable () -> Unit = {},
 ) {
-    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = { if (ring) PlayRing(playing, loaded, onPause, onPlayLoaded) }) {
+    val end: @Composable () -> Unit = instead ?: { if (ring) PlayRing(playing, loaded, onPause, onPlayLoaded) }
+    ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = end) {
         RowTexts(title, line, below = below)
     }
 }

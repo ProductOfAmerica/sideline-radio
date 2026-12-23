@@ -172,6 +172,33 @@ class ListeningHistoryTest {
     }
 
     @Test
+    fun `a removed item is listed no more and keeps its place and position until put back`() {
+        val history = History(entries = listOf(kept(Progress.Unfinished(1_000), id = "first"), kept(Progress.Unfinished(2_000), id = "second")))
+
+        val removed = history.listing("second", removed = true)
+        assertEquals(listOf("first"), inProgress(removed.entries).map { it.entry.id })
+        assertEquals(listOf("first", "second"), removed.entries.map { it.id })
+        assertEquals("not marked heard", history.entries[1].progress, removed.entries[1].progress)
+        assertEquals(history, removed.listing("second", removed = false))
+
+        // The service writes where it plays: it stays removed.
+        val written = removed.with(kept(Progress.Unfinished(9_000), id = "second"))
+        assertEquals(listOf("first"), inProgress(written.entries).map { it.entry.id })
+        assertEquals(Progress.Unfinished(9_000), written.entries.first().progress)
+
+        assertEquals("an item with no entry changes nothing", history, history.listing("third", removed = true))
+    }
+
+    @Test
+    fun `a removed entry survives the file, and one not removed is stored without the key`() {
+        val stored = History(entries = listOf(kept(Progress.Unfinished(1_000))))
+        val removed = stored.listing("replay", removed = true)
+        assertEquals(removed, decodeHistory(encodeHistory(removed)))
+        assertTrue("\"removed\":true" in encodeHistory(removed).decodeToString())
+        assertTrue("removed" !in encodeHistory(stored).decodeToString())
+    }
+
+    @Test
     fun `clearing forgets the live broadcast too`() = runTest {
         val store = testDataStore(HistorySerializer, folder.newFile("listening_history.json").apply { delete() }, scope = backgroundScope)
         val history = ListeningHistory(store, backgroundScope)

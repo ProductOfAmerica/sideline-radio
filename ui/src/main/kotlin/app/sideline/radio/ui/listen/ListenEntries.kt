@@ -14,6 +14,7 @@ import app.sideline.radio.AppGraph
 import app.sideline.radio.core.playTapped
 import app.sideline.radio.lists.toPlayable
 import app.sideline.radio.playback.pause
+import app.sideline.radio.ui.components.NoticeAction
 import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.perform
@@ -60,6 +61,11 @@ fun EntryProviderScope<NavKey>.listenEntries(app: AppGraph, navigator: Navigator
                 },
                 // A first tap fetches the item again and plays it where the listener stopped; a tap on the one already loaded opens the player.
                 onResume = { entry -> if (entry.id == app.core.playingNow.id) navigator.navigate(PlayerRoute) else continueModel.open(entry) },
+                onEditContinue = continueModel::edit,
+                onRemove = { entry ->
+                    continueModel.remove(entry)
+                    notices.show("Removed from Continue listening", NoticeAction("Undo") { continueModel.putBack(entry) })
+                },
                 onPause = pause,
                 onDismissReset = continueModel::acknowledgeReset,
                 onOlder = model::loadOlder,

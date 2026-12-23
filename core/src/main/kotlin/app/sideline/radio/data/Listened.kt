@@ -3,6 +3,8 @@ package app.sideline.radio.data
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.InstantSerializer
 import app.sideline.radio.rules.Playable
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
@@ -29,6 +31,13 @@ data class Listened(
     /** Null when the player did not know it. */
     val lengthMs: Long?,
     @Serializable(with = InstantSerializer::class) val lastPlayed: Instant,
+    /**
+     * Whether the listener took it out of Continue listening and has not played it since. Its position is kept. Left out
+     * while false, so that such an entry is stored as it was before this was kept.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val removed: Boolean = false,
 ) {
     /** [lengthMs] as a Duration: the stored entries keep milliseconds. */
     val length: Duration? get() = lengthMs?.milliseconds
@@ -191,10 +200,10 @@ fun resumeAt(isLive: Boolean, entry: Listened?): Duration? {
 data class InProgress(val entry: Listened, val position: Duration)
 
 /**
- * What Continue listening lists: the [LISTED] most recently played unfinished entries, the most
- * recently played first. Older unfinished ones stay kept and show once one of these is finished or cleared.
+ * What Continue listening lists: the [LISTED] most recently played unfinished entries not [Listened.removed], the most
+ * recently played first. Older unfinished ones stay kept and show once one of these is finished, removed or cleared.
  */
-fun inProgress(entries: List<Listened>): List<InProgress> = entries.mapNotNull { entry ->
+fun inProgress(entries: List<Listened>): List<InProgress> = entries.filterNot { it.removed }.mapNotNull { entry ->
     when (val progress = entry.progress) {
         Progress.Finished -> null
         is Progress.Unfinished -> InProgress(entry, progress.position)

@@ -88,7 +88,7 @@ fun ListenScreen(
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "header", contentType = "header") { ScreenHeader("Listen", action = { SettingsButton(actions.onSettings) }) }
                     item(key = "continue-listening", contentType = "continue-listening") {
-                        ContinueListening(card = continueCard, player = player, onOpen = actions.onResume, rows = actions.rows, onDismissReset = actions.onDismissReset)
+                        ContinueListening(card = continueCard, player = player, actions = actions)
                     }
                     item(key = "lists", contentType = "segment") {
                         val top = if (continueCard.hasRows()) SWITCH_BELOW_ROWS else SWITCH_TOP
@@ -105,14 +105,18 @@ fun ListenScreen(
 }
 
 /**
- * What a tap on Listen does: switch lists, choose a chip, tap a replay row ([rows]), resume an unfinished item, pause what
- * plays, dismiss the reset notice, load older replays, play an episode, open All shows, try again, refresh, open Settings.
+ * What a tap on Listen does: switch lists, choose a chip, tap a replay row ([rows]), resume an unfinished item, edit and
+ * remove those, pause what plays, dismiss the reset notice, load older replays, play an episode, open All shows, try again, refresh, open Settings.
  */
 data class ListenActions(
     val onList: (ListenList) -> Unit,
     val onChip: (Chip?) -> Unit,
     val rows: RowActions,
     val onResume: (Listened) -> Unit,
+    /** Edit (true) and Done on Continue listening. */
+    val onEditContinue: (Boolean) -> Unit,
+    /** The remove button of a Continue listening row. */
+    val onRemove: (Listened) -> Unit,
     val onPause: () -> Unit,
     val onDismissReset: () -> Unit,
     val onOlder: () -> Unit,

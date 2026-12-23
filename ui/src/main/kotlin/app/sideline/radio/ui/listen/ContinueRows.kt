@@ -11,6 +11,7 @@ import app.sideline.radio.ui.components.ProgressLine
 import app.sideline.radio.ui.components.ROW_ART
 import app.sideline.radio.ui.components.ROW_ART_CORNER
 import app.sideline.radio.ui.components.ROW_LOGO_DISC
+import app.sideline.radio.ui.components.RingRemoveButton
 import app.sideline.radio.ui.components.RowActions
 import app.sideline.radio.ui.components.RowTap
 import app.sideline.radio.ui.components.ShowLogo
@@ -25,25 +26,32 @@ import kotlin.time.Duration
  * One unfinished item as kit.js's replay() and episode() draw it: its logos or artwork, title, a line (what it is and how
  * much is left, "Loading", or why it could not be played), its progress line, and a ring button. [playing] shows pause
  * on the ring; a tap on the ring of the loaded one pauses it or plays it on ([actions]), and a tap anywhere else on the row calls [onOpen], which does [tap].
+ * With [onRemove], as while the list is edited, a remove button takes the ring's place and the row is no tap target.
  */
 @Composable
-internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, tap: RowTap, onOpen: () -> Unit, actions: RowActions) {
+internal fun ContinueRow(row: InProgress, opening: Opening, playing: Boolean, tap: RowTap, onOpen: () -> Unit, actions: RowActions, onRemove: (() -> Unit)?) {
     val entry = row.entry
     val item = entry.item
+    val open = hapticClick({ tapHaptic(tap) }, onOpen)
+    val name = title(item)
     PlayRow(
-        title = title(item)?.let(::AnnotatedString),
+        title = name?.let(::AnnotatedString),
         line = caption(row, opening),
         lead = { ContinueArt(item) },
         playing = playing,
-        onTap = hapticClick({ tapHaptic(tap) }, onOpen),
+        onTap = if (onRemove == null) open else null,
         onPause = actions.onPause,
         // [continueTap] says it opens the player for the loaded item alone.
         loaded = tap == RowTap.OpenPlayer,
         onPlayLoaded = actions.onPlayLoaded,
         clickLabel = tap.label,
+        instead = onRemove?.let { remove -> { RingRemoveButton(removeLabel(name), remove) } },
         below = { entry.length?.let { length -> ProgressLine((row.position / length).toFloat()) } },
     )
 }
+
+/** What a screen reader calls the remove button of the row titled [title]. */
+private fun removeLabel(title: String?): String = listOfNotNull("Remove", title, "from Continue listening").joinToString(" ")
 
 /** What a tap on the unfinished item [id] does: it opens the player when it is the item [loadedId], else plays it. */
 internal fun continueTap(id: String, loadedId: String?): RowTap = if (id == loadedId) RowTap.OpenPlayer else RowTap.Play

@@ -336,6 +336,9 @@ class PlaybackService : MediaLibraryService() {
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = answer {
             val items = playable(mediaItems)
+            // Asked for, so it is back in Continue listening if it was removed. HistoryWriter hears a press of play, but not
+            // this: another item chosen while one plays.
+            items.singleOrNull()?.let { listeningHistory.putBack(it.mediaId) }
             // Only an item asked for from its own start: a controller that names a position is obeyed.
             val resumed = items.singleOrNull()?.takeIf { startIndex == C.INDEX_UNSET }?.let { starts.startOf(it) }
             if (resumed == null) {
