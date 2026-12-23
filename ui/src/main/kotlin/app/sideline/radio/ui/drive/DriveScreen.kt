@@ -44,6 +44,7 @@ import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.rules.LastRefresh
 import app.sideline.radio.rules.Load
 import app.sideline.radio.rules.Playable
+import app.sideline.radio.rules.scoreClock
 import app.sideline.radio.rules.untimedLabel
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
@@ -69,6 +70,7 @@ import app.sideline.radio.ui.components.toggleHaptic
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
 
 // Drive mode's rows, text and buttons are kit.css's, at arm's length: no target under 64 dp.
 private val ROW_LEAD = 76.dp
@@ -83,7 +85,7 @@ private val MESSAGE_SIZE = 19.sp
  * Drive mode (kit's "Drive mode"): the outline "Exit drive mode", what is playing with the player's controls on its
  * game's wash, and what else can be played as flat rows, all large enough to read and tap at arm's length. [onMain] does
  * the player's main action ([app.sideline.radio.ui.player.mainAction]): play, pause, or try again. [clock] gives the zone
- * the playing game's score time is written in.
+ * a score's time is written in.
  */
 @Composable
 fun DriveScreen(
@@ -126,7 +128,7 @@ fun DriveScreen(
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
                     item(key = "exit") { OutlineButton("Exit drive mode", onExit, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), size = OutlineSize.Big, wide = true) }
                     item(key = "now") { DriveNowPlaying(player, playing, clock, onMain, onStop, onSeekBack, onGoToLive) }
-                    onAirItems(onAir, player, onRetry, onRefresh, play)
+                    onAirItems(onAir, player, clock.zone(), onRetry, onRefresh, play)
                 }
             }
         }
@@ -134,7 +136,7 @@ fun DriveScreen(
 }
 
 /** What is on air below the controls: its loading note or failure, or its rows, with a large retry above them when a refresh failed. */
-private fun LazyListScope.onAirItems(onAir: Load<OnAir>, player: NowPlaying, onRetry: () -> Unit, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
+private fun LazyListScope.onAirItems(onAir: Load<OnAir>, player: NowPlaying, zone: TimeZone, onRetry: () -> Unit, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
     when (onAir) {
         Load.Loading -> item(key = "note") { Note("Loading what is on air") }
 
@@ -143,11 +145,11 @@ private fun LazyListScope.onAirItems(onAir: Load<OnAir>, player: NowPlaying, onR
             item(key = "failure") { Failure(onAir.reason, onRetry) }
         }
 
-        is Load.Loaded -> loadedOnAirItems(onAir, player, onRefresh, onPlay)
+        is Load.Loaded -> loadedOnAirItems(onAir, player, zone, onRefresh, onPlay)
     }
 }
 
-private fun LazyListScope.loadedOnAirItems(onAir: Load.Loaded<OnAir>, player: NowPlaying, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
+private fun LazyListScope.loadedOnAirItems(onAir: Load.Loaded<OnAir>, player: NowPlaying, zone: TimeZone, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
     when (onAir.lastRefresh) {
         LastRefresh.Ok -> Unit
 
@@ -159,18 +161,18 @@ private fun LazyListScope.loadedOnAirItems(onAir: Load.Loaded<OnAir>, player: No
     }
     // What else can be played: the game already loaded belongs to the controls above.
     val listed = onAir.value.without(player)
-    group("My teams", starred = true, listed.mine, onPlay)
-    group("On air", starred = false, listed.others, onPlay)
+    group("My teams", starred = true, listed.mine, zone, onPlay)
+    group("On air", starred = false, listed.others, zone, onPlay)
     val nothingListed = if (player.id == null) "Nothing on air right now" else "Nothing else on air right now"
     if (listed.mine.isEmpty() && listed.others.isEmpty()) {
         item(key = "note") { Note(nothingListed) }
     }
 }
 
-private fun LazyListScope.group(label: String, starred: Boolean, rows: List<DriveRow>, onPlay: (Playable) -> Unit) {
+private fun LazyListScope.group(label: String, starred: Boolean, rows: List<DriveRow>, zone: TimeZone, onPlay: (Playable) -> Unit) {
     if (rows.isEmpty()) return
     item(key = "label-$label") { GroupLabel(label, starred) }
-    items(rows, key = { it.playable.id }) { row -> DriveRowItem(row, onPlay) }
+    items(rows, key = { it.playable.id }) { row -> DriveRowItem(row, zone, onPlay) }
 }
 
 /** A section label, larger than the app's: kit.css's .drive .sec. "My teams" keeps its star. */
@@ -188,12 +190,12 @@ private fun GroupLabel(text: String, starred: Boolean) {
 
 /** One broadcast as a flat row, kit.css's .drive .row: its logos, names and line, with the whole row the target for playing it. */
 @Composable
-private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
+private fun DriveRowItem(row: DriveRow, zone: TimeZone, onPlay: (Playable) -> Unit) {
     val colors = Sideline.colors
     val type = Sideline.type
     // Each side kept whole on its line, as Live's rows keep it.
     val title = remember(row) { rowNames(row.row, unbreakable = true) }
-    val line = remember(row) { driveLine(row, colors.onAir) }
+    val line = remember(row, zone) { driveLine(row, colors.onAir, zone) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -217,32 +219,33 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
 }
 
 /**
- * The line under a row's names: its sport, or a show's school, then where its game is. A game not started is "Pregame"
- * in [onAir] green, as the app's rows mark it; one over is "Final", and one with no clock time says so, quietly.
+ * The line under a row's names: where its game is, first, so that it is never the part cut, then its sport, or a show's
+ * school. A game not started is "Pregame" in [onAir] green, as the app's rows mark it; one on air its clock, as written
+ * in [zone]; one over is "Final", and one with no clock time says so, quietly.
  */
-private fun driveLine(row: DriveRow, onAir: Color): AnnotatedString {
+internal fun driveLine(row: DriveRow, onAir: Color, zone: TimeZone): AnnotatedString {
+    val state = when (row.airing) {
+        Airing.Pregame -> "Pregame"
+
+        // Its clock while the feed gives a score of it.
+        Airing.OnAir -> row.row.gameScore?.let { score -> scoreClock(score.state, zone) }
+
+        Airing.Final -> "Final"
+
+        // Quiet: not known to be on air.
+        Airing.TimeTbd -> untimedLabel(BroadcastStatus.Untimed.Kind.TimeTbd)
+
+        Airing.AllDay -> untimedLabel(BroadcastStatus.Untimed.Kind.AllDay)
+    }
     val meta = rowMeta(row.row)
     return buildAnnotatedString {
+        if (row.airing == Airing.Pregame) {
+            withStyle(SpanStyle(color = onAir, fontWeight = FontWeight.Bold)) { append(state.orEmpty()) }
+        } else {
+            append(state.orEmpty())
+        }
+        if (state != null && meta.isNotEmpty()) append(" · ")
         append(meta)
-        fun after(text: String) {
-            if (meta.isNotEmpty()) append(" · ")
-            append(text)
-        }
-        when (row.airing) {
-            Airing.Pregame -> {
-                if (meta.isNotEmpty()) append(" · ")
-                withStyle(SpanStyle(color = onAir, fontWeight = FontWeight.Bold)) { append("Pregame") }
-            }
-
-            Airing.OnAir -> Unit
-
-            Airing.Final -> after("Final")
-
-            // Quiet: not known to be on air.
-            Airing.TimeTbd -> after(untimedLabel(BroadcastStatus.Untimed.Kind.TimeTbd))
-
-            Airing.AllDay -> after(untimedLabel(BroadcastStatus.Untimed.Kind.AllDay))
-        }
     }
 }
 
