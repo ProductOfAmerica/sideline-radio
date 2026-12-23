@@ -4,15 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -63,10 +60,6 @@ private val ART_SIZE = 72.dp
 /** The mini player's cover corner, 7 dp at 34, at [ART_SIZE]. */
 private val ART_CORNER = 15.dp
 private val MAIN_SIZE = 116.dp
-private val DUO_BUTTON = 60.dp
-private val DUO_MIN_WIDTH = 150.dp
-private val DUO_GAP = 12.dp
-
 /** Between the game and the controls set side by side. */
 private val BESIDE_GAP = 20.dp
 private val TITLE_SIZE = 28.5.sp
@@ -116,7 +109,7 @@ private fun NowLayout(game: @Composable () -> Unit, controls: @Composable () -> 
             Column(group.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { game() }
             // Measured first, being unweighted, so its constraints hold the whole row and the game gets what it leaves.
             val controlsColumn = group.layout { measurable, constraints ->
-                val width = controlsBeside(space = constraints.maxWidth - BESIDE_GAP.roundToPx(), least = (DUO_MIN_WIDTH * 2 + DUO_GAP).roundToPx())
+                val width = controlsBeside(space = constraints.maxWidth - BESIDE_GAP.roundToPx(), least = DUO_WIDTH.roundToPx())
                 val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
                 layout(width, placeable.height) { placeable.place(x = 0, y = 0) }
             }
@@ -209,7 +202,7 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
     }
     // The player page's transport without its seek bar and forward 30: back 10 for a stream that can be seeked and,
     // on a live window behind its edge, "Jump to live".
-    Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(DUO_GAP)) {
+    Duo(Modifier.padding(top = 20.dp)) {
         when (transport) {
             Transport.Unseekable -> Unit
             is Transport.LiveWindow, is Transport.OnDemand -> DuoButton("Back 10", Icons.SeekBack, onSeekBack, Modifier.countsEveryTap())
@@ -228,8 +221,3 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
 /** [onStop], felt as a pause is. */
 @Composable
 private fun hapticStop(onStop: () -> Unit): () -> Unit = hapticClick(MainAction.Pause::haptic, onStop)
-
-@Composable
-private fun DuoButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlineButton(text, onClick, modifier.widthIn(min = DUO_MIN_WIDTH).height(DUO_BUTTON), size = OutlineSize.Big, icon = icon)
-}
