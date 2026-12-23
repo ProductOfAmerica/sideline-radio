@@ -1,7 +1,10 @@
 package app.sideline.radio.ui.live
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -9,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -53,12 +58,16 @@ import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.screenPadding
+import app.sideline.radio.ui.components.shortAndWide
 import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.flow.Flow
+
+/** The widest the hero's lockup is drawn in a wide window. */
+private val HERO_WIDEST = 560.dp
 
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
@@ -105,12 +114,17 @@ fun LiveScreen(
             // From the top of the screen, as its page paints the same behind the status bar.
             Spacer(Modifier.fillMaxSize().then(wash))
             val viewport = maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - LocalBottomChrome.current
-            val teamDisc = heroTeamDisc(viewport, LocalDensity.current.fontScale)
+            val wide = wideWindow()
+            val shape = when {
+                shortAndWide() -> HeroShape.Line
+                wide -> HeroShape.Centred
+                else -> HeroShape.Full
+            }
+            val teamDisc = shape.teamDisc(viewport, LocalDensity.current.fontScale)
             val padding = screenPadding()
             val feed = rememberFeed(padding)
             ScrollToTopWhenAsked(asked, feed)
             KeepPlaceAsRowsMove(feed, state)
-            val wide = wideWindow()
             val days: @Composable (Modifier) -> Unit = { modifier -> SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, modifier) }
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
                 Feed(feed, Modifier.fillMaxSize().endsAboveChrome(), padding) {
@@ -123,7 +137,7 @@ fun LiveScreen(
                     }
                     if (todayShown != null && hero != null) {
                         item(key = "hero", contentType = "hero") {
-                            Hero(hero, todayShown.today, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), rows.clock, onListen, onPause)
+                            Hero(hero, todayShown.today, shape, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), rows.clock, onListen, onPause)
                         }
                     }
                     when (state.day) {
@@ -137,26 +151,43 @@ fun LiveScreen(
 }
 
 /**
- * [row] as Live's hero, its start written from [today], its teams in discs of [teamDisc], and a white pill: Pause while
- * it [playing], else Listen, which [onListen] plays, opening the player too when it is [loaded]. isPlaying matches an id
- * against the row and its crews, as a row's tap does. [clock] says at a tap whether the game can play yet.
+ * [row] as Live's hero, laid out as [shape] says, its start written from [today], its teams in discs of [teamDisc], and a
+ * white pill: Pause while it [playing], else Listen, which [onListen] plays, opening the player too when it is [loaded].
+ * isPlaying matches an id against the row and its crews, as a row's tap does. [clock] says at a tap whether the game can
+ * play yet.
  */
 @Composable
-private fun Hero(row: Matchup, today: ListenerDay, teamDisc: Dp, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
+private fun Hero(row: Matchup, today: ListenerDay, shape: HeroShape, teamDisc: Dp, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
     val away = checkNotNull(row.away) { "Live's hero is a game" }
     val middle = remember(row, today) { lockupMiddle(row, today) }
-    val context = remember(row) { heroContext(row) }
-    // kit.css's .hero.lead.
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        MatchupLockup(row.home, away, middle, teamDisc, context = context)
-        if (row.streamUrl != null) HeroPill(row, playing, loaded, clock, onListen, onPause)
+    val pill: @Composable (Modifier) -> Unit = { modifier -> if (row.streamUrl != null) HeroPill(row, playing, loaded, clock, onListen, onPause, modifier) }
+    when (shape) {
+        HeroShape.Line -> Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(26.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                MatchupLockup(row.home, away, middle, teamDisc, Modifier.widthIn(max = HERO_WIDEST))
+            }
+            pill(Modifier)
+        }
+
+        // kit.css's .hero.lead.
+        HeroShape.Full, HeroShape.Centred -> {
+            val context = remember(row) { heroContext(row) }
+            val width = if (shape == HeroShape.Centred) Modifier.wrapContentWidth().widthIn(max = HERO_WIDEST) else Modifier
+            Column(Modifier.fillMaxWidth().then(width).padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                MatchupLockup(row.home, away, middle, teamDisc, context = context)
+                pill(Modifier.padding(top = 16.dp))
+            }
+        }
     }
 }
 
 /** The hero's white pill: Pause while it [playing], else Listen. One [loaded] can play whatever its status says. */
 @Composable
-private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
-    val pill = Modifier.padding(top = 16.dp)
+private fun HeroPill(row: Matchup, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit, pill: Modifier) {
     val haptic = { listenHaptic(playing, playable = loaded || row.playableAt(clock.now()) != null) }
     if (playing) {
         PrimaryPill("Pause", hapticClick(haptic, onPause), pill, icon = Icons.Pause)
