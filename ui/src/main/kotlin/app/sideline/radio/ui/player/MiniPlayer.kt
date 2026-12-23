@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -24,6 +25,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,10 +43,16 @@ import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.datetime.TimeZone
 
-// kit.css's .mini: 58 dp tall with 10 dp corners, 6 dp in from each side of the bar it sits on, a faint white ring inside
+// kit.css's .mini: 58 dp tall (miniHeight) with 10 dp corners, 6 dp in from each side of the bar it sits on, a faint white ring inside
 // its edge, and a shadow cast upward only, 0 -8px 24px -6px rgba(0, 0, 0, .55), so it lifts off what scrolls under it
 // but not off the bottom bar.
-internal val MINI_HEIGHT = 58.dp
+private val MINI_LEAST_HEIGHT = 58.dp
+
+/** Over the title and under the status line, where the two are taller than the art. */
+private val MINI_PADDING = 10.dp
+
+/** Between the title and the status line. */
+private val LINE_GAP = 2.dp
 internal val MINI_CORNER = 10.dp
 internal val MINI_INSET = 6.dp
 internal val BarShape = RoundedCornerShape(MINI_CORNER)
@@ -53,6 +62,12 @@ private val RING = Color(0x17FFFFFF)
 // kit.css's .mini parts: the play or pause control's 44 dp target (the art's are MiniArt.kt's).
 private val CONTROL = 44.dp
 private val CONTROL_ICON = 22.dp
+
+/**
+ * How tall the mini player is at this density's font scale: the mockup's height, and taller where its two lines need it.
+ * The card's two ends and what the screens keep clear of it all read this.
+ */
+internal fun Density.miniHeight(): Dp = maxOf(MINI_LEAST_HEIGHT, Sideline.type.rowTitle.lineHeight.toDp() + LINE_GAP + Sideline.type.rowLine.lineHeight.toDp() + MINI_PADDING * 2)
 
 /** The playing game's two teams as the mini player draws them, home first: their logos, and their colors when known. */
 internal data class MiniGame(val homeLogo: String?, val awayLogo: String?, val homeColor: ArgbColor?, val awayColor: ArgbColor?)
@@ -91,7 +106,7 @@ internal fun MiniPlayerRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(MINI_HEIGHT)
+            .height(with(LocalDensity.current) { miniHeight() })
             .outline(RING, corner = MINI_CORNER)
             .clickable(interactionSource = null, indication = CornerIndication(MINI_CORNER, palette.press), onClickLabel = "Open player", onClick = onOpen)
             .padding(start = 12.dp, end = 6.dp),
@@ -102,7 +117,7 @@ internal fun MiniPlayerRow(
         Column(Modifier.weight(1f)) {
             MiniTitle(player.score, player.scoredTitle().orEmpty(), style = Sideline.type.rowTitle.copy(color = ink, fontSize = 13.5.sp))
             miniLine(player, clock.zone(), onAir)?.let { line ->
-                BasicText(line, style = Sideline.type.rowLine.copy(color = secondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                BasicText(line, style = Sideline.type.rowLine.copy(color = secondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = LINE_GAP))
             }
         }
         val action = player.mainAction()

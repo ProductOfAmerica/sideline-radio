@@ -137,7 +137,7 @@ private fun SurfaceBox(motion: PlayerMotion, barHeight: Dp, content: @Composable
             .fillMaxSize()
             // Computed, never measured from the bar, which moves.
             .layout { measurable, constraints ->
-                motion.miniTop = (constraints.maxHeight - barHeight.roundToPx() - navigationBar.getBottom(this) - MINI_HEIGHT.roundToPx()).toFloat()
+                motion.miniTop = (constraints.maxHeight - barHeight.roundToPx() - navigationBar.getBottom(this) - miniHeight().roundToPx()).toFloat()
                 val inset = MINI_INSET.roundToPx()
                 motion.miniLeft = (sides.getLeft(this, layoutDirection) + inset).toFloat()
                 motion.miniRight = (sides.getRight(this, layoutDirection) + inset).toFloat()

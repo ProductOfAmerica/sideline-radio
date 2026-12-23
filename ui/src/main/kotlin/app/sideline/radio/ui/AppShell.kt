@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -75,7 +76,7 @@ import app.sideline.radio.ui.nav.SearchRoute
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import app.sideline.radio.ui.nav.rememberNavigationState
-import app.sideline.radio.ui.player.MINI_HEIGHT
+import app.sideline.radio.ui.player.miniHeight
 import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.player.PlayerPage
 import app.sideline.radio.ui.player.PlayerPlace
@@ -185,7 +186,7 @@ private fun NavigationState.playerEntry(decoratedByTab: Map<NavKey, List<NavEntr
 @Composable
 private fun bottomChrome(loaded: Boolean): Dp {
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return BAR_HEIGHT + navigationBar + if (loaded) MINI_HEIGHT else 0.dp
+    return BAR_HEIGHT + navigationBar + if (loaded) with(LocalDensity.current) { miniHeight() } else 0.dp
 }
 
 /**

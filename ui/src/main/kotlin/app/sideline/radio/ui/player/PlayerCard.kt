@@ -40,6 +40,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
@@ -112,7 +113,7 @@ internal fun MiniShadow(motion: PlayerMotion) {
                 .windowInsetsPadding(sideInsets)
                 .padding(horizontal = MINI_INSET)
                 .fillMaxWidth()
-                .height(MINI_HEIGHT)
+                .height(with(LocalDensity.current) { miniHeight() })
                 .graphicsLayer {
                     translationY = (1 - motion.progress) * motion.miniTop
                     alpha = miniAlpha(motion.progress)
@@ -205,7 +206,7 @@ internal fun PageEnd(motion: PlayerMotion, flight: PlayerFlight, open: Boolean, 
                 .graphicsLayer {
                     val top = (1 - motion.progress) * motion.miniTop
                     // The mini player centres its art down its row.
-                    translationY = pageShift(motion.progress, miniCentreY = motion.miniTop + MINI_HEIGHT.toPx() / 2, heroCentreY = flight.heroCentreY(), top = top)
+                    translationY = pageShift(motion.progress, miniCentreY = motion.miniTop + miniHeight().toPx() / 2, heroCentreY = flight.heroCentreY(), top = top)
                     alpha = pageAlpha(motion.pageProgress)
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
@@ -284,6 +285,6 @@ private fun DrawScope.drawAround(card: Rect, corner: Float, motion: PlayerMotion
 
 /** The card's bounds in a surface of [size] where [motion] has it ([cardBounds]). */
 private fun Density.cardAt(motion: PlayerMotion, size: Size): Rect {
-    val mini = Rect(left = motion.miniLeft, top = motion.miniTop, right = size.width - motion.miniRight, bottom = motion.miniTop + MINI_HEIGHT.roundToPx())
+    val mini = Rect(left = motion.miniLeft, top = motion.miniTop, right = size.width - motion.miniRight, bottom = motion.miniTop + miniHeight().roundToPx())
     return cardBounds(progress = motion.progress, window = size, mini = mini)
 }
