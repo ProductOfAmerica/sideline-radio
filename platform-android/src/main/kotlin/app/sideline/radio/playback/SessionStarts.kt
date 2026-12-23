@@ -47,20 +47,20 @@ internal class SessionStarts(
 
     /**
      * What a player loads for [asked], where the phone, the widget and a car all start an item, so all three resume by
-     * one rule. A [startIndex] and [startPositionMs] a controller names are obeyed.
+     * one rule. A start index and position a controller names are obeyed.
      */
     @androidx.annotation.OptIn(UnstableApi::class)
-    suspend fun items(asked: List<MediaItem>, startIndex: Int, startPositionMs: Long): MediaSession.MediaItemsWithStartPosition {
+    suspend fun items(asked: MediaSession.MediaItemsWithStartPosition): MediaSession.MediaItemsWithStartPosition {
         // A voice request with no words starts where the listener was, which only the resumption itself says.
-        if (asked.singleOrNull()?.let(::isResumption) == true) return resume()
-        val items = asked.map { item(it) }
+        if (asked.mediaItems.singleOrNull()?.let(::isResumption) == true) return resume()
+        val items = asked.mediaItems.map { item(it) }
         // Asked for, so it is back in Continue listening if it was removed. HistoryWriter hears a press of play, but not
         // this: another item chosen while one plays.
         items.singleOrNull()?.let { history.putBack(it.mediaId) }
         // Only an item asked for from its own start.
-        val resumed = items.singleOrNull()?.takeIf { startIndex == C.INDEX_UNSET }?.let { startOf(it) }
+        val resumed = items.singleOrNull()?.takeIf { asked.startIndex == C.INDEX_UNSET }?.let { startOf(it) }
         return if (resumed == null) {
-            MediaSession.MediaItemsWithStartPosition(items, startIndex, startPositionMs)
+            MediaSession.MediaItemsWithStartPosition(items, asked.startIndex, asked.startPositionMs)
         } else {
             MediaSession.MediaItemsWithStartPosition(items, 0, resumed.inWholeMilliseconds)
         }
@@ -73,7 +73,8 @@ internal class SessionStarts(
     @androidx.annotation.OptIn(UnstableApi::class)
     suspend fun play(player: Player, query: String?) {
         val words = MediaItem.RequestMetadata.Builder().setSearchQuery(query).build()
-        val start = items(listOf(MediaItem.Builder().setRequestMetadata(words).build()), C.INDEX_UNSET, C.TIME_UNSET)
+        val asked = MediaItem.Builder().setRequestMetadata(words).build()
+        val start = items(MediaSession.MediaItemsWithStartPosition(listOf(asked), C.INDEX_UNSET, C.TIME_UNSET))
         if (start.startIndex == C.INDEX_UNSET) {
             player.setMediaItems(start.mediaItems, true)
         } else {
@@ -82,9 +83,6 @@ internal class SessionStarts(
         player.prepare()
         player.play()
     }
-
-    /** Whether [asked] is a voice request with no words, which [resume] answers, where the listener was included. */
-    private fun isResumption(asked: MediaItem): Boolean = asked.localConfiguration == null && sessionRequest(mediaId = asked.mediaId, searchQuery = asked.requestMetadata.searchQuery) == SessionRequest.Resume
 
     /** What was played last, from where the listener was. IOException with nothing to play. */
     @androidx.annotation.OptIn(UnstableApi::class)
@@ -101,6 +99,9 @@ internal class SessionStarts(
         val card = history.resumable().card(clock.now()) ?: throw IOException("Nothing to resume")
         return MediaSession.MediaItemsWithStartPosition(listOf(card.toMediaItem(artwork)), 0, C.TIME_UNSET)
     }
+
+    /** Whether [asked] is a voice request with no words, which [resume] answers, where the listener was included. */
+    private fun isResumption(asked: MediaItem): Boolean = asked.localConfiguration == null && sessionRequest(mediaId = asked.mediaId, searchQuery = asked.requestMetadata.searchQuery) == SessionRequest.Resume
 
     /** Where [item] starts by the listening history's rule, or null for its own start. */
     private suspend fun startOf(item: MediaItem): Duration? {

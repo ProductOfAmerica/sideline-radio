@@ -375,7 +375,7 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: List<MediaItem>,
             startIndex: Int,
             startPositionMs: Long,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.answer { starts.items(mediaItems, startIndex, startPositionMs) }
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.answer { starts.items(MediaSession.MediaItemsWithStartPosition(mediaItems, startIndex, startPositionMs)) }
 
         // A play button with nothing loaded: a headset's, a car's or the lock screen's, after Android ended the app or the
         // phone restarted. System UI also asks, with isForPlayback false, what it would play.
