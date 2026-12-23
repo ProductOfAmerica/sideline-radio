@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,11 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -91,7 +94,8 @@ private fun MeasureScope.stacked(segments: List<Measurable>, width: Int): Measur
 @Composable
 private fun CrewSegment(option: CrewOption, on: Boolean, onChoose: (String) -> Unit) {
     val colors = Sideline.colors
-    val style = Sideline.type.choice
+    val style = Sideline.type.choice.copy(textAlign = TextAlign.Center)
+    val chosen = style.copy(color = colors.ink, fontWeight = FontWeight.Bold)
     Column(
         Modifier
             .heightIn(min = SEGMENT_HEIGHT)
@@ -111,14 +115,12 @@ private fun CrewSegment(option: CrewOption, on: Boolean, onChoose: (String) -> U
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BasicText(
-            option.label.orEmpty(),
-            style = if (on) {
-                style.copy(color = colors.ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            } else {
-                style.copy(color = colors.mutedOnWash, textAlign = TextAlign.Center)
-            },
-        )
+        Box(contentAlignment = Alignment.Center) {
+            val name = option.label.orEmpty()
+            // Unseen, it holds the chosen weight's room under every name, so that choosing never changes how the crews fit.
+            BasicText(name, style = chosen.copy(color = Color.Transparent), modifier = Modifier.clearAndSetSemantics {})
+            BasicText(name, style = if (on) chosen else style.copy(color = colors.mutedOnWash))
+        }
         if (option is CrewOption.Unavailable) {
             option.note?.let { note ->
                 BasicText(note, style = Sideline.type.caption.copy(color = colors.secondary, textAlign = TextAlign.Center))
