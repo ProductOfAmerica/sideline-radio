@@ -9,9 +9,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import app.sideline.radio.rules.PlayingScore
+import kotlin.math.ceil
 
 /** Keeps a score's spaces in the width of the part that holds them. */
 private const val SPACE = "\u00A0"
@@ -43,6 +45,12 @@ internal fun MiniTitle(score: PlayingScore?, title: String, style: TextStyle) {
         return
     }
     val parts = remember(score) { score.titleParts() }
+    val measurer = rememberTextMeasurer()
+    // A cut text is as wide as it was allowed to be, so a name is allowed what its cut line takes, with no gap after it.
+    fun cutWidth(name: String, room: Int): Int {
+        val line = measurer.measure(name, style, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = room))
+        return ceil(line.getLineRight(0)).toInt().coerceAtMost(room)
+    }
     Layout(
         content = {
             TitlePart(parts.home, style)
@@ -60,7 +68,12 @@ internal fun MiniTitle(score: PlayingScore?, title: String, style: TextStyle) {
             first = home.maxIntrinsicWidth(constraints.maxHeight),
             second = away.maxIntrinsicWidth(constraints.maxHeight),
         )
-        val line = listOf(home.measure(Constraints(maxWidth = homeWidth)), first, away.measure(Constraints(maxWidth = awayWidth)), second)
+        val line = listOf(
+            home.measure(Constraints(maxWidth = cutWidth(parts.home, homeWidth))),
+            first,
+            away.measure(Constraints(maxWidth = cutWidth(parts.away, awayWidth))),
+            second,
+        )
         layout(line.sumOf { it.width }.coerceAtMost(constraints.maxWidth), line.maxOf { it.height }) {
             var left = 0
             line.forEach { part ->
