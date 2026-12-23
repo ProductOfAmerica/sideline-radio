@@ -44,6 +44,9 @@ import app.sideline.radio.ui.theme.Sideline
 /** What covers the bottom of a screen: the floating bar, or the system bar when there is none. The shell sets it. */
 val LocalBottomChrome = compositionLocalOf { 0.dp }
 
+/** The width of the tabs' rail at the start of the content, none over a sheet or the player. The shell sets it. */
+val LocalRail = compositionLocalOf { 0.dp }
+
 /** The smallest size of a thing that is tapped, as the spec sets it. */
 internal val TOUCH_TARGET = 48.dp
 
@@ -71,9 +74,6 @@ private val HEADER_LINE_TOP = 4.dp
  */
 internal val sideInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-
-/** The width of the tabs' rail at the start of the content, none over a sheet or the player. The shell sets it. */
-val LocalRail = compositionLocalOf { 0.dp }
 
 /**
  * Content padding for a scrolling screen: clear of the status bar, of [sideInsets], of the tabs' rail and of the floating

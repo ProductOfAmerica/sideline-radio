@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,6 +95,9 @@ private val SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
 /** What shows at least of the screen under a sheet, below the status bar. */
 private val TOP_GAP = 12.dp
+
+/** The widest a sheet is in a wide window. */
+private val SHEET_WIDEST = 640.dp
 
 /** kit.js's game sheets: wash(a, b, 340), shorter than a screen's, so it has faded into the sheet above its last rows. */
 private val SHEET_WASH_HEIGHT = 340.dp
@@ -242,9 +246,12 @@ private fun BoxScope.SheetPanel(state: SheetState, onTop: Boolean, content: @Com
     val handedUp = remember { mutableStateOf<(() -> Wash)?>(null) }
     // Remembered as the compiler remembers a lambda written inline: a new one each composition would redraw the sheet.
     val washed = remember(handedUp, fill) { Modifier.wash(height = SHEET_WASH_HEIGHT, ground = fill) { handedUp.value?.invoke() ?: Wash.None } }
+    // In a wide window the sheet stands in the middle, clear of the system's bars at the sides.
+    val width = if (wideWindow()) Modifier.windowInsetsPadding(sideInsets).widthIn(max = SHEET_WIDEST) else Modifier
     Column(
         Modifier
             .align(Alignment.BottomCenter)
+            .then(width)
             .fillMaxWidth()
             .sheetPlace(state)
             // A sheet on its way out takes no drags.
