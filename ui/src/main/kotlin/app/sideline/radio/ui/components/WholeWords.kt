@@ -34,8 +34,8 @@ internal fun wholeWords(style: TextStyle): TextAutoSize? {
     return remember(measurer, style) { WholeWords(measurer, style) }
 }
 
-/** Where each word of [text] starts and ends: a line may break at a space, never at a no-break space. */
-internal fun words(text: String): List<IntRange> = Regex("[^ \n]+").findAll(text).map { it.range }.toList()
+/** [text] with each word on a line of its own: a line may break at a space, never at a no-break space. */
+internal fun wordPerLine(text: AnnotatedString): AnnotatedString = AnnotatedString(text.text.replace(oldChar = ' ', newChar = '\n'), spanStyles = text.spanStyles)
 
 /** How much of its size a text keeps so that its longest word, [longest] wide, fits in [room]. */
 internal fun shrink(longest: Int, room: Int): Float = if (longest <= room) 1f else room * SPARE / longest
@@ -44,11 +44,10 @@ internal fun shrink(longest: Int, room: Int): Float = if (longest <= room) 1f el
 private data class WholeWords(private val measurer: TextMeasurer, private val style: TextStyle) : TextAutoSize {
     override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
         val size = style.fontSize
-        if (!constraints.hasBoundedWidth) return size
-        // The scope's performLayout lays out the whole text whatever it is given, so each word is measured apart.
-        val longest = words(text.text).maxOfOrNull { word ->
-            measurer.measure(text.subSequence(startIndex = word.first, endIndex = word.last + 1), style, softWrap = false, maxLines = 1).size.width
-        } ?: return size
+        if (!constraints.hasBoundedWidth || text.isBlank()) return size
+        // The scope's performLayout lays out the text it was made with, whatever it is given. Unwrapped, a word to a line
+        // is as wide as the longest, in one layout however many words: every row title is measured so as a list scrolls.
+        val longest = measurer.measure(wordPerLine(text), style, softWrap = false).size.width
         val share = shrink(longest = longest, room = constraints.maxWidth)
         return if (share == 1f) size else (size.toPx() * share).toSp()
     }
