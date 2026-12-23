@@ -40,14 +40,17 @@ private const val LOGO_SHARE = 0.7f
 
 // Where the discs stand, as shares of the square's side.
 private const val CENTERED_PAIR_DISC = 0.36f
-private const val CENTERED_HOME_X = 0.36f
-private const val CENTERED_AWAY_X = 0.64f
+private const val CENTERED_HOME_X = 0.345f
+private const val CENTERED_AWAY_X = 0.655f
 private const val CENTERED_SINGLE_DISC = 0.5f
 private const val CARD_PAIR_DISC = 0.22f
-private const val CARD_HOME_X = 0.695f
+private const val CARD_HOME_X = 0.7f
 private const val CARD_AWAY_X = 0.865f
 private const val CARD_SINGLE_DISC = 0.25f
 private const val CARD_SINGLE_X = 0.8f
+
+// Below the middle: clear of the output button above it and of a long title's end at its left.
+private const val CARD_Y = 0.53f
 private const val MIDDLE = 0.5f
 
 /** A disc on a cover, its middle and its width as shares of the square's side. */
@@ -59,15 +62,15 @@ internal data class DrawnTeam(val tone: ArgbColor, val logo: Bitmap?)
 /** Where the discs of a cover laid out as [layout] stand, the home team's first: two of them for a [pair]. */
 internal fun discPlaces(layout: CoverLayout, pair: Boolean): List<DiscPlace> = when (layout) {
     CoverLayout.Centered -> if (pair) {
-        pairAt(homeX = CENTERED_HOME_X, awayX = CENTERED_AWAY_X, diameter = CENTERED_PAIR_DISC)
+        pairAt(homeX = CENTERED_HOME_X, awayX = CENTERED_AWAY_X, centerY = MIDDLE, diameter = CENTERED_PAIR_DISC)
     } else {
         listOf(DiscPlace(centerX = MIDDLE, centerY = MIDDLE, diameter = CENTERED_SINGLE_DISC))
     }
 
     CoverLayout.Card -> if (pair) {
-        pairAt(homeX = CARD_HOME_X, awayX = CARD_AWAY_X, diameter = CARD_PAIR_DISC)
+        pairAt(homeX = CARD_HOME_X, awayX = CARD_AWAY_X, centerY = CARD_Y, diameter = CARD_PAIR_DISC)
     } else {
-        listOf(DiscPlace(centerX = CARD_SINGLE_X, centerY = MIDDLE, diameter = CARD_SINGLE_DISC))
+        listOf(DiscPlace(centerX = CARD_SINGLE_X, centerY = CARD_Y, diameter = CARD_SINGLE_DISC))
     }
 }
 
@@ -87,7 +90,7 @@ internal fun drawCover(layout: CoverLayout, home: DrawnTeam, away: DrawnTeam?): 
     return bitmap
 }
 
-private fun pairAt(homeX: Float, awayX: Float, diameter: Float): List<DiscPlace> = listOf(homeX, awayX).map { centerX -> DiscPlace(centerX = centerX, centerY = MIDDLE, diameter = diameter) }
+private fun pairAt(homeX: Float, awayX: Float, centerY: Float, diameter: Float): List<DiscPlace> = listOf(homeX, awayX).map { centerX -> DiscPlace(centerX = centerX, centerY = centerY, diameter = diameter) }
 
 private fun Canvas.drawTone(tone: ArgbColor, side: SideWash) {
     // See https://www.w3.org/TR/css-images-3/#linear-gradient-syntax for the gradient line's length and direction.

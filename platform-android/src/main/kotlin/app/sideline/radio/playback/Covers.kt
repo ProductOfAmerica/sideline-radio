@@ -21,6 +21,9 @@ import java.security.MessageDigest
 /** A logo decoded no larger than this either way is still sharp on a disc of a cover. */
 private const val LOGO_PIXELS = 512
 
+// Raised when how a cover is drawn changes, so that the ones kept on a device are made anew.
+private const val DRAWING = 1
+
 private val CLIENT_ERRORS = 400..499
 
 /**
@@ -66,7 +69,7 @@ class Covers(
             write
         }
         // The tones are in the name, so that a color learned later makes another picture.
-        return kept(nameOf("${cover.encoded()}|${tones.first.argb}|${tones.second.argb}"), draw)
+        return kept(nameOf("$DRAWING|${cover.encoded()}|${tones.first.argb}|${tones.second.argb}"), draw)
     }
 
     /** The picture of [crests] as a bitmap at least [pixels] a side, its teams large and in the middle; null while it cannot be made. */
