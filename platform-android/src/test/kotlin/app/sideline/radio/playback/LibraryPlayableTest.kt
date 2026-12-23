@@ -9,6 +9,7 @@ import app.sideline.radio.core.Switches
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.facts
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import mockwebserver3.MockWebServer
@@ -63,7 +64,7 @@ class LibraryPlayableTest {
         assertTrue("$failure", failure is IOException)
     }
 
-    private fun library(core: Core) = Library(offline, core, ArtworkAddresses(folder.root.resolve("artwork.key")), clock)
+    private fun library(core: Core) = Library(offline, core, history = flowOf(emptyList()), artwork = ArtworkAddresses(folder.root.resolve("artwork.key")), clock = clock)
 
     private fun Core.readIn() {
         post(CoreEvent.SnapshotRead(Snapshot(today = KeptToday(listOf(onAir), savedAt = now - 1.minutes))))

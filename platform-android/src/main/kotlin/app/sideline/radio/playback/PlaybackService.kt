@@ -82,7 +82,7 @@ class PlaybackService : MediaLibraryService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val graph: AppGraph get() = application as AppGraph
-    private val library by lazy { Library(graph.contentApi, graph.core, graph.artworkAddresses, graph.clock) }
+    private val library by lazy { Library(graph.contentApi, graph.core, listeningHistory.entries, graph.artworkAddresses, graph.clock) }
     private val listeningHistory get() = graph.listeningHistory
     private val starts by lazy { SessionStarts(graph.core, library, listeningHistory, graph.artworkAddresses, graph.clock) }
 

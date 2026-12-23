@@ -1,16 +1,22 @@
 package app.sideline.radio.playback
 
+import android.os.Bundle
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaConstants
 import app.sideline.radio.core.CatalogList
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.Picked
+import app.sideline.radio.core.card
 import app.sideline.radio.core.need
 import app.sideline.radio.core.picked
 import app.sideline.radio.core.restored
 import app.sideline.radio.core.shownAs
 import app.sideline.radio.core.todayListed
+import app.sideline.radio.data.Listened
 import app.sideline.radio.data.Matchup
 import app.sideline.radio.data.SCHOOL_ORDER
 import app.sideline.radio.data.School
@@ -23,6 +29,7 @@ import app.sideline.radio.data.api.podcastEpisodes
 import app.sideline.radio.data.api.podcastShows
 import app.sideline.radio.data.api.replays
 import app.sideline.radio.data.facts
+import app.sideline.radio.data.inProgress
 import app.sideline.radio.data.playableAt
 import app.sideline.radio.data.present
 import app.sideline.radio.data.toPlayable
@@ -34,6 +41,7 @@ import app.sideline.radio.rules.Playable
 import app.sideline.radio.rules.ShownAs
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.datetime.TimeZone
@@ -50,16 +58,22 @@ private const val PODCASTS = "podcasts"
 private const val TEAM = "team/"
 private const val SHOW = "show/"
 
+// The groups of My teams, once there is something to continue.
+private const val ON_AIR_GROUP = "On air"
+private const val CONTINUE_GROUP = "Continue listening"
+
 /**
  * The browse tree a car shows: On air, My teams, Teams and Podcasts. On air and My teams are made from
- * today's list in the [core]'s catalog, which the phone's screens read too. The rest is built from the
- * same requests as the phone's screens, so the two share the HTTP cache.
+ * today's list in the [core]'s catalog, which the phone's screens read too, and My teams lists after it what was left
+ * unfinished, from the listening [history]. The rest is built from the same requests as the phone's screens, so the two
+ * share the HTTP cache.
  *
  * A playable item's id is its contentUid, as on the phone. The time and the listener's zone are the [clock]'s.
  */
 internal class Library(
     private val api: ContentApi,
     private val core: Core,
+    private val history: Flow<List<Listened>>,
     private val artwork: ArtworkAddresses,
     private val clock: Clock,
 ) {
@@ -79,7 +93,7 @@ internal class Library(
 
             parentId == ON_AIR -> onAirItems(now, zone) { rows, mine -> rows.sortedByDescending { row -> row.sourceUids.any(mine::contains) } }
 
-            parentId == MY_TEAMS -> onAirItems(now, zone) { rows, mine -> rows.filter { row -> row.sourceUids.any(mine::contains) } }
+            parentId == MY_TEAMS -> myTeams(now, zone)
 
             parentId == TEAMS -> {
                 val mine = shownAs().starred
@@ -125,11 +139,34 @@ internal class Library(
             val now = clock.now()
             carRows(listOf(item), shownAs(), now, clock.zone()).single().playableAt(now)?.let { playable -> Picked(playable, item.facts()) }
         } else {
-            episodes(show, clock.now(), clock.zone()).firstOrNull { it.id == contentUid }?.picked()
+            // From its own record, as the phone resumes it: an episode left unfinished can be older than its show's newest page.
+            item.toPodcastEpisode().toPlayable(api.item(show).toPodcastShow())?.picked()
         }
     }
 
     private fun playable(row: Matchup): MediaItem? = row.toPlayable()?.let(::entry)
+
+    /**
+     * The listener's teams on air at [now], then the replays and episodes left unfinished, as Continue listening lists
+     * them on the phone, the most recent first. With something to continue, that is shown even when today's list cannot be had.
+     */
+    private suspend fun myTeams(now: Instant, zone: TimeZone): List<MediaItem> {
+        val unfinished = unfinished()
+        val live = try {
+            onAirItems(now, zone) { rows, mine -> rows.filter { row -> row.sourceUids.any(mine::contains) } }
+        } catch (failure: IOException) {
+            if (unfinished.isEmpty()) throw failure
+            emptyList()
+        }
+        return if (unfinished.isEmpty()) live else live.map { it.inGroup(ON_AIR_GROUP) } + unfinished.map { it.inGroup(CONTINUE_GROUP) }
+    }
+
+    /** The rows of Continue listening, made from what is kept of each, or none when the history cannot be read. */
+    private suspend fun unfinished(): List<MediaItem> = try {
+        inProgress(history.first()).map { it.entry.card().toMediaItem(artwork, CoverLayout.Centered) }
+    } catch (_: IOException) {
+        emptyList()
+    }
 
     /** Today's broadcasts on air at [now], as [arrange] orders or narrows them given the listener's stars, as playable items. */
     private suspend fun onAirItems(now: Instant, zone: TimeZone, arrange: (rows: List<Matchup>, starred: Set<String>) -> List<Matchup>): List<MediaItem> {
@@ -192,3 +229,13 @@ internal class Library(
  * [shownAs], at [now], the moment the car asked. Nothing wakes the core for the car: it lists again when it asks again.
  */
 internal fun carRows(items: List<ContentItem>, shownAs: ShownAs, now: Instant, zone: TimeZone): List<Matchup> = items.map { item -> present(item.facts(), now, zone, shownAs.board, shownAs.scores, shownAs.hold) }
+
+/** This row under the heading [title] in a car's list, where rows of one heading stand together. */
+@OptIn(UnstableApi::class)
+private fun MediaItem.inGroup(title: String): MediaItem = buildUpon()
+    .setMediaMetadata(
+        mediaMetadata.buildUpon()
+            .setExtras(Bundle().apply { putString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE, title) })
+            .build(),
+    )
+    .build()
