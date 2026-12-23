@@ -64,6 +64,7 @@ import app.sideline.radio.ui.components.announced
 import app.sideline.radio.ui.components.brokenNames
 import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
+import app.sideline.radio.ui.components.largeText
 import app.sideline.radio.ui.components.matchupWash
 import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.rowMeta
@@ -221,7 +222,7 @@ private fun GroupLabel(text: String, starred: Boolean) {
             Icon(Icons.Star, colors.ink, Modifier.size(15.dp))
             Spacer(Modifier.width(7.dp))
         }
-        BasicText(text.uppercase(), style = Sideline.type.section.copy(color = colors.ink, fontSize = LABEL_SIZE), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+        BasicText(text.uppercase(), style = Sideline.type.section.copy(color = colors.ink, fontSize = LABEL_SIZE), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }.refreshAction())
     }
 }
 
@@ -230,9 +231,10 @@ private fun GroupLabel(text: String, starred: Boolean) {
 private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     val colors = Sideline.colors
     val type = Sideline.type
+    val muted = LocalMutedInk.current
     // Each side kept whole on its line, as Live's rows keep it.
-    val title = remember(row) { rowNames(row.row, unbreakable = true) }
-    val broken = remember(row) { brokenNames(row.row) }
+    val title = remember(row, muted) { rowNames(row.row, unbreakable = true, muted = muted) }
+    val broken = remember(row, muted) { brokenNames(row.row, muted) }
     val line = remember(row) { driveLine(row, colors.onAir) }
     Row(
         Modifier
@@ -251,7 +253,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
         Column(Modifier.weight(1f)) {
             RowNames(title, broken, style = type.rowTitle.copy(color = colors.ink, fontSize = ROW_TITLE, lineHeight = 26.sp, letterSpacing = (-0.3).sp), titleLines = 2)
             if (line.isNotEmpty()) {
-                BasicText(line, style = type.rowLine.copy(color = colors.secondary, fontSize = ROW_LINE, lineHeight = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+                BasicText(line, style = type.rowLine.copy(color = muted, fontSize = ROW_LINE, lineHeight = 19.sp), maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             }
         }
     }
@@ -267,5 +269,5 @@ private fun Failure(reason: String, onRetry: () -> Unit) {
 
 @Composable
 private fun Note(text: String, modifier: Modifier = Modifier) {
-    BasicText(text, style = Sideline.type.message.copy(color = LocalMutedInk.current, fontSize = MESSAGE_SIZE, lineHeight = 27.sp), modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp))
+    BasicText(text, style = Sideline.type.message.copy(color = LocalMutedInk.current, fontSize = MESSAGE_SIZE, lineHeight = 27.sp), modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).refreshAction())
 }
