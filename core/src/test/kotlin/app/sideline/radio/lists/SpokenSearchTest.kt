@@ -35,7 +35,17 @@ class SpokenSearchTest {
     fun `a name only the games use gives the school they use it for`() {
         val mississippi = sources + Source(sourceUid = "ole-miss", name = "University of Mississippi", globalSchoolId = 176)
 
-        assertEquals(listOf("ole-miss"), schoolsSpoken(mississippi, "Ole Miss", starred = emptySet(), calledSo = setOf(176)).map { it.id })
+        val spoken = checkNotNull(schoolsSpoken(mississippi, "Ole Miss", starred = emptySet(), calledSo = setOf(176)))
+
+        assertEquals(listOf("ole-miss"), spoken.schools.map { it.id })
+        assertEquals(SpokenBy.Name, spoken.by)
+    }
+
+    @Test
+    fun `words that only start with a school's name are told apart from words that name it`() {
+        assertEquals(SpokenBy.Name, by("Iowa"))
+        assertEquals(SpokenBy.Part, by("iow"))
+        assertEquals(SpokenBy.Start, by("Iowa Breakdown"))
     }
 
     @Test
@@ -52,7 +62,9 @@ class SpokenSearchTest {
         assertEquals(emptyList<PodcastShow>(), showsSpoken(shows, ""))
     }
 
-    private fun spoken(query: String, starred: Set<String> = emptySet()): List<String> = schoolsSpoken(sources, query, starred).map { it.id }
+    private fun spoken(query: String, starred: Set<String> = emptySet()): List<String> = schoolsSpoken(sources, query, starred)?.schools.orEmpty().map { it.id }
+
+    private fun by(query: String): SpokenBy? = schoolsSpoken(sources, query, starred = emptySet())?.by
 
     private fun show(id: String, title: String?) = PodcastShow(id = id, title = title, school = null, artworkUrl = null, episodeCount = null, appleLink = null, spotifyLink = null)
 }
