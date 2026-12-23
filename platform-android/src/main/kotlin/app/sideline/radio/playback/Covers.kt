@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Crest
+import app.sideline.radio.data.Crests
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.Source
@@ -68,6 +69,18 @@ class Covers(
         return kept(nameOf("${cover.encoded()}|${tones.first.argb}|${tones.second.argb}"), draw)
     }
 
+    /** The picture of [crests] as a bitmap at least [pixels] a side, its teams large and in the middle; null while it cannot be made. */
+    suspend fun bitmap(crests: Crests, pixels: Int): Bitmap? {
+        // Null when a logo cannot be fetched: who asked goes without a picture.
+        @Suppress("NullForError")
+        val file = try {
+            cover(Artwork.Cover(CoverLayout.Centered, crests, address = null))
+        } catch (_: IOException) {
+            null
+        }
+        return file?.let { decoded(it, pixels) }
+    }
+
     private suspend fun image(url: String): File {
         val download: suspend () -> (OutputStream) -> Unit = { { out -> download(url, out) } }
         return kept(nameOf(url), download)
@@ -86,9 +99,14 @@ class Covers(
         } catch (_: NoImageThere) {
             return null
         }
+        return decoded(file, LOGO_PIXELS)
+    }
+
+    /** The image in [file], sampled down towards [pixels] a side, or null when it holds none. */
+    private fun decoded(file: File, pixels: Int): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleFor(pixels = maxOf(bounds.outWidth, bounds.outHeight), wanted = LOGO_PIXELS) }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleFor(pixels = maxOf(bounds.outWidth, bounds.outHeight), wanted = pixels) }
         return BitmapFactory.decodeFile(file.path, options)
     }
 

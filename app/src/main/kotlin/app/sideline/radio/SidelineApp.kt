@@ -164,7 +164,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         scope,
         content = { contentApi },
         store = { SnapshotFile(File(filesDir, "snapshot.json")) },
-        ports = { ReminderPorts(reminderStore, AlarmsOnDevice(this), NoticesOnDevice(this, clock), DailyWork(this)) },
+        ports = { ReminderPorts(reminderStore, AlarmsOnDevice(this), NoticesOnDevice(this, clock, covers, scope), DailyWork(this)) },
         transport = { FastcastTransport(mediaClient) },
         zlib = JavaZlibInflater,
         // The link is the main thread's. A screen's stop that releases it first drops the command, as one sent then does.

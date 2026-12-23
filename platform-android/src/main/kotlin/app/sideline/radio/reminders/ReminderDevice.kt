@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationChannelCompat
@@ -27,15 +28,23 @@ import app.sideline.radio.core.DailyRefresh
 import app.sideline.radio.core.ReminderAlarms
 import app.sideline.radio.core.ReminderNotices
 import app.sideline.radio.core.ScheduledStore
+import app.sideline.radio.data.Crests
 import app.sideline.radio.data.Reset
 import app.sideline.radio.data.asDocument
 import app.sideline.radio.data.edit
 import app.sideline.radio.data.listenerPreferences
 import app.sideline.radio.platform.R
 import app.sideline.radio.playIntent
+import app.sideline.radio.playback.Covers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.toJavaDuration
 
@@ -51,6 +60,15 @@ private const val EXTRA_TITLE = "app.sideline.radio.reminders.TITLE"
 private const val EXTRA_SPORT = "app.sideline.radio.reminders.SPORT"
 private const val EXTRA_STARTS_AT = "app.sideline.radio.reminders.STARTS_AT"
 private const val EXTRA_SOURCES = "app.sideline.radio.reminders.SOURCES"
+private const val EXTRA_CRESTS = "app.sideline.radio.reminders.CRESTS"
+
+/** The side of a notification's large icon in pixels, over the 48 dp it is shown at on the densest screen. */
+private const val ICON_PIXELS = 256
+
+/** How long a reminder waits for its picture: well within what a broadcast receiver is given. */
+private val PICTURE_WAIT = 4.seconds
+
+private val CRESTS_JSON = Json { ignoreUnknownKeys = true }
 
 /** The broadcasts whose alarm is set and has not gone off, so each can be cancelled or set again. */
 private val SCHEDULED = stringSetPreferencesKey("scheduled")
@@ -108,6 +126,7 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
             .putExtra(EXTRA_SPORT, reminder.sport)
             .putExtra(EXTRA_STARTS_AT, reminder.startsAt.toEpochMilliseconds())
             .putExtra(EXTRA_SOURCES, reminder.sourceUids.toTypedArray())
+            .putExtra(EXTRA_CRESTS, reminder.crests?.let { CRESTS_JSON.encodeToString(Crests.serializer(), it) })
         val operation = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val triggerAtMillis = reminder.at.toEpochMilliseconds()
         // One already due goes off at once: Android fires an alarm set in the past straight away.
@@ -128,8 +147,11 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
     private fun intent(contentUid: String): Intent = Intent(context, ReminderReceiver::class.java).setData(reminderUri(contentUid))
 }
 
-/** The reminders' notifications, in their own channel, each start written in the zone [clock] gives. */
-class NoticesOnDevice(private val context: Context, private val clock: Clock) : ReminderNotices {
+/**
+ * The reminders' notifications, in their own channel, each start written in the zone [clock] gives, with the picture of
+ * its teams that [covers] makes, on [background], for its large icon.
+ */
+class NoticesOnDevice(private val context: Context, private val clock: Clock, private val covers: Covers, private val background: CoroutineScope) : ReminderNotices {
     override fun makeChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
             .setName("Game reminders")
@@ -138,7 +160,7 @@ class NoticesOnDevice(private val context: Context, private val clock: Clock) : 
         NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }
 
-    override fun show(reminder: Reminder) {
+    override suspend fun show(reminder: Reminder) {
         // Refused or not yet asked. Android would drop the notification anyway.
         if (!context.notificationsPermitted()) return
         makeChannel()
@@ -153,11 +175,19 @@ class NoticesOnDevice(private val context: Context, private val clock: Clock) : 
             .setSmallIcon(R.drawable.ic_stat_sideline)
             .setContentTitle(reminder.title)
             .setContentText(reminder.line(clock.zone()))
+            .setLargeIcon(reminder.crests?.let { picture(it) })
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(reminder.contentUid, 0, notification)
+    }
+
+    /** The picture of [crests], or null when it cannot be had in [PICTURE_WAIT]: the reminder goes out without it. */
+    private suspend fun picture(crests: Crests): Bitmap? {
+        // Apart from this call, so that a slow download holds the reminder back no longer: it goes on, and is kept.
+        val made = background.async { covers.bitmap(crests, ICON_PIXELS) }
+        return withTimeoutOrNull(PICTURE_WAIT) { made.await() }
     }
 }
 
@@ -200,7 +230,17 @@ internal fun Intent.toReminder(): Reminder {
         title = requireNotNull(getStringExtra(EXTRA_TITLE)) { "A reminder alarm carries its title" },
         sport = getStringExtra(EXTRA_SPORT),
         sourceUids = getStringArrayExtra(EXTRA_SOURCES).orEmpty().toList(),
+        crests = getStringExtra(EXTRA_CRESTS)?.let(::crestsIn),
     )
+}
+
+/** [EXTRA_CRESTS] read back, or null for one a newer build set, as an older one installed over it may be handed. */
+// The reminder then goes out without its picture.
+@Suppress("NullForError")
+private fun crestsIn(json: String): Crests? = try {
+    CRESTS_JSON.decodeFromString(Crests.serializer(), json)
+} catch (_: SerializationException) {
+    null
 }
 
 private fun reminderUri(contentUid: String): Uri = Uri.fromParts("sideline-reminder", contentUid, null)
