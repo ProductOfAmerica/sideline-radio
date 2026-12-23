@@ -50,7 +50,8 @@ private val SET_GAP = 16.dp
 
 /**
  * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, "Android
- * Auto", today's reminders, "Clear listening history", "Report a problem" and the version. [cars] are the car rows, null until read.
+ * Auto", today's reminders, "Clear listening history", "Report a problem" and the version. [cars] are the car rows, null until read, and
+ * [newer] the release newer than this build, null while there is none, which the version's row then tells of.
  */
 @Composable
 internal fun SettingsScreen(
@@ -76,16 +77,18 @@ internal fun SettingsScreen(
     onToggleCar: (String) -> Unit,
     /** The app's version name, as it was built. */
     version: String,
+    newer: String?,
+    onRelease: (String) -> Unit,
     onReport: () -> Unit,
     onAndroidAuto: () -> Unit,
 ) {
-    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto)
+    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding()) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
             SettingsPage.Reading -> Unit
-            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version), clock, actions)
+            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version, newer = newer), clock, actions)
         }
     }
 }
@@ -101,9 +104,10 @@ internal data class SettingsActions(
     val onToggleCar: (String) -> Unit,
     val onReport: () -> Unit,
     val onAndroidAuto: () -> Unit,
+    val onRelease: (String) -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list and the app's version. */
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version and the newer release, null while there is none. */
 internal data class SettingsFacts(
     val notificationsShown: Boolean,
     val exactAlarmsAllowed: Boolean,
@@ -111,6 +115,7 @@ internal data class SettingsFacts(
     val cars: List<CarRow>?,
     val noticesAbove: Boolean,
     val version: String,
+    val newer: String?,
 )
 
 internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
@@ -134,7 +139,12 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     item(key = "clear-history") { ClearHistoryRow(facts.historyRow, actions.onClearHistory) }
     // Leaves the app for the browser, so it ends with the mark of a link out.
     item(key = "report") { LinkRow("Report a problem", end = Icons.ExternalLink, onClick = actions.onReport) }
-    item(key = "version") { QuietLine("Version ${facts.version}") }
+    item(key = "version") {
+        when (val newer = facts.newer) {
+            null -> QuietLine("Version ${facts.version}")
+            else -> LinkRow("Version $newer is out", end = Icons.ExternalLink, onClick = { actions.onRelease(newer) }, line = "You have ${facts.version}")
+        }
+    }
 }
 
 @Composable

@@ -114,7 +114,7 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     // Something to remind of: reminders switched on and a team starred.
     val remindersWanted = remember(app, navigation) { remindersWanted(app.settings.tipOffReminders, app.favorites.teams, snapshotFlow { navigation.driveOpen }) }
     val tap = viewModel<OutsideTap>(factory = viewModelFactory { initializer { OutsideTap() } })
-    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore, arrivals, tap, notices)
+    ShellEffects(navigation, navigator, gate, app.car.name, app.bluetoothOutputs, remindersWanted, app.reminderStore, arrivals, tap, notices, app.releases)
     // The player is a card the shell draws over the screens and under the bar; drive mode is a layer over both, and a
     // sheet is a window over all of it.
     val hasItem by app.core.collectPlaying { it.id != null }

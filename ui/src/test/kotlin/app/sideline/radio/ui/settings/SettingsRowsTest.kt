@@ -38,8 +38,8 @@ class SettingsRowsTest {
             }
         }
         val page = SettingsPage.Read(liveScores = true, tipOffReminders = true, scheduledToday = Today.Listed(emptyList()))
-        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0")
-        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}))
+        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0", newer = null)
+        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}))
         return keys
     }
 }

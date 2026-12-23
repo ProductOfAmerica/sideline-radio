@@ -7,6 +7,7 @@ import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
 import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.ListeningHistory
+import app.sideline.radio.data.Releases
 import app.sideline.radio.data.Settings
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.playback.ArtworkAddresses
@@ -49,6 +50,12 @@ interface AppGraph : ListenerStores {
 
     /** The images ArtworkProvider serves a car: one store for the process, as [CachedFiles] asks of a directory. */
     val artworkFiles: CachedFiles
+
+    /** The installed build's version name: "0.5.0", or a longer name between releases. */
+    val versionName: String
+
+    /** Whether a newer release is out. */
+    val releases: Releases
 
     /** Called by an activity once its first frame is up. */
     fun firstFrameShown()

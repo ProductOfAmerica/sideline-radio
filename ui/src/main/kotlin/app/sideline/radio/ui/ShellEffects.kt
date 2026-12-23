@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalFocusManager
 import app.sideline.radio.Arrival
 import app.sideline.radio.core.Core
+import app.sideline.radio.data.Releases
 import app.sideline.radio.reminders.ExactAlarmsRoute
 import app.sideline.radio.reminders.ReminderStore
 import app.sideline.radio.reminders.TipOffReminders
@@ -26,7 +27,7 @@ import kotlinx.coroutines.flow.combine
  */
 internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String>>, driveOpen: Flow<Boolean>): Flow<Boolean> = combine(switchedOn, starred, driveOpen) { on, teams, driving -> on && teams.isNotEmpty() && !driving }
 
-/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, the launch screen and the focus. */
+/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, news of a release, the launch screen and the focus. */
 @Composable
 internal fun ShellEffects(
     navigation: NavigationState,
@@ -39,6 +40,7 @@ internal fun ShellEffects(
     arrivals: Flow<Arrival>,
     tap: OutsideTap,
     notices: Notices,
+    releases: Releases,
 ) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(navigation.topLevelRoute) {
@@ -54,6 +56,7 @@ internal fun ShellEffects(
     val settle = rememberDriveSwitchOver(carName, bluetoothOutputs, navigator, driveShowing = driveOpen)
     ShowArrivals(arrivals, navigator, tap, notices, settle)
     TipOffReminders(remindersWanted, reminderStore, gate, offer = { navigator.navigate(ExactAlarmsRoute) })
+    ReleaseNews(releases, gate, driveOpen = { navigation.driveOpen }, notices)
 }
 
 /**

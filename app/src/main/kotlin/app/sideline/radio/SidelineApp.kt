@@ -22,6 +22,7 @@ import app.sideline.radio.data.CachedFiles
 import app.sideline.radio.data.Car
 import app.sideline.radio.data.Favorites
 import app.sideline.radio.data.ListeningHistory
+import app.sideline.radio.data.Releases
 import app.sideline.radio.data.Settings
 import app.sideline.radio.data.SnapshotFile
 import app.sideline.radio.data.api.ApiFreshnessInterceptor
@@ -72,6 +73,7 @@ import kotlin.concurrent.thread
 
 private val API_BASE_URL = "https://orange-content-api-staging.sidearmsports.com/".toHttpUrl()
 private const val API_CACHE_BYTES = 16L * 1024 * 1024
+private val NEWEST_RELEASE = "https://api.github.com/repos/ProductOfAmerica/sideline-radio/releases/latest".toHttpUrl()
 
 class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) :
     Application(),
@@ -100,6 +102,11 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
     override val reminding: Reminding get() = wiring.reminding
 
     override val listeningHistory: ListeningHistory by lazy { ListeningHistory(this, scope) }
+
+    override val versionName: String by lazy { checkNotNull(packageManager.getPackageInfo(packageName, 0).versionName) { "Every build names its version" } }
+
+    // The media client: its answers are not kept in the API's cache.
+    override val releases: Releases by lazy { Releases(this, mediaClient, NEWEST_RELEASE, installed = { versionName }, clock = clock, ioDispatcher = ioDispatcher) }
 
     private val apiClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
