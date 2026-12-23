@@ -1,5 +1,7 @@
 package app.sideline.radio.core
 
+import app.sideline.radio.data.Crest
+import app.sideline.radio.data.Crests
 import app.sideline.radio.data.LastLive
 import app.sideline.radio.data.Listened
 import app.sideline.radio.data.ListenedItem
@@ -64,7 +66,8 @@ class ResumeTest {
     @Test
     fun `with no request, the live broadcast is offered until its end, then the replay`() {
         assertEquals(ResumeCard(id = "live", title = "Iowa v Liberty", subtitle = "Men's basketball", artworkUrl = null), kept.card(now))
-        assertEquals(ResumeCard(id = "replay", title = "Utah v Iowa", subtitle = "Football", artworkUrl = "https://example.com/utah.png"), kept.card(now + 1.hours))
+        val utah = Crests(home = Crest("https://example.com/utah.png"), away = Crest(logoUrl = null))
+        assertEquals(ResumeCard(id = "replay", title = "Utah v Iowa", subtitle = "Football", artworkUrl = "https://example.com/utah.png", crests = utah), kept.card(now + 1.hours))
         assertNull(Resumable(live, null).card(now + 1.hours))
     }
 

@@ -166,7 +166,7 @@ internal class Library(
             MediaMetadata.Builder()
                 .setTitle(playable.title)
                 .setArtist(playable.subtitle)
-                .setArtworkUri(playable.artworkUrl?.let { ArtworkProvider.uriFor(it, artwork) })
+                .setArtworkUri(artworkOf(playable.artworkUrl, playable.crests, CoverLayout.Centered)?.let { ArtworkProvider.uriFor(it, artwork) })
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
                 .build(),
@@ -179,7 +179,7 @@ internal class Library(
             MediaMetadata.Builder()
                 .setTitle(title)
                 .setArtist(subtitle)
-                .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(it, artwork) })
+                .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(Artwork.Image(it), artwork) })
                 .setIsBrowsable(true)
                 .setIsPlayable(false)
                 .build(),

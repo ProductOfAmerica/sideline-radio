@@ -1,5 +1,6 @@
 package app.sideline.radio.rules
 
+import app.sideline.radio.data.Crests
 import app.sideline.radio.data.ListenedItem
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.scores.FeedKey
@@ -39,4 +40,6 @@ data class Playable(
     val color: ArgbColor? = null,
     /** A live broadcast's game in ESPN's feed, its row's key, for the playback service's scores. */
     val feedKey: FeedKey? = null,
+    /** The teams its picture shows outside the app; null for what keeps its own, [artworkUrl], as an episode does. */
+    val crests: Crests? = null,
 )

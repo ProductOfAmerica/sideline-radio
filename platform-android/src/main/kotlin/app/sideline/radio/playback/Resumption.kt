@@ -74,14 +74,14 @@ internal fun Service.holdForeground(): Boolean {
     }
 }
 
-/** This card as System UI takes the item it would resume. */
-internal fun ResumeCard.toMediaItem(artwork: ArtworkAddresses): MediaItem = MediaItem.Builder()
+/** This card as a media item: System UI's, which it would resume, or a car's row, its picture laid out as [layout]. */
+internal fun ResumeCard.toMediaItem(artwork: ArtworkAddresses, layout: CoverLayout = PHONE_LAYOUT): MediaItem = MediaItem.Builder()
     .setMediaId(id)
     .setMediaMetadata(
         MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(subtitle)
-            .setArtworkUri(artworkUrl?.let { ArtworkProvider.uriFor(it, artwork) })
+            .setArtworkUri(artworkOf(artworkUrl, crests, layout)?.let { ArtworkProvider.uriFor(it, artwork) })
             .setIsBrowsable(false)
             .setIsPlayable(true)
             .build(),

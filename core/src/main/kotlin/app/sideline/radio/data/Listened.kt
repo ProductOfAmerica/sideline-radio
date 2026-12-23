@@ -3,6 +3,8 @@ package app.sideline.radio.data
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.InstantSerializer
 import app.sideline.radio.rules.Playable
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
@@ -45,6 +47,10 @@ data class LastLive(
     val subtitle: String? = null,
     val artworkUrl: String? = null,
     @Serializable(with = InstantSerializer::class) val endsAt: Instant? = null,
+    /** The teams of its picture. Null for a record kept before this was, which is shown with [artworkUrl]. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val crests: Crests? = null,
 )
 
 /** What Continue listening draws of an item, kept so that it draws without a request. Never a score. */
@@ -65,9 +71,22 @@ sealed interface ListenedItem {
     data class Episode(val title: String?, val show: String?, val artworkUrl: String?, override val color: ArgbColor? = null) : ListenedItem
 }
 
-/** A team of a kept replay. [name] is null for the home side of a broadcast that names no school; earlier builds kept an empty one. */
+/**
+ * A team of a kept replay. [name] is null for the home side of a broadcast that names no school; earlier builds kept an
+ * empty one, and no [color] or [schoolId], which its picture is toned by ([Crest]).
+ */
 @Serializable
-data class ReplayTeam(val name: String?, val logoUrl: String?)
+data class ReplayTeam(
+    val name: String?,
+    val logoUrl: String?,
+    // Both left out while null, so that a record kept before them is written back as it was.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val color: ArgbColor? = null,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val schoolId: Int? = null,
+)
 
 @Serializable
 sealed interface Progress {
@@ -150,7 +169,7 @@ fun listenedFrom(snapshot: PlayerSnapshot, now: Instant): Listened? {
 /** What is kept of the live broadcast [item] in [phase]: itself once it has been ready, else nothing. */
 fun liveHeard(item: Playable?, phase: ItemPhase): LastLive? = item
     ?.takeIf { it.isLive && phase != ItemPhase.Opening }
-    ?.let { live -> LastLive(id = live.id, title = live.title, subtitle = live.subtitle, artworkUrl = live.artworkUrl, endsAt = live.endsAt) }
+    ?.let { live -> LastLive(id = live.id, title = live.title, subtitle = live.subtitle, artworkUrl = live.artworkUrl, endsAt = live.endsAt, crests = live.crests) }
 
 /**
  * Where an item being played starts, from its [entry]: null for its own start. A live broadcast never
@@ -179,10 +198,10 @@ fun inProgress(entries: List<Listened>): List<InProgress> = entries.mapNotNull {
     }
 }.take(LISTED)
 
-/** What is kept of a replay of this row's game: its teams' names and logos, its sport as the rows name it and the [color] it plays with. Its score is left behind. */
+/** What is kept of a replay of this row's game: its teams' names, logos and colors, its sport as the rows name it and the [color] it plays with. Its score is left behind. */
 fun Matchup.replayDescription(color: ArgbColor?): ListenedItem.Replay = ListenedItem.Replay(
-    home = ReplayTeam(name = home.name, logoUrl = home.logoUrl),
-    away = away?.let { ReplayTeam(name = it.name, logoUrl = it.logoUrl) },
+    home = ReplayTeam(name = home.name, logoUrl = home.logoUrl, color = school?.color, schoolId = home.schoolId),
+    away = away?.let { ReplayTeam(name = it.name, logoUrl = it.logoUrl, color = schoolOf(it)?.color, schoolId = it.schoolId) },
     title = title,
     sport = genderedSport?.label,
     color = color,

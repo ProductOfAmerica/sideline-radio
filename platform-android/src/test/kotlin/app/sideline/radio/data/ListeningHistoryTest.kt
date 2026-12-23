@@ -270,10 +270,11 @@ class ListeningHistoryTest {
         val hockey = json.decodeFromString<List<ContentItem>>(fixture("content-replays-page1.json")).first()
         assertEquals(
             ListenedItem.Replay(
-                home = ReplayTeam(name = "Miami University (OH)", logoUrl = "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Miami-OH.png"),
+                home = ReplayTeam(name = "Miami University (OH)", logoUrl = "https://clients.sidearmsports.com/sidearm_files/logos/mid-americ/Miami-OH.png", color = ArgbColor(0xFFB61E2E.toInt()), schoolId = 206),
                 away = ReplayTeam(
                     name = "Western Michigan",
                     logoUrl = "https://miamiredhawks.com/services/logo_handler.ashx?image_path=/images/logos/spirit mark-full color (1).png&thumb_prefix=rp_sched",
+                    schoolId = 213,
                 ),
                 title = "vs. Western Michigan",
                 sport = "Men's hockey",
