@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
@@ -110,7 +111,7 @@ fun OutlineButton(
     Row(
         modifier
             .then(if (wide) Modifier.fillMaxWidth() else Modifier)
-            .height(size.height)
+            .heightIn(min = size.height)
             .outline(ring)
             .clickable(enabled = enabled, interactionSource = null, indication = RoundIndication, role = Role.Button, onClick = onClick)
             .padding(horizontal = size.padding),
@@ -118,7 +119,8 @@ fun OutlineButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon?.let { Icon(it, iconTint, Modifier.size(iconSize)) }
-        BasicText(text, style = outlineStyle(size, ink).copy(color = if (enabled) label else colors.secondary), maxLines = 1)
+        val style = outlineStyle(size, ink).copy(color = if (enabled) label else colors.secondary, textAlign = TextAlign.Center)
+        BasicText(text, style = style, maxLines = if (largeText()) Int.MAX_VALUE else 1, autoSize = wholeWords(style))
         trailingIcon?.let { Icon(it, iconTint, Modifier.size(iconSize)) }
     }
 }
@@ -150,7 +152,7 @@ fun PrimaryPill(
     Row(
         modifier
             .then(if (wide) Modifier.fillMaxWidth() else Modifier)
-            .height(size.height)
+            .heightIn(min = size.height)
             .drawBehind { drawRoundRect(colors.button, cornerRadius = CornerRadius(this.size.minDimension / 2)) }
             .keptFocus()
             .clickable(interactionSource = null, indication = RoundOnButtonIndication, role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
@@ -160,7 +162,8 @@ fun PrimaryPill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon?.let { Icon(it, colors.onButton, Modifier.size(if (big) 26.dp else 20.dp)) }
-        BasicText(text, style = style, maxLines = 1)
+        val centred = style.copy(textAlign = TextAlign.Center)
+        BasicText(text, style = centred, maxLines = if (largeText()) Int.MAX_VALUE else 1, autoSize = wholeWords(centred))
     }
 }
 

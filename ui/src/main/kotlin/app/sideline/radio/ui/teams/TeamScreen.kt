@@ -196,8 +196,10 @@ private fun Actions(
     onWebsite: (String) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        website?.let { site -> OutlineButton(site.host, onClick = { onWebsite(site.toString()) }, trailingIcon = Icons.ExternalLink) }
-        Spacer(Modifier.weight(1f))
+        // Takes what the disc leaves, so that a long address is never pushed off with it.
+        Box(Modifier.weight(1f)) {
+            website?.let { site -> OutlineButton(site.host, onClick = { onWebsite(site.toString()) }, trailingIcon = Icons.ExternalLink) }
+        }
         // isPlaying matches an id against the row and its crews, as isLoadedIn does.
         featured?.let { row ->
             val playing = row.isPlaying(player.pausable)

@@ -62,6 +62,7 @@ import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.collectEachScroll
 import app.sideline.radio.ui.components.countsEveryTap
 import app.sideline.radio.ui.components.endsAboveChrome
+import app.sideline.radio.ui.components.largeText
 import app.sideline.radio.ui.components.outline
 import app.sideline.radio.ui.components.refreshNotice
 import app.sideline.radio.ui.components.rememberFeed
@@ -218,7 +219,7 @@ private fun SearchFieldFrame(state: TextFieldState, field: @Composable () -> Uni
                 BasicText(
                     "Search schools, games and episodes",
                     style = Sideline.type.body.copy(color = colors.secondary),
-                    maxLines = 1,
+                    maxLines = if (largeText()) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

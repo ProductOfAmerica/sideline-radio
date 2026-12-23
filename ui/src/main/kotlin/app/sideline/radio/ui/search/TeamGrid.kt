@@ -28,6 +28,8 @@ import app.sideline.radio.ui.components.HERO_LOGO
 import app.sideline.radio.ui.components.Icon
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.LogoDisc
+import app.sideline.radio.ui.components.largeText
+import app.sideline.radio.ui.components.wholeWords
 import app.sideline.radio.ui.theme.Sideline
 
 private const val TEAMS_PER_ROW = 4
@@ -75,12 +77,14 @@ private fun TeamCell(school: School, actions: SearchActions, modifier: Modifier)
                 Icon(Icons.Star, colors.ink, Modifier.size(13.dp))
             }
         }
+        val style = Sideline.type.status.copy(color = colors.ink, textAlign = TextAlign.Center)
         BasicText(
             school.name,
-            style = Sideline.type.status.copy(color = colors.ink, textAlign = TextAlign.Center),
-            maxLines = 2,
+            style = style,
+            maxLines = if (largeText()) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp),
+            autoSize = wholeWords(style),
         )
     }
 }

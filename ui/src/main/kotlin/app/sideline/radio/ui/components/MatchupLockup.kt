@@ -188,7 +188,7 @@ fun MatchupLockup(
                 it,
                 // Balanced, so a second line is not one orphaned word.
                 style = Sideline.type.context.copy(color = LocalMutedInk.current, fontSize = size.context, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading),
-                maxLines = 2,
+                maxLines = if (largeText()) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = size.contextTop),
             )

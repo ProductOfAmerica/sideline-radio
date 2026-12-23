@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -122,7 +122,7 @@ private fun FilterChip(text: String, on: Boolean, onClick: () -> Unit) {
     val colors = Sideline.colors
     Box(
         Modifier
-            .height(CHIP_HEIGHT)
+            .heightIn(min = CHIP_HEIGHT)
             .then(if (on) Modifier.drawBehind { drawRoundRect(colors.segmentOn, cornerRadius = CornerRadius(size.minDimension / 2)) } else Modifier.outline())
             .selectable(selected = on, interactionSource = null, indication = if (on) RoundOnButtonIndication else RoundIndication, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp),
@@ -146,18 +146,14 @@ private fun RowScope.Segment(text: String, on: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .weight(1f)
-            .height(SEGMENT_HEIGHT)
+            .heightIn(min = SEGMENT_HEIGHT)
             .then(if (on) Modifier.drawBehind { drawRoundRect(colors.segmentChosen, cornerRadius = CornerRadius(SEGMENT_CORNER.toPx())) } else Modifier)
             .selectable(selected = on, interactionSource = null, indication = SegmentIndication, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         val style = Sideline.type.choice
-        BasicText(
-            text,
-            style = if (on) style.copy(color = colors.ink, fontWeight = FontWeight.Bold) else style.copy(color = colors.mutedOnWash),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val shown = if (on) style.copy(color = colors.ink, fontWeight = FontWeight.Bold) else style.copy(color = colors.mutedOnWash)
+        BasicText(text, style = shown, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = wholeWords(shown))
     }
 }
