@@ -18,7 +18,7 @@ import app.sideline.radio.rules.replayDate
 internal val ROW_ART_CORNER = 8.dp
 
 /**
- * A flat row ending in the ring play button: [lead], [title] over [line], and [below] under them. A tap on the row calls
+ * A flat row ending in the ring play button: [lead], [title] over [line] (up to [lineLines]), and [below] under them. A tap on the row calls
  * [onTap] (none: the row is not a tap target), said to screen readers as [clickLabel]. While the row's item is [playing]
  * the ring shows pause in green and a tap on it calls [onPause]; while it is [loaded] and stopped, a tap on the ring
  * calls [onPlayLoaded]. [ring] false leaves the end empty, for an item with
@@ -38,11 +38,12 @@ fun PlayRow(
     clickLabel: String? = null,
     ring: Boolean = true,
     instead: (@Composable () -> Unit)? = null,
+    lineLines: Int = 1,
     below: @Composable () -> Unit = {},
 ) {
     val end: @Composable () -> Unit = instead ?: { if (ring) PlayRing(playing, loaded, onPause, onPlayLoaded) }
     ListRow(modifier = modifier, onClick = onTap, clickLabel = clickLabel, lead = lead, end = end) {
-        RowTexts(title, line, below = below)
+        RowTexts(title, line, lineLines = lineLines, below = below)
     }
 }
 
@@ -83,6 +84,7 @@ fun EpisodeRow(
         lead = if (withArt) ({ Artwork(episode.artworkUrl ?: show?.artworkUrl, size = ROW_ART, corner = ROW_ART_CORNER) }) else null,
         clickLabel = RowTap.Play.label,
         ring = playable,
+        lineLines = heardLineLimit(heard),
         below = { (heard as? HeardSoFar.Part)?.let { ProgressLine(it.fraction) } },
     )
 }

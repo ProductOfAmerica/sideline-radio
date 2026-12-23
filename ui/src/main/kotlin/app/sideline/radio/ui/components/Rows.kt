@@ -89,7 +89,7 @@ fun BroadcastRow(row: Matchup, player: PlayerIds, withDay: Boolean, today: Liste
         lead = { BroadcastArt(row) },
         end = { RowEndMark(end, loaded = row.isPlaying(player.loaded), onPause, onPlayLoaded) },
     ) {
-        RowTexts(title, heardLine(line, heard)) { (heard as? HeardSoFar.Part)?.let { ProgressLine(it.fraction) } }
+        RowTexts(title, heardLine(line, heard), lineLines = heardLineLimit(heard)) { (heard as? HeardSoFar.Part)?.let { ProgressLine(it.fraction) } }
     }
 }
 

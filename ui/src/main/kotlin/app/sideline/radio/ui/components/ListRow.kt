@@ -68,16 +68,16 @@ fun ListRow(
 }
 
 /**
- * A row's [title], up to [titleLines] lines (none for an item with no title), over its quiet [line], up to one. [below]
- * goes under both, such as a progress line.
+ * A row's [title], up to [titleLines] lines (none for an item with no title), over its quiet [line], up to [lineLines].
+ * [below] goes under both, such as a progress line.
  */
 @Composable
-fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, below: @Composable () -> Unit = {}) {
+fun RowTexts(title: AnnotatedString?, line: String?, titleLines: Int = 2, lineLines: Int = 1, below: @Composable () -> Unit = {}) {
     val type = Sideline.type
     val colors = Sideline.colors
     title?.let { BasicText(it, style = type.rowTitle.copy(color = colors.ink), maxLines = titleLines, overflow = TextOverflow.Ellipsis) }
     if (!line.isNullOrEmpty()) {
-        BasicText(line, style = type.rowLine.copy(color = colors.secondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        BasicText(line, style = type.rowLine.copy(color = colors.secondary), maxLines = lineLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
     }
     below()
 }

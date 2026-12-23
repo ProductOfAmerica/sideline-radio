@@ -18,6 +18,8 @@ import kotlin.time.toDuration
 /** How much of each replay and episode the listener has heard, by its id, which its rows say: none until the history is read. */
 val LocalHeard = compositionLocalOf { emptyMap<String, HeardSoFar>() }
 
+private const val SEPARATOR = " · "
+
 /** Gives the rows of [content] what [history] keeps of them ([LocalHeard]). Only the rows that read it are drawn again as it changes. */
 @Composable
 fun ProvideHeard(history: ListeningHistory, content: @Composable () -> Unit) {
@@ -25,15 +27,25 @@ fun ProvideHeard(history: ListeningHistory, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalHeard provides heard, content = content)
 }
 
-/** A row's second [line] with what was [heard] of its item first, where a long line cannot cut it off: "19 min left · Football · Dec 3". */
+/**
+ * A row's second [line] with what was [heard] of its item first, where a long line cannot cut it off:
+ * "19 min left · Football · Dec 3". Such a line is longer, so it may take two lines ([heardLineLimit]), and then its last
+ * part, the date, stays whole and no line starts with a dot.
+ */
 fun heardLine(line: String, heard: HeardSoFar?): String {
     val said = when (heard) {
-        null -> null
+        null -> return line
         HeardSoFar.Whole -> "Heard"
         is HeardSoFar.Part -> timeLeft(heard.left)
     }
-    return listOfNotNull(said, line.ifEmpty { null }).joinToString(" · ")
+    val whole = listOfNotNull(said, line.ifEmpty { null }).joinToString(SEPARATOR)
+    val last = whole.substringAfterLast(SEPARATOR)
+    val head = whole.dropLast(last.length).replace(oldValue = SEPARATOR, newValue = "$NO_BREAK_SPACE· ")
+    return head + last.replace(oldChar = ' ', newChar = NO_BREAK_SPACE)
 }
+
+/** How many lines a row's second line may take: see [heardLine]. */
+fun heardLineLimit(heard: HeardSoFar?): Int = if (heard == null) 1 else 2
 
 /** "19 min left", "1 hr 5 min left". Rounded up: an item with less than half a minute left counts as finished. */
 fun timeLeft(left: Duration): String {
