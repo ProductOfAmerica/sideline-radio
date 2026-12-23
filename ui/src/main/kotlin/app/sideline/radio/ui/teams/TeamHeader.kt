@@ -12,6 +12,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.data.BroadcastStatus
@@ -68,7 +70,8 @@ internal fun Head(name: String, logoUrl: String?, page: SchoolPage, inLine: Bool
     val around = if (inLine) Modifier.padding(start = 8.dp, end = 8.dp) else Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp)
     Row(around, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         LogoDisc(logoUrl, if (inLine) LINE_LOGO else HEAD_LOGO, image = HERO_LOGO)
-        Column(Modifier.weight(1f)) {
+        // Read as one: on the top line the status under the name would otherwise be read after the star.
+        Column(Modifier.weight(1f).semantics { isTraversalGroup = true }) {
             val style = Sideline.type.title.copy(color = Sideline.colors.ink)
             BasicText(name, Modifier.refreshAction(), style = style, maxLines = lines(2), overflow = TextOverflow.Ellipsis, autoSize = wholeWords(style))
             Box(Modifier.padding(top = if (inLine) 2.dp else 6.dp)) { BroadcastsStatus(page) }
