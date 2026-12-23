@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.sideline.radio.data.BroadcastStatus
 import app.sideline.radio.data.ByStatus
 import app.sideline.radio.rules.Load
 import app.sideline.radio.ui.components.BackButton
@@ -56,7 +57,7 @@ internal fun Head(name: String, logoUrl: String?, page: SchoolPage) {
 }
 
 /** What the status line says, and whether it is drawn as live. */
-private data class StatusText(val text: String, val live: Boolean)
+internal data class StatusText(val text: String, val live: Boolean)
 
 @Composable
 private fun BroadcastsStatus(page: SchoolPage) {
@@ -77,8 +78,10 @@ private fun broadcastsStatus(today: Load<SchoolToday>): StatusText = when (today
     is Load.Loaded -> statusOf(today.value.day)
 }
 
-private fun statusOf(broadcasts: ByStatus): StatusText = when {
+/** The status line for today's [broadcasts]. A pregame is listed under "later", as its game is, yet its broadcast is on the air. */
+internal fun statusOf(broadcasts: ByStatus): StatusText = when {
     broadcasts.onAir.isNotEmpty() -> StatusText("On air now", live = true)
+    broadcasts.later.any { row -> row.status is BroadcastStatus.Pregame } -> StatusText("Pregame on air", live = true)
     broadcasts.later.isNotEmpty() -> StatusText("On air later today", live = false)
     broadcasts.finished.isNotEmpty() -> StatusText("Nothing more on air today", live = false)
     else -> StatusText("Nothing on air today", live = false)
