@@ -104,7 +104,7 @@ internal fun TransportRow(
                 } else {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MainDisc(action, onPlayPause, onRetry) }
                 }
-                IconButton(Icons.Stop, "Stop", onStop, size = 24.dp)
+                IconButton(Icons.Stop, "Stop", hapticClick(MainAction.Pause::haptic, onStop), size = 24.dp)
             }
         }
         // The disc says it to a screen reader already.

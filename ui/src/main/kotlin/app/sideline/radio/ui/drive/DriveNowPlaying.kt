@@ -195,9 +195,10 @@ private fun NowStatus(player: NowPlaying, clock: Clock) {
 
 @Composable
 private fun RetryControls(onMain: () -> Unit, onStop: () -> Unit) {
+    val stop = hapticStop(onStop)
     // The one white button, in the disc's place.
     PrimaryPill(MainAction.Retry.label, onMain, Modifier.padding(top = 22.dp), icon = Icons.Retry, size = PillSize.Big, wide = true)
-    OutlineButton("Stop", onStop, Modifier.padding(top = 12.dp), size = OutlineSize.Big, icon = Icons.Stop, wide = true)
+    OutlineButton("Stop", stop, Modifier.padding(top = 12.dp), size = OutlineSize.Big, icon = Icons.Stop, wide = true)
 }
 
 @Composable
@@ -213,7 +214,7 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
             Transport.Unseekable -> Unit
             is Transport.LiveWindow, is Transport.OnDemand -> DuoButton("Back 10", Icons.SeekBack, onSeekBack, Modifier.countsEveryTap())
         }
-        DuoButton("Stop", Icons.Stop, onStop)
+        DuoButton("Stop", Icons.Stop, hapticStop(onStop))
     }
     when (transport) {
         is Transport.LiveWindow -> if (player.isBehindLive()) {
@@ -223,6 +224,10 @@ private fun PlayPauseControls(action: MainAction, player: NowPlaying, onMain: ()
         Transport.Unseekable, is Transport.OnDemand -> Unit
     }
 }
+
+/** [onStop], felt as a pause is. */
+@Composable
+private fun hapticStop(onStop: () -> Unit): () -> Unit = hapticClick(MainAction.Pause::haptic, onStop)
 
 @Composable
 private fun DuoButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
