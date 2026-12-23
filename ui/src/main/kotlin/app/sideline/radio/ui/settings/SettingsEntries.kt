@@ -20,6 +20,8 @@ import app.sideline.radio.reminders.rememberExactAlarms
 import app.sideline.radio.reminders.rememberNotifications
 import app.sideline.radio.ui.components.IconButton
 import app.sideline.radio.ui.components.Icons
+import app.sideline.radio.ui.components.NoticeAction
+import app.sideline.radio.ui.components.Notices
 import app.sideline.radio.ui.nav.DriveRoute
 import app.sideline.radio.ui.nav.Navigator
 import kotlinx.serialization.Serializable
@@ -28,7 +30,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SettingsRoute : NavKey
 
-fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigator) {
+fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigator, notices: Notices) {
     entry<SettingsRoute> {
         val model: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(app.settings, app.core.state, app.listeningHistory, app.reminderStore, app.car, app.bluetoothOutputs, app.clock) } })
         val page by model.state.collectAsStateWithLifecycle()
@@ -58,7 +60,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             },
             onDriveMode = { navigator.navigate(DriveRoute) },
             historyRow = historyRow,
-            onClearHistory = model::clearHistory,
+            onClearHistory = { model.clearHistory { undo -> notices.show("Listening history cleared", NoticeAction("Undo", undo)) } },
             cars = cars,
             onToggleCar = model::toggleCar,
             version = version,

@@ -205,12 +205,12 @@ private fun CarSwitchRow(car: CarRow, onToggle: (String) -> Unit) {
 }
 
 /**
- * "Clear listening history" as its row stands: it clears at once, with no confirmation, and says what came of it under
- * itself. Only a row that [HistoryRow.Offered] or [HistoryRow.Failed] takes a tap.
+ * "Clear listening history" as its row stands: it clears at once, with no confirmation, and opens no page, so it has no
+ * chevron. A notice says it cleared; a failure is said under the row. Only a row that [HistoryRow.Offered] or
+ * [HistoryRow.Failed] takes a tap, and a row that does not is dimmed once it has cleared.
  */
 @Composable
 private fun ClearHistoryRow(row: HistoryRow, onClear: () -> Unit) {
-    val colors = Sideline.colors
     val tappable = when (row) {
         HistoryRow.Offered, HistoryRow.Failed -> true
         HistoryRow.Clearing, HistoryRow.Cleared -> false
@@ -218,17 +218,11 @@ private fun ClearHistoryRow(row: HistoryRow, onClear: () -> Unit) {
     Spacer(Modifier.height(18.dp))
     Row(
         Modifier.fillMaxWidth().clickable(enabled = tappable, role = Role.Button, onClick = onClear).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(SET_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingText(CLEAR_HISTORY, line = null, Modifier.weight(1f))
-        if (row != HistoryRow.Clearing) Icon(Icons.ChevronRight, colors.secondary, Modifier.size(20.dp))
+        SettingText(CLEAR_HISTORY, line = null, Modifier.weight(1f), dimmed = row == HistoryRow.Cleared)
     }
-    when (row) {
-        HistoryRow.Failed -> QuietLine("It could not be cleared.")
-        HistoryRow.Cleared -> QuietLine("Listening history cleared")
-        HistoryRow.Offered, HistoryRow.Clearing -> Unit
-    }
+    if (row == HistoryRow.Failed) QuietLine("It could not be cleared.")
 }
 
 /** A quiet line under a row, as what came of it: kit's msg with no top padding, at 13 px. */

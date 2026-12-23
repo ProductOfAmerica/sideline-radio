@@ -204,9 +204,27 @@ class ListeningHistoryTest {
         val history = ListeningHistory(store, backgroundScope)
         store.updateData { History(entries = listOf(kept(Progress.Unfinished(1_000))), live = LastLive("live")) }
 
-        history.clear()
+        val undo = history.clear()
 
         assertEquals(Resumable(live = null, onDemand = null), history.resumable())
+        undo()
+        assertEquals(Resumable(LastLive("live"), kept(Progress.Unfinished(1_000))), history.entries.first { it.isNotEmpty() }.let { history.resumable() })
+    }
+
+    @Test
+    fun `undoing a clearing puts back what it took, beside what was recorded since`() {
+        val cleared = History(entries = listOf(kept(Progress.Unfinished(1_000), id = "a"), kept(Progress.Finished, id = "b")), live = LastLive("live"))
+        assertEquals(cleared, History().restoring(cleared))
+
+        val since = History().with(kept(Progress.Unfinished(9_000), id = "b"))
+        val restored = since.restoring(cleared)
+        assertEquals(listOf("b", "a"), restored.entries.map { it.id })
+        assertEquals("the newer position stays", Progress.Unfinished(9_000), restored.entries.first().progress)
+        assertNull("the live broadcast was not played last", restored.live)
+
+        val full = History(entries = (1..MAX_ENTRIES).map { kept(Progress.Finished, id = "old$it") })
+        assertEquals(listOf("b", "old1"), since.restoring(full).entries.take(2).map { it.id })
+        assertEquals(MAX_ENTRIES, since.restoring(full).entries.size)
     }
 
     @Test

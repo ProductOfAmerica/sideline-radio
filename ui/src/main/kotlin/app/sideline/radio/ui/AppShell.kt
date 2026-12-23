@@ -282,7 +282,7 @@ private fun rememberEntries(app: AppGraph, navigator: Navigator, notices: Notice
         podcastsEntries(app, navigator)
         playerEntries(app, navigator)
         driveEntries(app, navigator)
-        settingsEntries(app, navigator)
+        settingsEntries(app, navigator, notices)
         exactAlarmsEntries(navigator)
     }
 }

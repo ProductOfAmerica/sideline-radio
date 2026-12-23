@@ -103,9 +103,17 @@ class ListeningHistory internal constructor(store: DataStore<History>, scope: Co
     /** The entry of the item [id], or null when it has none. */
     suspend fun entry(id: String): Listened? = document.data.first().entries.firstOrNull { it.id == id }
 
-    /** Forgets every entry and the last live broadcast. Throws IOException when the phone's storage fails. */
-    suspend fun clear() {
-        document.update { it.copy(entries = emptyList(), live = null) }
+    /**
+     * Forgets every entry and the last live broadcast. Throws IOException when the phone's storage fails. Returns the undo,
+     * which puts them back beside what was recorded since ([restoring]), returns at once and may be called from anywhere.
+     */
+    suspend fun clear(): () -> Unit {
+        var cleared = History()
+        document.update { kept ->
+            cleared = kept
+            kept.copy(entries = emptyList(), live = null)
+        }
+        return { writes.trySend { it.restoring(cleared) } }
     }
 
     suspend fun acknowledgeReset() {
@@ -147,6 +155,19 @@ internal data class History(
 internal fun History.with(entry: Listened): History {
     val kept = entry.copy(removed = entries.any { it.id == entry.id && it.removed })
     return History(entries = listOf(kept) + entries.filter { it.id != entry.id }.take(MAX_ENTRIES - 1), reset = reset)
+}
+
+/**
+ * [this], what is kept since a clearing, with what was [cleared] put back: what was recorded since comes first, in place of
+ * its item's cleared entry, and the newest [MAX_ENTRIES] are kept. The cleared live broadcast comes back only while
+ * nothing was recorded since, as it was then played last.
+ */
+internal fun History.restoring(cleared: History): History {
+    val since = entries.map { it.id }.toSet()
+    return copy(
+        entries = (entries + cleared.entries.filter { it.id !in since }).take(MAX_ENTRIES),
+        live = if (entries.isEmpty()) live ?: cleared.live else live,
+    )
 }
 
 /** [this] with the entry of [id], if there is one, [Listened.removed] or not, where it was. */
