@@ -21,7 +21,7 @@ class SettingsRowsTest {
     @Test
     fun `the page ends with Report a problem and the version, after Clear listening history`() {
         assertEquals(
-            listOf("top-gap", "scores", "tip-off", "drive-mode", "scheduled-label", "scheduled-none", "clear-history", "report", "version"),
+            listOf("top-gap", "scores", "tip-off", "drive-mode", "android-auto", "scheduled-label", "scheduled-none", "clear-history", "report", "version"),
             keys(),
         )
     }
@@ -39,7 +39,7 @@ class SettingsRowsTest {
         }
         val page = SettingsPage.Read(liveScores = true, tipOffReminders = true, scheduledToday = Today.Listed(emptyList()))
         val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0")
-        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}))
+        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}))
         return keys
     }
 }

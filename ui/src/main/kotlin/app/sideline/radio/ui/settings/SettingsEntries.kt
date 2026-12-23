@@ -63,8 +63,10 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             onToggleCar = model::toggleCar,
             version = version,
             onReport = { links.openUri(reportUrl(version, android = Build.VERSION.RELEASE, model = Build.MODEL)) },
+            onAndroidAuto = { navigator.navigate(AndroidAutoRoute) },
         )
     }
+    androidAutoEntries()
 }
 
 /** The button that opens [SettingsRoute] at the end of each tab's header: the sliders, plain, as kit.js's tabTop() draws them. */
