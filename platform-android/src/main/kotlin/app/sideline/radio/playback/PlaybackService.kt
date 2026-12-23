@@ -334,6 +334,8 @@ class PlaybackService : MediaLibraryService() {
                 session.notifySearchResultChanged(browser, query, search.results(query).size, params)
                 LibraryResult.ofVoid(params)
             } catch (_: IOException) {
+                // Bug fix: that browser is answered only by this call, so without it the car's search never ended.
+                session.notifySearchResultChanged(browser, query, 0, params)
                 LibraryResult.ofError(SessionError.ERROR_IO)
             }
         }
