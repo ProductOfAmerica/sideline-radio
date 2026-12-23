@@ -12,6 +12,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /** Verifies [Opening] transitions for Continue listening rows, including yielding when the app starts audio elsewhere. */
@@ -51,6 +53,12 @@ class ContinueListeningTest {
         assertEquals(red, card(row(red), row(null)).resumeColor())
         // An older item's color does not stand in for the newest's.
         assertNull(card(row(null), row(red)).resumeColor())
+    }
+
+    @Test
+    fun `the time left of an unfinished item is one piece, which takes its line without the dot`() {
+        assertEquals("Football replay\u00A0· 3\u00A0hr\u00A021\u00A0min\u00A0left", withTimeLeft("Football replay", 3.hours + 21.minutes))
+        assertEquals("Replay", withTimeLeft("Replay", left = null))
     }
 
     @Test

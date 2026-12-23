@@ -61,6 +61,9 @@ private val RAIL_TAB_CORNER = 14.dp
 /** Under the chosen tab of the rail: white at 9 percent. */
 private val RAIL_CHOSEN = Color(0x17FFFFFF)
 
+/** How much of the field lies under the rail: a wash shows faintly through, and the unchosen tabs' grey still reads. */
+private const val RAIL_GROUND_ALPHA = 0.75f
+
 /** One of the bar's tabs: the [route] it switches to, under its [icon] and [label]. */
 internal data class Tab(val route: NavKey, val icon: ImageVector, val label: String)
 
@@ -82,15 +85,18 @@ internal fun BoxScope.TabBar(motion: PlayerMotion, tabs: List<Tab>, selected: Na
 
 /**
  * A wide window's tabs, in a rail at its start side where a narrow one has its bar: the tabs centred, a hairline at its
- * edge, and no ground, so that the screens' washes run under it.
+ * edge, and a ground the screens' washes show faintly through.
  */
 @Composable
 internal fun TabRail(tabs: List<Tab>, selected: NavKey, onSelect: (NavKey) -> Unit, modifier: Modifier = Modifier) {
     if (!wideWindow()) return
     val hairline = Sideline.colors.hairline
+    val ground = Sideline.colors.field.copy(alpha = RAIL_GROUND_ALPHA)
     Column(
         modifier
             .fillMaxHeight()
+            // Before the inset's padding, so that it is covered too.
+            .drawBehind { drawRect(ground) }
             // Block taps and drags on the rail from reaching a list under it.
             .pointerInput(Unit) {}
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
