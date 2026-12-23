@@ -60,7 +60,7 @@ private val PEEK = 188.dp
 /** What is kept clear under the controls when nothing lies under them: kit.js's player() with no peek. */
 private val NO_PEEK = 48.dp
 
-/** Kept over and under a hero beside the controls: a score's "Final" and a cover's shadow reach past it, where the scroll would cut them. */
+/** Kept over and under a hero, more with larger text: a score's "Final" and a cover's shadow reach past it, where the scroll would cut them. */
 private val HERO_CLEAR = 12.dp
 
 private const val WASH_TRANSITION_MS = 220
@@ -262,11 +262,12 @@ private fun Stage(
         val room = if (sideBySide) viewport.roundToPx() else (viewport.roundToPx() - controlsHeight - under).coerceAtLeast(0)
         val heroParts = subcompose(StagePart.Hero) { Box(group) { hero(DpSize(width = widths.hero.toDp(), height = room.toDp())) } }.map { part -> part.measure(Constraints(maxWidth = widths.hero)) }
         val heroHeight = heroParts.fold(0) { tallest, part -> maxOf(tallest, part.height) }
+        val clearHero = heroHeight + (HERO_CLEAR * fontScale).roundToPx() * 2
         val places = if (sideBySide) {
-            val stage = maxOf(viewport.roundToPx() - under, controlsHeight, heroHeight + HERO_CLEAR.roundToPx() * 2)
+            val stage = maxOf(viewport.roundToPx() - under, controlsHeight, clearHero)
             StagePlaces(hero = stage, controls = IntOffset(x = widths.hero, y = (stage - controlsHeight) / 2), below = stage)
         } else {
-            val stage = maxOf(room, heroHeight)
+            val stage = maxOf(room, clearHero)
             StagePlaces(hero = stage, controls = IntOffset(x = 0, y = stage), below = stage + controlsHeight)
         }
         val height = places.below + maxOf(belowHeight, under)
