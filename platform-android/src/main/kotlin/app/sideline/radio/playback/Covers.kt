@@ -22,7 +22,7 @@ import java.security.MessageDigest
 private const val LOGO_PIXELS = 512
 
 // Raised when how a cover is drawn changes, so that the ones kept on a device are made anew.
-private const val DRAWING = 3
+private const val DRAWING = 4
 
 // The answers that say a server does not have an image. Any other failure, a rate limit or a timeout among them, may pass.
 private val NO_IMAGE_CODES = setOf(403, 404, 410)

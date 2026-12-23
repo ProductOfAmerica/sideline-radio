@@ -54,11 +54,11 @@ private const val CENTERED_SINGLE_DISC = 0.5f
 
 // Over and under the middle 41 percent of the square, all of it that One UI's notification shows (1040 by 430 px, Galaxy
 // A16), so that no disc lies under the card's title, bar or buttons there.
-private const val CARD_DISC = 0.27f
-private const val CARD_HOME_X = 0.33f
-private const val CARD_AWAY_X = 0.67f
-private const val CARD_TOP_Y = 0.15f
-private const val CARD_BOTTOM_Y = 0.85f
+private const val CARD_DISC = 0.24f
+private const val CARD_HOME_X = 0.3f
+private const val CARD_AWAY_X = 0.7f
+private const val CARD_TOP_Y = 0.165f
+private const val CARD_BOTTOM_Y = 0.835f
 
 // A notification's large icon is small, so its discs take most of it.
 private const val ICON_PAIR_DISC = 0.56f
@@ -81,11 +81,7 @@ internal fun discPlaces(layout: CoverLayout, pair: Boolean): List<DiscPlace> = w
         listOf(DiscPlace(centerX = MIDDLE, centerY = MIDDLE, diameter = CENTERED_SINGLE_DISC))
     }
 
-    CoverLayout.Card -> if (pair) {
-        listOf(DiscPlace(CARD_HOME_X, CARD_TOP_Y, CARD_DISC), DiscPlace(CARD_AWAY_X, CARD_BOTTOM_Y, CARD_DISC))
-    } else {
-        listOf(DiscPlace(MIDDLE, CARD_TOP_Y, CARD_DISC))
-    }
+    CoverLayout.Card -> cardPlaces(pair)
 
     CoverLayout.Icon -> if (pair) {
         pairAt(homeX = ICON_HOME_X, awayX = ICON_AWAY_X, centerY = MIDDLE, diameter = ICON_PAIR_DISC)
@@ -104,7 +100,7 @@ internal fun drawCover(layout: CoverLayout, home: DrawnTeam, away: DrawnTeam?): 
     canvas.drawColor(GROUND)
     val awayTone = (away ?: home).tone
     if (layout == CoverLayout.Card) {
-        canvas.drawMeeting(home.tone, awayTone)
+        canvas.drawMeeting(home = home.tone, away = awayTone)
     } else {
         // The home side last, so that it lies over the away side, as CSS draws its first background on top.
         canvas.drawTone(awayTone, AWAY_WASH)
@@ -115,6 +111,13 @@ internal fun drawCover(layout: CoverLayout, home: DrawnTeam, away: DrawnTeam?): 
     val overlap = layout != CoverLayout.Card
     discPlaces(layout, pair = away != null).zip(teams).forEachIndexed { index, (place, team) -> canvas.drawDisc(place, team.logo, separated = overlap && index > 0) }
     return bitmap
+}
+
+/** A card's discs: the home team's at the top and, for a [pair], the away team's at the bottom, each to its own side. */
+private fun cardPlaces(pair: Boolean): List<DiscPlace> {
+    if (!pair) return listOf(DiscPlace(centerX = MIDDLE, centerY = CARD_TOP_Y, diameter = CARD_DISC))
+    val home = DiscPlace(centerX = CARD_HOME_X, centerY = CARD_TOP_Y, diameter = CARD_DISC)
+    return listOf(home, home.copy(centerX = CARD_AWAY_X, centerY = CARD_BOTTOM_Y))
 }
 
 private fun pairAt(homeX: Float, awayX: Float, centerY: Float, diameter: Float): List<DiscPlace> = listOf(homeX, awayX).map { centerX -> DiscPlace(centerX = centerX, centerY = centerY, diameter = diameter) }
