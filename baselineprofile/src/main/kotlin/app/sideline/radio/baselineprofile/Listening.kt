@@ -13,8 +13,8 @@ import java.util.regex.Pattern
 /** The player's own button, which no screen under it has. */
 private val PLAYER: BySelector = By.desc("Drive mode")
 
-/** The mini player's button, and a playing row's ring. */
-private val PLAY_OR_PAUSE: BySelector = By.desc(Pattern.compile("Play|Pause"))
+/** The mini player's button, which names what it plays or pauses, and a playing row's ring, which does not. */
+private val PLAY_OR_PAUSE: BySelector = By.desc(Pattern.compile("(Play|Pause)( .*)?"))
 
 /** The mini player's button is in the bottom quarter of the screen, above the tab bar. */
 private const val MINI_PLAYER_BELOW = 0.75
@@ -64,11 +64,9 @@ internal fun MacrobenchmarkScope.scrollPlayer() {
     SystemClock.sleep(SETTLE_MILLIS)
 }
 
-/** Closes the player by its Close button: the smallest thing saying so, as the scrim behind the player says it too. */
+/** Closes the player by its chevron. */
 internal fun MacrobenchmarkScope.closePlayer() {
-    val close = By.desc("Close")
-    device.await(close)
-    device.findObjects(close).minBy { it.visibleBounds.width() * it.visibleBounds.height() }.click()
+    device.await(By.desc("Minimize player")).click()
     device.awaitGone(PLAYER)
     SystemClock.sleep(SETTLE_MILLIS)
 }

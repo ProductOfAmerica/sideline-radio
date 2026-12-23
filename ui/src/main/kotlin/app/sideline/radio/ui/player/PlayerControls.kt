@@ -64,7 +64,7 @@ internal fun PlayerControls(
             )
         }
         // Nothing plays to place on a line: the top bar says why, and the disc tries again.
-        if (action != MainAction.Retry) TimelineSlot(player, position, choices, onSeek, onGoToLive)
+        if (action != MainAction.Retry) TimelineSlot(player, position, choices, onSeek, onSeekBack, onSeekForward, onGoToLive)
         TransportRow(
             player = player,
             action = action,
@@ -79,7 +79,7 @@ internal fun PlayerControls(
     }
 }
 
-/** kit.css's .pbar: the close chevron, the status centered (in on-air green while on air), and drive mode. */
+/** kit.css's .pbar: the chevron that minimizes, the status centered (in on-air green while on air), and drive mode. */
 @Composable
 internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit, close: Modifier) {
     val colors = Sideline.colors
@@ -87,7 +87,7 @@ internal fun TopBar(player: NowPlaying, onClose: () -> Unit, onDrive: () -> Unit
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(Icons.ChevronDown, "Close", onClose, close, size = 24.dp)
+        IconButton(Icons.ChevronDown, "Minimize player", onClose, close, size = 24.dp)
         // Empty while a replay or an episode simply plays; the buttons keep the bar's height.
         BasicText(
             player.statusLine().orEmpty(),

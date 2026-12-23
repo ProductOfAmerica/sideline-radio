@@ -2,12 +2,14 @@ package app.sideline.radio.ui.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,12 +38,22 @@ import kotlin.time.Duration.Companion.seconds
 /** What each skip steps: the playback service's SEEK_BACK and SEEK_FORWARD, which the lock screen and headsets use too. */
 private val SKIP = 10.seconds
 
-// kit.css's .transport: an outer slot each side (the sleep timer in the first, stop in the last), a skip slot inside
-// each, and the main disc in the middle, so the disc stays centered whichever slots hold a button.
+// kit.css's .transport: the sleep timer at the start and stop at the end, the main disc in the middle and a skip close
+// to each side of it, the two halves alike so the disc stays centered.
 private val OUTER_SLOT = TOUCH_TARGET
-private val SKIP_SLOT = 56.dp
 private val MAIN_DISC = 84.dp
+
+/** A radio stream's sides: its row has no skips. */
 private val TRANSPORT_SIDES = 22.dp
+
+/** Any other item's sides: the sleep and stop icons then line up with the ends of the times under the seek bar. */
+private val SEEKING_SIDES = 12.dp
+
+/** Between the disc's edge and a skip's target, where the row has room for it. */
+private val SKIP_GAP = 8.dp
+
+/** Between a skip's target and the button at the row's end, which the gap at the disc gives way to keep. */
+private val OUTER_GAP = 16.dp
 
 // kit.css's .seek: the arrow in a 48 dp target, and its seconds in dp so they stay inside the arrow at any font scale.
 private val SKIP_ARROW = 38.dp
@@ -54,13 +66,22 @@ private val MOON_OVER_LABEL = 20.dp
 /** kit.css's .seek.off: a skip that cannot step now, such as forward at the live edge. */
 private const val SKIP_OFF_ALPHA = 0.32f
 
-/** Under this [TransportRow]'s disc is squeezed: its padding, the two outer slots, the two skip slots and the disc. */
-internal val TRANSPORT_MIN_WIDTH: Dp get() = (TRANSPORT_SIDES + OUTER_SLOT + SKIP_SLOT) * 2 + MAIN_DISC
+/** Under this [TransportRow]'s skips lose their gaps: on each side its padding, the outer button, a gap, a skip and a gap, and the disc. */
+internal val TRANSPORT_MIN_WIDTH: Dp get() = (SEEKING_SIDES + OUTER_SLOT + OUTER_GAP + TOUCH_TARGET + SKIP_GAP) * 2 + MAIN_DISC
+
+/** The gap between the disc and each skip in a row [row] wide inside its padding: [SKIP_GAP], closing where that would leave a skip nearer than [OUTER_GAP] to the button at the row's end. */
+internal fun skipGap(row: Dp): Dp = ((row - MAIN_DISC) / 2 - TOUCH_TARGET - OUTER_SLOT - OUTER_GAP).coerceIn(0.dp, SKIP_GAP)
 
 /**
- * kit.css's .transport: back and forward [SKIP] either side of the main disc, which does what [action] says, the [sleep]
- * timer at the start and stop at the end. A stream that cannot be seeked leaves the skips' slots empty. Under a disc that
- * tries again, its words.
+ * The row's sides for what [player] plays. Not by whether its length is known, which comes later than the item and would
+ * move the row's ends as it loads.
+ */
+internal fun transportSides(player: NowPlaying): Dp = if (player.isRadioStream) TRANSPORT_SIDES else SEEKING_SIDES
+
+/**
+ * kit.css's .transport: back and forward [SKIP] close either side of the main disc, which does what [action] says, the
+ * [sleep] timer at the start and stop at the end. A stream that cannot be seeked has no skips. Under a disc that tries
+ * again, its words.
  */
 @Composable
 internal fun TransportRow(
@@ -74,14 +95,15 @@ internal fun TransportRow(
     onSeekForward: () -> Unit,
     onStop: () -> Unit,
 ) {
-    val seekable = player.transport() != Transport.Unseekable
-    Column(Modifier.fillMaxWidth().padding(start = TRANSPORT_SIDES, end = TRANSPORT_SIDES, top = 26.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SleepButton(sleep, onSleepTimer)
-            SkipSlot(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekBack(), onSeekBack)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MainDisc(action, onPlayPause, onRetry) }
-            SkipSlot(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", shown = seekable, enabled = player.canSeekForward(), onSeekForward)
-            IconButton(Icons.Stop, "Stop", onStop, size = 24.dp)
+    val sides = transportSides(player)
+    Column(Modifier.fillMaxWidth().padding(start = sides, end = sides, top = 26.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val gap = skipGap(maxWidth)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SleepButton(sleep, onSleepTimer)
+                DiscAndSkips(player, gap, onSeekBack, onSeekForward) { MainDisc(action, onPlayPause, onRetry) }
+                IconButton(Icons.Stop, "Stop", hapticClick(MainAction.Pause::haptic, onStop), size = 24.dp)
+            }
         }
         // The disc says it to a screen reader already.
         if (action == MainAction.Retry) {
@@ -92,6 +114,20 @@ internal fun TransportRow(
             )
         }
     }
+}
+
+/** [disc] in the middle of what the row has left, and where [player] can seek, a skip [gap] off each side of it. */
+@Composable
+private fun RowScope.DiscAndSkips(player: NowPlaying, gap: Dp, onSeekBack: () -> Unit, onSeekForward: () -> Unit, disc: @Composable () -> Unit) {
+    if (player.transport() == Transport.Unseekable) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { disc() }
+        return
+    }
+    Spacer(Modifier.weight(1f))
+    SkipButton(Icons.SeekBack, "Back ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekBack(), onSeekBack)
+    Box(Modifier.padding(horizontal = gap)) { disc() }
+    SkipButton(Icons.SeekForward, "Forward ${SKIP.inWholeSeconds} seconds", enabled = player.canSeekForward(), onSeekForward)
+    Spacer(Modifier.weight(1f))
 }
 
 /** The moon, with the time left under it while a timer runs. */
@@ -125,17 +161,7 @@ private fun MainDisc(action: MainAction, onPlayPause: () -> Unit, onRetry: () ->
     }
 }
 
-/**
- * A skip's slot, empty unless [shown]: a skip of [SKIP], its [arrow] with the seconds inside, said as [description].
- * One not [enabled] is dimmed and says nothing.
- */
-@Composable
-private fun SkipSlot(arrow: ImageVector, description: String, shown: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    Box(Modifier.width(SKIP_SLOT), contentAlignment = Alignment.Center) {
-        if (shown) SkipButton(arrow, description, enabled, onClick)
-    }
-}
-
+/** A skip of [SKIP], its [arrow] with the seconds inside, said as [description]. One not [enabled] is dimmed and says nothing. */
 @Composable
 private fun SkipButton(arrow: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     val ink = Sideline.colors.ink

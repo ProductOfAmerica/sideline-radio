@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.sideline.radio.ui.theme.Sideline
@@ -32,14 +33,19 @@ private val OFF_RING = 1.5.dp
 
 /**
  * An on and off switch with what it switches, as kit.css's .set row: [label] fills the start (see [SettingText]), the
- * switch sits at the end. The whole row takes the tap and reads to accessibility services as one switch with its label
- * and state.
+ * switch sits at the end. The whole row takes the tap, felt as the toggle it turns ([toggleHaptic]), and reads to
+ * accessibility services as one switch with its label and state.
  */
 @Composable
 fun SwitchRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, label: @Composable () -> Unit) {
+    val feedback = LocalHapticFeedback.current
+    val change = { on: Boolean ->
+        feedback.performHapticFeedback(toggleHaptic(turnsOn = on))
+        onCheckedChange(on)
+    }
     Row(
         modifier
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = change)
             .heightIn(min = 62.dp)
             .padding(horizontal = 20.dp, vertical = 13.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),

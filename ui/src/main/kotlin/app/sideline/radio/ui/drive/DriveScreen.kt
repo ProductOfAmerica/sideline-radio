@@ -133,6 +133,35 @@ fun DriveScreen(
     }
 }
 
+/**
+ * The line under a row's names: where its game is, first, so that it is never the part cut, then its sport, or a show's
+ * school. A game not started is "Pregame" in [onAir] green, as the app's rows mark it; one on air its clock; one over is
+ * "Final", and one with no clock time says so, quietly.
+ */
+internal fun driveLine(row: DriveRow, onAir: Color): AnnotatedString {
+    val state = when (row.airing) {
+        Airing.Pregame -> "Pregame"
+
+        Airing.OnAir -> row.clock
+
+        Airing.Final -> "Final"
+
+        // Quiet: not known to be on air.
+        Airing.TimeTbd -> untimedLabel(BroadcastStatus.Untimed.Kind.TimeTbd)
+
+        Airing.AllDay -> untimedLabel(BroadcastStatus.Untimed.Kind.AllDay)
+    }
+    val meta = rowMeta(row.row)
+    return buildAnnotatedString {
+        if (state != null) {
+            val green = SpanStyle(color = onAir, fontWeight = FontWeight.Bold)
+            if (row.airing == Airing.Pregame) withStyle(green) { append(state) } else append(state)
+            if (meta.isNotEmpty()) append(" · ")
+        }
+        append(meta)
+    }
+}
+
 /** What is on air below the controls: its loading note or failure, or its rows, with a large retry above them when a refresh failed. */
 private fun LazyListScope.onAirItems(onAir: Load<OnAir>, player: NowPlaying, onRetry: () -> Unit, onRefresh: suspend () -> Unit, onPlay: (Playable) -> Unit) {
     when (onAir) {
@@ -212,36 +241,6 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
             if (line.isNotEmpty()) {
                 BasicText(line, style = type.rowLine.copy(color = colors.secondary, fontSize = ROW_LINE, lineHeight = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             }
-        }
-    }
-}
-
-/**
- * The line under a row's names: its sport, or a show's school, then where its game is. A game not started is "Pregame"
- * in [onAir] green, as the app's rows mark it; one over is "Final", and one with no clock time says so, quietly.
- */
-private fun driveLine(row: DriveRow, onAir: Color): AnnotatedString {
-    val meta = rowMeta(row.row)
-    return buildAnnotatedString {
-        append(meta)
-        fun after(text: String) {
-            if (meta.isNotEmpty()) append(" · ")
-            append(text)
-        }
-        when (row.airing) {
-            Airing.Pregame -> {
-                if (meta.isNotEmpty()) append(" · ")
-                withStyle(SpanStyle(color = onAir, fontWeight = FontWeight.Bold)) { append("Pregame") }
-            }
-
-            Airing.OnAir -> Unit
-
-            Airing.Final -> after("Final")
-
-            // Quiet: not known to be on air.
-            Airing.TimeTbd -> after(untimedLabel(BroadcastStatus.Untimed.Kind.TimeTbd))
-
-            Airing.AllDay -> after(untimedLabel(BroadcastStatus.Untimed.Kind.AllDay))
         }
     }
 }

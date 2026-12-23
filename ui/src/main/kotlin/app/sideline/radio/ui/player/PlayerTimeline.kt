@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,14 +52,17 @@ internal fun TimelineSlot(
     position: Duration,
     choices: PlaybackChoices,
     onSeek: (Duration) -> Unit,
+    onSeekBack: () -> Unit,
+    onSeekForward: () -> Unit,
     onGoToLive: () -> Unit,
 ) {
+    val onKey = { key: Key -> arrowSkip(key, player, onSeekBack, onSeekForward) }
     // A scrub on the seek bar, while one is under way: the times read where it would land in place of the playhead.
     val scrub = remember { mutableStateOf<Scrub?>(null) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
         when (val transport = player.transport()) {
-            is Transport.OnDemand -> OnDemandTimeline(player, position, transport.duration, scrub, choices, onSeek)
-            is Transport.LiveWindow -> LiveWindowTimeline(player, position, transport.duration, scrub, onSeek, onGoToLive)
+            is Transport.OnDemand -> OnDemandTimeline(player, position, transport.duration, scrub, choices, onSeek, onKey)
+            is Transport.LiveWindow -> LiveWindowTimeline(player, position, transport.duration, scrub, onSeek, onKey, onGoToLive)
             Transport.Unseekable -> UnseekableTimeline(player)
         }
     }
@@ -74,9 +78,9 @@ internal fun formatTime(time: Duration): String = time.toComponents { hours, min
 }
 
 @Composable
-private fun OnDemandTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, choices: PlaybackChoices, onSeek: (Duration) -> Unit) {
+private fun OnDemandTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, choices: PlaybackChoices, onSeek: (Duration) -> Unit, onKey: (Key) -> (() -> Unit)?) {
     val times = timeStyle()
-    SeekTrack(position, duration, player.id, live = false, scrub, onSeek)
+    SeekTrack(position, duration, player.id, live = false, scrub, onSeek, onKey)
     Ends {
         BasicText(formatTime(shownPosition(scrub.value?.target, position, duration)), style = times, modifier = Modifier.weight(1f))
         // The two times take the same room, so the speed stands in the middle.
@@ -101,12 +105,12 @@ private fun SpeedLabel(speed: Float, onClick: () -> Unit) {
 
 /** A live window: how far behind live while it is, and "Jump to live" at the end, else the live mark. */
 @Composable
-private fun LiveWindowTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit, onGoToLive: () -> Unit) {
+private fun LiveWindowTimeline(player: NowPlaying, position: Duration, duration: Duration, scrub: MutableState<Scrub?>, onSeek: (Duration) -> Unit, onKey: (Key) -> (() -> Unit)?, onGoToLive: () -> Unit) {
     val colors = Sideline.colors
     val times = timeStyle()
     val clamped = shownPosition(scrub.value?.target, position, duration)
     val behind = player.isBehindLive()
-    SeekTrack(position, duration, player.id, live = true, scrub, onSeek)
+    SeekTrack(position, duration, player.id, live = true, scrub, onSeek, onKey)
     Ends {
         val heard = if (behind && duration > clamped) "${formatTime(clamped)}  (-${formatTime(duration - clamped)})" else formatTime(clamped)
         BasicText(heard, style = times, modifier = Modifier.weight(1f))
