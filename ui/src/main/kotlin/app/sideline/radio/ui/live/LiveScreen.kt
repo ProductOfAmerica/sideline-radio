@@ -45,6 +45,7 @@ import app.sideline.radio.ui.components.ScreenHeader
 import app.sideline.radio.ui.components.ScrollToTopWhenAsked
 import app.sideline.radio.ui.components.SegmentedControl
 import app.sideline.radio.ui.components.Wash
+import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.isPlaying
 import app.sideline.radio.ui.components.listenHaptic
@@ -54,6 +55,7 @@ import app.sideline.radio.ui.components.rememberScoreFlash
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.shownScore
 import app.sideline.radio.ui.components.wash
+import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.settings.SettingsButton
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.flow.Flow
@@ -107,11 +109,16 @@ fun LiveScreen(
             val list = rememberLazyListState()
             ScrollToTopWhenAsked(asked, list)
             KeepPlaceAsRowsMove(list, state)
+            val wide = wideWindow()
+            val days: @Composable (Modifier) -> Unit = { modifier -> SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, modifier) }
             PullToRefresh(onRefresh, Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = screenPadding()) {
-                    item(key = "header", contentType = "header") { ScreenHeader("Live", action = { SettingsButton(onSettings) }) }
+                LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), state = list, contentPadding = screenPadding()) {
+                    item(key = "header", contentType = "header") {
+                        ScreenHeader("Live", action = { SettingsButton(onSettings) }, beside = if (wide) ({ days(Modifier) }) else null)
+                    }
+                    // Empty in a wide window, whose header's line holds it: every item keeps its place as the window turns.
                     item(key = "days", contentType = "segment") {
-                        SegmentedControl(LiveDay.entries, state.day, ::dayName, onDay, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+                        if (!wide) days(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
                     }
                     if (todayShown != null && hero != null) {
                         item(key = "hero", contentType = "hero") {

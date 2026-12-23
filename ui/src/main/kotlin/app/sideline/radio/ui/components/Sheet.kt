@@ -257,7 +257,7 @@ private fun BoxScope.SheetPanel(state: SheetState, onTop: Boolean, content: @Com
     ) {
         Handle(top = 8.dp)
         val bottomChrome = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalSheetWash provides handedUp, LocalLastFocus provides null) { content() }
+        CompositionLocalProvider(LocalBottomChrome provides bottomChrome, LocalRail provides 0.dp, LocalSheetWash provides handedUp, LocalLastFocus provides null) { content() }
     }
 }
 

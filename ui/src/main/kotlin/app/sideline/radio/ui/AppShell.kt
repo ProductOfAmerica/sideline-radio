@@ -53,6 +53,7 @@ import app.sideline.radio.ui.components.LocalBottomChrome
 import app.sideline.radio.ui.components.LocalDoubleTapGuard
 import app.sideline.radio.ui.components.LocalLastFocus
 import app.sideline.radio.ui.components.LocalListenerActed
+import app.sideline.radio.ui.components.LocalRail
 import app.sideline.radio.ui.components.LocalSchoolColors
 import app.sideline.radio.ui.components.NoticeLine
 import app.sideline.radio.ui.components.Notices
@@ -61,6 +62,7 @@ import app.sideline.radio.ui.components.SquareIndication
 import app.sideline.radio.ui.components.ignoringSecondTaps
 import app.sideline.radio.ui.components.noticePlace
 import app.sideline.radio.ui.components.schoolColorsOf
+import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.drive.driveEntries
 import app.sideline.radio.ui.game.gameEntries
 import app.sideline.radio.ui.listen.listenEntries
@@ -76,6 +78,8 @@ import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.nav.SheetSceneStrategy
 import app.sideline.radio.ui.nav.rememberNavigationState
 import app.sideline.radio.ui.player.MINI_HEIGHT
+import app.sideline.radio.ui.player.MINI_INSET
+import app.sideline.radio.ui.player.MiniPlace
 import app.sideline.radio.ui.player.PlayerMotion
 import app.sideline.radio.ui.player.PlayerPage
 import app.sideline.radio.ui.player.PlayerPlace
@@ -91,6 +95,9 @@ import app.sideline.radio.ui.teams.teamsEntries
 import app.sideline.radio.ui.theme.Sideline
 import kotlinx.coroutines.flow.Flow
 
+/** Clear around the mini player in a wide window, where it stands on no bar. */
+private val MINI_CLEAR = 8.dp
+
 private val TABS = listOf(
     Tab(LiveRoute, Icons.Radio, "Live"),
     Tab(SearchRoute, Icons.Search, "Search"),
@@ -98,8 +105,9 @@ private val TABS = listOf(
 )
 
 /**
- * The field, the screens on it, the player's card over them, the bottom bar and [notices]. Each feature adds its own
- * screens. [gate] holds the launch screen for the first. [arrivals] is what taps from outside the app ask to see.
+ * The field, the screens on it, the player's card over them, the tabs and [notices]: the tabs in a bar at the bottom, or
+ * in a wide window in a rail at the start side, under the card. Each feature adds its own screens. [gate] holds the
+ * launch screen for the first. [arrivals] is what taps from outside the app ask to see.
  */
 @Composable
 fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Flow<Arrival>) {
@@ -124,6 +132,9 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
     val motion = rememberPlayerMotion(wanted)
     SideEffect { motion.follow(wanted, atOnce = driveOpen) }
     val drive = rememberDriveCover(driveOpen)
+    val wide = wideWindow()
+    // A tap on a tab while the player is open would change the screen it covers.
+    val onTab: (NavKey) -> Unit = { if (!navigation.playerOpen) navigator.navigate(it) }
     val guard = remember(tap) { DoubleTapGuard(onPress = tap::movedOn) }
     val lastFocus = remember { LastFocus() }
     val uriHandler = LocalUriHandler.current
@@ -137,14 +148,14 @@ fun AppShell(app: AppGraph, notices: Notices, gate: FirstFrameGate, arrivals: Fl
             // Kept composed and placed under drive mode, so that leaving it finds them as they were.
             UnderDrive(drive) {
                 UnderPlayer(motion) {
-                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded), LocalLastFocus provides lastFocus) {
+                    CompositionLocalProvider(LocalBottomChrome provides bottomChrome(loaded, wide), LocalRail provides if (wide) RAIL_WIDTH else 0.dp, LocalLastFocus provides lastFocus) {
                         VisitedTabScreens(visitedTabs, navigation, navigator, decoratedByTab, sceneStrategies)
                     }
+                    if (wide) TabRail(TABS, selected = navigation.topLevelRoute, onSelect = onTab)
                     ScreenNotice(navigation, notices)
                 }
-                PlayerCardOver(app, navigator, motion, wanted, gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept }, onTop = { navigation.current == PlayerRoute })
-                // A tap on a tab while the player is open would change the screen it covers.
-                TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = { if (!navigation.playerOpen) navigator.navigate(it) })
+                PlayerCardOver(app, navigator, motion, wanted, miniPlace(wide), gate, navigation.playerEntry(decoratedByTab), lastFocus, underDrive = driveOpen, kept = { navigation.playerKept }, onTop = { navigation.current == PlayerRoute })
+                if (!wide) TabBar(motion, TABS, selected = navigation.topLevelRoute, onSelect = onTab)
                 // Over the open player, which covers the line above. A sheet of its own shows its own.
                 if (navigation.current == PlayerRoute) NoticeLine(notices, noticePlace())
             }
@@ -180,12 +191,24 @@ private fun NavigationState.playerEntry(decoratedByTab: Map<NavKey, List<NavEntr
 
 /**
  * What a screen must keep clear at its bottom edge: the mini player, while something is [loaded], and the bar, which
- * float over the list. The bar's height includes the system inset.
+ * float over the list, over the system inset. A [wide] window has no bar, and clear space around the mini player.
  */
 @Composable
-private fun bottomChrome(loaded: Boolean): Dp {
+private fun bottomChrome(loaded: Boolean, wide: Boolean): Dp {
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return BAR_HEIGHT + navigationBar + if (loaded) MINI_HEIGHT else 0.dp
+    val mini = when {
+        !loaded -> 0.dp
+        wide -> MINI_HEIGHT + MINI_CLEAR * 2
+        else -> MINI_HEIGHT
+    }
+    return navigationBar + mini + if (wide) 0.dp else BAR_HEIGHT
+}
+
+/** Where the mini player stands: on the bar, or in a [wide] window beside the rail and clear of the bottom edge. */
+private fun miniPlace(wide: Boolean): MiniPlace = if (wide) {
+    MiniPlace(start = RAIL_WIDTH + MINI_CLEAR, end = MINI_CLEAR, under = MINI_CLEAR)
+} else {
+    MiniPlace(start = MINI_INSET, end = MINI_INSET, under = BAR_HEIGHT)
 }
 
 /**
@@ -215,6 +238,7 @@ private fun PlayerCardOver(
     navigator: Navigator,
     motion: PlayerMotion,
     wanted: PlayerPlace,
+    mini: MiniPlace,
     gate: FirstFrameGate,
     entry: NavEntry<NavKey>?,
     lastFocus: LastFocus,
@@ -232,7 +256,7 @@ private fun PlayerCardOver(
         gate = gate,
         entry = entry,
         lastFocus = lastFocus,
-        barHeight = BAR_HEIGHT,
+        place = mini,
         underDrive = underDrive,
         kept = kept,
     ) { player, page, scroll, handles ->

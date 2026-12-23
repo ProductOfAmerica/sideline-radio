@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,8 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,11 +56,14 @@ private val HEADER_BELOW = 12.dp
 /** The space over a [SectionLabel]: kit.css's .sec. */
 private val SECTION_TOP = 26.dp
 
-/** Under this a window is short: Android's compact height, which a phone sideways is. */
-private val SHORT_WINDOW = 480.dp
+/** The space over a [SectionLabel] where the window is short. */
+private val SHORT_SECTION_TOP = 12.dp
 
-/** From this a window holds two columns. */
-private val TWO_COLUMNS = 600.dp
+/** A wide window's title line, centred 30 dp under the status bar as a phone's title is, its control beside it. */
+private val HEADER_LINE = 52.dp
+
+/** Over a wide window's title line, under the status bar. */
+private val HEADER_LINE_TOP = 4.dp
 
 /**
  * What is beside the content: a navigation bar or a camera cutout at a side of the window. What is read or tapped keeps
@@ -67,32 +72,47 @@ private val TWO_COLUMNS = 600.dp
 internal val sideInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
 
-/** Whether the window is too short to stack art over its controls, and wide enough to set them side by side. */
-@Composable
-internal fun shortAndWide(): Boolean {
-    val window = LocalWindowInfo.current.containerDpSize
-    return window.height < SHORT_WINDOW && window.width >= TWO_COLUMNS
-}
+/** The width of the tabs' rail at the start of the content, none over a sheet or the player. The shell sets it. */
+val LocalRail = compositionLocalOf { 0.dp }
 
-/** The controls' width of the [space] they share with the art beside them: half, but never under [least], under which their buttons shrink. */
-internal fun controlsBeside(space: Int, least: Int): Int = maxOf(space - space / 2, least)
-
-/** Content padding for a scrolling screen: clear of the status bar, of [sideInsets] and of the floating bottom bar. */
+/**
+ * Content padding for a scrolling screen: clear of the status bar, of [sideInsets], of the tabs' rail and of the floating
+ * bottom bar. A wide window has no bar: its list ends above what floats there ([endsAboveChrome]). Content that would be
+ * wider than [widest] is kept that wide, in the middle of what is left.
+ */
 @Composable
-fun screenPadding(): PaddingValues {
+fun screenPadding(widest: Dp = Dp.Infinity): PaddingValues {
     val sides = sideInsets.asPaddingValues()
     val direction = LocalLayoutDirection.current
+    val start = sides.calculateStartPadding(direction) + LocalRail.current
+    val end = sides.calculateEndPadding(direction)
+    val spare = ((windowWidth() - start - end - widest) / 2).coerceAtLeast(0.dp)
+    val wide = wideWindow()
     return PaddingValues(
-        start = sides.calculateStartPadding(direction),
-        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
-        end = sides.calculateEndPadding(direction),
-        bottom = LocalBottomChrome.current + 24.dp,
+        start = start + spare,
+        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + if (wide) HEADER_LINE_TOP else 16.dp,
+        end = end + spare,
+        bottom = if (wide) 24.dp else LocalBottomChrome.current + 24.dp,
     )
 }
 
-/** A tab's title, with [action] (the settings button) at the right, centred on the title's line. */
+/**
+ * For a scrolling screen's list in a wide window, where nothing has a ground of its own at the bottom: it ends above
+ * what floats there, so no row shows under the mini player, while the screen's wash still runs down behind.
+ */
 @Composable
-fun ScreenHeader(title: String, action: @Composable () -> Unit = {}) {
+internal fun Modifier.endsAboveChrome(): Modifier = if (wideWindow()) padding(bottom = LocalBottomChrome.current) else this
+
+/**
+ * A tab's title, with [action] (the settings button) at the right, centred on the title's line. A wide window's line
+ * also holds [beside], what a narrow one has under it (a segmented control or the search field), at most [besideWidest].
+ */
+@Composable
+fun ScreenHeader(title: String, action: @Composable () -> Unit = {}, besideWidest: Dp = 280.dp, beside: (@Composable () -> Unit)? = null) {
+    if (beside != null) {
+        HeaderLine(title, action, beside, besideWidest)
+        return
+    }
     Box(Modifier.fillMaxWidth().height(HEADER).padding(bottom = HEADER_BELOW)) {
         BasicText(
             title,
@@ -101,6 +121,21 @@ fun ScreenHeader(title: String, action: @Composable () -> Unit = {}) {
         )
         // 7 and the button's own 13 put a 22 dp icon 20 dp from the edge, as kit.css's .top does.
         Box(Modifier.align(Alignment.CenterEnd).padding(end = 7.dp).wrapContentHeight(unbounded = true)) { action() }
+    }
+}
+
+@Composable
+private fun HeaderLine(title: String, action: @Composable () -> Unit, beside: @Composable () -> Unit, besideWidest: Dp) {
+    // Wider with larger text, so that the words in it keep their room.
+    val widest = besideWidest * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Row(Modifier.fillMaxWidth().heightIn(min = HEADER_LINE), verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            title,
+            style = Sideline.type.title.copy(color = Sideline.colors.ink),
+            modifier = Modifier.padding(start = 20.dp, end = 22.dp).semantics { heading() },
+        )
+        Box(Modifier.weight(1f)) { Box(Modifier.widthIn(max = widest)) { beside() } }
+        Box(Modifier.padding(start = 12.dp, end = 7.dp)) { action() }
     }
 }
 
@@ -148,11 +183,11 @@ fun Hairline(modifier: Modifier = Modifier) {
 }
 
 /**
- * A list's label in small bold capitals: kit.css's .sec, [top] under what is above it. [starred] puts a small star before
+ * A list's label in small bold capitals: kit.css's .sec, [top] under what is above it, less in a short window. [starred] puts a small star before
  * it ("My teams"); [link] a quiet text button after it ("Edit"), which calls [onLink].
  */
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean = false, link: String? = null, onLink: () -> Unit = {}, top: Dp = SECTION_TOP) {
+fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean = false, link: String? = null, onLink: () -> Unit = {}, top: Dp = sectionTop()) {
     val colors = Sideline.colors
     val style = Sideline.type.section
     Row(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = top, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -177,3 +212,6 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, starred: Boolean =
         }
     }
 }
+
+@Composable
+private fun sectionTop(): Dp = if (shortAndWide()) SHORT_SECTION_TOP else SECTION_TOP

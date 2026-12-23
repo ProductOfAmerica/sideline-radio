@@ -105,12 +105,12 @@ internal fun Modifier.passingWhile(passing: () -> Boolean): Modifier = layout { 
 
 /** The mini player's shadow, on a node of its own under the card, which would clip it: gone with the mini player's parts. */
 @Composable
-internal fun MiniShadow(motion: PlayerMotion) {
+internal fun MiniShadow(motion: PlayerMotion, place: MiniPlace) {
     PlacedWhile({ motion.miniShown }) {
         Box(
             Modifier
                 .windowInsetsPadding(sideInsets)
-                .padding(horizontal = MINI_INSET)
+                .padding(start = place.start, end = place.end)
                 .fillMaxWidth()
                 .height(MINI_HEIGHT)
                 .graphicsLayer {
@@ -234,11 +234,11 @@ internal fun PageEnd(motion: PlayerMotion, flight: PlayerFlight, open: Boolean, 
 }
 
 /**
- * The card's lower end: the mini player, riding the card's top up as its parts fade, placed only short of open. Its art
- * flies by [flight].
+ * The card's lower end: the mini player, riding the card's top up as its parts fade, placed only short of open, at the
+ * sides [place] gives. Its art flies by [flight].
  */
 @Composable
-internal fun MiniEnd(motion: PlayerMotion, flight: PlayerFlight, look: MiniLook, clock: Clock, connection: PlayerConnection, navigator: Navigator, focus: Modifier) {
+internal fun MiniEnd(motion: PlayerMotion, flight: PlayerFlight, look: MiniLook, place: MiniPlace, clock: Clock, connection: PlayerConnection, navigator: Navigator, focus: Modifier) {
     val art = remember(flight) { { slot: ArtSlot, url: String? -> flight.place(ArtEnd.Mini, slot, url) } }
     PlacedWhile({ motion.miniShown }) {
         MiniPlayerRow(
@@ -252,7 +252,7 @@ internal fun MiniEnd(motion: PlayerMotion, flight: PlayerFlight, look: MiniLook,
             art = art,
             modifier = Modifier
                 .windowInsetsPadding(sideInsets)
-                .padding(horizontal = MINI_INSET)
+                .padding(start = place.start, end = place.end)
                 .graphicsLayer {
                     translationY = (1 - motion.progress) * motion.miniTop
                     alpha = miniAlpha(motion.progress)
