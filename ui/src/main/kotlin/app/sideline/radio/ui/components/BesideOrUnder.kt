@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 private val CONTROL = 56.dp
 
 /** The room texts need beside an end, in sizes of their type: under this their lines are a few letters each. */
-private const val ROOM_IN_TEXT_SIZES = 8
+private const val ROOM_IN_TEXT_SIZES = 9
 
 /** What stands between texts and an end under them. */
 private val UNDER_GAP = 6.dp
@@ -30,7 +30,7 @@ internal fun goesUnder(end: Int, control: Int, room: Int, needed: Int): Boolean 
 
 /**
  * [content], a row's texts, with [end] beside them, [gap] apart, both centred on the row's height. Where [end] would leave
- * the texts too little room, under eight sizes of [textSize] or under their longest word, it goes under them, at their
+ * the texts too little room, under nine sizes of [textSize] or under their longest word, it goes under them, at their
  * [under] side.
  */
 @Composable
