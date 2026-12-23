@@ -11,6 +11,7 @@ import app.sideline.radio.core.Core
 import app.sideline.radio.core.CoreEvent
 import app.sideline.radio.core.CoreState
 import app.sideline.radio.core.CoreWiring
+import app.sideline.radio.core.NetworkReturns
 import app.sideline.radio.core.PlayEvent
 import app.sideline.radio.core.ReminderEvent
 import app.sideline.radio.core.ReminderPorts
@@ -232,12 +233,12 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         scope.launch {
             val connectivity = getSystemService(ConnectivityManager::class.java)
             // Up as the watch starts, it has not come back: nothing failed for the lack of it.
-            val atStart = connectivity.activeNetwork
+            val returns = NetworkReturns(upAtStart = connectivity.activeNetwork)
             connectivity.registerDefaultNetworkCallback(
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {
                         core.post(ScoreEvent.NetworkReturned)
-                        if (network != atStart) core.post(CatalogEvent.NetworkReturned)
+                        if (returns.cameBack(network)) core.post(CatalogEvent.NetworkReturned)
                     }
                 },
             )
