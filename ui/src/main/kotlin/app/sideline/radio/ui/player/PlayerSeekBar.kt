@@ -94,8 +94,14 @@ internal fun StaticTrack(full: Boolean) {
  * while it is off; null for any other key. A skip and not a seek, which the service would not hold at the live edge.
  */
 internal fun arrowSkip(key: Key, player: NowPlaying, back: () -> Unit, forward: () -> Unit): (() -> Unit)? = when (key) {
-    Key.DirectionLeft -> { { if (player.canSeekBack()) back() } }
-    Key.DirectionRight -> { { if (player.canSeekForward()) forward() } }
+    Key.DirectionLeft -> {
+        { if (player.canSeekBack()) back() }
+    }
+
+    Key.DirectionRight -> {
+        { if (player.canSeekForward()) forward() }
+    }
+
     else -> null
 }
 
