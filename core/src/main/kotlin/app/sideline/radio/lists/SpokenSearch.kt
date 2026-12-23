@@ -9,18 +9,37 @@ import app.sideline.radio.data.toSchool
 
 // What the words of a voice request name, by Search's own matching.
 
+/** The schools a voice request names ([schoolsSpoken]), never none, and how its words name them. */
+data class SpokenSchools(val schools: List<School>, val by: SpokenBy)
+
+/** How the words of a voice request name a school. */
+enum class SpokenBy {
+    /** It is called exactly that, by the school list or by a game. */
+    Name,
+
+    /** Search matches the words to its name. */
+    Part,
+
+    /** The words only start with its name and say more, so they may as well be a show's title. */
+    Start,
+}
+
 /**
  * The schools [query] names, already trimmed: those called exactly that, so that "Iowa" is not Iowa State; else those a
  * game calls that ([calledSo], by school id, see [schoolsInGames]); else those Search matches ([schoolResults]), the
  * listener's teams [starred] first; else, as a request often says more than a name ("Iowa football"), the school with the
- * longest name [query] starts with.
+ * longest name [query] starts with. Null when it names none.
  */
-fun schoolsSpoken(sources: List<Source>, query: String, starred: Set<String>, calledSo: Set<Int> = emptySet()): List<School> {
-    if (query.isEmpty()) return emptyList()
+fun schoolsSpoken(sources: List<Source>, query: String, starred: Set<String>, calledSo: Set<Int> = emptySet()): SpokenSchools? {
+    if (query.isEmpty()) return null
     val matched = schoolResults(sources, query, starred)
     val exact = matched.filter { it.name.equals(query, ignoreCase = true) || it.fullName.equals(query, ignoreCase = true) }
     val named = exact.ifEmpty { oneEntryPerSchool(sources).map { it.toSchool() }.filter { it.schoolId in calledSo } }
-    return named.ifEmpty { matched.ifEmpty { listOfNotNull(leading(sources, query)) } }
+    return when {
+        named.isNotEmpty() -> SpokenSchools(named, SpokenBy.Name)
+        matched.isNotEmpty() -> SpokenSchools(matched, SpokenBy.Part)
+        else -> leading(sources, query)?.let { SpokenSchools(listOf(it), SpokenBy.Start) }
+    }
 }
 
 /** The ids of the schools a team of [rows] called [query] is: games say "Ole Miss" for the school the list calls Mississippi. */

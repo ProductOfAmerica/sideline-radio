@@ -145,8 +145,8 @@ internal class Library(
         }
     }
 
-    /** Today's broadcasts on air at [now], shown as [shownAs] has them. */
-    suspend fun todayRows(shownAs: ShownAs, now: Instant = clock.now(), zone: TimeZone = clock.zone()): List<Matchup> = onAir(carRows(today(), shownAs, now, zone), now)
+    /** Today's broadcasts, on air or not, shown as [shownAs] has them. */
+    suspend fun todayRows(shownAs: ShownAs, now: Instant = clock.now(), zone: TimeZone = clock.zone()): List<Matchup> = carRows(today(), shownAs, now, zone)
 
     /** The listener's stars, scores switch and board as the core holds them, once the stores are read. */
     suspend fun shownAs(): ShownAs = core.state.mapNotNull { state -> state.shownAs }.first()
@@ -178,7 +178,7 @@ internal class Library(
     /** Today's broadcasts on air at [now], as [arrange] orders or narrows them given the listener's stars, as playable items. */
     private suspend fun onAirItems(now: Instant, zone: TimeZone, arrange: (rows: List<Matchup>, starred: Set<String>) -> List<Matchup>): List<MediaItem> {
         val shownAs = shownAs()
-        return arrange(todayRows(shownAs, now, zone), shownAs.starred).mapNotNull(::rowEntry)
+        return arrange(onAir(todayRows(shownAs, now, zone), now), shownAs.starred).mapNotNull(::rowEntry)
     }
 
     /** Today's list as the catalog holds it once a need of it is met. With none, the failure, as an IOException like a failed request's. */
