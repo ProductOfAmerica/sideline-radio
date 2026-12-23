@@ -2,6 +2,7 @@ package app.sideline.radio.playback
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import app.sideline.radio.core.Clock
@@ -44,8 +45,46 @@ internal class SessionStarts(
         }
     }
 
+    /**
+     * What a player loads for [asked], where the phone, the widget and a car all start an item, so all three resume by
+     * one rule. A [startIndex] and [startPositionMs] a controller names are obeyed.
+     */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    suspend fun items(asked: List<MediaItem>, startIndex: Int, startPositionMs: Long): MediaSession.MediaItemsWithStartPosition {
+        // A voice request with no words starts where the listener was, which only the resumption itself says.
+        if (asked.singleOrNull()?.let(::isResumption) == true) return resume()
+        val items = asked.map { item(it) }
+        // Asked for, so it is back in Continue listening if it was removed. HistoryWriter hears a press of play, but not
+        // this: another item chosen while one plays.
+        items.singleOrNull()?.let { history.putBack(it.mediaId) }
+        // Only an item asked for from its own start.
+        val resumed = items.singleOrNull()?.takeIf { startIndex == C.INDEX_UNSET }?.let { startOf(it) }
+        return if (resumed == null) {
+            MediaSession.MediaItemsWithStartPosition(items, startIndex, startPositionMs)
+        } else {
+            MediaSession.MediaItemsWithStartPosition(items, 0, resumed.inWholeMilliseconds)
+        }
+    }
+
+    /**
+     * Loads on [player] what the words [query] name, or what was played last with none, and plays it. With nothing to
+     * play, IOException, and [player] is left as it is.
+     */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    suspend fun play(player: Player, query: String?) {
+        val words = MediaItem.RequestMetadata.Builder().setSearchQuery(query).build()
+        val start = items(listOf(MediaItem.Builder().setRequestMetadata(words).build()), C.INDEX_UNSET, C.TIME_UNSET)
+        if (start.startIndex == C.INDEX_UNSET) {
+            player.setMediaItems(start.mediaItems, true)
+        } else {
+            player.setMediaItems(start.mediaItems, start.startIndex, start.startPositionMs)
+        }
+        player.prepare()
+        player.play()
+    }
+
     /** Whether [asked] is a voice request with no words, which [resume] answers, where the listener was included. */
-    fun isResumption(asked: MediaItem): Boolean = asked.localConfiguration == null && sessionRequest(mediaId = asked.mediaId, searchQuery = asked.requestMetadata.searchQuery) == SessionRequest.Resume
+    private fun isResumption(asked: MediaItem): Boolean = asked.localConfiguration == null && sessionRequest(mediaId = asked.mediaId, searchQuery = asked.requestMetadata.searchQuery) == SessionRequest.Resume
 
     /** What was played last, from where the listener was. IOException with nothing to play. */
     @androidx.annotation.OptIn(UnstableApi::class)
@@ -64,7 +103,7 @@ internal class SessionStarts(
     }
 
     /** Where [item] starts by the listening history's rule, or null for its own start. */
-    suspend fun startOf(item: MediaItem): Duration? {
+    private suspend fun startOf(item: MediaItem): Duration? {
         // Null when the history cannot be read: the item plays from its start rather than not at all.
         @Suppress("NullForError")
         val entry = try {

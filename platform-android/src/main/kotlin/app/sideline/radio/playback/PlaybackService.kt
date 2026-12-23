@@ -273,17 +273,17 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Serves the browse tree and a car's search, turns "play this id" from a car or a headset, a voice request, or a play
-     * button with nothing loaded, into a stream, as a play intent from the session, and sets the sleep timer this app's
-     * own controllers ask for.
+     * button with nothing loaded, into a stream, as a play intent from the session, and answers the commands this app's
+     * own controllers send: the sleep timer and a voice request.
      */
     private inner class LibraryCallback : MediaLibrarySession.Callback {
 
-        // Only this app's own controllers are offered the sleep timer, and only the notification's, which the lock screen
+        // Only this app's own controllers are offered its custom commands, and only the notification's, which the lock screen
         // reads too, is given the skips as its buttons. The rest is as the callback's default gives it.
         override fun onConnectAsync(session: MediaSession, controller: MediaSession.ControllerInfo): ListenableFuture<MediaSession.ConnectionResult> {
             val accepted = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
             if (controller.packageName == packageName) {
-                accepted.setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SET_SLEEP_TIMER).build())
+                accepted.setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SET_SLEEP_TIMER).add(PLAY_FROM_SEARCH).build())
             }
             if (session.isMediaNotificationController(controller)) accepted.setMediaButtonPreferences(graph.core.state.value.skipButtons(session.player.currentMediaItem))
             return Futures.immediateFuture(accepted.build())
@@ -294,10 +294,18 @@ class PlaybackService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             customCommand: SessionCommand,
             args: Bundle,
-        ): ListenableFuture<SessionResult> {
-            if (customCommand.customAction != SET_SLEEP_TIMER.customAction) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
-            running?.sleepTimer?.set(sleepChoiceOf(args))
-            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        ): ListenableFuture<SessionResult> = when (customCommand.customAction) {
+            SET_SLEEP_TIMER.customAction -> {
+                running?.sleepTimer?.set(sleepChoiceOf(args))
+                Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
+
+            PLAY_FROM_SEARCH.customAction -> scope.answer {
+                starts.play(session.player, queryOf(args))
+                SessionResult(SessionResult.RESULT_SUCCESS)
+            }
+
+            else -> Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
         }
 
         override fun onGetLibraryRoot(
@@ -361,28 +369,13 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> = scope.answer { mediaItems.map { starts.item(it) } }
 
-        // Where the phone, the widget and a car all start an item, so all three resume by one rule.
         override fun onSetMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
             startIndex: Int,
             startPositionMs: Long,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.answer {
-            // A voice request with no words starts where the listener was, which only the resumption itself says.
-            if (mediaItems.singleOrNull()?.let(starts::isResumption) == true) return@answer starts.resume()
-            val items = mediaItems.map { starts.item(it) }
-            // Asked for, so it is back in Continue listening if it was removed. HistoryWriter hears a press of play, but not
-            // this: another item chosen while one plays.
-            items.singleOrNull()?.let { listeningHistory.putBack(it.mediaId) }
-            // Only an item asked for from its own start: a controller that names a position is obeyed.
-            val resumed = items.singleOrNull()?.takeIf { startIndex == C.INDEX_UNSET }?.let { starts.startOf(it) }
-            if (resumed == null) {
-                MediaSession.MediaItemsWithStartPosition(items, startIndex, startPositionMs)
-            } else {
-                MediaSession.MediaItemsWithStartPosition(items, 0, resumed.inWholeMilliseconds)
-            }
-        }
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.answer { starts.items(mediaItems, startIndex, startPositionMs) }
 
         // A play button with nothing loaded: a headset's, a car's or the lock screen's, after Android ended the app or the
         // phone restarted. System UI also asks, with isForPlayback false, what it would play.
