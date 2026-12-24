@@ -2,6 +2,7 @@ package app.sideline.radio.core
 
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.reminders.Reminder
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /** Why the reminders are worked out again, which decides what is asked of the server first. */
@@ -73,8 +74,11 @@ sealed interface ReminderEvent : CoreEvent {
     /** Work the reminders out again for [why]. [ticket], if any, comes back in the [CoreStep.Remind] that settles it. */
     data class Asked(val why: ReminderRefresh, val ticket: Long? = null) : ReminderEvent
 
-    /** [reminder]'s alarm went off, carrying it as it was set. [ticket] as for [Asked]. */
-    data class Fired(val reminder: Reminder, val ticket: Long? = null) : ReminderEvent
+    /**
+     * [reminder]'s alarm went off, carrying it as it was set. [ticket] as for [Asked]. One that is not exact can go off
+     * before [Reminder.at]; [alarmsApart] is how long the device then makes the app wait for its next.
+     */
+    data class Fired(val reminder: Reminder, val ticket: Long? = null, val alarmsApart: Duration = Duration.ZERO) : ReminderEvent
 }
 
 /**
@@ -91,7 +95,7 @@ sealed interface ReminderStep {
     /** Cancel the alarm of the broadcast [contentUid], if one is set. */
     data class CancelAlarm(val contentUid: String) : DeviceStep
 
-    /** Set [reminder]'s alarm, in place of any its broadcast has: on time when [exact], else whenever the device allows. */
+    /** Set [reminder]'s alarm, in place of any its broadcast has: on time when [exact], else near it, as [ReminderAlarms.set] says. */
     data class SetAlarm(val reminder: Reminder, val exact: Boolean) : DeviceStep
 
     /** Make the reminders' notification channel, so that its settings can be changed before the first reminder. */

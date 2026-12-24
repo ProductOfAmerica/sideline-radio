@@ -77,8 +77,9 @@ private fun RemindersPlan.asked(why: ReminderRefresh, ticket: Long?): RemindersP
 
 /**
  * The alarms that went off, each checked and its broadcast unlisted: shown only if it was listed (else it went off
- * already, and a refresh that raced it set it again) and its team is still starred with the switch on. When the
- * `scheduled` key could not be read, each is shown unchecked: one shown twice is better than one not shown.
+ * already, and a refresh that raced it set it again) and its team is still starred with the switch on. One that went
+ * off early is set again instead, and stays listed, if it can still come before the start. When the `scheduled` key
+ * could not be read, each is shown unchecked: one shown twice is better than one not shown.
  */
 private fun CoreState.checkFired(): Reminded {
     val plan = reminders
@@ -93,16 +94,23 @@ private fun CoreState.checkFired(): Reminded {
         scheduled == null || choices.stars == null || choices.switches == null -> Reminded(this)
 
         else -> {
-            val teams = choices.remindedTeams
             val (listed, steps) = went.fold(scheduled to emptyList<ReminderStep>()) { (listed, steps), fired ->
-                val reminder = fired.reminder
-                val due = reminder.contentUid in listed && reminder.sourceUids.any(teams::contains)
-                val left = listed - reminder.contentUid
-                left to steps + listOfNotNull(ReminderStep.Keep(left), ReminderStep.Show(reminder).takeIf { due })
+                val (left, next) = checked(fired, listed)
+                left to steps + next
             }
             Reminded(copy(reminders = plan.copy(scheduled = listed, fired = emptyList())), steps = steps, tickets = tickets)
         }
     }
+}
+
+/** What is left of the [listed] broadcasts once [fired] is checked, and the steps that takes: see [checkFired]. */
+private fun CoreState.checked(fired: ReminderEvent.Fired, listed: Set<String>): Pair<Set<String>, List<ReminderStep>> {
+    val reminder = fired.reminder
+    val wanted = reminder.contentUid in listed && reminder.sourceUids.any(choices.remindedTeams::contains)
+    val comesAgain = now < reminder.at && now + fired.alarmsApart <= reminder.startsAt
+    if (wanted && comesAgain) return listed to listOf(ReminderStep.SetAlarm(reminder, exact = reminders.exact == true))
+    val left = listed - reminder.contentUid
+    return left to listOfNotNull(ReminderStep.Keep(left), ReminderStep.Show(reminder).takeIf { wanted })
 }
 
 /**

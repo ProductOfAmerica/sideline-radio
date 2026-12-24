@@ -24,7 +24,10 @@ interface ScheduledStore {
 
 /** The device's alarms, one for each reminder, found again by its broadcast ([Reminder.contentUid]) alone. Neither call suspends or throws. */
 interface ReminderAlarms {
-    /** Sets [reminder]'s alarm for [Reminder.at], in place of any its broadcast has: on time when [exact], else whenever the device allows. */
+    /**
+     * Sets [reminder]'s alarm, in place of any its broadcast has: for [Reminder.at] when [exact], else so that it goes off
+     * before the start however long the device holds it back, which can be before [Reminder.at] ([ReminderEvent.Fired]).
+     */
     fun set(reminder: Reminder, exact: Boolean)
 
     /** Cancels the alarm of the broadcast [contentUid], if one is set. */
