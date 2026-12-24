@@ -80,7 +80,13 @@ internal fun nameStart(center: Int, name: Int, trailing: Int, room: Int): Int = 
 /** The narrowest a name of these [words] can be on two lines with none of them broken, each text as wide as [width] says. */
 internal fun twoLineWidth(words: List<String>, width: (String) -> Int): Int {
     if (words.size < 2) return width(words.joinToString(" "))
-    return (1..<words.size).minOf { first -> maxOf(width(words.take(first).joinToString(" ")), width(words.drop(first).joinToString(" "))) }
+    fun firstLine(count: Int): Int = width(words.take(count).joinToString(" "))
+    fun secondLine(count: Int): Int = width(words.drop(count).joinToString(" "))
+    // A word moved up only widens the first line and narrows the second, so the best break is on one side or the other of
+    // where the first becomes the wider: found by halving, as trying every break lays the whole name out once a word.
+    val breaks = (1..<words.size).toList()
+    val firstIsWider = breaks.binarySearch { count -> if (firstLine(count) < secondLine(count)) -1 else 1 }.inv()
+    return listOf(firstIsWider - 1, firstIsWider).mapNotNull(breaks::getOrNull).minOf { count -> maxOf(firstLine(count), secondLine(count)) }
 }
 
 /** [team]'s disc of [disc], its name in [style], and what follows the name, if anything does. */
