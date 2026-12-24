@@ -76,12 +76,13 @@ fun nextGameRequest(now: Instant, zone: TimeZone, filters: List<ContextFilter>):
 
 /**
  * The answer [items] to an [upcomingRequest] of [take], cut honestly: a full page may leave out more that open at its
- * last opening or after it, so then the list is whole only before it.
+ * last opening or after it, so then the list is whole only before it. Repeats count towards a full page, and are
+ * dropped after that ([withoutRepeats]).
  */
 fun scheduledFrom(items: List<ContentItem>, take: Int): Scheduled {
-    if (items.size < take) return Scheduled(items, listedUntil = null)
+    if (items.size < take) return Scheduled(items.withoutRepeats(), listedUntil = null)
     val until = items.maxOf { it.publishDate }
-    return Scheduled(items.filter { it.publishDate < until }, listedUntil = until)
+    return Scheduled(items.filter { it.publishDate < until }.withoutRepeats(), listedUntil = until)
 }
 
 private fun openingBetween(from: Instant, until: Instant, filters: List<ContextFilter>, take: Int): ContentRequest = content(

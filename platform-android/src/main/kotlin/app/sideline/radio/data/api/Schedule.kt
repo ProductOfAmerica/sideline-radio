@@ -8,7 +8,7 @@ suspend fun ContentApi.liveAndUpcoming(
     now: Instant,
     zone: TimeZone,
     filters: List<ContextFilter> = emptyList(),
-): List<ContentItem> = get(liveAndUpcomingRequest(now, zone, filters))
+): List<ContentItem> = list(liveAndUpcomingRequest(now, zone, filters))
 
 /**
  * Scheduled audio broadcasts opening in the seven local days after today, in the order they
@@ -23,4 +23,4 @@ private suspend fun ContentApi.upcoming(now: Instant, zone: TimeZone, filters: L
 suspend fun ContentApi.upcomingWeek(now: Instant, zone: TimeZone, filters: List<ContextFilter> = emptyList()): Scheduled = upcoming(now, zone, filters, WEEK_TAKE)
 
 /** What a school's page looks for its next game in ([nextGameRequest]). */
-suspend fun ContentApi.nextGames(now: Instant, zone: TimeZone, filters: List<ContextFilter>): List<ContentItem> = get(nextGameRequest(now, zone, filters))
+suspend fun ContentApi.nextGames(now: Instant, zone: TimeZone, filters: List<ContextFilter>): List<ContentItem> = list(nextGameRequest(now, zone, filters))

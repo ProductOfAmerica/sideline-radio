@@ -151,7 +151,7 @@ class ContentApi private constructor(
     // The same answer comes out of the HTTP cache all day. Decoding it again each time the list
     // of schools was first opened (then the Teams tab) left it empty for a moment.
     private suspend fun sourcesFrom(url: HttpUrl, text: String): List<Source> = decodedSources?.takeIf { it.text == text }?.sources
-        ?: decode(url, text, serializer<List<Source>>()).also { decodedSources = DecodedSources(text, it) }
+        ?: decode(url, text, serializer<List<Source>>()).distinctBy(Source::sourceUid).also { decodedSources = DecodedSources(text, it) }
 
     /**
      * The school list the HTTP cache holds, however old, or null when it holds none. Its URL never changes, so
@@ -190,6 +190,9 @@ class ContentApi private constructor(
 
 /** The answer to [request], read as [T]. */
 internal suspend inline fun <reified T> ContentApi.get(request: ContentRequest): T = get(request, serializer<T>())
+
+/** The broadcasts, shows or episodes that answer [request], each once ([withoutRepeats]). */
+internal suspend fun ContentApi.list(request: ContentRequest): List<ContentItem> = get<List<ContentItem>>(request).withoutRepeats()
 
 /** One item by its contentUid. The endpoint answers with a single object, not a list. */
 suspend fun ContentApi.item(contentUid: String): ContentItem = get(itemRequest(contentUid))

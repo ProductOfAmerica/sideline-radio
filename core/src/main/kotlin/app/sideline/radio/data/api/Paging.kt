@@ -14,6 +14,12 @@ const val PAGE_TAKE = 50
 fun endOfLocalDay(now: Instant, zone: TimeZone): Instant = now.toLocalDateTime(zone).date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
 
 /**
+ * Each of these once, its first copy. A row's key is its item's id, and Compose throws on two rows of one key: an answer
+ * that repeats an item would close the app, and today's list kept on this device would close it again at each start.
+ */
+fun List<ContentItem>.withoutRepeats(): List<ContentItem> = distinctBy(ContentItem::contentUid)
+
+/**
  * [this] list followed by what [page] adds to it. A page asked for before the oldest item shown
  * repeats some of them: the API's boundary is inclusive and loose (three items on 2026-12-05). So the
  * last page is never empty, as it repeats the oldest item: a page that adds nothing is the end.

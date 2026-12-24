@@ -56,6 +56,13 @@ class SnapshotJsonTest {
     }
 
     @Test
+    fun `a broadcast that an earlier build kept twice reads back once`() {
+        val savedAt = Instant.parse("2026-12-14T18:00:00Z")
+        val written = Snapshot(KeptToday(answered + answered.first(), savedAt))
+        assertEquals(Snapshot(KeptToday(answered, savedAt)), snapshotFrom(snapshotText(written)))
+    }
+
+    @Test
     fun `the last scores read back as they were held, in every phase`() {
         val start = Instant.parse("2026-12-14T23:00:00Z")
         val games = Phase.entries.mapIndexed { index, phase ->

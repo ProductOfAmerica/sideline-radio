@@ -20,7 +20,7 @@ class SavedCopies(private val directory: File, private val ioDispatcher: Corouti
         val file = fileOf(name).takeIf { it.exists() } ?: return@withContext null
         if (now - Instant.fromEpochMilliseconds(file.lastModified()) > maxAge) return@withContext null
         try {
-            CONTENT_JSON.decodeFromString<List<ContentItem>>(file.readText())
+            CONTENT_JSON.decodeFromString<List<ContentItem>>(file.readText()).withoutRepeats()
         } catch (_: SerializationException) {
             // Written by an older build with other fields. The real request replaces it.
             null

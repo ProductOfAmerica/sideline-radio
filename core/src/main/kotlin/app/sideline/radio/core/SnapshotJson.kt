@@ -19,6 +19,7 @@ import app.sideline.radio.data.api.Source
 import app.sideline.radio.data.api.SourceColors
 import app.sideline.radio.data.api.SourceTags
 import app.sideline.radio.data.api.Team
+import app.sideline.radio.data.api.withoutRepeats
 import app.sideline.radio.data.scores.FeedEvent
 import app.sideline.radio.data.scores.FeedTeam
 import app.sideline.radio.data.scores.LastSeen
@@ -84,7 +85,8 @@ private data class StoredSnapshot(
 private data class StoredToday(@Serializable(with = InstantSerializer::class) val savedAt: Instant, val items: List<StoredItem>) {
     constructor(kept: KeptToday) : this(savedAt = kept.savedAt, items = kept.items.map(::StoredItem))
 
-    fun kept(): KeptToday = KeptToday(items = items.map(StoredItem::item), savedAt = savedAt)
+    // Versions up to 0.6.2 kept an answer with any repeats it had.
+    fun kept(): KeptToday = KeptToday(items = items.map(StoredItem::item).withoutRepeats(), savedAt = savedAt)
 }
 
 @Serializable

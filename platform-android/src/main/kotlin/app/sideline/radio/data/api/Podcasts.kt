@@ -9,7 +9,7 @@ import kotlin.time.Instant
 
 /** Every podcast show, the most recently updated first. */
 suspend fun ContentApi.podcastShows(now: Instant, zone: TimeZone): List<ContentItem> {
-    val shows = get<List<ContentItem>>(podcastShowsRequest(now, zone))
+    val shows = list(podcastShowsRequest(now, zone))
     savedCopies?.save("shows.json", shows)
     return shows.filter { it.publishDate <= now }
 }
@@ -18,10 +18,10 @@ suspend fun ContentApi.podcastShows(now: Instant, zone: TimeZone): List<ContentI
 suspend fun ContentApi.savedPodcastShows(now: Instant): List<ContentItem>? = savedCopies?.read("shows.json", maxAge = 24.hours, now)?.filter { it.publishDate <= now }
 
 /** The latest episodes of the show [showUid], newest first. */
-suspend fun ContentApi.podcastEpisodes(showUid: String, now: Instant, zone: TimeZone): List<ContentItem> = get<List<ContentItem>>(podcastEpisodesRequest(showUid, now, zone)).filter { it.publishDate <= now }
+suspend fun ContentApi.podcastEpisodes(showUid: String, now: Instant, zone: TimeZone): List<ContentItem> = list(podcastEpisodesRequest(showUid, now, zone)).filter { it.publishDate <= now }
 
 /** The latest episodes of every show, newest first. An episode names its show by [ContentItem.parentContentUid] only. */
-suspend fun ContentApi.latestEpisodes(now: Instant, zone: TimeZone): List<ContentItem> = get<List<ContentItem>>(latestEpisodesRequest(now, zone)).filter { it.publishDate <= now }
+suspend fun ContentApi.latestEpisodes(now: Instant, zone: TimeZone): List<ContentItem> = list(latestEpisodesRequest(now, zone)).filter { it.publishDate <= now }
 
 /** As [podcastEpisodes], the page published before [before]: the oldest shown, for the show's whole history. */
-suspend fun ContentApi.podcastEpisodesBefore(showUid: String, before: Instant): List<ContentItem> = get(podcastEpisodesBeforeRequest(showUid, before))
+suspend fun ContentApi.podcastEpisodesBefore(showUid: String, before: Instant): List<ContentItem> = list(podcastEpisodesBeforeRequest(showUid, before))
