@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No plain HTTP. Android 8.0 and 8.1 allow it unless told not to, whatever version the app targets; later ones refuse it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Debug builds only: lets tools/fake_stream.py stand in for a radio stream. -->
-    <application android:networkSecurityConfig="@xml/debug_network_security">
+    <application>
 
         <!-- Only adb can send to it: DUMP is held by the shell, never by installed apps. -->
         <receiver
