@@ -1,8 +1,10 @@
 package app.sideline.radio
 
+import android.app.ActivityManager
 import android.app.SearchManager
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
@@ -92,6 +94,7 @@ class MainActivity : ComponentActivity() {
         }
         stopLookupWhenOverridden()
         keepGameTimeStarted()
+        getSystemService(ActivityManager::class.java).hideClosedTasks()
         openFromIntent(savedInstanceState)
     }
 
@@ -247,3 +250,20 @@ class MainActivity : ComponentActivity() {
 }
 
 private val Intent.launchedFromHistory: Boolean get() = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+
+/**
+ * Hides this app's entries in Recents whose activity has finished, so that the open one is its only entry. Needed before
+ * Android 11 only, where the app's task has no affinity (`R.string.task_affinity`) for Android to replace the old entry by.
+ * Hidden and not removed: Android tells a started service of a removed task, and PlaybackService then stops the audio.
+ */
+private fun ActivityManager.hideClosedTasks() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) appTasks.forEach { task -> task.hideIfClosed() }
+}
+
+private fun ActivityManager.AppTask.hideIfClosed() {
+    try {
+        if (taskInfo?.numActivities == 0) setExcludeFromRecents(true)
+    } catch (_: IllegalArgumentException) {
+        // Android dropped the task since it was listed.
+    }
+}

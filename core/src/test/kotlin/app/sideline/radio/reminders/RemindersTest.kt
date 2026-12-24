@@ -10,6 +10,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private val JSON = Json { ignoreUnknownKeys = true }
@@ -256,6 +257,27 @@ class RemindersTest {
 
         assertEquals(listOf(kansas.contentUid), reminders(listOf(kansas, uconn), starred = setOf("oas-2566", "oas-1502"), week, zone, undelivered = emptySet()).map { it.contentUid })
         assertEquals(listOf(uconn.contentUid), reminders(listOf(kansas, uconn), starred = setOf("oas-1502"), week, zone, undelivered = emptySet()).map { it.contentUid })
+    }
+
+    @Test
+    fun `of more broadcasts than Android takes alarms for, the soonest are reminded of`() {
+        val many = List(600) { index -> iowa.copy(contentUid = "iowa-$index", publishDate = iowa.publishDate + index.minutes) }
+
+        val set = reminders(many.reversed(), starred = setOf("oas-2055"), morning, zone, undelivered = emptySet())
+
+        assertEquals(many.take(REMINDERS_MAX).map { it.contentUid }, set.map { it.contentUid })
+    }
+
+    @Test
+    fun `a broadcast with more text than an alarm carries is neither reminded of nor kept for later`() {
+        val long = "x".repeat(1_200_000)
+        val manySources = List(100_000) { index -> iowa.sources.first().copy(sourceUid = "oas-$index") }
+        val oversized = listOf(iowa.copy(title = long), iowa.copy(contentUid = long), iowa.copy(sources = iowa.sources + manySources))
+
+        for (item in oversized) {
+            assertEquals(listOf(liberty.contentUid), reminders(listOf(item, liberty), starred = setOf("oas-2055", "oas-2308"), morning, zone, undelivered = emptySet()).map { it.contentUid })
+            assertEquals(listOf(liberty), keptForLater(listOf(item, liberty), starred = setOf("oas-2055", "oas-2308"), morning, zone))
+        }
     }
 
     /** The line of a reminder of [sport] for a game at 7 pm in Chicago. */

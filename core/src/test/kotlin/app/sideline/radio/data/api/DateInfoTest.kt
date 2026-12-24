@@ -2,14 +2,23 @@ package app.sideline.radio.data.api
 
 import app.sideline.radio.time.EPOCH
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Instant
+
+/** The largest Date of JavaScript, as its toISOString writes it: the form of the API's times. */
+private const val LAST_JAVASCRIPT_DATE = "+275760-09-13T00:00:00.000Z"
+
+private const val FIRST_IN_EVERY_ZONE = "-999999998-01-01T00:00:00Z"
+private const val LAST_IN_EVERY_ZONE = "+999999998-12-31T23:59:59Z"
 
 /** The shapes of a game's date that the API writes and the code takes on purpose. */
 class DateInfoTest {
@@ -30,6 +39,31 @@ class DateInfoTest {
         assertNull(DateInfo().date)
         assertNull(DateInfo(startDate = JsonPrimitive(20261205)).date)
         assertNull(DateInfo(startDate = JsonPrimitive(null as String?)).date)
+    }
+
+    @Test
+    fun `a start date in a year no date can hold has no day, and one merely far off has its own`() {
+        assertNull(dateOf("+1000000000-01-01T00:00:00Z"))
+        assertNull(dateOf("-1000000000-12-31T00:00:00Z"))
+        assertEquals(LocalDate(year = 275760, month = 9, day = 13), dateOf(LAST_JAVASCRIPT_DATE))
+    }
+
+    @Test
+    fun `a broadcast's times are read as instants that every zone has a date for`() {
+        val first = Instant.parse(FIRST_IN_EVERY_ZONE)
+        val last = Instant.parse(LAST_IN_EVERY_ZONE)
+        assertEquals(List(5) { first }, timesOf(broadcastAt("-1000000000-01-01T00:00:00Z")))
+        assertEquals(List(5) { last }, timesOf(broadcastAt("+1000000000-12-31T23:59:59Z")))
+        for (zone in (TimeZone.availableZoneIds + listOf("UTC+18", "UTC-18")).map { id -> TimeZone.of(id) }) {
+            assertTrue(zone.id, first.toLocalDateTime(zone) < last.toLocalDateTime(zone))
+        }
+    }
+
+    @Test
+    fun `a broadcast's times that a date can hold are read as they are, however far off`() {
+        for (text in listOf(LAST_JAVASCRIPT_DATE, FIRST_IN_EVERY_ZONE, LAST_IN_EVERY_ZONE)) {
+            assertEquals(List(5) { Instant.parse(text) }, timesOf(broadcastAt(text)))
+        }
     }
 
     @Test
@@ -54,4 +88,12 @@ class DateInfoTest {
     }
 
     private fun dateOf(startDate: String): LocalDate? = DateInfo(startDate = JsonPrimitive(startDate)).date
+
+    /** A broadcast as the API writes it, with [text] for each of its times. */
+    private fun broadcastAt(text: String): ContentItem = Json.decodeFromString(
+        """{"contentUid":"a","type":"av","publishDate":"$text","expireDate":"$text","game":{"dateInfo":{"startDateTime":"$text"}},"alternates":[{"publishDate":"$text","expireDate":"$text"}]}""",
+    )
+
+    private fun timesOf(item: ContentItem): List<Instant> = listOfNotNull(item.publishDate, item.expireDate, item.game?.dateInfo?.startDateTime) +
+        item.alternates.flatMap { alternate -> listOfNotNull(alternate.publishDate, alternate.expireDate) }
 }

@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">Sideline Radio</string>
     <string name="widget_description">Today\'s college games on your home screen, your teams first, with live scores.</string>
+    <!-- MainActivity's android:taskAffinity. Empty, it is none, so no other app can name it to put a screen in this app's
+         task. From Android 11 (values-v30) Android itself keeps the affinities of different apps apart. -->
+    <string name="task_affinity" translatable="false"></string>
 </resources>

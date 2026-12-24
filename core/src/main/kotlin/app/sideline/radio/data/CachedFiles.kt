@@ -21,6 +21,9 @@ import kotlin.time.Instant
 private val REFRESH_AFTER: Duration = 30.days
 private val DELETE_AFTER: Duration = 60.days
 
+/** What the name of a file still being written ends with. */
+private const val PART = ".part"
+
 /**
  * Files made on first use from something fetched, such as list thumbnails, kept in [directory] and
  * made again in place when they are old.
@@ -45,16 +48,18 @@ class CachedFiles(
     /** What a file's age is measured against: its modified time is the file system's, so the device's time. */
     private val clock: Clock,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** What the files may come to together at start: past it, those made longest ago are deleted. Null: no limit. */
+    mostBytes: Long? = null,
 ) {
     private val swept = lazy<Unit> {
         val now = clock.now()
         // Nothing to list before the first file. One that cannot be deleted is tried next time.
-        directory.listFiles()?.forEach { file ->
-            when (ageOf(madeAt = Instant.fromEpochMilliseconds(file.lastModified()), now = now)) {
-                Age.Abandoned -> file.delete()
-                Age.Fresh, Age.Stale -> Unit
-            }
+        val (gone, kept) = directory.listFiles().orEmpty().partition { file ->
+            // Nothing is being written yet, so a part was left by a process that died while writing it.
+            file.name.endsWith(PART) || ageOf(madeAt = Instant.fromEpochMilliseconds(file.lastModified()), now = now) == Age.Abandoned
         }
+        gone.forEach(File::delete)
+        mostBytes?.let { most -> oldestPast(most, kept).forEach(File::delete) }
     }
 
     /** Names made again, or tried, in this process. */
@@ -94,9 +99,10 @@ class CachedFiles(
     }
 
     /**
-     * Deletes what has not been made again for [DELETE_AFTER]. Once per instance, before
-     * [get] hands out anything, so a file is never deleted after a caller was given it. Call it
-     * early to keep it off the first [get]'s path.
+     * Deletes what has not been made again for [DELETE_AFTER], what a process that died left half
+     * written, and what is past the limit on all files together. Once per instance, before [get]
+     * hands out anything, so a file is never deleted after a caller was given it. Call it early to
+     * keep it off the first [get]'s path.
      */
     fun sweep() {
         swept.value
@@ -130,7 +136,7 @@ class CachedFiles(
 
     private fun keep(file: File, write: (OutputStream) -> Unit) {
         directory.mkdirs()
-        val part = File.createTempFile(file.name, ".part", directory)
+        val part = File.createTempFile(file.name, PART, directory)
         try {
             part.outputStream().use { out ->
                 write(out)
@@ -182,5 +188,14 @@ fun ageOf(madeAt: Instant, now: Instant): Age {
         age <= REFRESH_AFTER -> Age.Fresh
         age <= DELETE_AFTER -> Age.Stale
         else -> Age.Abandoned
+    }
+}
+
+/** The [files] made longest ago, as many as leave the others at no more than [mostBytes] together. */
+private fun oldestPast(mostBytes: Long, files: List<File>): List<File> {
+    var total = 0L
+    return files.sortedByDescending { it.lastModified() }.dropWhile { file ->
+        total += file.length()
+        total <= mostBytes
     }
 }

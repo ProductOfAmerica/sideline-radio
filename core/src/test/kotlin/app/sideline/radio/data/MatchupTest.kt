@@ -456,4 +456,27 @@ class MatchupTest {
         assertEquals("Liberty", shortTeamName("Liberty University"))
         assertEquals("Virginia Tech", shortTeamName("Virginia Tech"))
     }
+
+    @Test
+    fun `a team name of any length is cut to 80 characters, after the words every school shares`() {
+        val longest = "a".repeat(80)
+        assertEquals(longest, shortTeamName("University of $longest"))
+        assertEquals(longest, shortTeamName("$longest University"))
+        assertEquals(longest, shortTeamName(longest + "b"))
+    }
+
+    @Test
+    fun `both teams of a game and its school have their names cut, however long the API sends them`() {
+        val endless = "a ".repeat(50_000)
+        val shown = "a ".repeat(40)
+        val drexelGame = checkNotNull(drexel.game)
+        val facts = drexel.copy(
+            sources = drexel.sources.map { source -> source.copy(name = endless) },
+            game = drexelGame.copy(school = drexelGame.school?.copy(name = endless), opponent = drexelGame.opponent?.copy(name = endless)),
+        ).facts()
+
+        assertEquals(shown, facts.home.name)
+        assertEquals(shown, facts.away?.name)
+        assertEquals(shown, facts.school?.name)
+    }
 }

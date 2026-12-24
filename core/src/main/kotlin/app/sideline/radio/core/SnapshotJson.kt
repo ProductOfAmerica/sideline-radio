@@ -5,6 +5,7 @@ import app.sideline.radio.data.api.AlternateSource
 import app.sideline.radio.data.api.ContentContext
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.DateInfo
+import app.sideline.radio.data.api.DateableInstantSerializer
 import app.sideline.radio.data.api.Game
 import app.sideline.radio.data.api.GameLinks
 import app.sideline.radio.data.api.GameLocation
@@ -101,8 +102,8 @@ private data class StoredItem(
     val type: String,
     val parentContentUid: String? = null,
     val title: String? = null,
-    @Serializable(with = InstantSerializer::class) val publishDate: Instant,
-    @Serializable(with = InstantSerializer::class) val expireDate: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val publishDate: Instant,
+    @Serializable(with = DateableInstantSerializer::class) val expireDate: Instant? = null,
     val isLive: Boolean = false,
     val playbackFormats: Map<String, String?> = emptyMap(),
     val sources: List<StoredSource> = emptyList(),
@@ -267,7 +268,7 @@ private data class StoredResult(val teamScore: String? = null, val opponentScore
 
 @Serializable
 private data class StoredDateInfo(
-    @Serializable(with = InstantSerializer::class) val startDateTime: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val startDateTime: Instant? = null,
     val tbd: Boolean = false,
     /** Kept as the content API wrote it, any JSON: DateInfo reads it. */
     val startDate: JsonElement? = null,
@@ -321,8 +322,8 @@ private data class StoredContext(val sportGlobalShortname: String? = null, val c
 private data class StoredAlternate(
     val contentUid: String? = null,
     val title: String? = null,
-    @Serializable(with = InstantSerializer::class) val publishDate: Instant? = null,
-    @Serializable(with = InstantSerializer::class) val expireDate: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val publishDate: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val expireDate: Instant? = null,
     val isLive: Boolean? = null,
     val playbackFormats: Map<String, String?> = emptyMap(),
     val sources: List<StoredAlternateSource> = emptyList(),

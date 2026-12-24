@@ -34,6 +34,7 @@ import app.sideline.radio.data.api.ApiFreshnessInterceptor
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.SavedCopies
 import app.sideline.radio.data.bluetoothOutputs
+import app.sideline.radio.data.forImages
 import app.sideline.radio.data.scores.FastcastTransport
 import app.sideline.radio.data.scores.JavaZlibInflater
 import app.sideline.radio.data.scores.logScoreStep
@@ -79,9 +80,16 @@ import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.minutes
 
 private val API_BASE_URL = "https://orange-content-api-staging.sidearmsports.com/".toHttpUrl()
 private const val API_CACHE_BYTES = 16L * 1024 * 1024
+
+// Hundreds of pieces of artwork as they come.
+private const val ARTWORK_BYTES = 256L * 1024 * 1024
+
+// Long, as a screen's artwork comes several pieces at once, maybe over a slow connection, and only its own picture waits.
+private val SCREEN_IMAGE_WAIT = 2.minutes
 
 // OkHttp keeps 5 on its own, which a podcast list's artwork filled, closing those [WarmConnections] had opened (2026-12-23).
 private const val IDLE_CONNECTIONS = 20
@@ -169,7 +177,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     // Images for a car, the media controls and reminders, not the launch screen's: nothing to wait for before making old ones again.
     override val covers: Covers by lazy {
-        val files = CachedFiles(File(cacheDir, "artwork"), scope, refreshAfter = null, clock = clock)
+        val files = CachedFiles(File(cacheDir, "artwork"), scope, refreshAfter = null, clock = clock, mostBytes = ARTWORK_BYTES)
         Covers(files, mediaClient, contentApi, remakes = { core.state.value.hosts.remakesOldFiles })
     }
 
@@ -233,7 +241,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
     @OptIn(ExperimentalCoilApi::class)
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
         .components {
-            add(OkHttpNetworkFetcherFactory(callFactory = { mediaClient }, cacheStrategy = { SuccessesOnly }))
+            add(OkHttpNetworkFetcherFactory(callFactory = { mediaClient.forImages(within = SCREEN_IMAGE_WAIT) }, cacheStrategy = { SuccessesOnly }))
             add(ThumbnailKeyer())
             add(ThumbnailFetcher.Factory(thumbnails, clock, refreshes = { core.state.value.hosts.remakesOldFiles }))
         }

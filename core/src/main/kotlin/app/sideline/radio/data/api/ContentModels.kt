@@ -21,6 +21,13 @@ private const val ARGB_DIGITS = 8
 /** Full alpha, for a colour written without one. */
 private const val OPAQUE = 0xFF000000L
 
+/**
+ * The instants that toLocalDateTime can convert in every zone. [Instant.parse] reads years up to 1,000,000,000 either
+ * way, and LocalDateTime ends a year before that. This ends one more year before, as a zone's offset moves an instant
+ * by hours.
+ */
+private val DATEABLE = Instant.parse("-999999998-01-01T00:00:00Z")..Instant.parse("+999999998-12-31T23:59:59Z")
+
 // Only the fields the app reads.
 
 @Serializable
@@ -32,9 +39,9 @@ data class ContentItem(
     val parentContentUid: String? = null,
     val title: String? = null,
     /** When a live broadcast's window opens and it can be played: often before its game starts ([DateInfo.startDateTime]). */
-    @Serializable(with = InstantSerializer::class) val publishDate: Instant,
+    @Serializable(with = DateableInstantSerializer::class) val publishDate: Instant,
     /** Scheduled end of a live broadcast. */
-    @Serializable(with = InstantSerializer::class) val expireDate: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val expireDate: Instant? = null,
     /** True for broadcasts on air or scheduled; false for replays and podcast episodes. */
     val isLive: Boolean = false,
     val playbackFormats: Map<String, String?> = emptyMap(),
@@ -184,12 +191,21 @@ object InstantSerializer : KSerializer<Instant> {
 }
 
 /**
+ * As [InstantSerializer], for the times of a broadcast, which are shown as dates: one no date can hold is read as the
+ * nearest that every zone has a date for, so that it fails neither the conversion nor the list or snapshot it is in.
+ * A time that is only compared is [InstantSerializer]'s, which reads back any instant as it was written.
+ */
+object DateableInstantSerializer : KSerializer<Instant> by InstantSerializer {
+    override fun deserialize(decoder: Decoder): Instant = InstantSerializer.deserialize(decoder).coerceIn(DATEABLE)
+}
+
+/**
  * The game's own start. A live broadcast opens (publishDate) before it, up to five hours before on
  * 2026-12-05; a replay's publishDate is when the archive was made, hours after it.
  */
 @Serializable
 data class DateInfo(
-    @Serializable(with = InstantSerializer::class) val startDateTime: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val startDateTime: Instant? = null,
     /** True while the game's time is to be decided: [startDateTime] is then null. */
     val tbd: Boolean = false,
     /**
@@ -203,15 +219,15 @@ data class DateInfo(
     /**
      * [startDate] as a calendar date: "2026-12-05T00:00:00.000Z" is 5 December, though that instant
      * is the evening of the 4th in America. Every one seen was at midnight UTC; one with a time is
-     * read by its UTC date, which a local midnight anywhere in the Americas keeps. Null when missing
-     * or not an ISO 8601 instant in a string.
+     * read by its UTC date, which a local midnight anywhere in the Americas keeps. Null when missing,
+     * not an ISO 8601 instant in a string, or in a year no date can hold.
      */
     // Null rather than a failure: a game with no usable date is placed on the day its broadcast opens (StatusFacts.at), and the parse failure says nothing more.
     @Suppress("NullForError", "SwallowedException")
     val date: LocalDate?
         get() = (startDate as? JsonPrimitive)?.takeIf { it.isString }?.let { text ->
             try {
-                Instant.parse(text.content).toLocalDateTime(TimeZone.UTC).date
+                Instant.parse(text.content).takeIf { instant -> instant in DATEABLE }?.toLocalDateTime(TimeZone.UTC)?.date
             } catch (_: IllegalArgumentException) {
                 null
             }
@@ -247,8 +263,8 @@ data class Alternate(
     val contentUid: String? = null,
     /** Named when another linked broadcast is by the same school. */
     val title: String? = null,
-    @Serializable(with = InstantSerializer::class) val publishDate: Instant? = null,
-    @Serializable(with = InstantSerializer::class) val expireDate: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val publishDate: Instant? = null,
+    @Serializable(with = DateableInstantSerializer::class) val expireDate: Instant? = null,
     val isLive: Boolean? = null,
     val playbackFormats: Map<String, String?> = emptyMap(),
     val sources: List<AlternateSource> = emptyList(),

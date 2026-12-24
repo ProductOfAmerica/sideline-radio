@@ -245,6 +245,25 @@ class CachedFilesTest {
     }
 
     @Test
+    fun `the start sweep deletes what a process that died left half written, however new`() {
+        made("logo", daysAgo = 0)
+        made("logo1234.part", daysAgo = 0)
+
+        files.sweep()
+
+        assertEquals(listOf("logo"), left())
+    }
+
+    @Test
+    fun `the start sweep deletes the files made longest ago until the rest fit the limit`() {
+        listOf("oldest" to 3, "older" to 2, "newer" to 1, "newest" to 0).forEach { (name, daysAgo) -> made(name, daysAgo) }
+
+        CachedFiles(directory, background, refreshAfter = null, clock = clock, mostBytes = 2L * old.size).sweep()
+
+        assertEquals(listOf("newer", "newest"), left())
+    }
+
+    @Test
     fun `a file is made again after thirty days, and deleted after sixty without that`() {
         val madeAt = Instant.fromEpochMilliseconds(1_765_000_000_000L)
 

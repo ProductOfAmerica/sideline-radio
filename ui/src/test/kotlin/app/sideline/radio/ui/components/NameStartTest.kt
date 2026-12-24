@@ -1,6 +1,7 @@
 package app.sideline.radio.ui.components
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NameStartTest {
@@ -31,5 +32,31 @@ class NameStartTest {
         assertEquals("Washington".length, twoLineWidth(listOf("Washington"), width))
         assertEquals("Kentucky".length, twoLineWidth(listOf("Western", "Kentucky"), width))
         assertEquals("Valley State".length, twoLineWidth(listOf("Mississippi", "Valley", "State"), width))
+    }
+
+    @Test
+    fun `a name is as narrow as the best of all its breaks makes it`() {
+        val width = { text: String -> text.length }
+        // An empty word is what two spaces in a row leave.
+        val choices = listOf("", "A", "State", "Mississippi")
+        val twoWords = choices.flatMap { first -> choices.map { second -> listOf(first, second) } }
+        val threeWords = twoWords.flatMap { words -> choices.map { word -> words + word } }
+        val fourWords = threeWords.flatMap { words -> choices.map { word -> words + word } }
+        for (words in twoWords + threeWords + fourWords) {
+            val narrowest = (1..<words.size).minOf { first -> maxOf(width(words.take(first).joinToString(" ")), width(words.drop(first).joinToString(" "))) }
+            assertEquals("$words", narrowest, twoLineWidth(words, width))
+        }
+    }
+
+    @Test
+    fun `a name of very many words is measured only a few times`() {
+        var measured = 0
+        val narrowest = twoLineWidth(List(10_000) { "a" }) { text ->
+            measured++
+            text.length
+        }
+
+        assertEquals(9_999, narrowest)
+        assertTrue("measured $measured times", measured <= 40)
     }
 }

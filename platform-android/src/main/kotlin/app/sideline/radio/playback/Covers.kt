@@ -8,15 +8,18 @@ import app.sideline.radio.data.Crests
 import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.api.ContentApi
 import app.sideline.radio.data.api.Source
+import app.sideline.radio.data.forImages
 import app.sideline.radio.data.schoolColors
 import app.sideline.radio.data.schoolTone
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.security.MessageDigest
+import kotlin.time.Duration.Companion.seconds
 
 /** A logo decoded no larger than this either way is still sharp on a disc of a cover. */
 private const val LOGO_PIXELS = 512
@@ -27,34 +30,33 @@ private const val DRAWING = 4
 // The answers that say a server does not have an image. Any other failure, a rate limit or a timeout among them, may pass.
 private val NO_IMAGE_CODES = setOf(403, 404, 410)
 
+/** How long one image may take to come. */
+private val FETCH_WAIT = 30.seconds
+
+/** How long a caller is kept for a file. Longer than one [FETCH_WAIT]: a cover has two logos, and callers for one image take turns at it. */
+private val FILE_WAIT = 60.seconds
+
 /**
  * The images this app shows outside its screens, as files in [files]: an image of the web as it is, and the picture of a
- * broadcast's teams, made on this device. Each is fetched with [client] or made on the first request and kept, and made
- * again once it is old (see [CachedFiles]) while [remakes] says so.
+ * broadcast's teams, made on this device. Each is fetched with [client], within limits ([forImages]), or made on the first
+ * request and kept, and made again once it is old (see [CachedFiles]) while [remakes] says so.
  *
  * [api]'s school list colors a team that came without a color.
  */
 class Covers(
     private val files: CachedFiles,
-    private val client: OkHttpClient,
+    client: OkHttpClient,
     private val api: ContentApi,
     private val remakes: () -> Boolean,
 ) {
+    private val images = client.forImages(within = FETCH_WAIT)
 
     /**
      * The file of [artwork]. A cover that cannot be made now, its logos out of reach, gives its single image in its place.
      * With [standIn], a cover not made yet gives that image at once if it is on this device, and is left to the caller to
-     * make ([cover]). IOException when there is nothing to give.
+     * make ([cover]). IOException when there is nothing to give, or not in [FILE_WAIT]: callers hold a thread meanwhile.
      */
-    suspend fun file(artwork: Artwork, standIn: Boolean = false): File = when (artwork) {
-        is Artwork.Image -> image(artwork.url)
-
-        is Artwork.Cover -> artwork.takeIf { standIn }?.let { singleOnHand(it) } ?: try {
-            cover(artwork)
-        } catch (failure: IOException) {
-            image(artwork.address ?: throw failure)
-        }
-    }
+    suspend fun file(artwork: Artwork, standIn: Boolean = false): File = withTimeoutOrNull(FILE_WAIT) { fileOf(artwork, standIn) } ?: throw IOException("Not had in $FILE_WAIT")
 
     /** The picture of [cover]'s teams. IOException while a logo it has cannot be fetched. */
     suspend fun cover(cover: Artwork.Cover): File {
@@ -87,11 +89,22 @@ class Covers(
      */
     suspend fun kept(cover: Artwork.Cover): File? = files.kept(nameOf(cover, tonesOf(cover) { api.schoolList.first() }))
 
+    /** [file], for as long as it takes. */
+    private suspend fun fileOf(artwork: Artwork, standIn: Boolean): File = when (artwork) {
+        is Artwork.Image -> image(artwork.url)
+
+        is Artwork.Cover -> artwork.takeIf { standIn }?.let { singleOnHand(it) } ?: try {
+            cover(artwork)
+        } catch (failure: IOException) {
+            image(artwork.address ?: throw failure)
+        }
+    }
+
     /** The single image of [cover] when it is on this device and the pair is not; null otherwise. */
     private suspend fun singleOnHand(cover: Artwork.Cover): File? = if (kept(cover) != null) null else cover.address?.let { files.kept(nameOf(it)) }
 
     private suspend fun image(url: String): File {
-        val download: suspend () -> (OutputStream) -> Unit = { { out -> download(client, url, out) } }
+        val download: suspend () -> (OutputStream) -> Unit = { { out -> download(images, url, out) } }
         return made(nameOf(url), download)
     }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The package name, which is Android's default: see values/strings.xml. -->
+    <string name="task_affinity" translatable="false">app.sideline.radio</string>
+</resources>

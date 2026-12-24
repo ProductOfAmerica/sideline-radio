@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -53,6 +54,8 @@ import kotlin.time.toJavaDuration
 // One instance per process, as DataStore requires. A damaged file starts again empty and marked, as every store of the
 // listener's does: the alarms are then listed again by the next plan, and the permission is asked for once more.
 private val Context.remindersStore: DataStore<Preferences> by listenerPreferences("reminders")
+
+private const val TAG = "SidelineReminders"
 
 private const val CHANNEL = "tip_off_reminders"
 
@@ -120,7 +123,7 @@ class ReminderStore internal constructor(store: DataStore<Preferences>) : Schedu
 class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
-    override fun set(reminder: Reminder, exact: Boolean) {
+    override fun set(reminder: Reminder, exact: Boolean) = unlessRefused {
         val intent = intent(reminder.contentUid)
             .putExtra(EXTRA_TITLE, reminder.title)
             .putExtra(EXTRA_SPORT, reminder.sport)
@@ -137,11 +140,25 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
         }
     }
 
-    override fun cancel(contentUid: String) {
+    override fun cancel(contentUid: String) = unlessRefused {
         val operation = PendingIntent.getBroadcast(context, 0, intent(contentUid), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE)
-            ?: return
+            ?: return@unlessRefused
         manager.cancel(operation)
         operation.cancel()
+    }
+
+    /**
+     * Makes [change], or goes without it when Android refuses it, as it does an alarm past the number an app may have
+     * and an intent too large to hand over. Let through, the exception would end the process.
+     */
+    // Android reports an intent too large as a plain RuntimeException.
+    @Suppress("TooGenericExceptionCaught")
+    private inline fun unlessRefused(change: () -> Unit) {
+        try {
+            change()
+        } catch (exception: RuntimeException) {
+            Log.w(TAG, "Android refused a change to a reminder's alarm", exception)
+        }
     }
 
     private fun intent(contentUid: String): Intent = Intent(context, ReminderReceiver::class.java).setData(reminderUri(contentUid))
