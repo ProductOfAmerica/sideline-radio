@@ -126,9 +126,9 @@ private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, player
         item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true) }
         message(key = NOTHING_OF_MINE_KEY, text = text)
     }
-    // Over seven days a start time alone does not say when.
+    // Over seven days a start time alone does not say when, nor does a day's label once it has scrolled away.
     broadcastRows(MY_TEAMS, value.mine, player, rows, today, mine = true, withDay = true)
-    value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, player, rows, today) }
+    value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, player, rows, today, withDay = true) }
 }
 
 private val Today.nothingListed: Boolean get() = hero == null && mine.isEmpty() && onAir.isEmpty() && later.isEmpty() && finished.isEmpty()
