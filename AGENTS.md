@@ -25,7 +25,7 @@ All wiring is in the composition root: `SidelineApp` (which implements `AppGraph
   - `debug`: debug-signed, includes `src/debug` test receivers.
   - `release`: compiled release build **signed with the debug key** so `:app:installRelease` upgrades over `debug` installs on the owner's phone without wiping data.
   - `share`: `release` signed with the owner's private key from `signing/keystore.properties` (gitignored). **Never read, log, or modify anything in `signing/`.**
-  - `:app:dist`: packages `share` into `dist/SidelineRadio-<versionName>.apk` alongside its R8 mapping file `dist/SidelineRadio-<versionName>-mapping.txt` (gitignored). Fails if `HEAD` is untagged, the working tree is dirty, or the target APK already exists.
+  - `:app:dist`: packages `share` into `dist/SidelineRadio-<versionName>.apk` alongside its R8 mapping file `dist/SidelineRadio-<versionName>.mapping.txt` (gitignored). Fails if `HEAD` is untagged, the working tree is dirty, or the target APK already exists.
 - **Cutting a release (requires a clean working tree and new commits since the last `vX.Y.Z` tag):**
   ```powershell
   .\release.ps1               # next patch (e.g. v0.2.3 -> v0.2.4)

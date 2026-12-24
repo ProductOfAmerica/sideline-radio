@@ -254,7 +254,8 @@ tasks.configureEach {
 tasks.register<Copy>("dist") {
     val targetDir = sharedApk.parentFile
     val targetName = sharedApk.name
-    val mappingName = "SidelineRadio-${gitVersion.versionName}-mapping.txt"
+    // With a dot, as the release page lists its files by name: the APK then comes first.
+    val mappingName = "SidelineRadio-${gitVersion.versionName}.mapping.txt"
     dependsOn(checkDistTarget, "assembleShare")
     from(layout.buildDirectory.file("outputs/apk/share/app-share.apk")) {
         rename { targetName }
