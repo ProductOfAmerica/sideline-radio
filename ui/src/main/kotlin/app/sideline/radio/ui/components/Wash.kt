@@ -23,6 +23,7 @@ import app.sideline.radio.data.api.ArgbColor
 import app.sideline.radio.data.schoolOf
 import app.sideline.radio.ui.theme.Sideline
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -138,7 +139,8 @@ internal fun Modifier.statusStrip(statusBar: WindowInsets, strip: MutableState<(
 
 /** [wash] from the top of this scope, fading into [ground] down to [height]. */
 internal fun DrawScope.drawWash(wash: Wash, height: Dp, ground: Color) {
-    val area = Size(size.width, height.toPx())
+    // Whole pixels: the ground would cover only part of a last row that is not whole, and leave a line of the colors there.
+    val area = Size(size.width, ceil(height.toPx()))
     when (wash) {
         Wash.None -> return
 
