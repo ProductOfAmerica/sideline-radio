@@ -171,6 +171,19 @@ class RemindersPlanTest {
     }
 
     @Test
+    fun `a broadcast opening after the week asked for is not known, whichever answer holds it, and a new week drops one known before`() {
+        val years = broadcast(id = "a-years", team = teamA, opens = "2031-12-16T18:00:00Z")
+        val yearsLater = years.copy(contentUid = "a-years-later")
+        val asked = ready(stars = setOf(teamA), known = listOf(years, aSaturday)).then(Attached(Host.Screen), TodayFetched(1, LoadEvent.Arrived(listOf(aTonight, yearsLater))))
+        val failed = asked.after(StarredFetched(2, LoadEvent.LoadFailed("No internet connection")))
+        assertEquals("today's answer adds none", listOf(aTonight, years, aSaturday), failed.state.reminders.known)
+        val answered = asked.after(StarredFetched(2, LoadEvent.Arrived(week(listOf(teamA), aWednesday, aSaturday, yearsLater))))
+        assertEquals(listOf(aWednesday, aSaturday, aTonight), answered.state.reminders.known)
+        assertEquals(listOf("a-tonight", "a-wednesday", "a-saturday"), answered.remind.alarms.map { it.first })
+        assertEquals("nor from today's answer merged again", listOf(aTonight, aWednesday, aSaturday), restart(answered.state).state.reminders.known)
+    }
+
+    @Test
     fun `the teams go into the request sorted, and the filtered week leaves today's list and the whole week as they were`() {
         val asked = ready(stars = setOf("oas-2", "oas-10", "oas-1")).then(Attached(Host.DailyJob)).after(Asked(ReminderRefresh.Daily))
         assertEquals(listOf("oas-1", "oas-10", "oas-2"), asked.fetches.single().teams)
