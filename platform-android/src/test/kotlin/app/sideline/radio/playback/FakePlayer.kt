@@ -1,5 +1,6 @@
 package app.sideline.radio.playback
 
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -18,6 +19,12 @@ internal class FakePlayer {
     var playbackState = Player.STATE_READY
     var position = Duration.ZERO
     var timeline: Timeline = Timeline.EMPTY
+    var audio: AudioAttributes = AudioAttributes.DEFAULT
+        private set
+
+    /** How often its audio attributes were set. */
+    var audioSets = 0
+        private set
 
     /** How often it was paused. */
     var pauses = 0
@@ -55,6 +62,14 @@ internal class FakePlayer {
 
         "setPlaybackSpeed" -> {
             speed = arguments?.single() as Float
+            null
+        }
+
+        "getAudioAttributes" -> audio
+
+        "setAudioAttributes" -> {
+            audio = arguments?.first() as AudioAttributes
+            audioSets++
             null
         }
 

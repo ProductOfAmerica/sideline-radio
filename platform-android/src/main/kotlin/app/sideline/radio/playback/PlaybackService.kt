@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.annotation.OptIn
 import androidx.core.app.ServiceCompat
-import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -57,23 +56,6 @@ import kotlin.time.Duration.Companion.seconds
 internal val SEEK_BACK: Duration = 10.seconds
 internal val SEEK_FORWARD: Duration = 10.seconds
 
-// setAudioAttributes' handleAudioFocus argument, named here since a Java method takes no named arguments.
-private const val HANDLE_AUDIO_FOCUS = true
-
-// Under a navigation prompt ExoPlayer pauses speech and ducks music (Media3
-// AudioFocusManager.willPauseWhenDucked). A live broadcast is music: paused, it would
-// fall further behind live at every prompt.
-private val LIVE_AUDIO: AudioAttributes = AudioAttributes.Builder()
-    .setUsage(C.USAGE_MEDIA)
-    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-    .build()
-
-/** Podcasts and replays: paused for the prompt, and resumed after it. */
-private val ON_DEMAND_AUDIO: AudioAttributes = AudioAttributes.Builder()
-    .setUsage(C.USAGE_MEDIA)
-    .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
-    .build()
-
 // Built per run of this service, with its own Context and player, which the application cannot supply.
 @Suppress("ConstructionOutsideRoot")
 class PlaybackService : MediaLibraryService() {
@@ -103,6 +85,7 @@ class PlaybackService : MediaLibraryService() {
         // Built below: the session's player needs the reconnector, which reports through the session.
         lateinit var session: MediaLibrarySession
         val listening = attachListeners(player, board) { session }
+        val screenReader = ScreenReaderWatch(this, listening.voices::screenReader)
         val sessionPlayer = SessionPlayer(player, listening.reconnector, graph.core.state, speedChosen = ::keepSpeed)
         session = buildSession(sessionPlayer)
         player.addListener(SkipButtons(session, graph.core.state))
@@ -116,7 +99,7 @@ class PlaybackService : MediaLibraryService() {
         player.addListener(CardPicture(player, graph.covers, graph.artworkAddresses, scope))
         // One UI keeps the media session's title, which is the score, in a status bar chip of its own.
         val pin = if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) null else ScorePin(this, graph.core.state, scope)
-        running = Running(session, listening.reconnector, listening.history, game, listening.report, sleepTimer, pin)
+        running = Running(session, listening.reconnector, listening.history, game, listening.report, screenReader, sleepTimer, pin)
         // Android starts this service again by itself after ending it, with no caller that would be given the session. A play
         // button then reaches the session alone, and what it started played with no notification, outside the foreground.
         addSession(session)
@@ -159,6 +142,7 @@ class PlaybackService : MediaLibraryService() {
         running?.run {
             pin?.release()
             sleepTimer.release()
+            screenReader.release()
             report.release()
             game.release()
             history.release()
@@ -191,7 +175,7 @@ class PlaybackService : MediaLibraryService() {
             .setMediaSourceFactory(mediaSources)
             // Keeps the CPU and Wi-Fi awake while playing or buffering with the screen off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
-            .setAudioAttributes(LIVE_AUDIO, HANDLE_AUDIO_FOCUS)
+            .setAudioAttributes(DUCKED_AUDIO, HANDLE_AUDIO_FOCUS)
             .setHandleAudioBecomingNoisy(true)
             .setSeekBackIncrementMs(SEEK_BACK.inWholeMilliseconds)
             .setSeekForwardIncrementMs(SEEK_FORWARD.inWholeMilliseconds)
@@ -205,19 +189,8 @@ class PlaybackService : MediaLibraryService() {
 
     /** Adds to [player] the listeners that set how it plays and report on it, in the order they must hear it. [session] is read when the reconnector reports. */
     private fun attachListeners(player: ExoPlayer, board: ReconnectBoard, session: () -> MediaLibrarySession): Listening {
-        // Switched on each change of item, never while one plays: new attributes rebuild a playing
-        // audio track, which is a gap. The player releases the old item's track before these
-        // attributes reach it, and builds the new one only once the new stream answers. That
-        // holds for one item at a time, as the service plays: an automatic move to a queued next
-        // item would arrive here with that item's audio already in the track.
-        player.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                val item = mediaItem ?: return
-                val wanted = if (graph.core.state.value.isLive(item)) LIVE_AUDIO else ON_DEMAND_AUDIO
-                // Even unchanged attributes make the player check its audio focus again.
-                if (player.audioAttributes != wanted) player.setAudioAttributes(wanted, HANDLE_AUDIO_FOCUS)
-            }
-        })
+        val voices = UnderOtherVoices(player, graph.core.state)
+        player.addListener(voices)
         val speed = PlaybackSpeed(player, graph.core.state)
         player.addListener(speed)
         // Read here, so that a service a car starts has the choice too. Storage that cannot be read leaves 1x.
@@ -238,7 +211,7 @@ class PlaybackService : MediaLibraryService() {
         scope.launch { board.troubles.trouble.collect(report::retrying) }
         val history = HistoryWriter(player, listeningHistory, graph.core.state, graph.clock)
         player.addListener(history)
-        return Listening(report, reconnector, history)
+        return Listening(voices, report, reconnector, history)
     }
 
     /** Keeps [speed] as the listener's choice, as the player or a controller set it on a replay or an episode. */
@@ -261,7 +234,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /** The listeners [attachListeners] added to the player. */
-    private data class Listening(val report: NowPlayingReporter, val reconnector: Reconnector, val history: HistoryWriter)
+    private data class Listening(val voices: UnderOtherVoices, val report: NowPlayingReporter, val reconnector: Reconnector, val history: HistoryWriter)
 
     /** What exists between onCreate and onDestroy. */
     private data class Running(
@@ -270,6 +243,7 @@ class PlaybackService : MediaLibraryService() {
         val history: HistoryWriter,
         val game: PlayingGame,
         val report: NowPlayingReporter,
+        val screenReader: ScreenReaderWatch,
         val sleepTimer: SleepTimerRunner,
         val pin: ScorePin?,
     )
