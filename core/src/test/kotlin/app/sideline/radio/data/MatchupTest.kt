@@ -455,5 +455,7 @@ class MatchupTest {
         assertEquals("Tennessee", shortTeamName("University of Tennessee"))
         assertEquals("Liberty", shortTeamName("Liberty University"))
         assertEquals("Virginia Tech", shortTeamName("Virginia Tech"))
+        assertEquals("Missouri", shortTeamName("University Of Missouri Streaming"))
+        assertEquals("Purdue", shortTeamName("Purdue University Streaming"))
     }
 }

@@ -50,7 +50,7 @@ class SearchListsTest {
         // A starred national show is one of the listener's teams too.
         assertEquals(listOf("College Football Blitz", "Dartmouth College"), directory.mine.map { it.name })
         // The SEC's network is no national show, so it stays with the schools.
-        assertEquals(listOf("Abilene Christian", "Southeastern Conference Streaming", "Stanford", "Tennessee"), directory.others.map { it.name })
+        assertEquals(listOf("Abilene Christian", "Southeastern Conference", "Stanford", "Tennessee"), directory.others.map { it.name })
         assertEquals(directory.nationalShows + directory.mine + directory.others, directory.inOrder)
     }
 
@@ -59,14 +59,14 @@ class SearchListsTest {
         val directory = directory(sources, starred = emptySet())
 
         assertEquals(emptyList<String>(), directory.mine.map { it.name })
-        assertEquals(listOf("Abilene Christian", "Dartmouth College", "Southeastern Conference Streaming", "Stanford", "Tennessee"), directory.others.map { it.name })
+        assertEquals(listOf("Abilene Christian", "Dartmouth College", "Southeastern Conference", "Stanford", "Tennessee"), directory.others.map { it.name })
     }
 
     @Test
     fun `schools are matched by full name, the listener's first, each part A to Z`() {
         val found = schoolResults(sources, "co", starred = setOf(DARTMOUTH))
 
-        assertEquals(listOf("Dartmouth College", "College Football Blitz", "Compass Media", "Southeastern Conference Streaming"), found.map { it.name })
+        assertEquals(listOf("Dartmouth College", "College Football Blitz", "Compass Media", "Southeastern Conference"), found.map { it.name })
         assertEquals(listOf("Tennessee"), schoolResults(sources, "university of t", emptySet()).map { it.name })
     }
 

@@ -92,7 +92,7 @@ class SameSchoolTest {
         assertEquals(listOf(TENNESSEE, SC_OLD, NATIONAL, KU, SEC_NETWORK), oneEntryPerSchool(sources).map { it.sourceUid })
 
         val directory = directory(sources, starred = emptySet())
-        assertEquals(listOf("Kansas", "South Carolina", "Southeastern Conference Streaming", "Tennessee"), directory.others.map { it.name })
+        assertEquals(listOf("Kansas", "South Carolina", "Southeastern Conference", "Tennessee"), directory.others.map { it.name })
         assertEquals(listOf("https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png"), directory.others.filter { it.id == SC_OLD }.map { it.logoUrl })
         assertEquals(listOf(SC_OLD), schoolResults(sources, "south carolina", emptySet()).map { it.id })
     }

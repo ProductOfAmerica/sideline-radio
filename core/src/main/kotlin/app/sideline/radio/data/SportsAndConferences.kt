@@ -128,9 +128,12 @@ private val CONFERENCES = listOf(
 
 private val CONFERENCE_BY_KEY = CONFERENCES.associateBy { it.key }
 
-/** "University of Iowa" and "Liberty University" both lose the word that every school shares. */
+/**
+ * "University of Iowa" and "Liberty University" both lose the word that every school shares, and "University Of Missouri
+ * Streaming" and "Purdue University Streaming" (2026-12-24) also what their source is.
+ */
 internal fun shortTeamName(name: String): String = // Some API names end in a space, which would keep " University" from matching.
-    name.trim().removePrefix("The ").removePrefix("University of ").removeSuffix(" University").trim()
+    name.trim().removeSuffix(" Streaming").removePrefix("The ").removePrefix("University of ").removePrefix("University Of ").removeSuffix(" University").trim()
 
 /** Null for a key the API's sports list does not name, such as "general". */
 fun sportOf(key: String): Sport? = SPORT_BY_KEY[key]
