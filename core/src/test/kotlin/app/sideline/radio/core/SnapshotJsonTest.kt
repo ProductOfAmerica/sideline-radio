@@ -1,6 +1,9 @@
 package app.sideline.radio.core
 
+import app.sideline.radio.data.api.Alternate
 import app.sideline.radio.data.api.ContentItem
+import app.sideline.radio.data.api.DateInfo
+import app.sideline.radio.data.api.Game
 import app.sideline.radio.data.api.Source
 import app.sideline.radio.data.scores.FeedEvent
 import app.sideline.radio.data.scores.FeedTeam
@@ -75,6 +78,31 @@ class SnapshotJsonTest {
     fun `the reminders' known broadcasts read back as they were answered`() {
         val snapshot = Snapshot(starred = answered)
         assertEquals(snapshot, snapshotFrom(snapshotText(snapshot)))
+    }
+
+    @Test
+    fun `a game of the live scores that starts far off reads back as it was held`() {
+        for (start in listOf("+200000-01-01T00:00:00Z", "+999999999-12-31T23:59:59Z", "-999999999-01-01T00:00:00Z").map(Instant::parse)) {
+            val game = FeedEvent(uid = "far", start = start, phase = Phase.Pre, shortDetail = "", teams = emptyList())
+            val seen = mapOf("scoreboard-hockey-mens-college-hockey" to LastSeen(listOf(game), Instant.parse("2026-12-14T18:00:00Z")))
+            val snapshot = Snapshot(scores = seen, starred = answered, widget = KeptWidget(drawn = seen))
+            assertEquals(snapshot, snapshotFrom(snapshotText(snapshot)))
+        }
+    }
+
+    @Test
+    fun `a snapshot an earlier build wrote with times no date can hold is read, with the nearest that one can`() {
+        fun broadcastAt(time: Instant) = ContentItem(
+            contentUid = "far",
+            type = "av",
+            publishDate = time,
+            expireDate = time,
+            game = Game(dateInfo = DateInfo(startDateTime = time)),
+            alternates = listOf(Alternate(publishDate = time, expireDate = time)),
+        )
+        val written = Snapshot(starred = answered + broadcastAt(Instant.parse("+1000000000-01-01T00:00:00Z")))
+        val read = Snapshot(starred = answered + broadcastAt(Instant.parse("+999999998-12-31T23:59:59Z")))
+        assertEquals(read, snapshotFrom(snapshotText(written)))
     }
 
     @Test
