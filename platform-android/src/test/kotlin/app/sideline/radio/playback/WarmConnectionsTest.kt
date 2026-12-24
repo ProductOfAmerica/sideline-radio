@@ -33,19 +33,12 @@ private val SOON = 20.milliseconds
 /** Longer than any test: a server asked once is not asked again. */
 private val NEVER = 10.minutes
 
-/** As JW Player sends a replay's, with one address, which here is relative. */
-private val PLAYLIST = """
-    #EXTM3U
-    #EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=120000,CODECS="mp4a.40.2"
-    audio.m3u8
-""".trimIndent()
-
 /** Over real connections to local servers: that a start finds one open is all this is for. */
 class WarmConnectionsTest {
 
     private val server = MockWebServer()
 
-    /** Where the first server's playlists and redirects lead. */
+    /** Where the first server's redirects lead. */
     private val further = MockWebServer()
     private val player = OkHttpClient()
     private val streams = MutableStateFlow(emptySet<String>())
@@ -74,25 +67,39 @@ class WarmConnectionsTest {
     }
 
     @Test
-    fun `an episode starts over connections to every server its redirects lead through`() = keeping(live = false, WarmConnections(player, askEvery = { NEVER })) {
-        server.answerEach(redirectTo(further.url("/audio.mp3").toString()))
-        streams.value = setOf(stream("episode.mp3"))
-        val asked = listOf(server.request(), further.request())
-        assertEquals(listOf("HEAD", "HEAD"), asked.map { it.method })
-        untilIdle(connections = 2)
+    fun `an episode starts over the connection its server was asked on, which was not told of it, nor was the server it redirects to`() = keeping(live = false, WarmConnections(player, askEvery = { NEVER })) {
+        server.answerEach(redirectTo(further.address("/audio.mp3")))
+        val episode = server.address("/episode.mp3?show=1")
+        streams.value = setOf(episode)
+        val asked = server.request()
+        assertEquals("HEAD /", "${asked.method} ${asked.target}")
+        assertNull(further.takeRequest(timeout = 200, TimeUnit.MILLISECONDS))
+        untilIdle()
 
-        play(stream("another.mp3"))
+        play(episode)
 
-        assertEquals(asked.map { it.connectionIndex }, listOf(server.request(), further.request()).map { it.connectionIndex })
+        assertEquals(asked.connectionIndex, server.request().connectionIndex)
     }
 
     @Test
-    fun `a replay has the server its playlist names asked too, from where the playlist was in the end`() = keeping(live = false, WarmConnections(player, askEvery = { NEVER })) {
-        server.answerEach(redirectTo(further.url("/moved/list.m3u8").toString()))
-        further.answerEach(MockResponse(body = PLAYLIST))
-        streams.value = setOf(stream("replay.m3u8"))
-        assertEquals("GET", server.request().method)
-        assertEquals(listOf("GET /moved/list.m3u8", "HEAD /moved/audio.m3u8"), List(2) { further.request() }.map { asked -> "${asked.method} ${asked.target}" })
+    fun `a replay's playlist is not asked for`() = keeping(live = false, WarmConnections(player, askEvery = { NEVER })) {
+        streams.value = setOf(server.address("/replay.m3u8"))
+        val asked = server.request()
+        assertEquals("HEAD /", "${asked.method} ${asked.target}")
+        assertNull(server.takeRequest(timeout = 200, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun `a server is asked once for its episodes, however long they are on screen, and again once they are back`() = keeping(live = false, WarmConnections(player, askEvery = { SOON })) {
+        val episode = server.address("/episode.mp3")
+        streams.value = setOf(episode)
+        server.request()
+        assertNull(server.takeRequest(timeout = 200, TimeUnit.MILLISECONDS))
+        streams.value = emptySet()
+        assertNull(server.takeRequest(timeout = 200, TimeUnit.MILLISECONDS))
+
+        streams.value = setOf(episode)
+        server.request()
     }
 
     @Test
@@ -123,12 +130,12 @@ class WarmConnectionsTest {
     @Test
     fun `as rows come and go, only a server new among them is asked at once`() = keeping(live = false, WarmConnections(player, askEvery = { NEVER })) {
         streams.value = setOf(stream("one"))
-        assertEquals("/one", server.request().target)
+        server.request()
 
         streams.value = setOf(stream("two"))
         streams.value = setOf(stream("two"), further.url("/other").toString())
 
-        assertEquals("/other", further.request().target)
+        further.request()
         assertNull(server.takeRequest(timeout = 200, TimeUnit.MILLISECONDS))
     }
 
@@ -167,6 +174,8 @@ class WarmConnectionsTest {
 
     private fun stream(name: String): String = server.url("/$name").toString()
 
+    private fun MockWebServer.address(target: String): String = "http://127.0.0.1:$port$target"
+
     /** Runs [test] while [connections] are kept to [streams]. */
     private fun keeping(live: Boolean, connections: WarmConnections, test: suspend CoroutineScope.() -> Unit) = runBlocking {
         val keeping = launch(Dispatchers.IO) { if (live) connections.keepToLive(streams) else connections.keepToOnDemand(streams) }
@@ -178,8 +187,8 @@ class WarmConnectionsTest {
 
     private fun MockWebServer.request(): RecordedRequest = checkNotNull(takeRequest(timeout = 5, TimeUnit.SECONDS)) { "The server was not asked" }
 
-    /** Waits until the answers are read, which hands their [connections] back for the next requests. */
-    private suspend fun untilIdle(connections: Int = 1) = withTimeout(5.seconds) { while (player.connectionPool.idleConnectionCount() < connections) delay(SOON) }
+    /** Waits until the answer is read, which hands its connection back for the next requests. */
+    private suspend fun untilIdle() = withTimeout(5.seconds) { while (player.connectionPool.idleConnectionCount() < 1) delay(SOON) }
 
     private fun redirectTo(address: String) = MockResponse(code = 302, headers = headersOf("Location", address))
 
