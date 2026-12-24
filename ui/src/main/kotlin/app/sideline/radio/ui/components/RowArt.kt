@@ -90,10 +90,11 @@ fun LogoPair(
 
 /**
  * A show's school logo on a white square of [size] with rounded corners, kit.css's .artlogo; [corner] is their share of
- * the side, read as the square is drawn. With no logo, or none that loads, the square is kit.css's .artnone.
+ * the side, read as the square is drawn. [image] is as [LogoDisc]'s. With no logo, or none that loads, the square is
+ * kit.css's .artnone.
  */
 @Composable
-fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier, corner: () -> Float = { SQUARE_CORNER }) {
+fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier, image: Dp = ROW_LOGO, corner: () -> Float = { SQUARE_CORNER }) {
     val ground = rememberLogoGround(url)
     Box(
         modifier
@@ -102,7 +103,7 @@ fun ShowLogo(url: String?, size: Dp, modifier: Modifier = Modifier, corner: () -
         contentAlignment = Alignment.Center,
     ) {
         if (ground.missing) NoArtwork(size, corner = size * corner())
-        ListImage(url, ROW_LOGO, ROW_LOGO, Modifier.size(size * LOGO_IN_SQUARE), onState = ground::onState)
+        ListImage(url, image, image, Modifier.size(size * LOGO_IN_SQUARE), onState = ground::onState)
     }
 }
 

@@ -119,8 +119,8 @@ class ReminderStore internal constructor(store: DataStore<Preferences>) : Schedu
     }
 }
 
-/** The reminders' alarms. Each broadcast has its own, told apart by the intent's data; extras do not count. */
-class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
+/** The reminders' alarms, set as [clock] tells the time. Each broadcast has its own, told apart by the intent's data; extras do not count. */
+class AlarmsOnDevice(private val context: Context, private val clock: Clock) : ReminderAlarms {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun set(reminder: Reminder, exact: Boolean) = unlessRefused {
@@ -131,12 +131,11 @@ class AlarmsOnDevice(private val context: Context) : ReminderAlarms {
             .putExtra(EXTRA_SOURCES, reminder.sourceUids.toTypedArray())
             .putExtra(EXTRA_CRESTS, reminder.crests?.let { CRESTS_JSON.encodeToString(Crests.serializer(), it) })
         val operation = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val triggerAtMillis = reminder.at.toEpochMilliseconds()
         // One already due goes off at once: Android fires an alarm set in the past straight away.
         if (exact) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, operation)
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminder.at.toEpochMilliseconds(), operation)
         } else {
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, operation)
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, inexactTrigger(reminder, clock.now()).toEpochMilliseconds(), operation)
         }
     }
 

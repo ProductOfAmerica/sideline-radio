@@ -140,6 +140,14 @@ class RowsTest {
     }
 
     @Test
+    fun `a broadcast with no sport plays under the name of the school it is by`() {
+        val row = items("content-live-saved-1212.json").single { it.title == "South Carolina vs Wofford" }.rowAt(Instant.parse("2026-12-12T21:00:00Z"))
+
+        assertNull(row.genderedSport ?: row.sport)
+        assertEquals("South Carolina", row.toPlayable()?.subtitle)
+    }
+
+    @Test
     fun `with scores off a finished game's box score and live stats go with its score, and nothing else changes`() {
         val row = georgiaSouthern.rowAt(saved)
 

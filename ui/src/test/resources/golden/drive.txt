@@ -763,7 +763,7 @@ rhodeisland:allaccess-Live-540
   stream https://img.leanstream.co/LF4901-MP3 | title "Rhode Island v Tulane" | subtitle "Men's basketball" | artwork https://clients.sidearmsports.com/sidearm_files/logos/atlantic_1/Split-RI.png | color #FF091F40
   key mbball 2026-12-12T19:00:00Z "Rhode Island" v "Tulane" | description none
 unisouthcarolinastream:allaccess-Live-801
-  stream https://img.leanstream.co/IM1702-MP3 | title "South Carolina vs Wofford" | subtitle none | artwork https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png | color none
+  stream https://img.leanstream.co/IM1702-MP3 | title "South Carolina vs Wofford" | subtitle "South Carolina" | artwork https://clients.sidearmsports.com/sidearm_files/logos/sec/south_carolina.png | color none
   key none | description none
 goarmy:allaccess-Live-3447
   stream https://img.leanstream.co/IM8601-MP3 | title "Army v Navy" | subtitle "Football" | artwork https://clients.sidearmsports.com/sidearm_files/logos/patriot_le/army_logo_R.png | color #FF2C2A29

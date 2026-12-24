@@ -209,6 +209,21 @@ class RemindersPlanTest {
     }
 
     @Test
+    fun `an alarm that went off early is set again and stays listed, unless its next would come after the start`() {
+        val reminder = Reminder("a-tonight", at = at("2026-12-14T19:50:00Z"), startsAt = at("2026-12-14T20:00:00Z"), title = "a-tonight", sport = null, sourceUids = listOf(teamA))
+        val set = ready(now = at("2026-12-14T19:00:00Z"), scheduled = setOf("a-tonight", "b-tonight"), exact = false)
+        val shown = listOf(Keep(setOf("b-tonight")), Show(reminder))
+
+        val early = set.after(Fired(reminder, ticket = 9))
+        assertEquals(listOf(SetAlarm(reminder, exact = false)), early.remind.steps)
+        assertEquals(setOf(9L), early.remind.tickets)
+        assertEquals("on time after all", shown, early.state.after(Fired(reminder), at = reminder.at).remind.steps)
+        assertEquals("one an hour", listOf(SetAlarm(reminder, exact = false)), set.after(Fired(reminder, alarmsApart = 1.hours)).remind.steps)
+        assertEquals("one an hour, a minute later", shown, set.after(Fired(reminder, alarmsApart = 1.hours), at = at("2026-12-14T19:01:00Z")).remind.steps)
+        assertEquals("unstarred", listOf(Keep(setOf("b-tonight"))), set.then(StarsRead(setOf(teamB))).after(Fired(reminder)).remind.steps)
+    }
+
+    @Test
     fun `an alarm is found again by its broadcast alone, a changed copy sets it again in place, a dropped one cancels it by that id`() {
         val set = ready(stars = setOf(teamA), scheduled = setOf("a-tonight"), known = listOf(aTonight)).then(Attached(Host.Screen))
         val renamed = set.then(StarredFetched(2, LoadEvent.Arrived(week(listOf(teamA))))).after(TodayFetched(1, LoadEvent.Arrived(listOf(aTonight.copy(title = "Renamed")))))

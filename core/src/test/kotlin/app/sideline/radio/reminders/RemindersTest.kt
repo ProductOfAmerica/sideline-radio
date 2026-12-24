@@ -116,7 +116,7 @@ class RemindersTest {
 
     @Test
     fun `the reminders say how long before the start they come`() {
-        assertEquals("A notification 10 minutes before your teams' games start", REMINDER_EXPLANATION)
+        assertEquals("A notification 10 minutes before your teams' games and shows start", REMINDER_EXPLANATION)
     }
 
     @Test

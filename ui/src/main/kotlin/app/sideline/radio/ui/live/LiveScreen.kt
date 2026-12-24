@@ -1,5 +1,6 @@
 package app.sideline.radio.ui.live
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,6 +31,7 @@ import app.sideline.radio.lists.LatestEpisode
 import app.sideline.radio.lists.ListenerDay
 import app.sideline.radio.lists.LiveDay
 import app.sideline.radio.rules.Load
+import app.sideline.radio.ui.components.CardIndication
 import app.sideline.radio.ui.components.Feed
 import app.sideline.radio.ui.components.FlashSurface
 import app.sideline.radio.ui.components.Icons
@@ -53,13 +55,17 @@ import app.sideline.radio.ui.components.endsAboveChrome
 import app.sideline.radio.ui.components.hapticClick
 import app.sideline.radio.ui.components.headerItem
 import app.sideline.radio.ui.components.isPlaying
+import app.sideline.radio.ui.components.keptFocus
 import app.sideline.radio.ui.components.listenHaptic
 import app.sideline.radio.ui.components.lockupMiddle
 import app.sideline.radio.ui.components.matchupWash
+import app.sideline.radio.ui.components.refreshAction
 import app.sideline.radio.ui.components.rememberFeed
 import app.sideline.radio.ui.components.rememberScoreFlash
+import app.sideline.radio.ui.components.rowTap
 import app.sideline.radio.ui.components.screenPadding
 import app.sideline.radio.ui.components.shownScore
+import app.sideline.radio.ui.components.tapHaptic
 import app.sideline.radio.ui.components.wash
 import app.sideline.radio.ui.components.wideWindow
 import app.sideline.radio.ui.settings.SettingsButton
@@ -69,10 +75,14 @@ import kotlinx.coroutines.flow.Flow
 /** The widest the hero's lockup is drawn in a wide window. */
 private val HERO_WIDEST = 560.dp
 
+/** How far past the hero's lockup a tap on it is taken and shaded, out of the room around it. */
+private val HERO_TAP_ROOM = 12.dp
+
 /**
  * Live's two lists. On Today, the listener's first game on air, else their next today ([Today.hero]), heads the
- * list on a wash of its teams' colors. [player] says what the player has: the rows' taps and rings and the hero's pill
- * depend on it. At each of [asked], Live's tab tapped again, the list scrolls to its top.
+ * list on a wash of its teams' colors, and takes a tap as its row in a list would. [player] says what the player has:
+ * the taps, the rows' rings and the hero's pill depend on it. At each of [asked], Live's tab tapped again, the list
+ * scrolls to its top.
  */
 @Composable
 fun LiveScreen(
@@ -128,7 +138,7 @@ fun LiveScreen(
                     besideItem(key = "days", contentType = "segment", wide = wide, beside = days, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
                     if (todayShown != null && hero != null) {
                         item(key = "hero", contentType = "hero") {
-                            Hero(hero, todayShown.today, shape, teamDisc, playing = hero.isPlaying(player.pausable), loaded = hero.isPlaying(player.loaded), rows.clock, onListen, onPause)
+                            Hero(hero, todayShown.today, shape, teamDisc, player, rows, onListen, onPause)
                         }
                     }
                     when (state.day) {
@@ -142,17 +152,22 @@ fun LiveScreen(
 }
 
 /**
- * [row] as Live's hero, laid out as [shape] says, its start written from [today], its teams in discs of [teamDisc], and a
- * white pill: Pause while it [playing], else Listen, which [onListen] plays, opening the player too when it is [loaded].
- * isPlaying matches an id against the row and its crews, as a row's tap does. [clock] says at a tap whether the game can
- * play yet.
+ * [row] as Live's hero, laid out as [shape] says, its start written from [today], its teams in discs of [teamDisc]. A tap
+ * on them does what one on a row does, by [actions]. Under them a white pill: Pause while [player] can pause it, else
+ * Listen, which [onListen] plays, opening the player too when it is loaded. isPlaying matches an id against the row and
+ * its crews, as a row's tap does.
  */
 @Composable
-private fun Hero(row: Matchup, today: ListenerDay, shape: HeroShape, teamDisc: Dp, playing: Boolean, loaded: Boolean, clock: Clock, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
+private fun Hero(row: Matchup, today: ListenerDay, shape: HeroShape, teamDisc: Dp, player: PlayerIds, actions: RowActions, onListen: (Matchup) -> Unit, onPause: () -> Unit) {
     val away = checkNotNull(row.away) { "Live's hero is a game" }
     val middle = remember(row, today) { lockupMiddle(row, today) }
-    val pill: @Composable (Modifier) -> Unit = { modifier -> if (row.streamUrl != null) HeroPill(row, playing, loaded, clock, onListen, onPause, modifier) }
-    val lockup: @Composable (Modifier, String?) -> Unit = { modifier, context -> MatchupLockup(row.home, away, middle, teamDisc, modifier, context = context) }
+    val pill: @Composable (Modifier) -> Unit = { modifier ->
+        if (row.streamUrl != null) HeroPill(row, playing = row.isPlaying(player.pausable), loaded = row.isPlaying(player.loaded), actions.clock, onListen, onPause, modifier)
+    }
+    val tap = rowTap(row, player.loaded, actions.clock.now())
+    val lockup: @Composable (Modifier, String?) -> Unit = { modifier, context ->
+        MatchupLockup(row.home, away, middle, teamDisc, modifier.heroTap(tap) { tap?.let { chosen -> actions.onTap(row, chosen) } }.padding(HERO_TAP_ROOM), context = context)
+    }
     when (shape) {
         HeroShape.Line -> HeroLine(lockup, pill)
         HeroShape.Full -> HeroColumn(row, Modifier, lockup, pill)
@@ -160,16 +175,20 @@ private fun Hero(row: Matchup, today: ListenerDay, shape: HeroShape, teamDisc: D
     }
 }
 
+/** Does [onTap] at a tap on the hero's lockup, felt and said to a screen reader as [tap]. */
+@Composable
+private fun Modifier.heroTap(tap: RowTap?, onTap: () -> Unit): Modifier = refreshAction().keptFocus().clickable(interactionSource = null, indication = CardIndication, onClickLabel = tap?.label, onClick = hapticClick({ tapHaptic(tap) }, onTap))
+
 /** A short, wide window's hero: the teams and score on one line, with no line under them, and the [pill] at its end. */
 @Composable
 private fun HeroLine(lockup: @Composable (Modifier, String?) -> Unit, pill: @Composable (Modifier) -> Unit) {
     Row(
         // Room for "On air", which rises above the discs.
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(26.dp),
+        Modifier.fillMaxWidth().padding(start = 20.dp - HERO_TAP_ROOM, end = 20.dp, top = 16.dp - HERO_TAP_ROOM, bottom = 12.dp - HERO_TAP_ROOM),
+        horizontalArrangement = Arrangement.spacedBy(26.dp - HERO_TAP_ROOM),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { lockup(Modifier.widthIn(max = HERO_WIDEST), null) }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { lockup(Modifier.widthIn(max = HERO_WIDEST + HERO_TAP_ROOM * 2), null) }
         pill(Modifier)
     }
 }
@@ -178,9 +197,9 @@ private fun HeroLine(lockup: @Composable (Modifier, String?) -> Unit, pill: @Com
 @Composable
 private fun HeroColumn(row: Matchup, width: Modifier, lockup: @Composable (Modifier, String?) -> Unit, pill: @Composable (Modifier) -> Unit) {
     val context = remember(row) { heroContext(row) }
-    Column(Modifier.fillMaxWidth().then(width).padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().then(width).padding(start = 20.dp - HERO_TAP_ROOM, end = 20.dp - HERO_TAP_ROOM, top = 30.dp - HERO_TAP_ROOM, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         lockup(Modifier, context)
-        pill(Modifier.padding(top = 16.dp))
+        pill(Modifier.padding(top = 16.dp - HERO_TAP_ROOM))
     }
 }
 

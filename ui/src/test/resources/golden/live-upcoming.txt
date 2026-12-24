@@ -352,9 +352,9 @@ stanfordstream:allaccess-Live-231
   stream https://img.leanstream.co/LF5602-MP3 | carries its game | key none
   game none
 unimissouristream:allaccess-Live-5030
-  title "Mizzou vs. Kansas - T-Mobile Center" | crew "University Of Missouri Streaming crew" | sport none | gendered mbball "Men's basketball" | conference none
-  home "University Of Missouri Streaming" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched | away none
-  school oas-2749 "University Of Missouri Streaming" full "University Of Missouri Streaming" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched color #FF000000 | sources oas-2749
+  title "Mizzou vs. Kansas - T-Mobile Center" | crew "Missouri crew" | sport none | gendered mbball "Men's basketball" | conference none
+  home "Missouri" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched | away none
+  school oas-2749 "Missouri" full "University Of Missouri Streaming" logo https://kuathletics.com/services/logo_handler.ashx?image_path=/images/logos/mizzou.png&thumb_prefix=rp_sched color #FF000000 | sources oas-2749
   stream https://img.leanstream.co/IM8801-MP3 | carries its game | key none
   game none
 utulsa:allaccess-Live-6399

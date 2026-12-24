@@ -32,9 +32,12 @@ internal fun todayAt(
     return (live.today as Load.Loaded).value
 }
 
-/** Live's Upcoming as its selector makes it at [now] from the week's [items], answered then, the days being [zone]'s. */
-internal fun upcomingAt(now: Instant, items: List<ContentItem>, zone: TimeZone): Upcoming {
-    val state = stateAt(now, catalog = Catalog(week = Listing(Load.Loaded(Scheduled(items, listedUntil = null), LastRefresh.Ok), asOf = now)), zone = zone)
+/**
+ * Live's Upcoming as its selector makes it at [now] from the week's [items], answered then and whole until [listedUntil],
+ * the days being [zone]'s, with [starred] teams.
+ */
+internal fun upcomingAt(now: Instant, items: List<ContentItem>, zone: TimeZone, starred: Set<String> = emptySet(), listedUntil: Instant? = null): Upcoming {
+    val state = stateAt(now, starred, catalog = Catalog(week = Listing(Load.Loaded(Scheduled(items, listedUntil), LastRefresh.Ok), asOf = now)), zone = zone)
     val live = checkNotNull(live(state, Chosen(LiveDay.Upcoming, todayChip = null, weekChip = null), Load.Loading))
     return (live.upcoming as Load.Loaded).value
 }

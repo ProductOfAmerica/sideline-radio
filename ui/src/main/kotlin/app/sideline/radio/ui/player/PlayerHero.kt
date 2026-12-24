@@ -141,7 +141,7 @@ private fun starBeside(school: School?, starred: Set<String>, onStar: (School) -
 /** A show's school crest or one team's logo on its white square, or the ring with none. */
 @Composable
 private fun LogoHero(url: String?, isLive: Boolean, side: Dp, art: Modifier) {
-    if (url == null) Coverless(isLive) else ShowLogo(url, side, art)
+    if (url == null) Coverless(isLive) else ShowLogo(url, side, art, image = side)
 }
 
 /** An episode's cover of [side], cropped and shadowed, or the ring with none. */

@@ -12,12 +12,13 @@ import app.sideline.radio.core.ReminderEvent
 import app.sideline.radio.core.ReminderRefresh
 import app.sideline.radio.exactAlarmsAllowed
 
-/** A reminder's alarm went off: the core checks it and shows it if it is still due. */
+/** A reminder's alarm went off: the core checks it and shows it if it is still due, or has it set again if it came early. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as AppGraph
         val reminder = intent.toReminder()
-        app.reminding.settle(goAsync()::finish) { ticket -> ReminderEvent.Fired(reminder, ticket) }
+        val alarmsApart = context.alarmsApart()
+        app.reminding.settle(goAsync()::finish) { ticket -> ReminderEvent.Fired(reminder, ticket, alarmsApart) }
     }
 }
 

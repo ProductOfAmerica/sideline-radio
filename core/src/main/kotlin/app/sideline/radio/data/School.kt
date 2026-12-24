@@ -55,10 +55,13 @@ internal fun AlternateSource.toSchool(): School? {
 }
 
 /**
- * Whether [query], already trimmed, is in the name shown or the full name, ignoring case: a school
- * search done on the phone. The name shown is cut from the full name, so the full name decides both.
+ * Whether [query] is part of the name shown or of the full name, whatever its case and punctuation. The name shown is cut
+ * from the full name, so the full name decides both. Search finds a school by its other names too ([goesBy]).
  */
-fun School.matches(query: String): Boolean = fullName.contains(query, ignoreCase = true)
+fun School.matches(query: String): Boolean {
+    val asked = query.lettersAndDigits()
+    return asked.isNotEmpty() && asked in fullName.lettersAndDigits()
+}
 
 /** What a source is, by its tags. */
 enum class SourceKind { School, NationalProgramming, ConferenceNetwork }

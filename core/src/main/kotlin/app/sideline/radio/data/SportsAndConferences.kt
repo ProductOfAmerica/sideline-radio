@@ -131,9 +131,13 @@ private val CONFERENCE_BY_KEY = CONFERENCES.associateBy { it.key }
 /** Far more characters than a school's name has. Nothing else limits what the API sends, and the screens lay a name out whole on the main thread. */
 private const val LONGEST_TEAM_NAME = 80
 
-/** "University of Iowa" and "Liberty University" both lose the word that every school shares. What is left is cut to [LONGEST_TEAM_NAME] characters. */
+/**
+ * "University of Iowa" and "Liberty University" both lose the word that every school shares, and "University Of Missouri
+ * Streaming" and "Purdue University Streaming" (2026-12-24) also what their source is. What is left is cut to
+ * [LONGEST_TEAM_NAME] characters.
+ */
 internal fun shortTeamName(name: String): String = // Some API names end in a space, which would keep " University" from matching.
-    name.trim().removePrefix("The ").removePrefix("University of ").removeSuffix(" University").trim().take(LONGEST_TEAM_NAME)
+    name.trim().removeSuffix(" Streaming").removePrefix("The ").removePrefix("University of ").removePrefix("University Of ").removeSuffix(" University").trim().take(LONGEST_TEAM_NAME)
 
 /** Null for a key the API's sports list does not name, such as "general". */
 fun sportOf(key: String): Sport? = SPORT_BY_KEY[key]

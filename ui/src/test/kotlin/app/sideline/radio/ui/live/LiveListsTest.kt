@@ -112,6 +112,31 @@ class LiveListsTest {
     }
 
     @Test
+    fun `starred teams with nothing today are said to have nothing, but not under a chip or before any is starred`() {
+        // 18:40Z on the 5th: Rhode Island v Providence is on air, among others' games.
+        val at = Instant.parse("2026-12-05T18:40:00Z")
+        val linked = items("content-live-linked.json")
+        val providence = "oas-1499"
+        val football = linked.map { it.rowAt(at) }.chips().single { it.label == "Football" }
+
+        assertEquals("Nothing from your teams today", todayAt(at, linked, chicago, starred = setOf(idaho)).nothingOfMine())
+        assertEquals("their one game heads the screen", null, todayAt(at, linked, chicago, starred = setOf(providence)).nothingOfMine())
+        assertEquals(null, todayAt(at, linked, chicago).nothingOfMine())
+        assertEquals(null, todayAt(at, linked, chicago, starred = setOf(idaho), chip = football).nothingOfMine())
+        // The list says itself that it is empty.
+        assertEquals(null, todayAt(at, emptyList(), chicago, starred = setOf(idaho)).nothingOfMine())
+    }
+
+    @Test
+    fun `starred teams with nothing this week are said to have nothing, unless the week is cut`() {
+        val shows = items("content-upcoming-shows.json")
+
+        assertEquals("Nothing from your teams in the next 7 days", upcomingAt(fetchedAt, shows, chicago, starred = setOf(idaho)).nothingOfMine())
+        assertEquals(null, upcomingAt(fetchedAt, shows, chicago, starred = setOf(idaho), listedUntil = fetchedAt).nothingOfMine())
+        assertEquals(null, upcomingAt(fetchedAt, shows, chicago).nothingOfMine())
+    }
+
+    @Test
     fun `with nothing on air the latest episodes show, as far as they have loaded`() {
         // 15:00Z on the 5th: Drexel's pregame is open, Bowling Green's game with no time is open, neither on air.
         val at = Instant.parse("2026-12-05T15:00:00Z")
