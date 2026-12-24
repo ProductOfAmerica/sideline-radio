@@ -60,7 +60,8 @@ private fun playable(row: Matchup, broadcast: Crew, artworkUrl: String?, color: 
         streamUrl = url,
         // As the rows word them: "Iowa v Liberty", "Men's basketball".
         title = row.away?.let { away -> "${row.home.name.orEmpty()} v ${away.name}" } ?: row.title,
-        subtitle = row.genderedSport?.label ?: row.sport,
+        // With no sport, whose broadcast it is, as the player's page words a show.
+        subtitle = row.genderedSport?.label ?: row.sport ?: broadcast.school?.name,
         artworkUrl = artworkUrl,
         isLive = isLive,
         description = description,
