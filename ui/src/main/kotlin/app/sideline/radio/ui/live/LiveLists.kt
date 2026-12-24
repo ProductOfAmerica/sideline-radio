@@ -32,6 +32,8 @@ private const val MY_TEAMS = "My teams"
 /** The key broadcastRows gives the label it writes, which the prompt and the Edit link stand in for. */
 private const val MY_TEAMS_KEY = "label-$MY_TEAMS"
 
+private const val NOTHING_OF_MINE_KEY = "nothing-of-mine"
+
 private const val LOADING_KEY = "loading"
 
 /** The content type broadcastRows gives its labels, so the lazy list can reuse one label for another. */
@@ -66,6 +68,33 @@ internal fun LazyListScope.upcoming(upcoming: Load<Upcoming>, player: PlayerIds,
     }
 }
 
+/**
+ * What My teams says while the list has other broadcasts and none of theirs, so that a team just starred is not simply
+ * missing. Null when it has rows or no team is starred, and when the list is empty or not whole.
+ */
+internal fun Today.nothingOfMine(): String? = when {
+    starred.isEmpty() || mine.isNotEmpty() -> null
+
+    chip != null || nothingListed -> null
+
+    // Their one game heads the screen, and My teams stays hidden.
+    hero != null -> null
+
+    else -> "Nothing from your teams today"
+}
+
+/** As [Today.nothingOfMine], for the week. */
+internal fun Upcoming.nothingOfMine(): String? = when {
+    starred.isEmpty() || mine.isNotEmpty() -> null
+
+    // A week that is cut may leave out theirs.
+    chip != null || listedUntil != null -> null
+
+    days.isEmpty() -> null
+
+    else -> "Nothing from your teams in the next 7 days"
+}
+
 private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotConnect: Boolean, player: PlayerIds, rows: RowActions, actions: TodayActions) {
     val value = today.value
     chips(value.chips, value.chip, "today", actions.onChip, gap = if (value.hero != null) CHIPS_UNDER_HERO else CHIPS_UNDER_DAYS)
@@ -73,10 +102,11 @@ private fun LazyListScope.loadedToday(today: Load.Loaded<Today>, scoresCannotCon
     // Beside the failed refresh, as both say what on screen may be out of date.
     if (scoresCannotConnect) item(key = "scores-cannot-connect", contentType = "info") { InfoLine("Could not connect to live scores. Trying again.") }
     if (value.starred.isEmpty()) starPrompt(actions.onEdit)
-    val nothingListed = value.hero == null && value.mine.isEmpty() && value.onAir.isEmpty() && value.later.isEmpty() && value.finished.isEmpty()
-    if (nothingListed) message(key = "empty", text = "Nothing on air right now")
+    if (value.nothingListed) message(key = "empty", text = "Nothing on air right now")
+    val nothingOfMine = value.nothingOfMine()
     // Teams are starred on Search, which Edit opens.
-    if (value.mine.isNotEmpty()) item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true, link = "Edit", onLink = actions.onEdit) }
+    if (value.mine.isNotEmpty() || nothingOfMine != null) item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true, link = "Edit", onLink = actions.onEdit) }
+    nothingOfMine?.let { text -> message(key = NOTHING_OF_MINE_KEY, text = text) }
     broadcastRows(null, value.mine, player, rows, value.today)
     broadcastRows("On air", value.onAir, player, rows, value.today)
     broadcastRows("Later today", value.later, player, rows, value.today)
@@ -92,10 +122,16 @@ private fun LazyListScope.loadedUpcoming(upcoming: Load.Loaded<Upcoming>, player
     // When the list is cut, where it stops matters more than what it holds.
     value.listedUntil?.let { message(key = "listed-until", text = "Listed until ${dayAndTime(it, today.date, today.zone)}") }
     if (value.mine.isEmpty() && value.days.isEmpty()) message(key = "empty", text = "Nothing scheduled in the next 7 days")
+    value.nothingOfMine()?.let { text ->
+        item(key = MY_TEAMS_KEY, contentType = LABEL_TYPE) { SectionLabel(MY_TEAMS, starred = true) }
+        message(key = NOTHING_OF_MINE_KEY, text = text)
+    }
     // Over seven days a start time alone does not say when.
     broadcastRows(MY_TEAMS, value.mine, player, rows, today, mine = true, withDay = true)
     value.days.forEach { day -> broadcastRows(dayLabel(date = day.date, today = today.date), day.rows, player, rows, today) }
 }
+
+private val Today.nothingListed: Boolean get() = hero == null && mine.isEmpty() && onAir.isEmpty() && later.isEmpty() && finished.isEmpty()
 
 /** Where "My teams" will be, while the listener has none: Find teams opens Search, as Edit does once there are some. */
 private fun LazyListScope.starPrompt(onFindTeams: () -> Unit) {
