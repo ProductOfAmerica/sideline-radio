@@ -68,6 +68,7 @@ class SearchListsTest {
 
         assertEquals(listOf("Dartmouth College", "College Football Blitz", "Compass Media", "Southeastern Conference"), found.map { it.name })
         assertEquals(listOf("Tennessee"), schoolResults(sources, "university of t", emptySet()).map { it.name })
+        assertEquals(listOf("Tennessee"), schoolResults(sources, "Vols", emptySet()).map { it.name })
     }
 
     @Test

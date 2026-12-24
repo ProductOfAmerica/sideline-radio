@@ -12,9 +12,9 @@ import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.api.Source
 import app.sideline.radio.data.byStatus
 import app.sideline.radio.data.facts
+import app.sideline.radio.data.goesBy
 import app.sideline.radio.data.kind
 import app.sideline.radio.data.linkedAsRows
-import app.sideline.radio.data.matches
 import app.sideline.radio.data.oneEntryPerSchool
 import app.sideline.radio.data.toSchool
 import app.sideline.radio.rules.LastRefresh
@@ -85,9 +85,12 @@ fun directory(sources: List<Source>, starred: Set<String>, held: List<ContentIte
     )
 }
 
-/** The schools whose full name holds [query], already trimmed, one row each: the listener's teams first, each part A to Z, as the team list kept them. */
-fun schoolResults(sources: List<Source>, query: String, starred: Set<String>, held: List<ContentItem> = emptyList()): List<School> {
-    val (mine, others) = oneEntryPerSchool(sources).asSequence().map { it.toSchool(held) }.filter { it.matches(query) }.sortedWith(SCHOOL_ORDER).partition { it.id in starred }
+/** The schools a fan would call [query] ([goesBy]), one row each: the listener's teams first, each part A to Z, as the team list kept them. */
+fun schoolResults(sources: List<Source>, query: String, starred: Set<String>, held: List<ContentItem> = emptyList()): List<School> = schoolRows(sources, starred, held) { it.goesBy(query) }
+
+/** The schools of [sources] that are [wanted], one row each: the listener's teams [starred] first, each part A to Z. */
+internal fun schoolRows(sources: List<Source>, starred: Set<String>, held: List<ContentItem> = emptyList(), wanted: (Source) -> Boolean): List<School> {
+    val (mine, others) = oneEntryPerSchool(sources).asSequence().filter(wanted).map { it.toSchool(held) }.sortedWith(SCHOOL_ORDER).partition { it.id in starred }
     return mine + others
 }
 

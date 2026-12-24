@@ -35,7 +35,7 @@ private const val REPLAYS_GROUP = "Replays"
 private const val PODCASTS_GROUP = "Podcasts"
 
 /**
- * What the words of a voice request find for a car or an assistant, by Search's matching: the broadcasts on air and the
+ * What the words of a voice request find for a car or an assistant: the broadcasts on air and the
  * replays of the school they name, then shows by their titles, then what the service finds by title. The schools' and
  * shows' names are matched here; [library] gives today's list and the rows' presentation.
  */

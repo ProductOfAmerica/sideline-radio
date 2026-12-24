@@ -21,8 +21,17 @@ class SpokenSearchTest {
     }
 
     @Test
-    fun `part of a name gives Search's matches, the listener's teams first`() {
+    fun `part of a name gives the schools that have it, the listener's teams first`() {
         assertEquals(listOf("northern-iowa", "iowa", "iowa-state"), spoken("iow", starred = setOf("northern-iowa")))
+    }
+
+    @Test
+    fun `a nickname many teams share names no school, and punctuation makes no difference`() {
+        val stJohns = Source(sourceUid = "st-johns", name = "St. John's University")
+        val wildcats = Source(sourceUid = "kentucky", name = "University of Kentucky")
+
+        assertEquals(null, schoolsSpoken(listOf(stJohns, wildcats), "Wildcats", starred = emptySet()))
+        assertEquals(listOf("st-johns"), schoolsSpoken(listOf(stJohns, wildcats), "St Johns", starred = emptySet())?.schools?.map { it.id })
     }
 
     @Test
