@@ -119,7 +119,7 @@ internal class Library(
             parentId.startsWith(SHOW) -> episodes(parentId.removePrefix(SHOW), now, zone).map { carEntry(it, artwork) }
 
             else -> emptyList()
-        }
+        }.withIds()
     }
 
     /**
@@ -229,6 +229,9 @@ internal fun MediaItem.inGroup(title: String): MediaItem = buildUpon()
             .build(),
     )
     .build()
+
+/** These rows without any whose id is empty, which the API could send: Media3 throws when a browser is answered with one. */
+internal fun List<MediaItem>.withIds(): List<MediaItem> = filter { item -> item.mediaId.isNotEmpty() }
 
 private fun carFolder(artwork: ArtworkAddresses, id: String, title: String?, subtitle: String? = null, artworkUrl: String? = null): MediaItem = MediaItem.Builder()
     .setMediaId(id)

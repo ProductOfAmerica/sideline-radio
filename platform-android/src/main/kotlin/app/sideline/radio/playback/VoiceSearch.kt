@@ -73,7 +73,7 @@ internal class VoiceSearch(private val api: ContentApi, private val library: Lib
         val broadcasts = rows.mapNotNull { (playable, group) -> carEntry(playable, library.artwork).inGroup(group) to playable.id }
         val folders = shows.map { carShow(it, library.artwork).inGroup(PODCASTS_GROUP) to it.id }
         val episodes = episodes(words).map { carEntry(it, library.artwork).inGroup(PODCASTS_GROUP) to it.id }
-        return (broadcasts + folders + episodes).distinctBy { (_, id) -> id }.map { (item, _) -> item }
+        return (broadcasts + folders + episodes).distinctBy { (_, id) -> id }.map { (item, _) -> item }.withIds()
     }
 
     /** The broadcasts on air and the replays of the school [words] name, which [searched] may call by another name. */

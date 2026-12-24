@@ -284,6 +284,9 @@ class PlaybackService : MediaLibraryService() {
         // Only this app's own controllers are offered its custom commands, and only the notification's, which the lock screen
         // reads too, is given the skips as its buttons. The rest is as the callback's default gives it.
         override fun onConnectAsync(session: MediaSession, controller: MediaSession.ControllerInfo): ListenableFuture<MediaSession.ConnectionResult> {
+            // Refused by a failure: after ConnectionResult.reject(), Media3 (MediaSessionStub.connect) stays connected to a
+            // controller that passes for a trusted one, and hands it the session, which tells what is playing.
+            if (!admits(controller)) return Futures.immediateFailedFuture(SecurityException("${controller.packageName} may not connect"))
             val accepted = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
             if (controller.packageName == packageName) {
                 accepted.setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SET_SLEEP_TIMER).add(PLAY_FROM_SEARCH).build())
