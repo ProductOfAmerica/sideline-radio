@@ -139,7 +139,7 @@ private fun NowArt(artwork: PlayingArt) {
     when (artwork) {
         is PlayingArt.Teams -> LogoPair(home = artwork.home, away = artwork.away, size = ART_SIZE, image = ART_SIZE)
         is PlayingArt.Team -> LogoDisc(artwork.logo, ART_SIZE, image = ART_SIZE)
-        is PlayingArt.Crest -> ShowLogo(artwork.url, ART_SIZE)
+        is PlayingArt.Crest -> ShowLogo(artwork.url, ART_SIZE, image = ART_SIZE)
         is PlayingArt.Cover -> Artwork(url = artwork.url, size = ART_SIZE, corner = ART_CORNER)
     }
 }

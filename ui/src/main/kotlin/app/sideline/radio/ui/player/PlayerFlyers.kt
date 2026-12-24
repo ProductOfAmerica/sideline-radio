@@ -46,9 +46,9 @@ internal fun Flyers(flight: PlayerFlight, motion: PlayerMotion, art: PlayingArt)
                 Flyer(flight, motion, ArtSlot.Away) { AwayDisc(flight, motion, art.away) }
             }
 
-            is PlayingArt.Team -> Flyer(flight, motion, ArtSlot.Single) { side -> ShowLogo(art.logo, side, corner = { lerp(start = DISC_CORNER, stop = SQUARE_CORNER, fraction = motion.progress) }) }
+            is PlayingArt.Team -> Flyer(flight, motion, ArtSlot.Single) { side -> ShowLogo(art.logo, side, image = side, corner = { lerp(start = DISC_CORNER, stop = SQUARE_CORNER, fraction = motion.progress) }) }
 
-            is PlayingArt.Crest -> Flyer(flight, motion, ArtSlot.Single) { side -> ShowLogo(art.url, side) }
+            is PlayingArt.Crest -> Flyer(flight, motion, ArtSlot.Single) { side -> ShowLogo(art.url, side, image = side) }
 
             is PlayingArt.Cover -> Flyer(flight, motion, ArtSlot.Single) { side -> Cover(flight, motion, art.url, side) }
         }

@@ -248,7 +248,7 @@ private fun DriveRowItem(row: DriveRow, onPlay: (Playable) -> Unit) {
     ) {
         Box(Modifier.width(ROW_LEAD)) {
             val away = row.row.away
-            if (away != null) LogoPair(home = row.row.home.logoUrl, away = away.logoUrl, size = ROW_ART, image = ROW_ART) else ShowLogo(row.row.home.logoUrl, ROW_ART)
+            if (away != null) LogoPair(home = row.row.home.logoUrl, away = away.logoUrl, size = ROW_ART, image = ROW_ART) else ShowLogo(row.row.home.logoUrl, ROW_ART, image = ROW_ART)
         }
         Column(Modifier.weight(1f)) {
             RowNames(title, broken, style = type.rowTitle.copy(color = colors.ink, fontSize = ROW_TITLE, lineHeight = 26.sp, letterSpacing = (-0.3).sp), titleLines = 2)
