@@ -1,6 +1,8 @@
 package app.sideline.radio.ui.player
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -28,6 +30,7 @@ import app.sideline.radio.core.NowPlaying
 import app.sideline.radio.ui.components.CornerIndication
 import app.sideline.radio.ui.components.DotLabel
 import app.sideline.radio.ui.components.LocalMutedInk
+import app.sideline.radio.ui.components.TOUCH_TARGET
 import app.sideline.radio.ui.theme.Sideline
 import java.util.Locale
 import kotlin.time.Duration
@@ -40,6 +43,9 @@ private const val NO_TIME = "--:--"
 // kit.css's .timeline and .ends: the line 22 dp down, the times 10 dp under it. The seek track's touch area is
 // TOUCH_TARGET tall around the line, so its top is the timeline's and the times are drawn up into it.
 private val TIMES_INTO_TRACK = 12.dp
+
+/** How far the speed takes presses above its own words, to the lower edge of the seek bar's thumb. A tap there meant for it would jump a replay by hours. */
+private val SPEED_REACH = TOUCH_TARGET / 2 - TIMES_INTO_TRACK - THUMB_RADIUS
 
 /**
  * kit.css's .timeline for what [player] plays: the seek bar with the time heard, the speed of [choices] and the length,
@@ -93,12 +99,17 @@ private fun OnDemandTimeline(player: NowPlaying, position: Duration, duration: D
 @Composable
 private fun SpeedLabel(speed: Float, onClick: () -> Unit) {
     val spoken = "Playback speed ${speedText(speed).dropLast(1)} times"
+    val presses = remember { MutableInteractionSource() }
     BasicText(
         speedText(speed),
         style = timeStyle().copy(color = Sideline.colors.ink, fontWeight = FontWeight.Bold),
         modifier = Modifier
-            .clickable(interactionSource = null, indication = LinkIndication, role = Role.Button, onClickLabel = "Change", onClick = onClick)
+            .pullUp(SPEED_REACH)
+            // Pressed, only the words are shaded, not the reach above them.
+            .clickable(presses, indication = null, role = Role.Button, onClickLabel = "Change", onClick = onClick)
             .semantics { contentDescription = spoken }
+            .padding(top = SPEED_REACH)
+            .indication(presses, LinkIndication)
             .padding(horizontal = 12.dp, vertical = 2.dp),
     )
 }
