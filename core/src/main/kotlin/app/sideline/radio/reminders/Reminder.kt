@@ -22,7 +22,7 @@ import kotlin.time.Instant
 val LEAD: Duration = 10.minutes
 
 /** What Settings and Android's channel say the reminders are. */
-val REMINDER_EXPLANATION: String = "A notification ${LEAD.inWholeMinutes} minutes before your teams' games start"
+val REMINDER_EXPLANATION: String = "A notification ${LEAD.inWholeMinutes} minutes before your teams' games and shows start"
 
 // The word each sport's reporting uses for its start. The others have none everyone knows: women's lacrosse starts with
 // a draw, not a faceoff.
