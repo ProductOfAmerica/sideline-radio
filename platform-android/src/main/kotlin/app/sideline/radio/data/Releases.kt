@@ -107,8 +107,8 @@ class Releases internal constructor(
         val answer = answered()
         document.edit { preferences ->
             preferences[ASKED_AT] = now.toEpochMilliseconds()
-            // An odd answer keeps what was heard before.
-            releaseTag(answer)?.let { tag -> preferences.keep(tag, releaseApk(answer)) }
+            // A refusal and an odd answer keep what was heard before.
+            answer?.let(::releaseTag)?.let { tag -> preferences.keep(tag, releaseApk(answer)) }
         }
     }
 
@@ -118,11 +118,11 @@ class Releases internal constructor(
         return newerRelease(tag, installed = installed())?.let { version -> NewerRelease(version, apk) }
     }
 
-    /** The body GitHub answered with, or none for any status but 200: a refusal too is an answer, which names no release. */
-    private suspend fun answered(): String {
+    /** The body GitHub answered with; null for any status but 200: a refusal too is an answer, which names no release. */
+    private suspend fun answered(): String? {
         val request = Request.Builder().url(newest).header(name = "Accept", value = "application/vnd.github+json").build()
         return client.newCall(request).executeAsync().use { response ->
-            withContext(ioDispatcher) { if (response.code == HTTP_OK) response.body.upTo(MOST_ANSWER_BYTES).string() else "" }
+            withContext(ioDispatcher) { if (response.code == HTTP_OK) response.body.upTo(MOST_ANSWER_BYTES).string() else null }
         }
     }
 }

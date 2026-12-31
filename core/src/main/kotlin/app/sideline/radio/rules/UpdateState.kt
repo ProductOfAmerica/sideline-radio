@@ -2,35 +2,30 @@ package app.sideline.radio.rules
 
 /** How far the app's update of itself has come. */
 sealed interface UpdateState {
-    /** The release it updates to; null while there is no update. */
-    val release: NewerRelease?
-
     /** No update is under way. */
-    data object Idle : UpdateState {
-        override val release: NewerRelease? = null
-    }
+    data object Idle : UpdateState
 
     /** [bytes] of the release's APK have come. [askAgain] until GitHub, asked about it again, has answered. */
-    data class Downloading(override val release: NewerRelease, val bytes: Long, val askAgain: Boolean = false) : UpdateState
+    data class Downloading(val release: NewerRelease, val bytes: Long, val askAgain: Boolean = false) : UpdateState
 
     /** The APK is here whole, and is being checked and handed to Android. */
-    data class Checking(override val release: NewerRelease) : UpdateState
+    data class Checking(val release: NewerRelease) : UpdateState
 
     /** The APK is here and passed its checks, but audio was under way as it would have been installed, which closes the app. The next tap installs it. */
-    data class Held(override val release: NewerRelease) : UpdateState
+    data class Held(val release: NewerRelease) : UpdateState
 
     /**
      * Android has the APK, in its install session [session]: it ends this process as it installs it, or says why it does not.
      * It may first have the listener confirm, more than once: [question] is that screen until it is opened. [overdue] once it
      * has said nothing for a while with the app on screen, as it never does after some ways of leaving its screen.
      */
-    data class WithAndroid(override val release: NewerRelease, val session: Int, val question: ConfirmScreen? = null, val overdue: Boolean = false) : UpdateState
+    data class WithAndroid(val release: NewerRelease, val session: Int, val question: ConfirmScreen? = null, val overdue: Boolean = false) : UpdateState
 
     /**
      * It stopped because of [failure], and nothing was installed. [askAgain] when the next try first asks GitHub about the
      * APK: another file may have taken the place there of one that came damaged.
      */
-    data class Failed(override val release: NewerRelease, val failure: UpdateFailure, val askAgain: Boolean = failure == UpdateFailure.Damaged) : UpdateState
+    data class Failed(val release: NewerRelease, val failure: UpdateFailure, val askAgain: Boolean = failure == UpdateFailure.Damaged) : UpdateState
 }
 
 /** What changes an [UpdateState]. */

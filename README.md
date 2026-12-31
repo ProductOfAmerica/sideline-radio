@@ -104,7 +104,7 @@ Four Gradle modules, each depending only on the ones below it:
 flowchart LR
     app["<b>app</b><br>the application, wiring<br>the modules together"]
     ui["<b>ui</b><br>Jetpack Compose screens<br>and the widget"]
-    platform["<b>platform-android</b><br>HTTP, playback, storage,<br>alarms, the score socket"]
+    platform["<b>platform-android</b><br>HTTP, playback, storage,<br>alarms, the score socket,<br>Android's installer"]
     core["<b>core</b><br>plain Kotlin: state and<br>rules, API, score feed"]
     app --> ui --> platform --> core
 ```

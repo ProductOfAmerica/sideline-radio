@@ -168,12 +168,6 @@ class UpdateStateTest {
     }
 
     @Test
-    fun `every state but idle says which release it is about`() {
-        assertEquals(null, Idle.release)
-        assertTrue((states - Idle).all { state -> state.release == release })
-    }
-
-    @Test
     fun `a step that no state began cannot end`() {
         val ends = listOf(UpdateEvent.Progressed(release, bytes = 1), UpdateEvent.Downloaded, UpdateEvent.HeldBack, UpdateEvent.Stopped(UpdateFailure.Damaged), UpdateEvent.HandedOver(SESSION))
         val ofDownload = setOf<UpdateEvent>(ends[0], ends[1], ends[3])
