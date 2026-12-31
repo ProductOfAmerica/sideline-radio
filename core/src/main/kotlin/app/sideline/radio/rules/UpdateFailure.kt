@@ -17,24 +17,36 @@ enum class UpdateFailure {
     /** The phone's storage had no room for it. */
     NoRoom,
 
+    /** A protection of the phone's stopped it: Samsung's Auto Blocker, Play Protect, a policy. */
+    Blocked,
+
+    /** Google has Android refuse apps whose developer is not registered with it, as this one's is not. */
+    DeveloperUnregistered,
+
+    /** Android says it conflicts with what is installed, which is another signing key. */
+    AnotherKey,
+
     /** Anything else. */
     Unexplained,
 }
 
-/** What happened, in the listener's words. */
-fun UpdateFailure.sentence(): String = when (this) {
+/** What happened, in the listener's words, and what to do first where another try needs it, or that there is nothing to do. */
+fun UpdateFailure.words(): String = when (this) {
     UpdateFailure.Unreachable -> "It could not be downloaded."
     UpdateFailure.Damaged -> "The download arrived damaged."
-    UpdateFailure.NotVerified -> "It did not pass the app's safety check. There is nothing to do until the next version."
+    UpdateFailure.NotVerified -> "It did not pass the safety checks. There is nothing to do until the next version."
     UpdateFailure.NotForThisPhone -> "It cannot be installed on this phone."
-    UpdateFailure.NoRoom -> "This phone has too little free space for it."
+    UpdateFailure.NoRoom -> "This phone has too little free space for it. Free some first."
+    UpdateFailure.Blocked -> "This phone blocked it. On a Samsung phone, turn off Auto Blocker under Security and privacy first."
+    UpdateFailure.DeveloperUnregistered -> "Google blocks it, because the developer of Sideline Radio is not registered with Google. Trying again will not help."
+    UpdateFailure.AnotherKey -> "Android says it is signed with another key than the copy on this phone. Trying again will not help."
     UpdateFailure.Unexplained -> "Android did not install it."
 }
 
 /** Whether the same update may well go through at another try. */
 fun UpdateFailure.mayPassNextTime(): Boolean = when (this) {
-    UpdateFailure.Unreachable, UpdateFailure.Damaged, UpdateFailure.NoRoom, UpdateFailure.Unexplained -> true
-    UpdateFailure.NotVerified, UpdateFailure.NotForThisPhone -> false
+    UpdateFailure.Unreachable, UpdateFailure.Damaged, UpdateFailure.NoRoom, UpdateFailure.Blocked, UpdateFailure.Unexplained -> true
+    UpdateFailure.NotVerified, UpdateFailure.NotForThisPhone, UpdateFailure.DeveloperUnregistered, UpdateFailure.AnotherKey -> false
 }
 
 /**
@@ -43,5 +55,8 @@ fun UpdateFailure.mayPassNextTime(): Boolean = when (this) {
  */
 fun UpdateFailure.leadsToReleasePage(): Boolean = when (this) {
     UpdateFailure.Unreachable, UpdateFailure.Damaged, UpdateFailure.Unexplained -> true
-    UpdateFailure.NotVerified, UpdateFailure.NotForThisPhone, UpdateFailure.NoRoom -> false
+
+    UpdateFailure.NotVerified, UpdateFailure.NotForThisPhone, UpdateFailure.NoRoom,
+    UpdateFailure.Blocked, UpdateFailure.DeveloperUnregistered, UpdateFailure.AnotherKey,
+    -> false
 }

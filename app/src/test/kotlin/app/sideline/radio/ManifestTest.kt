@@ -56,6 +56,13 @@ class ManifestTest {
     }
 
     @Test
+    fun `the app sees whichever installer Android has confirm an update, a phone maker's own too`() {
+        val asked = manifest.all("queries").single().all("action").map { action -> action.android("name") }
+
+        assertTrue("$asked", "android.content.pm.action.CONFIRM_INSTALL" in asked)
+    }
+
+    @Test
     fun `no provider can lend another app its files, and the app asks for no shared storage`() {
         val lending = manifest.all("provider").filter { provider -> provider.android("grantUriPermissions") == "true" || provider.all("grant-uri-permission").isNotEmpty() }
         assertEquals(emptyList<String?>(), lending.map { provider -> provider.android("name") })

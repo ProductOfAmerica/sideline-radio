@@ -62,6 +62,9 @@ interface ApkInstaller {
 
     /** Gives up [session]. Neither suspends nor throws, and does nothing when Android no longer has it. */
     fun abandon(session: Int)
+
+    /** Whether the app [packageName] came with the phone, as Android's own installer did, and is not this one. Neither suspends nor throws. */
+    fun isAndroids(packageName: String): Boolean
 }
 
 /** An install session, and the APK in it: its bytes counted and hashed as they were written there. */

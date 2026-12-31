@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
@@ -76,6 +77,16 @@ class InstallerOnDevice(private val context: Context, private val apk: File, pri
             installer.abandonSession(session)
         } catch (_: SecurityException) {
             // Android no longer has it.
+        }
+    }
+
+    override fun isAndroids(packageName: String): Boolean {
+        if (packageName == context.packageName) return false
+        return try {
+            packages.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
+        } catch (_: PackageManager.NameNotFoundException) {
+            // Not there, or not to be seen from here (the manifest's queries): then it is not trusted either.
+            false
         }
     }
 

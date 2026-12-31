@@ -14,7 +14,7 @@ import app.sideline.radio.rules.UpdateFailure
 import app.sideline.radio.rules.UpdateState
 import app.sideline.radio.rules.leadsToReleasePage
 import app.sideline.radio.rules.mayPassNextTime
-import app.sideline.radio.rules.sentence
+import app.sideline.radio.rules.words
 import app.sideline.radio.ui.components.BesideOrUnder
 import app.sideline.radio.ui.components.Icons
 import app.sideline.radio.ui.components.Notices
@@ -39,7 +39,7 @@ internal fun updateRow(newest: NewerRelease?, state: UpdateState): UpdateRow? = 
     UpdateState.Idle -> newest?.let(::offered)
     is UpdateState.Downloading -> underWay(state.release)
     is UpdateState.Checking -> underWay(state.release)
-    is UpdateState.WithAndroid -> underWay(state.release)
+    is UpdateState.WithAndroid -> if (state.overdue) unanswered(state.release) else underWay(state.release)
     is UpdateState.Held -> if (state.release == newest) held(newest) else newest?.let(::offered)
     is UpdateState.Failed -> if (state.release.version == newest?.version) failed(newest, state.failure) else newest?.let(::offered)
 }
@@ -72,12 +72,14 @@ private fun offered(release: NewerRelease): UpdateRow? = release.apk?.let { apk 
 
 private fun underWay(release: NewerRelease): UpdateRow = UpdateRow(release, title = "Updating to version ${release.version}", line = "The app closes to install it.")
 
+private fun unanswered(release: NewerRelease): UpdateRow = UpdateRow(release, title = "Version ${release.version} is ready", line = "Android has not installed it so far. The app closes when it does.", button = UPDATE)
+
 private fun held(release: NewerRelease): UpdateRow = UpdateRow(release, title = "Version ${release.version} is ready", line = "The app closes to install it, so stop listening first.", button = UPDATE)
 
 private fun failed(release: NewerRelease, failure: UpdateFailure): UpdateRow = UpdateRow(
     release,
     title = "Version ${release.version} was not installed",
-    line = failure.sentence(),
+    line = failure.words(),
     button = "Try again".takeIf { failure.mayPassNextTime() },
     releasePage = failure.leadsToReleasePage(),
 )

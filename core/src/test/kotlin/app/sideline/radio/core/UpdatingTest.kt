@@ -2,6 +2,7 @@ package app.sideline.radio.core
 
 import app.sideline.radio.core.NowPlaying.Status
 import app.sideline.radio.rules.ApkFile
+import app.sideline.radio.rules.ConfirmScreen
 import app.sideline.radio.rules.InstallMessage
 import app.sideline.radio.rules.InstallStatus
 import app.sideline.radio.rules.NewerRelease
@@ -9,12 +10,15 @@ import app.sideline.radio.rules.PackageFacts
 import app.sideline.radio.rules.UpdateFailure
 import app.sideline.radio.rules.UpdateState
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,10 +26,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private val APK = ApkFile(bytes = 1_000, sha256 = "aa")
 private val RELEASE = NewerRelease("0.7.0", APK)
+private const val INSTALLER = "com.android.packageinstaller"
+private val SCREEN = ConfirmScreen(action = "android.content.pm.action.CONFIRM_INSTALL", packageName = INSTALLER)
 private val INSTALLED = PackageFacts("app.sideline.radio", versionCode = 6_003, signers = setOf("releasekey"))
 
 /** How an update is carried out through its ports. */
@@ -235,6 +243,151 @@ class UpdatingTest {
     }
 
     @Test
+    fun `Android's question is opened once, by the app in front, for the session handed over`() = runTest {
+        val updating = updating()
+        handedOver(updating)
+        updating.answered(asks(session = 41))
+        runCurrent()
+        assertEquals("nothing opens from behind", emptyList<String>(), edges.opened)
+
+        backgroundScope.launch { updating.follow(edges::open) }
+        runCurrent()
+        assertEquals(listOf("$SCREEN for 41"), edges.opened)
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
+
+        // As from Android 16 when the developer cannot be checked.
+        val second = SCREEN.copy(action = "android.content.pm.action.CONFIRM_DEVELOPER_VERIFICATION")
+        updating.answered(asks(session = 41, second))
+        runCurrent()
+        assertEquals(listOf("$SCREEN for 41", "$second for 41"), edges.opened)
+    }
+
+    @Test
+    fun `a question of another session, or one that is not Android's, opens nothing`() = runTest {
+        val updating = updating()
+        backgroundScope.launch { updating.follow(edges::open) }
+        handedOver(updating)
+        updating.answered(asks(session = 40))
+        runCurrent()
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
+
+        updating.answered(asks(session = 41, SCREEN.copy(packageName = "com.attacker")))
+        runCurrent()
+
+        assertEquals(emptyList<String>(), edges.opened)
+        assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Unexplained), updating.state.value)
+        assertEquals("commit 41, abandon 41, delete", edges.calls.takeLast(3).joinToString())
+    }
+
+    @Test
+    fun `a question the phone cannot show ends the update`() = runTest {
+        edges.opens = false
+        val updating = updating()
+        backgroundScope.launch { updating.follow(edges::open) }
+        handedOver(updating)
+        updating.answered(asks(session = 41))
+        runCurrent()
+
+        assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Unexplained), updating.state.value)
+        assertEquals("commit 41, abandon 41, delete", edges.calls.takeLast(3).joinToString())
+    }
+
+    @Test
+    fun `audio that starts before Android's question is opened takes the APK back`() = runTest {
+        val updating = updating()
+        handedOver(updating)
+        updating.answered(asks(session = 41))
+        runCurrent()
+        // In the same turn as the app comes to the front, so that only the look right before the screen can see it.
+        playing(Status.Playing)
+        backgroundScope.launch { updating.follow(edges::open) }
+        runCurrent()
+
+        assertEquals(emptyList<String>(), edges.opened)
+        assertEquals(UpdateState.Held(RELEASE), updating.state.value)
+        assertEquals("commit 41, abandon 41", edges.calls.takeLast(2).joinToString())
+    }
+
+    @Test
+    fun `the last look before Android's question is the app's own, and needs no turn of the loop`() = runTest {
+        val updating = updating()
+        handedOver(updating)
+        updating.answered(asks(session = 41))
+        runCurrent()
+        playing(Status.Playing)
+
+        // Run on the spot, before anything that was posted is applied.
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { updating.follow(edges::open) }
+
+        assertEquals(emptyList<String>(), edges.opened)
+    }
+
+    @Test
+    fun `audio that starts while Android's question is up takes the APK back`() = runTest {
+        val updating = updating()
+        backgroundScope.launch { updating.follow(edges::open) }
+        handedOver(updating)
+        updating.answered(asks(session = 41))
+        runCurrent()
+        assertEquals(1, edges.opened.size)
+        playing(Status.Loading)
+        runCurrent()
+
+        assertEquals(UpdateState.Held(RELEASE), updating.state.value)
+        assertEquals("commit 41, abandon 41", edges.calls.takeLast(2).joinToString())
+    }
+
+    @Test
+    fun `the listener's no goes back to the offer`() = runTest {
+        val updating = updating()
+        handedOver(updating)
+        updating.answered(InstallMessage(session = 41, InstallStatus.Aborted))
+        runCurrent()
+
+        assertEquals(UpdateState.Idle, updating.state.value)
+        assertEquals("commit 41, abandon 41, delete", edges.calls.takeLast(3).joinToString())
+    }
+
+    @Test
+    fun `an update Android leaves without an answer is offered again, counted while the app is in front`() = runTest {
+        val updating = updating()
+        handedOver(updating)
+        advanceTimeBy(1.hours)
+        assertEquals("the app was not on screen", UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
+
+        // In front, then left for Android's screen, then back.
+        val front = backgroundScope.launch { updating.follow(edges::open) }
+        advanceTimeBy(5.seconds)
+        front.cancel()
+        advanceTimeBy(1.hours)
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
+        backgroundScope.launch { updating.follow(edges::open) }
+        advanceTimeBy(5.seconds)
+        assertEquals("a few seconds, from the return", UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
+        advanceTimeBy(5.seconds)
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41, overdue = true), updating.state.value)
+
+        assertTrue(updating.start(RELEASE))
+        runCurrent()
+        assertEquals("the file is here still", listOf("fetch 0.7.0 aa", "write 41", "commit 41", "abandon 41", "write 42", "commit 42"), edges.calls)
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 42), updating.state.value)
+    }
+
+    @Test
+    fun `an answer that comes after all is still heard`() = runTest {
+        val updating = updating()
+        backgroundScope.launch { updating.follow(edges::open) }
+        handedOver(updating)
+        advanceTimeBy(10.seconds)
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41, overdue = true), updating.state.value)
+
+        updating.answered(InstallMessage(session = 41, InstallStatus.DeveloperUnregistered))
+        runCurrent()
+
+        assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.DeveloperUnregistered), updating.state.value)
+    }
+
+    @Test
     fun `a session Android does not take is given up and told`() = runTest {
         edges.commitFails = UpdateFailure.Unexplained
         val updating = updating()
@@ -292,6 +445,15 @@ class UpdatingTest {
         assertEquals(null, updating().newer.first())
     }
 
+    /** Has [updating] download, check and commit the release, in session 41. */
+    private fun TestScope.handedOver(updating: Updating) {
+        updating.start(RELEASE)
+        runCurrent()
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
+    }
+
+    private fun asks(session: Int, screen: ConfirmScreen = SCREEN) = InstallMessage(session, InstallStatus.AsksListener, action = screen.action, packageName = screen.packageName)
+
     private fun playing(status: Status) = core.update { state -> state.copy(playing = NowPlaying(status = status)) }
 
     private fun TestScope.updating() = Updating(edges.ports, core, backgroundScope)
@@ -326,7 +488,16 @@ private class FakeEdges {
     var sessions = 40
         private set
 
+    /** Android's screens opened, each with its session, and whether the phone can open one. */
+    val opened = mutableListOf<String>()
+    var opens = true
+
     val ports = UpdatePorts(releases(), download(), installer())
+
+    fun open(screen: ConfirmScreen, session: Int): Boolean {
+        opened += "$screen for $session"
+        return opens
+    }
 
     private fun releases() = object : NewestRelease {
         override val newer: Flow<NewerRelease?> = newest
@@ -375,5 +546,7 @@ private class FakeEdges {
         override fun abandon(session: Int) {
             calls += "abandon $session"
         }
+
+        override fun isAndroids(packageName: String): Boolean = packageName == INSTALLER
     }
 }

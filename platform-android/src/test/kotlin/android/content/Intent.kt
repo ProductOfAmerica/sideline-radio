@@ -46,4 +46,8 @@ class Intent(val action: String? = null) : Parcelable {
     fun putExtra(name: String, value: String?): Intent = apply { extras[name] = value }
 
     fun putExtra(name: String, value: Parcelable?): Intent = apply { extras[name] = value }
+
+    companion object {
+        const val EXTRA_INTENT = "android.intent.extra.INTENT"
+    }
 }

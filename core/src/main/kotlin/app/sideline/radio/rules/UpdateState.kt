@@ -19,8 +19,12 @@ sealed interface UpdateState {
     /** The APK is here and passed its checks, but audio was under way as it would have been installed, which closes the app. The next tap installs it. */
     data class Held(override val release: NewerRelease) : UpdateState
 
-    /** Android has the APK, in its install session [session]: it ends this process as it installs it, or says why it does not. */
-    data class WithAndroid(override val release: NewerRelease, val session: Int) : UpdateState
+    /**
+     * Android has the APK, in its install session [session]: it ends this process as it installs it, or says why it does not.
+     * It may first have the listener confirm, more than once: [question] is that screen until it is opened. [overdue] once it
+     * has said nothing for a while with the app on screen, as it never does after some ways of leaving its screen.
+     */
+    data class WithAndroid(override val release: NewerRelease, val session: Int, val question: ConfirmScreen? = null, val overdue: Boolean = false) : UpdateState
 
     /** It stopped because of [failure], and nothing was installed. */
     data class Failed(override val release: NewerRelease, val failure: UpdateFailure) : UpdateState
@@ -54,8 +58,20 @@ sealed interface UpdateEvent {
         val session: Int
     }
 
+    /** Android has the listener confirm on [screen]. */
+    data class Asked(override val session: Int, val screen: ConfirmScreen) : OfSession
+
+    /** Android's screen is opened over the app. */
+    data class Opened(override val session: Int) : OfSession
+
+    /** The app has been on screen for a while, and Android has said nothing. */
+    data class Overdue(override val session: Int) : OfSession
+
     /** Audio got under way while Android had the APK. */
     data class AudioStarted(override val session: Int) : OfSession
+
+    /** The listener said no. */
+    data class Declined(override val session: Int) : OfSession
 
     /** Android did not install it, because of [failure]. */
     data class Refused(override val session: Int, val failure: UpdateFailure) : OfSession
@@ -83,13 +99,17 @@ data class UpdateTurn(val state: UpdateState, val steps: List<UpdateStep> = empt
  * [event] applied to this state. Whatever ends an update deletes its APK, and whatever leaves an install session gives it
  * up, whether or not Android has done with it.
  */
-fun UpdateState.after(event: UpdateEvent): UpdateTurn = when (this) {
-    UpdateState.Idle -> whileIdle(event)
-    is UpdateState.Downloading -> whileDownloading(event)
-    is UpdateState.Checking -> whileChecking(event)
-    is UpdateState.Held -> whileHeld(event)
-    is UpdateState.WithAndroid -> whileWithAndroid(event)
-    is UpdateState.Failed -> whileFailed(event)
+fun UpdateState.after(event: UpdateEvent): UpdateTurn {
+    // Said of a session the update was never in, or has left.
+    if (event is UpdateEvent.OfSession && event.session != (this as? UpdateState.WithAndroid)?.session) return UpdateTurn(this)
+    return when (this) {
+        UpdateState.Idle -> whileIdle(event)
+        is UpdateState.Downloading -> whileDownloading(event)
+        is UpdateState.Checking -> whileChecking(event)
+        is UpdateState.Held -> whileHeld(event)
+        is UpdateState.WithAndroid -> whileWithAndroid(event)
+        is UpdateState.Failed -> whileFailed(event)
+    }
 }
 
 private fun UpdateState.whileIdle(event: UpdateEvent): UpdateTurn = when (event) {
@@ -98,9 +118,7 @@ private fun UpdateState.whileIdle(event: UpdateEvent): UpdateTurn = when (event)
     // The APK this build came from.
     UpdateEvent.Replaced -> UpdateTurn(this, listOf(UpdateStep.Delete))
 
-    is UpdateEvent.OfSession -> UpdateTurn(this)
-
-    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
+    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
 private fun UpdateState.Downloading.whileDownloading(event: UpdateEvent): UpdateTurn = when (event) {
@@ -111,50 +129,60 @@ private fun UpdateState.Downloading.whileDownloading(event: UpdateEvent): Update
     is UpdateEvent.Stopped -> failed(release, event.failure)
 
     // A second tap while one runs.
-    is UpdateEvent.Tapped, UpdateEvent.Replaced, is UpdateEvent.OfSession -> UpdateTurn(this)
+    is UpdateEvent.Tapped, UpdateEvent.Replaced -> UpdateTurn(this)
 
-    UpdateEvent.HeldBack, is UpdateEvent.HandedOver -> invalidTransition(this, event)
+    UpdateEvent.HeldBack, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
 private fun UpdateState.Checking.whileChecking(event: UpdateEvent): UpdateTurn = when (event) {
     UpdateEvent.HeldBack -> UpdateTurn(UpdateState.Held(release))
     is UpdateEvent.HandedOver -> UpdateTurn(UpdateState.WithAndroid(release, event.session))
     is UpdateEvent.Stopped -> failed(release, event.failure)
-    is UpdateEvent.Tapped, UpdateEvent.Replaced, is UpdateEvent.OfSession -> UpdateTurn(this)
-    is UpdateEvent.Progressed, UpdateEvent.Downloaded -> invalidTransition(this, event)
+    is UpdateEvent.Tapped, UpdateEvent.Replaced -> UpdateTurn(this)
+    is UpdateEvent.Progressed, UpdateEvent.Downloaded, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
 private fun UpdateState.Held.whileHeld(event: UpdateEvent): UpdateTurn = when (event) {
-    // A newer release may have come out while this one waited.
-    is UpdateEvent.Tapped -> if (event.release == release) checking(release) else downloading(event.release)
-
-    UpdateEvent.Replaced, is UpdateEvent.OfSession -> UpdateTurn(this)
-
-    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
+    is UpdateEvent.Tapped -> asked(event.release, held = release)
+    UpdateEvent.Replaced -> UpdateTurn(this)
+    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
-private fun UpdateState.WithAndroid.whileWithAndroid(event: UpdateEvent): UpdateTurn = when (event) {
-    is UpdateEvent.OfSession -> if (event.session == session) leaving(event) else UpdateTurn(this)
-    is UpdateEvent.Tapped, UpdateEvent.Replaced -> UpdateTurn(this)
-    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
-}
-
-private fun UpdateState.WithAndroid.leaving(event: UpdateEvent.OfSession): UpdateTurn {
+private fun UpdateState.WithAndroid.whileWithAndroid(event: UpdateEvent): UpdateTurn {
     val next = when (event) {
+        is UpdateEvent.Asked -> UpdateTurn(copy(question = event.screen, overdue = false))
+
+        is UpdateEvent.Opened -> UpdateTurn(copy(question = null))
+
+        is UpdateEvent.Overdue -> UpdateTurn(copy(overdue = question == null))
+
         is UpdateEvent.AudioStarted -> UpdateTurn(UpdateState.Held(release))
+
+        is UpdateEvent.Declined -> UpdateTurn(UpdateState.Idle, listOf(UpdateStep.Delete))
+
         is UpdateEvent.Refused -> failed(release, event.failure)
+
+        // Until Android is overdue it may be installing.
+        is UpdateEvent.Tapped -> if (overdue) asked(event.release, held = release) else UpdateTurn(this)
+
+        UpdateEvent.Replaced -> UpdateTurn(this)
+
+        is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
     }
-    return next.copy(steps = listOf(UpdateStep.Abandon(session)) + next.steps)
+    return if (next.state is UpdateState.WithAndroid) next else next.copy(steps = listOf(UpdateStep.Abandon(session)) + next.steps)
 }
 
 private fun UpdateState.Failed.whileFailed(event: UpdateEvent): UpdateTurn = when (event) {
     // Another file may have taken the damaged one's place on GitHub since.
     is UpdateEvent.Tapped -> downloading(event.release, askAgain = failure == UpdateFailure.Damaged)
 
-    UpdateEvent.Replaced, is UpdateEvent.OfSession -> UpdateTurn(this)
+    UpdateEvent.Replaced -> UpdateTurn(this)
 
-    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
+    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
+
+/** The turn of a tap for [release] with the APK of [held] here: that is installed, unless a newer release has come out since. */
+private fun asked(release: NewerRelease, held: NewerRelease): UpdateTurn = if (release == held) checking(held) else downloading(release)
 
 private fun downloading(release: NewerRelease, askAgain: Boolean = false): UpdateTurn = UpdateTurn(UpdateState.Downloading(release, bytes = 0), listOf(UpdateStep.Download(release, askAgain)))
 

@@ -16,15 +16,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val SESSION = 41
+private val SCREEN = ConfirmScreen(action = "android.content.pm.action.CONFIRM_INSTALL", packageName = "com.android.packageinstaller")
 
 /** Every change of an update, and what is carried out for it. */
 class UpdateStateTest {
     private val release = NewerRelease("0.7.0", ApkFile(bytes = 1_000, sha256 = "aa"))
     private val later = NewerRelease("0.8.0", ApkFile(bytes = 2_000, sha256 = "bb"))
 
-    private val underWay = listOf(Downloading(release, bytes = 10), Checking(release), WithAndroid(release, SESSION))
+    private val withAndroid = listOf(WithAndroid(release, SESSION), WithAndroid(release, SESSION, question = SCREEN), WithAndroid(release, SESSION, overdue = true))
+    private val underWay = listOf(Downloading(release, bytes = 10), Checking(release)) + withAndroid.filterNot { state -> state.overdue }
     private val ended = UpdateFailure.entries.map { failure -> Failed(release, failure) }
-    private val states = listOf(Idle, Held(release)) + underWay + ended
+    private val states = listOf(Idle, Held(release)) + underWay + withAndroid.last() + ended
 
     @Test
     fun `an update goes from the tap over the download and the checks to Android`() {
@@ -74,29 +76,68 @@ class UpdateStateTest {
     }
 
     @Test
-    fun `audio that starts while Android has the APK takes it back`() {
-        assertEquals(UpdateTurn(Held(release), listOf(Abandon(SESSION))), WithAndroid(release, SESSION).after(UpdateEvent.AudioStarted(SESSION)))
+    fun `audio that starts while Android has the APK takes it back, a question of its or not`() {
+        withAndroid.forEach { state -> assertEquals(UpdateTurn(Held(release), listOf(Abandon(SESSION))), state.after(UpdateEvent.AudioStarted(SESSION))) }
     }
 
     @Test
     fun `Android's refusal ends the update, its session and its file`() {
         UpdateFailure.entries.forEach { failure ->
-            assertEquals(UpdateTurn(Failed(release, failure), listOf(Abandon(SESSION), Delete)), WithAndroid(release, SESSION).after(UpdateEvent.Refused(SESSION, failure)))
+            withAndroid.forEach { state ->
+                assertEquals(UpdateTurn(Failed(release, failure), listOf(Abandon(SESSION), Delete)), state.after(UpdateEvent.Refused(SESSION, failure)))
+            }
         }
     }
 
     @Test
-    fun `nothing said of another session changes anything, in any state`() {
-        val ofAnother = listOf(UpdateEvent.AudioStarted(SESSION + 1), UpdateEvent.Refused(SESSION + 1, UpdateFailure.Unexplained))
+    fun `the listener's no goes back to the offer, with no error and no file`() {
+        withAndroid.forEach { state -> assertEquals(UpdateTurn(Idle, listOf(Abandon(SESSION), Delete)), state.after(UpdateEvent.Declined(SESSION))) }
+    }
 
-        states.forEach { state -> ofAnother.forEach { event -> assertEquals("$event in $state", UpdateTurn(state), state.after(event)) } }
+    @Test
+    fun `Android can ask more than once, and each question waits until it is opened`() {
+        val asked = WithAndroid(release, SESSION).after(UpdateEvent.Asked(SESSION, SCREEN))
+        assertEquals(UpdateTurn(WithAndroid(release, SESSION, question = SCREEN)), asked)
+        val opened = asked.state.after(UpdateEvent.Opened(SESSION))
+        assertEquals(UpdateTurn(WithAndroid(release, SESSION)), opened)
+
+        val second = SCREEN.copy(action = "android.content.pm.action.CONFIRM_DEVELOPER_VERIFICATION")
+        assertEquals(UpdateTurn(WithAndroid(release, SESSION, question = second)), opened.state.after(UpdateEvent.Asked(SESSION, second)))
+        assertEquals("after a long silence too", UpdateTurn(WithAndroid(release, SESSION, question = second)), WithAndroid(release, SESSION, overdue = true).after(UpdateEvent.Asked(SESSION, second)))
+    }
+
+    @Test
+    fun `an answer is overdue only while none is waited for from the listener`() {
+        assertEquals(UpdateTurn(WithAndroid(release, SESSION, overdue = true)), WithAndroid(release, SESSION).after(UpdateEvent.Overdue(SESSION)))
+        assertEquals(UpdateTurn(WithAndroid(release, SESSION, question = SCREEN)), WithAndroid(release, SESSION, question = SCREEN).after(UpdateEvent.Overdue(SESSION)))
+    }
+
+    @Test
+    fun `a tap once Android is overdue gives its session up and installs the same file in another`() {
+        val overdue = WithAndroid(release, SESSION, overdue = true)
+
+        assertEquals(UpdateTurn(Checking(release), listOf(Abandon(SESSION), Install(release))), overdue.after(UpdateEvent.Tapped(release)))
+        assertEquals(UpdateTurn(Downloading(later, bytes = 0), listOf(Abandon(SESSION), Download(later, askAgain = false))), overdue.after(UpdateEvent.Tapped(later)))
+    }
+
+    @Test
+    fun `nothing said of another session changes anything, in any state`() {
+        states.forEach { state -> saidOf(SESSION + 1).forEach { event -> assertEquals("$event in $state", UpdateTurn(state), state.after(event)) } }
     }
 
     @Test
     fun `nothing said of a session the update has left changes anything`() {
-        val late = listOf(UpdateEvent.AudioStarted(SESSION), UpdateEvent.Refused(SESSION, UpdateFailure.Unexplained))
+        states.filterNot { state -> state is WithAndroid }.forEach { state -> saidOf(SESSION).forEach { event -> assertEquals("$event in $state", UpdateTurn(state), state.after(event)) } }
+    }
 
-        states.filterNot { state -> state is WithAndroid }.forEach { state -> late.forEach { event -> assertEquals("$event in $state", UpdateTurn(state), state.after(event)) } }
+    @Test
+    fun `whatever leaves a session gives it up, and whatever ends an update deletes its file`() {
+        val turns = withAndroid.flatMap { state -> (saidOf(SESSION) + UpdateEvent.Tapped(release) + UpdateEvent.Tapped(later)).map(state::after) }
+
+        val left = turns.filterNot { turn -> turn.state is WithAndroid }
+        assertTrue(left.isNotEmpty() && left.all { turn -> turn.steps.first() == Abandon(SESSION) })
+        assertTrue(turns.filter { turn -> turn.state is WithAndroid }.all { turn -> turn.steps.isEmpty() })
+        assertEquals(left.filter { turn -> turn.state is Idle || turn.state is Failed }, left.filter { turn -> Delete in turn.steps })
     }
 
     @Test
@@ -134,4 +175,14 @@ class UpdateStateTest {
             (ends - expected).forEach { event -> assertThrows("$event in $state", IllegalStateException::class.java) { state.after(event) } }
         }
     }
+
+    /** Everything that can be said of [session]. */
+    private fun saidOf(session: Int): List<UpdateEvent.OfSession> = listOf(
+        UpdateEvent.Asked(session, SCREEN),
+        UpdateEvent.Opened(session),
+        UpdateEvent.Overdue(session),
+        UpdateEvent.AudioStarted(session),
+        UpdateEvent.Declined(session),
+        UpdateEvent.Refused(session, UpdateFailure.Unexplained),
+    )
 }

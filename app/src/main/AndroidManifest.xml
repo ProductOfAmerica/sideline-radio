@@ -24,6 +24,16 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- From Android 11 an app does not see every other. The installer whose screen confirms an update has to be seen, to check
+         that it came with the phone (InstallerOnDevice.isAndroids): Android's own shows itself to all, a phone maker's need
+         not, and either has this action, by which alone Android opens it. See
+         developer.android.com/training/package-visibility/declaring#intent-filter-signature -->
+    <queries>
+        <intent>
+            <action android:name="android.content.pm.action.CONFIRM_INSTALL" />
+        </intent>
+    </queries>
+
     <application
         android:name=".SidelineApp"
         android:allowBackup="true"

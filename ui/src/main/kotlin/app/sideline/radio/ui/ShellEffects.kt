@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.sideline.radio.Arrival
 import app.sideline.radio.core.Core
+import app.sideline.radio.core.Updating
 import app.sideline.radio.data.Releases
 import app.sideline.radio.playback.WarmConnections
 import app.sideline.radio.reminders.ExactAlarmsRoute
@@ -39,7 +40,7 @@ internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String
 /** Whether nothing is over the screens: no sheet, player or drive mode, so that the app may raise a sheet of its own. */
 internal val NavigationState.uncovered: Boolean get() = current !is Sheet && !playerOpen && !driveOpen
 
-/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, news of a release, the launch screen and the focus. */
+/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, news of a release, the app's update to it, the launch screen and the focus. */
 @Composable
 internal fun ShellEffects(
     navigation: NavigationState,
@@ -53,6 +54,7 @@ internal fun ShellEffects(
     tap: OutsideTap,
     notices: Notices,
     releases: Releases,
+    updates: Updating,
 ) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(navigation.topLevelRoute) {
@@ -77,6 +79,7 @@ internal fun ShellEffects(
         offer = { navigator.navigate(ExactAlarmsRoute) },
     )
     ReleaseNews(releases, gate, driveOpen = { navigation.driveOpen }, notices)
+    FollowUpdate(updates)
 }
 
 /** Keeps [connections] to the servers of the replays and episodes that the [rows] on screen play, while nothing is over them. */

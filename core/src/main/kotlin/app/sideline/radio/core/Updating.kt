@@ -1,22 +1,31 @@
 package app.sideline.radio.core
 
+import app.sideline.radio.rules.ConfirmScreen
 import app.sideline.radio.rules.InstallMessage
 import app.sideline.radio.rules.NewerRelease
 import app.sideline.radio.rules.UpdateEvent
+import app.sideline.radio.rules.UpdateFailure
 import app.sideline.radio.rules.UpdateState
 import app.sideline.radio.rules.UpdateStep
 import app.sideline.radio.rules.after
 import app.sideline.radio.rules.event
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/** How long Android is given to answer while the app is on screen. An install ends the process sooner on most phones, and Android sends no word after some ways of leaving its screen. */
+private val ANSWER_WAIT: Duration = 8.seconds
 
 /**
  * The app's update of itself: downloads the newer release's APK, checks it and has Android install it, through the [ports].
@@ -57,11 +66,37 @@ class Updating(private val ports: UpdatePorts, private val core: StateFlow<CoreS
 
     /** What Android's installer says, as UpdateReceiver read it. Of any session but the one this process handed over last, it changes nothing. */
     fun answered(message: InstallMessage) {
-        message.event()?.let(::post)
+        message.event(ports.installer::isAndroids)?.let(::post)
+    }
+
+    /**
+     * Runs while the app is on screen, from the activity there: opens each screen on which Android has the listener confirm
+     * with [open], which says whether it could, and offers the update again where Android leaves it without an answer. On the
+     * main thread, until it is cancelled.
+     */
+    suspend fun follow(open: (screen: ConfirmScreen, session: Int) -> Boolean) {
+        state.collectLatest { update -> if (update is UpdateState.WithAndroid) askOrWait(update, open) }
     }
 
     /** This build has just taken another's place: the APK it may have come from goes. */
     fun replaced() = post(UpdateEvent.Replaced)
+
+    private suspend fun askOrWait(update: UpdateState.WithAndroid, open: (ConfirmScreen, Int) -> Boolean) {
+        val question = update.question
+        if (question != null) {
+            ask(question, update.session, open)
+        } else if (!update.overdue) {
+            delay(ANSWER_WAIT)
+            post(UpdateEvent.Overdue(update.session))
+        }
+    }
+
+    private fun ask(question: ConfirmScreen, session: Int, open: (ConfirmScreen, Int) -> Boolean) {
+        // The last look before Android's screen, whose button installs with nothing of the app's in between.
+        if (core.value.audioUnderWay) return post(UpdateEvent.AudioStarted(session))
+        post(UpdateEvent.Opened(session))
+        if (!open(question, session)) post(UpdateEvent.Refused(session, UpdateFailure.Unexplained))
+    }
 
     private fun post(event: UpdateEvent) {
         posted.trySend(event)

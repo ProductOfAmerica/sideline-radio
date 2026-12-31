@@ -1,16 +1,78 @@
 package app.sideline.radio.rules
 
-/** What Android's installer told the app about the install session [session]. Nothing else in the message counts, whatever it holds. */
-data class InstallMessage(val session: Int, val status: InstallStatus)
+/**
+ * The actions of Android's screens that have the listener confirm an install, each PackageInstaller's under
+ * android.content.pm.action: CONFIRM_PERMISSIONS on Android 8 and 9, CONFIRM_INSTALL since, and from Android 16 a second
+ * question where the app's developer could not be checked.
+ */
+private val CONFIRM_ACTIONS = listOf("CONFIRM_INSTALL", "CONFIRM_PERMISSIONS", "CONFIRM_DEVELOPER_VERIFICATION").map { name -> "android.content.pm.action.$name" }
 
-/** How a session goes: PackageInstaller's STATUS_ constants, which this module cannot name. */
-enum class InstallStatus { AsksListener, Installed, Failed, Blocked, Aborted, Invalid, Conflict, NoRoom, Incompatible, TimedOut }
+/**
+ * What Android's installer told the app about the install session [session]. When it asks the listener, [action] and
+ * [packageName] are those of the screen it wants opened. Nothing else of a message counts, whatever it holds, nor does
+ * anything in it say what the listener asked for.
+ */
+data class InstallMessage(val session: Int, val status: InstallStatus, val action: String? = null, val packageName: String? = null)
 
-/** What this message changes for the update in its session; null for nothing. An install is known by the version that runs next, not from here. */
-fun InstallMessage.event(): UpdateEvent? = when (status) {
+/**
+ * How a session goes: PackageInstaller's STATUS_ constants, which this module cannot name, with STATUS_FAILURE_ABORTED told
+ * apart by what else comes with it.
+ */
+enum class InstallStatus {
+    AsksListener,
+    Installed,
+    Failed,
+    Blocked,
+
+    /** Aborted, and nothing says why: most often the listener said no. */
+    Aborted,
+
+    /** Aborted by a check of the phone's own, such as Play Protect. */
+    RefusedByCheck,
+
+    /** Aborted because Google does not know the app's developer. */
+    DeveloperUnregistered,
+
+    /** Aborted because that could not be found out, as with no connection. */
+    DeveloperUnchecked,
+    Invalid,
+    Conflict,
+    NoRoom,
+    Incompatible,
+    TimedOut,
+}
+
+/** A screen of Android's on which the listener confirms an install: what of a message may be opened, and all of it that is. */
+data class ConfirmScreen(val action: String, val packageName: String)
+
+/**
+ * What this message changes for the update in its session; null for nothing. [isAndroids] tells whether a package came with
+ * the phone and is not this app: only such a one's screen is opened, and only for a question of Android's.
+ */
+fun InstallMessage.event(isAndroids: (String) -> Boolean): UpdateEvent? = when (status) {
+    // The version that runs next is the proof, and by then this process is gone.
     InstallStatus.Installed -> null
 
-    InstallStatus.AsksListener, InstallStatus.Failed, InstallStatus.Blocked, InstallStatus.Aborted, InstallStatus.Invalid,
-    InstallStatus.Conflict, InstallStatus.NoRoom, InstallStatus.Incompatible, InstallStatus.TimedOut,
-    -> UpdateEvent.Refused(session, UpdateFailure.Unexplained)
+    InstallStatus.AsksListener -> confirmScreen(isAndroids)?.let { screen -> UpdateEvent.Asked(session, screen) } ?: UpdateEvent.Refused(session, UpdateFailure.Unexplained)
+
+    InstallStatus.Aborted -> UpdateEvent.Declined(session)
+
+    InstallStatus.Blocked, InstallStatus.RefusedByCheck -> UpdateEvent.Refused(session, UpdateFailure.Blocked)
+
+    InstallStatus.DeveloperUnregistered -> UpdateEvent.Refused(session, UpdateFailure.DeveloperUnregistered)
+
+    InstallStatus.Conflict -> UpdateEvent.Refused(session, UpdateFailure.AnotherKey)
+
+    InstallStatus.Invalid -> UpdateEvent.Refused(session, UpdateFailure.NotVerified)
+
+    InstallStatus.Incompatible -> UpdateEvent.Refused(session, UpdateFailure.NotForThisPhone)
+
+    InstallStatus.NoRoom -> UpdateEvent.Refused(session, UpdateFailure.NoRoom)
+
+    InstallStatus.Failed, InstallStatus.TimedOut, InstallStatus.DeveloperUnchecked -> UpdateEvent.Refused(session, UpdateFailure.Unexplained)
+}
+
+private fun InstallMessage.confirmScreen(isAndroids: (String) -> Boolean): ConfirmScreen? {
+    val asked = action?.takeIf { action -> action in CONFIRM_ACTIONS } ?: return null
+    return packageName?.takeIf(isAndroids)?.let { android -> ConfirmScreen(action = asked, packageName = android) }
 }
