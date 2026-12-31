@@ -99,7 +99,7 @@ class ContentApi private constructor(
         /** Where the last podcast shows are kept for [savedPodcastShows]. Null keeps nothing. */
         savedCopies: SavedCopies? = null,
         /** ESPN's schedule. By default it answers nothing, and every playoff round stays listed. */
-        espn: EspnDays = EspnDays { null },
+        espn: EspnDays = EspnDays { emptyMap() },
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
     ) : this(client, baseUrl, savedCopies, Shared(espn), ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)

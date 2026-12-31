@@ -3,9 +3,6 @@ package app.sideline.radio.data.playoffs
 import app.sideline.radio.data.api.ContentItem
 import app.sideline.radio.data.isShow
 import app.sideline.radio.data.shortTeamName
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -26,17 +23,19 @@ private val LONGEST_WINDOW = 1.days
 internal data class UnconfirmedRound(val playoffs: Playoffs, val school: String, val dates: List<LocalDate>) {
 
     /** The days of ESPN's schedule that say whether [school] plays. */
-    fun asked(): List<EspnDay> = playoffs.schedules.flatMap { schedule -> dates.map { date -> EspnDay(schedule, date) } }
+    fun asked(): List<EspnDay> = dates.flatMap(::askedOn)
 
     /**
-     * Whether the [games] of the days [asked] show that [school] does not play: they hold a game of these playoffs, every
-     * team in them is decided, and none is [school]. False while any day has no answer.
+     * Whether the [games] of the days [asked] show that [school] does not play: each of its [dates] holds a game of these
+     * playoffs, every team on them is decided, and none is [school]. False while any day has no answer.
      */
-    fun isRuledOutBy(games: Map<EspnDay, List<EspnGame>?>): Boolean {
-        val listed = asked().flatMap { day -> games[day] ?: return false }
+    fun isRuledOutBy(games: Map<EspnDay, List<EspnGame>>): Boolean = dates.all { date ->
+        val listed = askedOn(date).flatMap { day -> games[day] ?: return false }
         val teams = listed.flatMap(EspnGame::teams)
-        return listed.any { game -> playoffs.named.isIn(game.round) } && null !in teams && school !in teams
+        listed.any { game -> playoffs.named.isIn(game.round) } && null !in teams && school !in teams
     }
+
+    private fun askedOn(date: LocalDate): List<EspnDay> = playoffs.schedules.map { schedule -> EspnDay(schedule, date) }
 }
 
 /**
@@ -62,8 +61,7 @@ suspend fun List<ContentItem>.withoutRoundsNotReached(now: Instant, espn: EspnDa
     val today = now.toLocalDateTime(ESPN_ZONE).date
     val rounds = mapNotNull { item -> item.unconfirmedRound(today)?.let { round -> item.contentUid to round } }.toMap()
     if (rounds.isEmpty()) return this
-    val days = rounds.values.flatMapTo(LinkedHashSet(), UnconfirmedRound::asked)
-    val games = coroutineScope { days.map { day -> async { day to espn.games(day) } }.awaitAll() }.toMap()
+    val games = espn.games(rounds.values.flatMapTo(HashSet(), UnconfirmedRound::asked))
     return filterNot { item -> rounds[item.contentUid]?.isRuledOutBy(games) == true }
 }
 

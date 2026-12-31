@@ -1,6 +1,5 @@
 package app.sideline.radio.data.playoffs
 
-import app.sideline.radio.data.api.UPCOMING_DAYS
 import app.sideline.radio.data.playoffs.EspnSchedule.Fbs
 import app.sideline.radio.data.playoffs.EspnSchedule.Fcs
 import app.sideline.radio.data.playoffs.EspnSchedule.MensBasketball
@@ -21,20 +20,26 @@ internal enum class Playoffs(
     /** What a broadcast's title and ESPN's [EspnGame.round] both call it. */
     val named: Regex,
     val schedules: List<EspnSchedule>,
-    /** How many days ahead ESPN is sure to list its rounds, whether or not their teams are decided. */
+    /**
+     * How many days ahead a round is looked up: no further than ESPN is sure to list each of its games, with its teams or as
+     * not decided. A game it has yet to add would look the same as its school not playing.
+     */
     val daysAhead: Int,
 ) {
-    CollegeFootballPlayoff(sports = setOf(FOOTBALL, null), named = Regex("""\b(CFP|College Football Playoff)\b"""), schedules = listOf(Fbs), daysAhead = UPCOMING_DAYS.toInt()),
-    FcsPlayoffs(sports = setOf(FOOTBALL, null), named = Regex("""\bFCS\b"""), schedules = listOf(Fcs), daysAhead = UPCOMING_DAYS.toInt()),
+    /** ESPN lists every round from the start: the semifinals and the final were there, not decided, before the quarterfinals (2026-12-31). */
+    CollegeFootballPlayoff(sports = setOf(FOOTBALL, null), named = Regex("""\b(CFP|College Football Playoff)\b"""), schedules = listOf(Fbs), daysAhead = 45),
+
+    /** Rounds are at least six days apart, so by then the one before is over. */
+    FcsPlayoffs(sports = setOf(FOOTBALL, null), named = Regex("""\bFCS\b"""), schedules = listOf(Fcs), daysAhead = 5),
 
     /**
-     * A conference's bracket may come out days before it starts, so only the next day's rounds are sure to be listed. On both
-     * schedules, as a women's game can be filed as a men's (Marshall's in the Sun Belt tournament, 2026-03-06).
+     * Rounds are often a day apart, and ESPN lists none of a conference's before its bracket is out, so only the day's own are
+     * looked up. On both schedules, as a women's game can be filed as a men's (Marshall's in the Sun Belt tournament, 2026-03-06).
      */
     BasketballTournaments(
         sports = setOf("mbball", "wbball"),
         named = Regex("""\b(tourn(ament)?|championship|(quarter|semi)finals?|NCAA|W?NIT|WBIT)\b""", RegexOption.IGNORE_CASE),
         schedules = listOf(MensBasketball, WomensBasketball),
-        daysAhead = 1,
+        daysAhead = 0,
     ),
 }

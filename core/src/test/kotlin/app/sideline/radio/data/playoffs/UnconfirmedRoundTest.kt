@@ -28,9 +28,9 @@ class UnconfirmedRoundTest {
     private val iowaSemifinal = listed[6] // filed under no sport
 
     private val now = Instant.parse("2026-12-31T06:30:00Z")
-    private val newYearsDay = LocalDate(year = 2027, month = 1, day = 1)
+    private val newYears = EspnDay(Fbs, LocalDate(year = 2027, month = 1, day = 1))
 
-    private val quarterfinals = EspnDay(Fbs, newYearsDay) to espnGames(fixture("espn-fbs-20270101.json"))
+    private val quarterfinals = newYears to espnGames(fixture("espn-fbs-20270101.json"))
     private val orangeBowl = EspnDay(Fbs, LocalDate(year = 2027, month = 1, day = 14)) to espnGames(fixture("espn-fbs-20270114.json"))
     private val sugarBowl = EspnDay(Fbs, LocalDate(year = 2027, month = 1, day = 15)) to espnGames(fixture("espn-fbs-20270115.json"))
     private val fcsFinal = EspnDay(Fcs, LocalDate(year = 2027, month = 1, day = 11)) to espnGames(fixture("espn-fcs-20270111.json"))
@@ -53,31 +53,37 @@ class UnconfirmedRoundTest {
         val espn = Espn(quarterfinals)
 
         assertEquals(ids(listed - indiana), ids(listed.withoutRoundsNotReached(now, espn)))
-        assertEquals("one day asked once, for both schools", listOf(quarterfinals.first), espn.asked)
+        assertEquals("a day asked once for both schools, and the semifinals' days", listOf(newYears, orangeBowl.first, sugarBowl.first), espn.asked.sortedBy(EspnDay::date))
     }
 
     @Test
     fun `a round stays while ESPN has a team of its day not decided`() = runTest {
-        val aWeekBefore = Instant.parse("2027-01-08T18:00:00Z")
-        val semifinals = listOf(indianaSemifinal, iowaSemifinal)
+        val espn = Espn(orangeBowl, sugarBowl)
 
-        assertEquals(ids(semifinals), ids(semifinals.withoutRoundsNotReached(aWeekBefore, Espn(orangeBowl, sugarBowl))))
+        assertEquals(ids(listOf(indianaSemifinal, iowaSemifinal)), ids(listOf(indianaSemifinal, iowaSemifinal).withoutRoundsNotReached(now, espn)))
+        assertEquals("two weeks ahead, one filed under no sport", setOf(orangeBowl.first, sugarBowl.first), espn.asked.toSet())
     }
 
     @Test
     fun `once a round's teams are decided it stays for a school among them only`() = runTest {
-        val aWeekBefore = Instant.parse("2027-01-08T18:00:00Z")
+        val afterTheQuarterfinals = Instant.parse("2027-01-02T18:00:00Z")
+        val semifinals = listOf(indianaSemifinal, iowaSemifinal)
         fun decided(day: EspnDay, vararg teams: String) = day to listOf(EspnGame(teams.toList(), round = "College Football Playoff Semifinal"))
-        val espn = Espn(decided(orangeBowl.first, "Georgia", "Texas"), decided(sugarBowl.first, "Utah", "Iowa"))
+        val orange = decided(orangeBowl.first, "Georgia", "Texas")
 
-        assertEquals(ids(listOf(iowaSemifinal)), ids(listOf(indianaSemifinal, iowaSemifinal).withoutRoundsNotReached(aWeekBefore, espn)))
+        assertEquals(ids(listOf(iowaSemifinal)), ids(semifinals.withoutRoundsNotReached(afterTheQuarterfinals, Espn(orange, decided(sugarBowl.first, "Utah", "Iowa")))))
+        assertEquals(emptyList<String>(), ids(semifinals.withoutRoundsNotReached(afterTheQuarterfinals, Espn(orange, decided(sugarBowl.first, "Utah", "Notre Dame")))))
     }
 
     @Test
     fun `the FCS playoffs are looked up on their own schedule`() = runTest {
         val espn = Espn(fcsFinal)
+        val finalists = listOf(montana, southDakotaState)
 
-        assertEquals(ids(listOf(southDakotaState)), ids(listOf(montana, southDakotaState).withoutRoundsNotReached(Instant.parse("2027-01-05T18:00:00Z"), espn)))
+        // A round before the final is not over until five days before it at the latest.
+        assertEquals(ids(finalists), ids(finalists.withoutRoundsNotReached(Instant.parse("2027-01-05T18:00:00Z"), espn)))
+        assertEquals(emptyList<EspnDay>(), espn.asked)
+        assertEquals(ids(listOf(southDakotaState)), ids(finalists.withoutRoundsNotReached(Instant.parse("2027-01-06T18:00:00Z"), espn)))
         assertEquals(listOf(fcsFinal.first), espn.asked)
     }
 
@@ -88,10 +94,10 @@ class UnconfirmedRoundTest {
         val oklahoma = round("Oklahoma vs TBD - SEC Tournament", school = "University of Oklahoma", sport = "mbball", opens = Instant.parse("2026-03-15T15:00:00Z"))
         val men = EspnDay(MensBasketball, selectionSunday) to listOf(EspnGame(teams = listOf("Arkansas", "Vanderbilt"), round = "SEC Tournament - Final"), EspnGame(teams = listOf("Yale", "Pennsylvania"), round = "Ivy League Tournament pres. by TIAA - Final"))
         val women = EspnDay(WomensBasketball, selectionSunday) to listOf(EspnGame(teams = listOf("Holy Cross", "Lehigh"), round = "Patriot League Championship - Final"))
-        val theNightBefore = Instant.parse("2026-03-15T01:00:00Z")
+        val thatMorning = Instant.parse("2026-03-15T14:00:00Z")
 
-        assertEquals(emptyList<ContentItem>(), listOf(oklahoma).withoutRoundsNotReached(theNightBefore, Espn(men, women)))
-        assertEquals("one schedule is not enough", listOf(oklahoma), listOf(oklahoma).withoutRoundsNotReached(theNightBefore, Espn(men)))
+        assertEquals(emptyList<ContentItem>(), listOf(oklahoma).withoutRoundsNotReached(thatMorning, Espn(men, women)))
+        assertEquals("one schedule is not enough", listOf(oklahoma), listOf(oklahoma).withoutRoundsNotReached(thatMorning, Espn(men)))
     }
 
     @Test
@@ -102,18 +108,18 @@ class UnconfirmedRoundTest {
         val men = EspnDay(MensBasketball, day) to listOf(EspnGame(teams = listOf("Texas State", "Southern Miss"), round = "Sun Belt Championship - 4th Round"))
         val women = EspnDay(WomensBasketball, day) to listOf(EspnGame(teams = listOf("Marshall", "South Alabama"), round = "Sun Belt Championship - 4th Round"))
 
-        assertEquals(listOf(marshall), listOf(marshall).withoutRoundsNotReached(Instant.parse("2026-03-06T05:00:00Z"), Espn(men, women)))
+        assertEquals(listOf(marshall), listOf(marshall).withoutRoundsNotReached(Instant.parse("2026-03-06T14:00:00Z"), Espn(men, women)))
     }
 
     @Test
-    fun `a tournament is looked up a day ahead only`() = runTest {
+    fun `a tournament is looked up on the day only, as ESPN may not have added a game won the night before`() = runTest {
         val round = round("Providence vs TBD - Big East Semifinal", school = "Providence College", sport = "mbball", opens = Instant.parse("2026-03-13T21:00:00Z"))
-        val asked = listOf("2026-03-11T18:00:00Z", "2026-03-12T18:00:00Z").map { time ->
+        val asked = listOf("2026-03-13T06:59:00Z", "2026-03-13T07:00:00Z").map { time ->
             Espn().also { espn -> listOf(round).withoutRoundsNotReached(Instant.parse(time), espn) }.asked
         }
         val friday = LocalDate(year = 2026, month = 3, day = 13)
 
-        assertEquals(listOf(emptyList(), listOf(EspnDay(MensBasketball, friday), EspnDay(WomensBasketball, friday))), asked)
+        assertEquals(listOf(emptySet(), setOf(EspnDay(MensBasketball, friday), EspnDay(WomensBasketball, friday))), asked.map(List<EspnDay>::toSet))
     }
 
     @Test
@@ -135,7 +141,7 @@ class UnconfirmedRoundTest {
             "of two sports" to indiana.copy(contexts = listOf("football", "msoc").map { sport -> ContentContext(sportGlobalShortname = sport) }),
             "of a school ESPN is not known to name" to indiana.copy(sources = indiana.sources.map { source -> source.copy(name = "Washburn University") }),
             "of no source" to indiana.copy(sources = emptyList()),
-            "too far ahead" to indianaSemifinal,
+            "of a tournament under no sport" to indiana.copy(title = "Iowa vs. TBD - B1G Tournament", contexts = emptyList()),
             "open for days" to indiana.copy(expireDate = indiana.publishDate + 3.days),
         )
         for ((what, item) in others) {
@@ -146,13 +152,23 @@ class UnconfirmedRoundTest {
     }
 
     @Test
-    fun `a window over midnight is looked up on both its days`() = runTest {
+    fun `a window over midnight needs a game of the playoffs on both its days`() = runTest {
         val late = iowa.copy(publishDate = Instant.parse("2027-01-02T04:00:00Z"), expireDate = Instant.parse("2027-01-02T12:00:00Z"))
+        val without = listOf(EspnGame(teams = listOf("Georgia", "BYU"), round = "College Football Playoff Quarterfinal"))
         val nextDay = EspnDay(Fbs, LocalDate(year = 2027, month = 1, day = 2))
-        val withoutIowa = listOf(EspnGame(teams = listOf("Georgia", "BYU"), round = "College Football Playoff Quarterfinal"))
 
-        assertEquals(listOf(late), listOf(late).withoutRoundsNotReached(now, Espn(quarterfinals.first to withoutIowa)))
-        assertEquals(emptyList<ContentItem>(), listOf(late).withoutRoundsNotReached(now, Espn(quarterfinals.first to withoutIowa, nextDay to emptyList())))
+        assertEquals(listOf(late), listOf(late).withoutRoundsNotReached(now, Espn(newYears to without)))
+        assertEquals(listOf(late), listOf(late).withoutRoundsNotReached(now, Espn(newYears to without, nextDay to emptyList())))
+        assertEquals(emptyList<ContentItem>(), listOf(late).withoutRoundsNotReached(now, Espn(newYears to without, nextDay to without)))
+    }
+
+    @Test
+    fun `ESPN's day is Pacific, so a game at midnight Eastern is on the day before`() = runTest {
+        val midnight = iowa.copy(publishDate = Instant.parse("2027-01-02T05:00:00Z"), expireDate = Instant.parse("2027-01-02T07:00:00Z"))
+        val espn = Espn()
+        listOf(midnight).withoutRoundsNotReached(now, espn)
+
+        assertEquals(listOf(newYears), espn.asked)
     }
 
     @Test
@@ -171,14 +187,13 @@ class UnconfirmedRoundTest {
         sources = indiana.sources.map { source -> source.copy(name = school) },
     )
 
-    /** ESPN's schedule of the days it was read on at [now], and the days asked for. */
-    private class Espn(vararg saved: Pair<EspnDay, List<EspnGame>?>) : EspnDays {
+    /** ESPN's schedule of the days [saved], and the days asked for. */
+    private class Espn(private vararg val saved: Pair<EspnDay, List<EspnGame>>) : EspnDays {
         val asked = mutableListOf<EspnDay>()
-        private val saved = saved.toMap()
 
-        override suspend fun games(day: EspnDay): List<EspnGame>? {
-            asked += day
-            return saved[day]
+        override suspend fun games(days: Set<EspnDay>): Map<EspnDay, List<EspnGame>> {
+            asked += days
+            return saved.toMap().filterKeys(days::contains)
         }
     }
 }

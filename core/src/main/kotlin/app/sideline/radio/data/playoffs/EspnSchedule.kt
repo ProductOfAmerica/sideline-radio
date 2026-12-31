@@ -28,10 +28,13 @@ data class EspnDay(val schedule: EspnSchedule, val date: LocalDate)
  */
 data class EspnGame(val teams: List<String?>, val round: String?)
 
-/** ESPN's schedule. Safe to call from any thread, for several days at once; a call stops when its coroutine is cancelled. */
+/** ESPN's schedule. Safe to call from any thread; a call stops when its coroutine is cancelled. */
 fun interface EspnDays {
-    /** Every game of [day], or null when ESPN gave no answer, or none that can be read. */
-    suspend fun games(day: EspnDay): List<EspnGame>?
+    /**
+     * Every game of each of [days], without the days ESPN gave no answer for, or none that can be read. A list waits for
+     * this, so one too slow is no answer. Throws nothing.
+     */
+    suspend fun games(days: Set<EspnDay>): Map<EspnDay, List<EspnGame>>
 }
 
 /** The games of a dated scoreboard, [json] as ESPN sends it. Throws a SerializationException when it is not one. */
