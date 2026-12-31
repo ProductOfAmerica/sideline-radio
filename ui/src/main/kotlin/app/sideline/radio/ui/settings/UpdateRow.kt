@@ -1,80 +1,61 @@
 package app.sideline.radio.ui.settings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import app.sideline.radio.core.Updating
 import app.sideline.radio.rules.NewerRelease
 import app.sideline.radio.rules.UpdateFailure
 import app.sideline.radio.rules.UpdateState
 import app.sideline.radio.rules.leadsToReleasePage
 import app.sideline.radio.rules.mayPassNextTime
 import app.sideline.radio.rules.words
-import app.sideline.radio.ui.components.BesideOrUnder
-import app.sideline.radio.ui.components.Icons
-import app.sideline.radio.ui.components.Notices
-import app.sideline.radio.ui.components.OutlineButton
-import app.sideline.radio.ui.components.OutlineSize
-import app.sideline.radio.ui.components.SettingText
-import app.sideline.radio.ui.theme.Sideline
 
 private const val UPDATE = "Update"
 
 private const val BYTES_IN_TENTH_OF_MB = 100_000L
 private const val TENTHS = 10
 
-/** The row of a [release] the app installs itself: its words, the word on its button while a tap does something, and whether the release page is offered under it. */
-internal data class UpdateRow(val release: NewerRelease, val title: String, val line: String, val button: String? = null, val releasePage: Boolean = false)
+/** The row of an update the app installs itself, to [release]: its words, and what can be done about it. */
+internal data class UpdateRow(
+    val release: NewerRelease,
+    val title: String,
+    val line: String,
+    /** How much of the APK is here, from 0 to 1, while the update is under way. */
+    val progress: Float? = null,
+    /** The word on its button; null while there is nothing to tap. */
+    val button: String? = null,
+    /** Whether the release page is offered under it. */
+    val releasePage: Boolean = false,
+)
 
 /**
- * The row for [newest], the newest release there is, with the update as [state] has it; null when there is nothing newer, or
- * nothing the app can install itself, which leaves the version's row to tell of it.
+ * The row for [newest], the newest release there is, with the update as [state] has it, while audio is under way or not
+ * ([playing]); null when there is nothing newer, or nothing the app can install itself, which leaves the version's row to
+ * tell of it. It never says that Android will not ask, for it may on any version.
  */
-internal fun updateRow(newest: NewerRelease?, state: UpdateState): UpdateRow? = when (state) {
+internal fun updateRow(newest: NewerRelease?, state: UpdateState, playing: Boolean): UpdateRow? = when (state) {
     UpdateState.Idle -> newest?.let(::offered)
-    is UpdateState.Downloading -> underWay(state.release)
-    is UpdateState.Checking -> underWay(state.release)
-    is UpdateState.WithAndroid -> if (state.overdue) unanswered(state.release) else underWay(state.release)
-    is UpdateState.Held -> if (state.release == newest) held(newest) else newest?.let(::offered)
+    is UpdateState.Downloading -> downloading(state.release, state.bytes)
+    is UpdateState.Checking -> underWay(state.release, line = "Checking the download", progress = 1f)
+    is UpdateState.WithAndroid -> if (state.overdue) unanswered(state.release) else underWay(state.release, line = "Android has it now, and closes the app to install it.", progress = 1f)
+    is UpdateState.Held -> if (state.release == newest) held(newest, playing) else newest?.let(::offered)
     is UpdateState.Failed -> if (state.release.version == newest?.version) failed(newest, state.failure) else newest?.let(::offered)
 }
 
-/** Starts the update to [release] for a tap, or says why it does not: it would close the app on what plays. */
-internal fun Updating.startOrSay(release: NewerRelease, notices: Notices) {
-    if (!start(release)) notices.show("Updating closes the app. Stop listening first, then tap $UPDATE.")
-}
-
-/** An update as [updateRow] words it: [onUpdate] for its button, and [onRelease] for the way to the page of its version. */
-@Composable
-internal fun UpdateItem(row: UpdateRow, onUpdate: (NewerRelease) -> Unit, onRelease: (String) -> Unit) {
-    Column {
-        BesideOrUnder(
-            Sideline.type.settingTitle.fontSize,
-            gap = 16.dp,
-            under = Alignment.Start,
-            Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
-            end = { row.button?.let { word -> OutlineButton(word, { onUpdate(row.release) }, size = OutlineSize.Small) } },
-        ) {
-            SettingText(title = row.title, line = row.line)
-        }
-        if (row.releasePage) LinkRow("Open the release page", end = Icons.ExternalLink, onClick = { onRelease(row.release.version) })
-    }
-}
-
 private fun offered(release: NewerRelease): UpdateRow? = release.apk?.let { apk ->
-    UpdateRow(release, title = "Version ${release.version} is out", line = "Downloads ${megabytes(apk.bytes)}. The app closes to install it.", button = UPDATE)
+    UpdateRow(release, title = "Version ${release.version} is out", line = "Downloads ${megabytes(apk.bytes)} MB. The app closes to install it.", button = UPDATE)
 }
 
-private fun underWay(release: NewerRelease): UpdateRow = UpdateRow(release, title = "Updating to version ${release.version}", line = "The app closes to install it.")
+private fun downloading(release: NewerRelease, bytes: Long): UpdateRow {
+    // Its size is not known while GitHub is asked about it.
+    val apk = release.apk ?: return underWay(release, line = "Downloading", progress = 0f)
+    return underWay(release, line = "Downloaded ${megabytes(bytes)} of ${megabytes(apk.bytes)} MB", progress = bytes.toFloat() / apk.bytes)
+}
 
-private fun unanswered(release: NewerRelease): UpdateRow = UpdateRow(release, title = "Version ${release.version} is ready", line = "Android has not installed it so far. The app closes when it does.", button = UPDATE)
+private fun underWay(release: NewerRelease, line: String, progress: Float): UpdateRow = UpdateRow(release, title = "Updating to version ${release.version}", line = line, progress = progress)
 
-private fun held(release: NewerRelease): UpdateRow = UpdateRow(release, title = "Version ${release.version} is ready", line = "The app closes to install it, so stop listening first.", button = UPDATE)
+private fun unanswered(release: NewerRelease): UpdateRow = ready(release, line = "Android has not installed it so far. The app closes when it does.")
+
+private fun held(release: NewerRelease, playing: Boolean): UpdateRow = ready(release, line = if (playing) "The app closes to install it, so stop listening first." else "The app closes to install it.")
+
+private fun ready(release: NewerRelease, line: String): UpdateRow = UpdateRow(release, title = "Version ${release.version} is downloaded", line = line, button = UPDATE)
 
 private fun failed(release: NewerRelease, failure: UpdateFailure): UpdateRow = UpdateRow(
     release,
@@ -84,8 +65,8 @@ private fun failed(release: NewerRelease, failure: UpdateFailure): UpdateRow = U
     releasePage = failure.leadsToReleasePage(),
 )
 
-/** [bytes] as "4.7 MB", to the nearest tenth. */
+/** [bytes] in megabytes to the nearest tenth, as "4.7". */
 private fun megabytes(bytes: Long): String {
     val tenths = (bytes + BYTES_IN_TENTH_OF_MB / 2) / BYTES_IN_TENTH_OF_MB
-    return "${tenths / TENTHS}.${tenths % TENTHS} MB"
+    return "${tenths / TENTHS}.${tenths % TENTHS}"
 }

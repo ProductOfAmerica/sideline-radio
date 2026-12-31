@@ -30,14 +30,31 @@ class SettingsRowsTest {
     }
 
     @Test
-    fun `an update the app can install itself has a row, and one it cannot leaves the version's own`() {
-        val apk = ApkFile(bytes = 4_733_514, sha256 = "c0d7")
+    fun `an update the app can install itself comes first, and the version stays last`() {
+        val withUpdate = keys(offered(ApkFile(bytes = 4_733_514, sha256 = "c0d7")))
 
-        assertEquals(listOf("report", "update", "version"), keys(updateRow(NewerRelease("0.7.0", apk), UpdateState.Idle)).takeLast(3))
-        assertEquals(listOf("clear-history", "report", "version"), keys(updateRow(NewerRelease("0.7.0", apk = null), UpdateState.Idle)).takeLast(3))
+        assertEquals(listOf("top-gap", "update", "scores"), withUpdate.take(3))
+        assertEquals("nothing else moves", keys(), withUpdate - "update")
     }
 
-    private fun keys(update: UpdateRow? = null): List<Any?> {
+    @Test
+    fun `an update comes over what may be wrong with the reminders, and under a notice of a reset`() {
+        val update = offered(ApkFile(bytes = 4_733_514, sha256 = "c0d7"))
+
+        assertEquals(listOf("top-gap", "update", "exact-alarms", "scores"), keys(update, exactAlarms = false).take(4))
+        assertEquals(listOf("update", "exact-alarms", "scores"), keys(update, exactAlarms = false, noticesAbove = true).take(3))
+        assertEquals("as before without one", listOf("exact-alarms", "scores"), keys(exactAlarms = false).take(2))
+        assertEquals(listOf("scores", "tip-off"), keys(noticesAbove = true).take(2))
+    }
+
+    @Test
+    fun `a release the app cannot install itself has no row of its own`() {
+        assertEquals(keys(), keys(offered(apk = null)))
+    }
+
+    private fun offered(apk: ApkFile?): UpdateRow? = updateRow(NewerRelease("0.7.0", apk), UpdateState.Idle, playing = false)
+
+    private fun keys(update: UpdateRow? = null, exactAlarms: Boolean = true, noticesAbove: Boolean = false): List<Any?> {
         val keys = mutableListOf<Any?>()
         val list = object : LazyListScope {
             override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
@@ -49,7 +66,7 @@ class SettingsRowsTest {
             }
         }
         val page = SettingsPage.Read(liveScores = true, tipOffReminders = true, scheduledToday = Today.Listed(emptyList()))
-        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0", newer = null, update = update, crashKept = false)
+        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = exactAlarms, historyRow = HistoryRow.Offered, cars = null, noticesAbove = noticesAbove, version = "0.5.0", newer = null, update = update, crashKept = false)
         list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}))
         return keys
     }

@@ -48,7 +48,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
         val exactAlarms = rememberExactAlarms()
         val version = app.versionName
         val newer by app.updates.newer.collectAsStateWithLifecycle(null)
-        val update by app.updates.state.collectAsStateWithLifecycle()
+        val update = rememberUpdateRow(newer, app.updates, app.core.state)
         val context = LocalContext.current
         // Its own handler, not the shell's, to learn whether the report opened.
         val links = remember(context) { NoticingUriHandler(AndroidUriHandler(context), notices) }
@@ -79,7 +79,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             version = version,
             newer = newer?.takeIf { release -> release.apk == null }?.version,
             onRelease = { release -> links.openUri(releasePage(release)) },
-            update = updateRow(newer, update),
+            update = update,
             onUpdate = { release -> app.updates.startOrSay(release, notices) },
             crashKept = crash != null,
             onReport = {

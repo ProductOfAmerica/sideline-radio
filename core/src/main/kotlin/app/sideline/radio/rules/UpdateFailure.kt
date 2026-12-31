@@ -37,9 +37,9 @@ fun UpdateFailure.words(): String = when (this) {
     UpdateFailure.NotVerified -> "It did not pass the safety checks. There is nothing to do until the next version."
     UpdateFailure.NotForThisPhone -> "It cannot be installed on this phone."
     UpdateFailure.NoRoom -> "This phone has too little free space for it. Free some first."
-    UpdateFailure.Blocked -> "This phone blocked it. On a Samsung phone, turn off Auto Blocker under Security and privacy first."
+    UpdateFailure.Blocked -> "This phone blocked it. On a Samsung phone, turn off Auto Blocker in the phone's settings while you update."
     UpdateFailure.DeveloperUnregistered -> "Google blocks it, because the developer of Sideline Radio is not registered with Google. Trying again will not help."
-    UpdateFailure.AnotherKey -> "Android says it is signed with another key than the copy on this phone. Trying again will not help."
+    UpdateFailure.AnotherKey -> "Android will not put it in place of the copy on this phone, because the two are signed with different keys. Trying again will not help."
     UpdateFailure.Unexplained -> "Android did not install it."
 }
 

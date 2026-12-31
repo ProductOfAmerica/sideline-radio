@@ -54,8 +54,8 @@ private val SET_ICON = 24.dp
 private val SET_GAP = 16.dp
 
 /**
- * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, "Android
- * Auto", today's reminders, "Clear listening history", "Report a problem", the update the app can install itself and the
+ * Settings as one flat list (kit's "Settings"): notices, the update the app can install itself, the switches, "Drive mode"
+ * and the car rows under it, "Android Auto", today's reminders, "Clear listening history", "Report a problem" and the
  * version. [cars] are the car rows, null until read, [update] the update's row, and [newer] the release newer than this
  * build that only its page gives, null while there is none, which the version's row then tells of.
  */
@@ -134,11 +134,14 @@ internal data class SettingsFacts(
 internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
     // As the sheet that offers them: a late reminder matters only where one would be seen.
     val reminderMayComeLate = page.tipOffReminders && facts.notificationsShown && !facts.exactAlarmsAllowed
+    val update = facts.update
+    // The header and the first row are 8 dp apart, unless notices come between them.
+    val noticeFirst = facts.noticesAbove || (reminderMayComeLate && update == null)
+    if (!noticeFirst) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
+    if (update != null) item(key = "update") { UpdateItem(update, actions.onUpdate, actions.onRelease) }
     if (reminderMayComeLate) {
         item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline Radio, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
     }
-    // The header and the first row are 8 dp apart, unless notices come between them.
-    if (!reminderMayComeLate && !facts.noticesAbove) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
     item(key = "scores") { SettingsSwitch(title = "Scores", line = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores) }
     item(key = "tip-off") { SettingsSwitch(title = "Game reminders", line = REMINDER_EXPLANATION, on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
     // Switched on, yet nothing would appear.
@@ -152,7 +155,6 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     item(key = "clear-history") { ClearHistoryRow(facts.historyRow, actions.onClearHistory) }
     // Leaves the app for the browser, so it ends with the mark of a link out.
     item(key = "report") { LinkRow("Report a problem", end = Icons.ExternalLink, onClick = actions.onReport, line = "Includes details of the last crash".takeIf { facts.crashKept }) }
-    facts.update?.let { row -> item(key = "update") { UpdateItem(row, actions.onUpdate, actions.onRelease) } }
     item(key = "version") {
         val newer = facts.newer
         if (newer == null) {

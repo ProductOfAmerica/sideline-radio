@@ -28,6 +28,7 @@ import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.player.PlaybackSpeedRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.settings.SettingsRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -78,7 +79,7 @@ internal fun ShellEffects(
         explain = { navigator.navigate(NotificationsOfferRoute) },
         offer = { navigator.navigate(ExactAlarmsRoute) },
     )
-    ReleaseNews(releases, gate, driveOpen = { navigation.driveOpen }, notices)
+    ReleaseNews(releases, updates, gate, driveOpen = { navigation.driveOpen }, notices, openSettings = { navigator.navigate(SettingsRoute) })
     FollowUpdate(updates)
 }
 
