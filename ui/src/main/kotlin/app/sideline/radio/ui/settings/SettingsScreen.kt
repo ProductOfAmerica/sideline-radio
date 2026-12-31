@@ -57,7 +57,7 @@ private val SET_GAP = 16.dp
  * Settings as one flat list (kit's "Settings"): notices, the update the app can install itself, the switches, "Drive mode"
  * and the car rows under it, "Android Auto", today's reminders, "Clear listening history", "Report a problem" and the
  * version. [cars] are the car rows, null until read, [update] the update's row, and [newer] the release newer than this
- * build that only its page gives, null while there is none, which the version's row then tells of.
+ * build that has no such row, null while there is none, which the version's row then tells of.
  */
 @Composable
 internal fun SettingsScreen(
@@ -118,7 +118,7 @@ internal data class SettingsActions(
     val onUpdate: (NewerRelease) -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version, the newer release that only its page gives, the update the app can install itself, each null while there is none, and whether a crash is kept. */
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version, the newer release that has no row of its own, the row of the one the app can install itself, each null while there is none, and whether a crash is kept. */
 internal data class SettingsFacts(
     val notificationsShown: Boolean,
     val exactAlarmsAllowed: Boolean,

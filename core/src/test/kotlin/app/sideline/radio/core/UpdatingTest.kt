@@ -65,9 +65,10 @@ class UpdatingTest {
     }
 
     @Test
-    fun `a second tap while the download runs begins no second one`() = runTest {
+    fun `a second tap begins no second download, at once or while the first runs`() = runTest {
         edges.downloading = CompletableDeferred()
         val updating = updating()
+        updating.start(RELEASE)
         updating.start(RELEASE)
         runCurrent()
         assertEquals(UpdateState.Downloading(RELEASE, bytes = 500), updating.state.value)

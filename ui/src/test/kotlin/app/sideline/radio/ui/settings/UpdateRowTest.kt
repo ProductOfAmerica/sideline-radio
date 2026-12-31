@@ -101,6 +101,16 @@ class UpdateRowTest {
     }
 
     @Test
+    fun `the version's row opens the release page only where no row of the update's own is`() {
+        val pageOnly = release.copy(apk = null)
+        assertEquals("0.7.0", releaseForVersionRow(pageOnly, updateRow(pageOnly, UpdateState.Idle, playing = false)))
+        assertNull(releaseForVersionRow(release, row(UpdateState.Idle)))
+
+        // Refused, and GitHub's next answer names no APK the app can go by.
+        assertNull(releaseForVersionRow(pageOnly, updateRow(pageOnly, UpdateState.Failed(release, UpdateFailure.NotVerified), playing = false)))
+    }
+
+    @Test
     fun `nothing promises that Android will not ask`() {
         val states = listOf(UpdateState.Idle, UpdateState.Downloading(release, bytes = 1), UpdateState.Checking(release), UpdateState.Held(release), UpdateState.WithAndroid(release, SESSION), UpdateState.WithAndroid(release, SESSION, overdue = true)) +
             UpdateFailure.entries.map { failure -> UpdateState.Failed(release, failure) }

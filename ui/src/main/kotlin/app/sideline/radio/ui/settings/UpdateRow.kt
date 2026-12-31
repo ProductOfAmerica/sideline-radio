@@ -39,6 +39,9 @@ internal fun updateRow(newest: NewerRelease?, state: UpdateState, playing: Boole
     is UpdateState.Failed -> if (state.release.version == newest?.version) failed(newest, state.failure) else newest?.let(::offered)
 }
 
+/** The version whose release page the version's row opens: that of [newest], unless [update] tells of it, which alone knows whether the page may be opened. */
+internal fun releaseForVersionRow(newest: NewerRelease?, update: UpdateRow?): String? = newest?.version.takeIf { update == null }
+
 private fun offered(release: NewerRelease): UpdateRow? = release.apk?.let { apk ->
     UpdateRow(release, title = "Version ${release.version} is out", line = "Downloads ${megabytes(apk.bytes)} MB. The app closes to install it.", button = UPDATE)
 }

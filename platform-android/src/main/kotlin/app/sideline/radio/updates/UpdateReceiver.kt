@@ -4,11 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.util.Log
 import androidx.core.content.IntentCompat
 import app.sideline.radio.AppGraph
 import app.sideline.radio.rules.ConfirmScreen
 import app.sideline.radio.rules.InstallMessage
 import app.sideline.radio.rules.InstallStatus
+
+private const val TAG = "SidelineUpdate"
 
 /** How a status message begins, on every version, when a check of the phone's refused the app: with PackageManager's name for INSTALL_FAILED_VERIFICATION_FAILURE or _TIMEOUT. */
 private const val REFUSED_BY_CHECK = "INSTALL_FAILED_VERIFICATION_"
@@ -20,7 +23,9 @@ private const val REFUSED_BY_CHECK = "INSTALL_FAILED_VERIFICATION_"
  */
 class UpdateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        intent.installMessage()?.let((context.applicationContext as AppGraph).updates::answered)
+        val message = intent.installMessage() ?: return
+        Log.i(TAG, "$message: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+        (context.applicationContext as AppGraph).updates.answered(message)
     }
 }
 

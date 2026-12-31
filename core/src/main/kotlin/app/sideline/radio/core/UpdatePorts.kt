@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 // Where an update of the app reaches the network and the device, as Updating carries it out.
 
-/** The ports an update is carried out through. [Updating] calls them from coroutines of its scope, one call at a time unless a port says otherwise. */
+/** The ports an update is carried out through. [Updating] runs no two downloads or installs at once; the rest it calls at any time, from any coroutine. */
 data class UpdatePorts(val releases: NewestRelease, val download: ApkDownload, val installer: ApkInstaller)
 
 /** Thrown by a port that could not do its part of an update, because of [failure]. */

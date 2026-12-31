@@ -7,7 +7,7 @@ Sideline Radio (`app.sideline.radio`), an Android app for college sports radio. 
 - `:baselineprofile`: drives `:app` on a phone to write its baseline and startup profiles and to measure them; nothing depends on it.
 - `:app`: `SidelineApp` and `MainActivity`, plus the debug-only receivers in `src/debug`.
 - `:ui`: the Compose screens and the home screen widget; no media stack or DataStore.
-- `:platform-android`: HTTP, playback, storage, alarms, the score socket and the `AppGraph` interface; no UI.
+- `:platform-android`: HTTP, playback, storage, alarms, the score socket, Android's installer and the `AppGraph` interface; no UI.
 - `:core`: plain Kotlin (state, rules, the API and the score feed); no Android, OkHttp or Coil.
 
 `:detekt-rules` holds the project's `sideline` detekt rules.

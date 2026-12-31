@@ -1,6 +1,7 @@
 package app.sideline.radio.updates
 
 import app.sideline.radio.core.UpdateStopped
+import app.sideline.radio.data.withHttpsServer
 import app.sideline.radio.rules.ApkFile
 import app.sideline.radio.rules.UpdateFailure
 import kotlinx.coroutines.CompletableDeferred
@@ -12,8 +13,6 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.tls.HandshakeCertificates
-import okhttp3.tls.HeldCertificate
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -84,22 +83,16 @@ class ReleaseDownloadsTest {
     }
 
     @Test
-    fun `a redirect from HTTPS to HTTP is not followed`() {
-        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("127.0.0.1").build()
-        val trusting = HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build()
-        val client = OkHttpClient.Builder().sslSocketFactory(trusting.sslSocketFactory(), trusting.trustManager).build()
-        MockWebServer().use { secure ->
-            secure.useHttps(HandshakeCertificates.Builder().heldCertificate(certificate).build().sslSocketFactory())
-            secure.start(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)), port = 0)
-            val releases = addressOf(secure, scheme = "https")
-            secure.enqueue(answering(apk))
-            runBlocking { downloads(releases, client).fetch("0.7.0", expected) {} }
-            assertTrue("the certificate is trusted", place.delete())
+    fun `a redirect from HTTPS to HTTP is not followed`() = withHttpsServer { secure, address, client ->
+        val downloads = downloads(address, client)
+        secure.enqueue(answering(apk))
+        runBlocking { downloads.fetch("0.7.0", expected) {} }
+        assertTrue("the certificate is trusted", place.delete())
 
-            secure.enqueue(redirectingTo(plainServer.url("/asset")))
-            plainServer.enqueue(answering(apk))
-            assertEquals(UpdateFailure.Unreachable, stopped { downloads(releases, client).fetch("0.7.0", expected) {} })
-        }
+        secure.enqueue(redirectingTo(plainServer.url("/asset")))
+        plainServer.enqueue(answering(apk))
+
+        assertEquals(UpdateFailure.Unreachable, stopped { downloads.fetch("0.7.0", expected) {} })
         assertEquals("nothing is asked for in the clear", 0, plainServer.requestCount)
         assertFalse(place.exists())
     }
@@ -160,7 +153,7 @@ class ReleaseDownloadsTest {
         assertEquals(UpdateFailure.Unreachable, stopped { fetch() })
         assertFalse(place.exists())
 
-        val gone = addressOf(server)
+        val gone = releases()
         server.close()
         assertEquals(UpdateFailure.Unreachable, stopped { downloads(gone).fetch("0.7.0", expected) {} })
         assertFalse(place.exists())
@@ -199,7 +192,7 @@ class ReleaseDownloadsTest {
         server.enqueue(answering(apk))
         val inFile = File(folder.newFile("taken"), "SidelineRadio.apk")
 
-        assertEquals(UpdateFailure.NoRoom, stopped { ReleaseDownloads(OkHttpClient(), addressOf(server), inFile, Dispatchers.IO).fetch("0.7.0", expected) {} })
+        assertEquals(UpdateFailure.NoRoom, stopped { ReleaseDownloads(OkHttpClient(), releases(), inFile, Dispatchers.IO).fetch("0.7.0", expected) {} })
     }
 
     @Test
@@ -238,9 +231,9 @@ class ReleaseDownloadsTest {
 
     private fun fetch(onBytes: (Long) -> Unit = {}) = runBlocking { downloads().fetch("0.7.0", expected, onBytes) }
 
-    private fun downloads(releases: HttpUrl = addressOf(server), client: OkHttpClient = OkHttpClient()) = ReleaseDownloads(client, releases, place, Dispatchers.IO)
+    private fun releases(): HttpUrl = server.url("/releases/download/")
 
-    private fun addressOf(server: MockWebServer, scheme: String = "http"): HttpUrl = HttpUrl.Builder().scheme(scheme).host("127.0.0.1").port(server.port).addPathSegments("releases/download/").build()
+    private fun downloads(releases: HttpUrl = releases(), client: OkHttpClient = OkHttpClient()) = ReleaseDownloads(client, releases, place, Dispatchers.IO)
 
     private fun answering(body: ByteArray): MockResponse = MockResponse.Builder().body(Buffer().write(body)).build()
 

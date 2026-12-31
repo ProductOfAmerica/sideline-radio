@@ -11,6 +11,7 @@ import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.UserManager
+import android.util.Log
 import androidx.core.content.pm.PackageInfoCompat
 import app.sideline.radio.core.ApkInstaller
 import app.sideline.radio.core.UpdateStopped
@@ -23,6 +24,8 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.security.MessageDigest
+
+private const val TAG = "SidelineUpdate"
 
 /** What the APK is called in its session, where it is the only file. */
 private const val NAME_IN_SESSION = "base.apk"
@@ -114,15 +117,20 @@ private suspend fun copyOf(apk: File, out: OutputStream): ApkFile = try {
     throw UpdateStopped(UpdateFailure.Damaged, gone)
 }
 
-/** What [ask] asks of Android, whose refusals of a session name nothing the listener could act on. */
+/** What [ask] asks of Android, whose refusals of a session name nothing the listener could act on: they go to the log. */
 private inline fun <T> orUnexplained(ask: () -> T): T = try {
     ask()
 } catch (refused: IOException) {
-    throw UpdateStopped(UpdateFailure.Unexplained, refused)
+    throw unexplained(refused)
 } catch (refused: SecurityException) {
-    throw UpdateStopped(UpdateFailure.Unexplained, refused)
+    throw unexplained(refused)
 } catch (refused: IllegalStateException) {
-    throw UpdateStopped(UpdateFailure.Unexplained, refused)
+    throw unexplained(refused)
+}
+
+private fun unexplained(refused: Exception): UpdateStopped {
+    Log.w(TAG, "Android refused the update's session", refused)
+    return UpdateStopped(UpdateFailure.Unexplained, refused)
 }
 
 // The field GET_SIGNATURES fills.

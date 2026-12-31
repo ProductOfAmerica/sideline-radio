@@ -77,7 +77,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(app: AppGraph, navigator: Navigat
             cars = cars,
             onToggleCar = model::toggleCar,
             version = version,
-            newer = newer?.takeIf { release -> release.apk == null }?.version,
+            newer = releaseForVersionRow(newer, update),
             onRelease = { release -> links.openUri(releasePage(release)) },
             update = update,
             onUpdate = { release -> app.updates.startOrSay(release, notices) },

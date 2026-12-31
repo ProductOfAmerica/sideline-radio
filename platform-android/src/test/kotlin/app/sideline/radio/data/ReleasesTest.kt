@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -202,6 +203,21 @@ class ReleasesTest {
     }
 
     @Test
+    fun `a redirect from HTTPS to HTTP is not followed`() = runTest {
+        withHttpsServer { secure, address, client ->
+            val releases = releases(store(backgroundScope), client = client, newest = address)
+            secure.enqueue(MockResponse.Builder().code(302).addHeader(name = "Location", value = server.url("/latest").toString()).build())
+            answer(release("0.7.0", bytes = 1_000, digit = 'a'))
+
+            assertNull(releases.askAgain())
+            assertEquals("nothing is asked for in the clear", 0, server.requestCount)
+
+            secure.enqueue(MockResponse.Builder().body(release("0.7.0", bytes = 1_000, digit = 'a')).build())
+            assertEquals("the certificate is trusted", "0.7.0", releases.askAgain()?.version)
+        }
+    }
+
+    @Test
     fun `an answer far longer than GitHub's is not taken in`() = runTest {
         val releases = releases(backgroundScope)
         answer(release("0.7.0", bytes = 1_000, digit = 'a') + " ".repeat(2_000_000))
@@ -219,10 +235,10 @@ class ReleasesTest {
 
     private fun releases(scope: CoroutineScope) = releases(store(scope))
 
-    private fun releases(store: DataStore<Preferences>, installed: String = "0.6.0") = Releases(
+    private fun releases(store: DataStore<Preferences>, installed: String = "0.6.0", client: OkHttpClient = OkHttpClient(), newest: HttpUrl = server.url("/latest")) = Releases(
         store,
-        OkHttpClient(),
-        server.url("/latest"),
+        client,
+        newest,
         installed = { installed },
         clock = Clock { now.value },
         ioDispatcher = Dispatchers.IO,

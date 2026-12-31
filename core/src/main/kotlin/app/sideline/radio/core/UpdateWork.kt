@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.IOException
 
 /**
- * What [Updating] has done through the [ports] that takes a while: looking whether a release can be taken at all, and the two
- * long steps of an update, one at a time. Each step [post]s how far it is and what came of it, or throws [UpdateStopped].
+ * The slow work of [Updating], done through the [ports]: finding out whether a release can be taken at all, and the two long
+ * steps of an update. Each step [post]s how far it is and what came of it, or throws [UpdateStopped].
  */
 internal class UpdateWork(private val ports: UpdatePorts, private val releaseSigner: String, private val core: StateFlow<CoreState>, private val post: (UpdateEvent) -> Unit) {
     /** [release] without its APK, which leaves its release page, unless this copy is one Android puts it in place of, and the phone lets the app install it. */
@@ -24,8 +24,6 @@ internal class UpdateWork(private val ports: UpdatePorts, private val releaseSig
     suspend fun download(step: UpdateStep.Download) {
         val release = if (step.askAgain || step.release.apk == null) askAgain() else step.release
         val apk = release?.apk ?: throw UpdateStopped(UpdateFailure.Unreachable)
-        // As GitHub may have described it anew.
-        post(UpdateEvent.Progressed(release, bytes = 0))
         ports.download.fetch(release.version, apk) { bytes -> post(UpdateEvent.Progressed(release, bytes)) }
         post(UpdateEvent.Downloaded)
     }
