@@ -58,7 +58,8 @@ jobs:
           name: built
           path: built
 
-      # Signature scheme v2 alone, as Gradle signs it: enough for every Android version the app runs on.
+      # Signature scheme v2 alone, as Gradle signs it: enough for every Android version the app runs on. Installed copies
+      # update themselves from the file of exactly this name on the release (apkName in :core): renamed, it is lost to them.
       - name: Sign the APK
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}

@@ -172,8 +172,11 @@ class MainActivity : ComponentActivity() {
         if (broadcast != null || arrival != null) arrivals.trySend(Arrival.Tapped)
         arrival?.let(arrivals::trySend)
         if (loaded != null) {
-            // The newer tap wins over one still being looked up.
-            opening?.job?.cancel()
+            // The newer tap wins over one still being looked up, which would otherwise stay pending: what plays already starts nothing.
+            opening?.let { stopped ->
+                stopped.job.cancel()
+                app.core.post(PlayEvent.Resolved(stopped.sequence, picked = null))
+            }
             opening = null
             // The player drops a command while the activity is stopped, as it still is here.
             lifecycleScope.launch { withStarted { app.player.playIfStopped(loaded) } }
