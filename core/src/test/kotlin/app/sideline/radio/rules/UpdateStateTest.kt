@@ -144,8 +144,21 @@ class UpdateStateTest {
     fun `a tap after a failure downloads again, asking GitHub about the file only when it came damaged`() {
         ended.forEach { state ->
             val askAgain = state.failure == UpdateFailure.Damaged
-            assertEquals(UpdateTurn(Downloading(release, bytes = 0), listOf(Download(release, askAgain))), state.after(UpdateEvent.Tapped(release)))
+            assertEquals(UpdateTurn(Downloading(release, bytes = 0, askAgain), listOf(Download(release, askAgain))), state.after(UpdateEvent.Tapped(release)))
         }
+    }
+
+    @Test
+    fun `GitHub still has to be asked until it answers, and then no more`() {
+        val asking = Downloading(release, bytes = 0, askAgain = true)
+
+        val unanswered = asking.after(UpdateEvent.Stopped(UpdateFailure.Unreachable))
+        assertEquals(UpdateTurn(Failed(release, UpdateFailure.Unreachable, askAgain = true), listOf(Delete)), unanswered)
+        assertEquals(UpdateTurn(asking, listOf(Download(release, askAgain = true))), unanswered.state.after(UpdateEvent.Tapped(release)))
+
+        val answered = asking.after(UpdateEvent.Progressed(later, bytes = 0))
+        assertEquals(UpdateTurn(Downloading(later, bytes = 0)), answered)
+        assertEquals(UpdateTurn(Failed(later, UpdateFailure.Unreachable), listOf(Delete)), answered.state.after(UpdateEvent.Stopped(UpdateFailure.Unreachable)))
     }
 
     @Test

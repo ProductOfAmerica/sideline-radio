@@ -10,8 +10,8 @@ sealed interface UpdateState {
         override val release: NewerRelease? = null
     }
 
-    /** [bytes] of the release's APK have come. */
-    data class Downloading(override val release: NewerRelease, val bytes: Long) : UpdateState
+    /** [bytes] of the release's APK have come. [askAgain] until GitHub, asked about it again, has answered. */
+    data class Downloading(override val release: NewerRelease, val bytes: Long, val askAgain: Boolean = false) : UpdateState
 
     /** The APK is here whole, and is being checked and handed to Android. */
     data class Checking(override val release: NewerRelease) : UpdateState
@@ -26,8 +26,11 @@ sealed interface UpdateState {
      */
     data class WithAndroid(override val release: NewerRelease, val session: Int, val question: ConfirmScreen? = null, val overdue: Boolean = false) : UpdateState
 
-    /** It stopped because of [failure], and nothing was installed. */
-    data class Failed(override val release: NewerRelease, val failure: UpdateFailure) : UpdateState
+    /**
+     * It stopped because of [failure], and nothing was installed. [askAgain] when the next try first asks GitHub about the
+     * APK: another file may have taken the place there of one that came damaged.
+     */
+    data class Failed(override val release: NewerRelease, val failure: UpdateFailure, val askAgain: Boolean = failure == UpdateFailure.Damaged) : UpdateState
 }
 
 /** What changes an [UpdateState]. */
@@ -126,7 +129,7 @@ private fun UpdateState.Downloading.whileDownloading(event: UpdateEvent): Update
 
     UpdateEvent.Downloaded -> checking(release)
 
-    is UpdateEvent.Stopped -> failed(release, event.failure)
+    is UpdateEvent.Stopped -> failed(release, event.failure, unanswered = askAgain)
 
     // A second tap while one runs.
     is UpdateEvent.Tapped, UpdateEvent.Replaced -> UpdateTurn(this)
@@ -173,19 +176,20 @@ private fun UpdateState.WithAndroid.whileWithAndroid(event: UpdateEvent): Update
 }
 
 private fun UpdateState.Failed.whileFailed(event: UpdateEvent): UpdateTurn = when (event) {
-    // Another file may have taken the damaged one's place on GitHub since.
-    is UpdateEvent.Tapped -> downloading(event.release, askAgain = failure == UpdateFailure.Damaged)
-
+    is UpdateEvent.Tapped -> downloading(event.release, askAgain)
     UpdateEvent.Replaced -> UpdateTurn(this)
-
     is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
 /** The turn of a tap for [release] with the APK of [held] here: that is installed, unless a newer release has come out since. */
 private fun asked(release: NewerRelease, held: NewerRelease): UpdateTurn = if (release == held) checking(held) else downloading(release)
 
-private fun downloading(release: NewerRelease, askAgain: Boolean = false): UpdateTurn = UpdateTurn(UpdateState.Downloading(release, bytes = 0), listOf(UpdateStep.Download(release, askAgain)))
+private fun downloading(release: NewerRelease, askAgain: Boolean = false): UpdateTurn = UpdateTurn(UpdateState.Downloading(release, bytes = 0, askAgain), listOf(UpdateStep.Download(release, askAgain)))
 
 private fun checking(release: NewerRelease): UpdateTurn = UpdateTurn(UpdateState.Checking(release), listOf(UpdateStep.Install(release)))
 
-private fun failed(release: NewerRelease, failure: UpdateFailure): UpdateTurn = UpdateTurn(UpdateState.Failed(release, failure), listOf(UpdateStep.Delete))
+/** The turn of a [failure]. [unanswered] when GitHub was to be asked about the APK and has not answered, so that it still has to be. */
+private fun failed(release: NewerRelease, failure: UpdateFailure, unanswered: Boolean = false): UpdateTurn {
+    val failed = UpdateState.Failed(release, failure)
+    return UpdateTurn(if (unanswered) failed.copy(askAgain = true) else failed, listOf(UpdateStep.Delete))
+}

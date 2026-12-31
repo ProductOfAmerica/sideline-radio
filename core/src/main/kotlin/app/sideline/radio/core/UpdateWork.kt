@@ -24,6 +24,8 @@ internal class UpdateWork(private val ports: UpdatePorts, private val releaseSig
     suspend fun download(step: UpdateStep.Download) {
         val release = if (step.askAgain || step.release.apk == null) askAgain() else step.release
         val apk = release?.apk ?: throw UpdateStopped(UpdateFailure.Unreachable)
+        // Of the release GitHub has named, before any of it comes, so that a failure is told of that one.
+        post(UpdateEvent.Progressed(release, bytes = 0))
         ports.download.fetch(release.version, apk) { bytes -> post(UpdateEvent.Progressed(release, bytes)) }
         post(UpdateEvent.Downloaded)
     }

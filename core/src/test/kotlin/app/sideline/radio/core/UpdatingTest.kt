@@ -188,6 +188,44 @@ class UpdatingTest {
     }
 
     @Test
+    fun `GitHub is asked about a damaged file until it answers`() = runTest {
+        edges.downloadFails = UpdateFailure.Damaged
+        val updating = updating()
+        updating.start(RELEASE)
+        runCurrent()
+        updating.start(RELEASE)
+        runCurrent()
+        assertEquals("the ask got no answer", UpdateFailure.Unreachable, (updating.state.value as UpdateState.Failed).failure)
+
+        val other = NewerRelease("0.7.0", ApkFile(bytes = 1_000, sha256 = "bb"))
+        edges.askedAgain = other
+        edges.downloadFails = UpdateFailure.Unreachable
+        updating.start(RELEASE)
+        runCurrent()
+        updating.start(other)
+        runCurrent()
+
+        assertEquals(listOf("fetch 0.7.0 aa", "delete", "ask", "delete", "ask", "fetch 0.7.0 bb", "delete", "fetch 0.7.0 bb", "delete"), edges.calls)
+    }
+
+    @Test
+    fun `a failure is of the release GitHub named last, though nothing of it came`() = runTest {
+        edges.downloadFails = UpdateFailure.Damaged
+        val updating = updating()
+        updating.start(RELEASE)
+        runCurrent()
+
+        val later = NewerRelease("0.8.0", ApkFile(bytes = 2_000, sha256 = "bb"))
+        edges.askedAgain = later
+        edges.nothingComes = true
+        edges.downloadFails = UpdateFailure.Unreachable
+        updating.start(RELEASE)
+        runCurrent()
+
+        assertEquals(UpdateState.Failed(later, UpdateFailure.Unreachable), updating.state.value)
+    }
+
+    @Test
     fun `an update GitHub says nothing of ends as unreachable`() = runTest {
         val updating = updating()
         updating.start(RELEASE.copy(apk = null))
@@ -481,8 +519,9 @@ private class FakeEdges {
     /** What GitHub answers when asked again; it gives no answer while null. */
     var askedAgain: NewerRelease? = null
 
-    /** Why the download stops; it comes whole while null. */
+    /** Why the download stops, half way or before the first byte; it comes whole while null. */
     var downloadFails: UpdateFailure? = null
+    var nothingComes = false
 
     /** Holds the download half way until it is completed. */
     var downloading: CompletableDeferred<Unit>? = null
@@ -528,7 +567,7 @@ private class FakeEdges {
     private fun download() = object : ApkDownload {
         override suspend fun fetch(version: String, expected: ApkFile, onBytes: (Long) -> Unit) {
             calls += "fetch $version ${expected.sha256}"
-            onBytes(expected.bytes / 2)
+            if (!nothingComes) onBytes(expected.bytes / 2)
             downloading?.await()
             downloadFails?.let { failure -> throw UpdateStopped(failure) }
         }
