@@ -20,7 +20,9 @@ import app.sideline.radio.data.scores.FeedKey
 import app.sideline.radio.rules.Playable
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Instant
 
@@ -148,6 +150,21 @@ class PlayIntentsTest {
         val handed = start.turns(Attached(Host.Playback), Attached(Host.Playback), Asked(1, PlayFrom.Session), Resolved(1, tapped), Detached(Host.Playback))
         assertEquals("while it still runs", tapped, handed.last().state.picked)
         assertNull(handed.last().state.turns(Detached(Host.Playback)).last().state.picked)
+    }
+
+    @Test
+    fun `an intent from the session goes with the media service, whose end cuts its lookup off`() {
+        val asked = start.turns(Attached(Host.Screen), Attached(Host.Playback), Asked(1, PlayFrom.Session)).last().state
+        assertTrue("while it is looked up", asked.audioUnderWay)
+
+        val left = asked.turns(Detached(Host.Playback)).last().state
+        assertNull(left.intents.pending)
+        assertFalse("nothing is under way that an update of the app would cut off", left.audioUnderWay)
+
+        val another = asked.turns(Attached(Host.Playback), Detached(Host.Playback)).last().state
+        assertEquals("while a media service still runs", 1L, another.intents.pending?.sequence)
+        val tap = start.turns(Attached(Host.Screen), Attached(Host.Playback), Asked(1, PlayFrom.App), Detached(Host.Playback), Resolved(1, tapped))
+        assertEquals("a tap's lookup is the app's own", listOf(tapped.item), tap.played)
     }
 
     /** As the player reports this item: its media item carries only its id, address and display text. */
