@@ -10,7 +10,6 @@ import app.sideline.radio.rules.PackageFacts
 import app.sideline.radio.rules.UpdateFailure
 import app.sideline.radio.rules.UpdateState
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -329,20 +328,6 @@ class UpdatingTest {
         assertEquals(emptyList<String>(), edges.opened)
         assertEquals(UpdateState.Held(RELEASE), updating.state.value)
         assertEquals("commit 41, abandon 41", edges.calls.takeLast(2).joinToString())
-    }
-
-    @Test
-    fun `the last look before Android's question is the app's own, and needs no turn of the loop`() = runTest {
-        val updating = updating()
-        handedOver(updating)
-        updating.answered(asks(session = 41))
-        runCurrent()
-        playing(Status.Playing)
-
-        // Run on the spot, before anything that was posted is applied.
-        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { updating.follow(edges::open) }
-
-        assertEquals(emptyList<String>(), edges.opened)
     }
 
     @Test

@@ -32,7 +32,8 @@ import kotlinx.coroutines.flow.map
 @Composable
 internal fun rememberUpdateRow(newest: NewerRelease?, updates: Updating, core: StateFlow<CoreState>): UpdateRow? {
     val state by updates.state.collectAsStateWithLifecycle()
-    val playing by remember(core) { core.map { now -> now.audioUnderWay }.distinctUntilChanged() }.collectAsStateWithLifecycle(core.value.audioUnderWay)
+    val underWay = remember(core) { core.map { now -> now.audioUnderWay }.distinctUntilChanged() }
+    val playing by underWay.collectAsStateWithLifecycle(initialValue = remember(core) { core.value.audioUnderWay })
     return updateRow(newest, state, playing)
 }
 
