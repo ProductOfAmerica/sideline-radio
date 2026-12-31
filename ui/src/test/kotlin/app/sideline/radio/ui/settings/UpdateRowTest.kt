@@ -32,9 +32,19 @@ class UpdateRowTest {
     }
 
     @Test
+    fun `under way it says that the app closes, which the notice that can begin it does not`() {
+        val downloading = listOf(0L, 2_100_000L, 4_733_514L).map { bytes -> row(UpdateState.Downloading(release, bytes)) }
+
+        assertEquals("read out once, however much has come", setOf("Updating to version 0.7.0" to "The app closes to install it."), downloading.map { row -> row.title to row.line }.toSet())
+        assertEquals(listOf("Downloaded 0.0 of 4.7 MB", "Downloaded 2.1 of 4.7 MB", "Downloaded 4.7 of 4.7 MB"), downloading.map(UpdateRow::step))
+        assertEquals("The app closes to install it.", row(UpdateState.Checking(release)).line)
+        assertEquals("while something plays it will not", "The app closes to install it, so stop listening first.", updateRow(release, UpdateState.Downloading(release, bytes = 1), playing = true)?.line)
+    }
+
+    @Test
     fun `under way it says how far it is, and offers no second tap`() {
         val half = row(UpdateState.Downloading(release, bytes = 2_100_000))
-        assertEquals("Updating to version 0.7.0" to "Downloaded 2.1 of 4.7 MB", half.title to half.line)
+        assertEquals("Updating to version 0.7.0" to "Downloaded 2.1 of 4.7 MB", half.title to half.step)
         assertEquals(0.444f, checkNotNull(half.progress), 0.001f)
 
         val steps = listOf(half, row(UpdateState.Checking(release)), row(UpdateState.WithAndroid(release, SESSION)), row(UpdateState.WithAndroid(release, SESSION, question = ConfirmScreen(action = "a", packageName = "b"))))
@@ -44,9 +54,7 @@ class UpdateRowTest {
 
     @Test
     fun `a download of a size not known yet says so with no number`() {
-        assertEquals("Downloading", row(UpdateState.Downloading(release.copy(apk = null), bytes = 0)).line)
-        assertEquals("Downloaded 0.0 of 4.7 MB", row(UpdateState.Downloading(release, bytes = 0)).line)
-        assertEquals("Downloaded 4.7 of 4.7 MB", row(UpdateState.Downloading(release, bytes = 4_733_514)).line)
+        assertEquals("Downloading", row(UpdateState.Downloading(release.copy(apk = null), bytes = 0)).step)
     }
 
     @Test
@@ -60,11 +68,11 @@ class UpdateRowTest {
     }
 
     @Test
-    fun `an update Android says nothing of is offered again`() {
-        val overdue = row(UpdateState.WithAndroid(release, SESSION, overdue = true))
-
-        assertEquals("Update", overdue.button)
-        assertEquals("Android has not installed it so far. The app closes when it does.", overdue.line)
+    fun `an update Android says nothing of is offered again, as one held is, for the listener may have cancelled it`() {
+        listOf(false, true).forEach { playing ->
+            assertEquals(updateRow(release, UpdateState.Held(release), playing), updateRow(release, UpdateState.WithAndroid(release, SESSION, overdue = true), playing))
+        }
+        assertEquals("nor is it told before that an install is sure", "Android has it now. The app closes to install it.", row(UpdateState.WithAndroid(release, SESSION)).line)
     }
 
     @Test
@@ -115,7 +123,7 @@ class UpdateRowTest {
         val states = listOf(UpdateState.Idle, UpdateState.Downloading(release, bytes = 1), UpdateState.Checking(release), UpdateState.Held(release), UpdateState.WithAndroid(release, SESSION), UpdateState.WithAndroid(release, SESSION, overdue = true)) +
             UpdateFailure.entries.map { failure -> UpdateState.Failed(release, failure) }
 
-        states.map(::row).forEach { row -> assertFalse(row.line, listOf("question", "ask", "silent", "by itself").any { promise -> promise in row.line }) }
+        states.map(::row).flatMap { row -> listOfNotNull(row.title, row.line, row.step) }.forEach { words -> assertFalse(words, listOf("question", "ask", "silent", "by itself").any { promise -> promise in words }) }
     }
 
     private fun row(state: UpdateState): UpdateRow = checkNotNull(updateRow(release, state, playing = false))

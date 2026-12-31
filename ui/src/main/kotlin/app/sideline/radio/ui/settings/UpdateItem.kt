@@ -59,11 +59,10 @@ internal fun UpdateItem(row: UpdateRow, onUpdate: (NewerRelease) -> Unit, onRele
     }
 }
 
-/** [row]'s texts, read out as they change, but for how much has come so far, which changes all the time. */
+/** [row]'s texts, read out as they change, but for its step. */
 @Composable
 private fun UpdateTexts(row: UpdateRow) {
-    val counting = row.progress != null && row.progress < 1f
-    SettingText(title = row.title, line = row.line.takeUnless { counting }, Modifier.announced())
-    if (counting) BasicText(row.line, style = Sideline.type.settingLine.copy(color = Sideline.colors.secondary), modifier = Modifier.padding(top = 3.dp))
+    SettingText(title = row.title, line = row.line, Modifier.announced())
+    row.step?.let { step -> BasicText(step, style = Sideline.type.settingLine.copy(color = Sideline.colors.secondary), modifier = Modifier.padding(top = 3.dp)) }
     row.progress?.let { progress -> ProgressLine(progress) }
 }

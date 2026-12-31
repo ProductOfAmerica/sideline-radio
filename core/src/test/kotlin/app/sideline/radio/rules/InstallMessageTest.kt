@@ -72,6 +72,13 @@ class InstallMessageTest {
         assertEquals("each says something else", UpdateFailure.entries.size, UpdateFailure.entries.map(UpdateFailure::words).toSet().size)
     }
 
+    @Test
+    fun `a block names what can be behind it on any phone, and Auto Blocker as a Samsung's`() {
+        val words = UpdateFailure.Blocked.words()
+
+        assertTrue(words, listOf("such as Play Protect", "On a Samsung phone, Auto Blocker").all { named -> named in words })
+    }
+
     private fun asks(action: String = CONFIRM_INSTALL, packageName: String = INSTALLER) = InstallMessage(SESSION, InstallStatus.AsksListener, action, packageName)
 
     private fun event(message: InstallMessage): UpdateEvent? = message.event(OWN) { packageName -> packageName == INSTALLER || packageName == OWN }
