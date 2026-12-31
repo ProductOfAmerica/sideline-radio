@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.MediaStore
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
@@ -160,7 +159,7 @@ class MainActivity : ComponentActivity() {
      * and what is loaded is not looked up nor loaded again. An assistant's words are the media session's to answer.
      */
     private fun answer(intent: Intent) {
-        if (intent.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+        if (intent.isVoiceRequest()) {
             // The player drops a command while the activity is stopped, as it still is here.
             lifecycleScope.launch { withStarted { app.player.playFromSearch(intent.getStringExtra(SearchManager.QUERY)) } }
             return
@@ -173,8 +172,11 @@ class MainActivity : ComponentActivity() {
         if (broadcast != null || arrival != null) arrivals.trySend(Arrival.Tapped)
         arrival?.let(arrivals::trySend)
         if (loaded != null) {
-            // The newer tap wins over one still being looked up.
-            opening?.job?.cancel()
+            // The newer tap wins over one still being looked up, which would otherwise stay pending: what plays already starts nothing.
+            opening?.let { stopped ->
+                stopped.job.cancel()
+                app.core.post(PlayEvent.Resolved(stopped.sequence, picked = null))
+            }
             opening = null
             // The player drops a command while the activity is stopped, as it still is here.
             lifecycleScope.launch { withStarted { app.player.playIfStopped(loaded) } }

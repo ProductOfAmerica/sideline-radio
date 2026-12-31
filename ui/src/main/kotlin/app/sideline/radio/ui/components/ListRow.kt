@@ -101,7 +101,7 @@ fun TeamStar(starred: Boolean, name: String, onClick: () -> Unit) {
     StarIcon(starred, name, ink = null, Modifier.size(16.dp).roundClickable(hapticClick({ toggleHaptic(turnsOn = !starred) }, onClick)))
 }
 
-/** How far into its item a listener is, [fraction] from 0 to 1, under a row's texts: kit.css's .bar. */
+/** How far into its item a listener is, or how much of a download has come, [fraction] from 0 to 1, under a row's texts: kit.css's .bar. */
 @Composable
 fun ProgressLine(fraction: Float, modifier: Modifier = Modifier) {
     val colors = Sideline.colors

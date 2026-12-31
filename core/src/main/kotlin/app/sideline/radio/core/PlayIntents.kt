@@ -8,7 +8,7 @@ enum class PlayFrom {
     /** The app: a tap, a widget row, a reminder. Its item goes to the player only while a screen is attached, and leaving the app drops it. */
     App,
 
-    /** The media session: a car's "play this id". It arrives in the media service, which loads the item itself, and needs no screen. */
+    /** The media session: a car's "play this id". It arrives in the media service, which loads the item itself, and needs no screen; the service's end drops it. */
     Session,
 }
 
@@ -92,17 +92,21 @@ internal fun CoreState.handingOn(): CoreTurn {
 
 /**
  * This state with one [host] fewer. Leaving the app, the last screen's detach drops an intent from the app, unless
- * the screen is [rotating]. The media service's end ends what it was handed ([CoreState.picked]).
+ * the screen is [rotating]. The media service's end drops one from the session, whose lookup it cuts off, and ends what
+ * the service was handed ([CoreState.picked]).
  */
 internal fun CoreState.detached(host: Host, rotating: Boolean): CoreState {
     val left = copy(hosts = hosts.detach(host))
-    val leftApp = host == Host.Screen && !rotating && Host.Screen !in left.hosts
     return when {
-        leftApp && left.intents.pending?.from == PlayFrom.App -> left.copy(intents = left.intents.copy(pending = null))
-        host == Host.Playback && Host.Playback !in left.hosts -> left.copy(picked = null)
+        host in left.hosts -> left
+        host == Host.Screen && !rotating -> left.dropping(PlayFrom.App)
+        host == Host.Playback -> left.dropping(PlayFrom.Session).copy(picked = null)
         else -> left
     }
 }
+
+/** This state without the intent pending, if that is [from] there. */
+private fun CoreState.dropping(from: PlayFrom): CoreState = if (intents.pending?.from == from) copy(intents = intents.copy(pending = null)) else this
 
 /** A tap on a screen picks with the item's own facts, which name no teams: the listed broadcast's stand in for them. */
 private fun Picked.listed(state: CoreState): Picked = if (facts.away != null) this else state.listedFacts(item.id)?.let { listed -> copy(facts = listed) } ?: this

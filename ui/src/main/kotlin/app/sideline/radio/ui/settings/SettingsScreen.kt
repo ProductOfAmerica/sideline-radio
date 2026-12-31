@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import app.sideline.radio.core.Clock
 import app.sideline.radio.reminders.REMINDER_EXPLANATION
 import app.sideline.radio.reminders.Reminder
+import app.sideline.radio.rules.NewerRelease
 import app.sideline.radio.rules.startTime
 import app.sideline.radio.ui.components.BackHeader
 import app.sideline.radio.ui.components.Icon
@@ -53,9 +55,10 @@ private val SET_ICON = 24.dp
 private val SET_GAP = 16.dp
 
 /**
- * Settings as one flat list (kit's "Settings"): notices, the switches, "Drive mode" and the car rows under it, "Android
- * Auto", today's reminders, "Clear listening history", "Report a problem" and the version. [cars] are the car rows, null until read, and
- * [newer] the release newer than this build, null while there is none, which the version's row then tells of.
+ * Settings as one flat list (kit's "Settings"): notices, the update the app can install itself, the switches, "Drive mode"
+ * and the car rows under it, "Android Auto", today's reminders, "Clear listening history", "Report a problem" and the
+ * version. [cars] are the car rows, null until read, [update] the update's row, and [newer] the release newer than this
+ * build that has no such row, null while there is none, which the version's row then tells of.
  */
 @Composable
 internal fun SettingsScreen(
@@ -83,18 +86,22 @@ internal fun SettingsScreen(
     version: String,
     newer: String?,
     onRelease: (String) -> Unit,
+    update: UpdateRow?,
+    onUpdate: (NewerRelease) -> Unit,
     /** Whether a crash is kept, which a report then includes. */
     crashKept: Boolean,
     onReport: () -> Unit,
     onAndroidAuto: () -> Unit,
 ) {
-    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease)
-    LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), contentPadding = screenPadding(widest = COLUMN_WIDEST)) {
+    val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease, onUpdate)
+    val list = rememberLazyListState()
+    BringUpdateIntoView(asked = update?.takeIf(UpdateRow::asked)?.release?.version, inView = { list.layoutInfo.showsWhole(UPDATE_KEY) }, toTop = { list.requestScrollToItem(0) })
+    LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), state = list, contentPadding = screenPadding(widest = COLUMN_WIDEST)) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
             SettingsPage.Reading -> Unit
-            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version, newer = newer, crashKept = crashKept), clock, actions)
+            is SettingsPage.Read -> settingsRows(page, SettingsFacts(notificationsShown, exactAlarmsAllowed, historyRow, cars, noticesAbove = resets.isNotEmpty(), version = version, newer = newer, update = update, crashKept = crashKept), clock, actions)
         }
     }
 }
@@ -111,9 +118,10 @@ internal data class SettingsActions(
     val onReport: () -> Unit,
     val onAndroidAuto: () -> Unit,
     val onRelease: (String) -> Unit,
+    val onUpdate: (NewerRelease) -> Unit,
 )
 
-/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version, the newer release, null while there is none, and whether a crash is kept. */
+/** What the rows are drawn from besides the page: whether a reminder would be seen, whether alarms may be exact, the history row, the car rows, whether reset notices already head the list, the app's version, the newer release that has no row of its own, the row of the one the app can install itself, each null while there is none, and whether a crash is kept. */
 internal data class SettingsFacts(
     val notificationsShown: Boolean,
     val exactAlarmsAllowed: Boolean,
@@ -122,17 +130,21 @@ internal data class SettingsFacts(
     val noticesAbove: Boolean,
     val version: String,
     val newer: String?,
+    val update: UpdateRow?,
     val crashKept: Boolean,
 )
 
 internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: SettingsFacts, clock: Clock, actions: SettingsActions) {
     // As the sheet that offers them: a late reminder matters only where one would be seen.
     val reminderMayComeLate = page.tipOffReminders && facts.notificationsShown && !facts.exactAlarmsAllowed
+    val update = facts.update
+    // The header and the first row are 8 dp apart, unless notices come between them.
+    val noticeFirst = facts.noticesAbove || (reminderMayComeLate && update == null)
+    if (!noticeFirst) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
+    if (update != null) item(key = UPDATE_KEY) { UpdateItem(update, actions.onUpdate, actions.onRelease) }
     if (reminderMayComeLate) {
         item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline Radio, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
     }
-    // The header and the first row are 8 dp apart, unless notices come between them.
-    if (!reminderMayComeLate && !facts.noticesAbove) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
     item(key = "scores") { SettingsSwitch(title = "Scores", line = "Show live scores during games, and final scores", on = page.liveScores, onChange = actions.onLiveScores) }
     item(key = "tip-off") { SettingsSwitch(title = "Game reminders", line = REMINDER_EXPLANATION, on = page.tipOffReminders, onChange = actions.onTipOffReminders) }
     // Switched on, yet nothing would appear.
@@ -156,24 +168,12 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     }
 }
 
-@Composable
-private fun SettingsSwitch(title: String, line: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    SwitchRow(on, onChange, Modifier.fillMaxWidth()) { SettingText(title, line) }
-}
-
-private val ResetStore.notice: String
-    get() = when (this) {
-        ResetStore.Settings -> "Your settings could not be read and were set back to their defaults."
-        ResetStore.Reminders -> "Your game reminders could not be read and were reset."
-        ResetStore.Car -> "The car you marked for drive mode could not be read and was cleared."
-    }
-
 /**
  * A row that leads somewhere, its whole self the button: an [icon] before it (kit.css's .set.icon), its [title] with a
  * [line] under it, and [end] after, saying where it goes.
  */
 @Composable
-private fun LinkRow(title: String, end: ImageVector, onClick: () -> Unit, line: String? = null, icon: ImageVector? = null) {
+internal fun LinkRow(title: String, end: ImageVector, onClick: () -> Unit, line: String? = null, icon: ImageVector? = null) {
     val colors = Sideline.colors
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 20.dp, vertical = 13.dp),
@@ -185,6 +185,18 @@ private fun LinkRow(title: String, end: ImageVector, onClick: () -> Unit, line: 
         Icon(end, colors.secondary, Modifier.size(20.dp))
     }
 }
+
+@Composable
+private fun SettingsSwitch(title: String, line: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    SwitchRow(on, onChange, Modifier.fillMaxWidth()) { SettingText(title, line) }
+}
+
+private val ResetStore.notice: String
+    get() = when (this) {
+        ResetStore.Settings -> "Your settings could not be read and were set back to their defaults."
+        ResetStore.Reminders -> "Your game reminders could not be read and were reset."
+        ResetStore.Car -> "The car you marked for drive mode could not be read and was cleared."
+    }
 
 /**
  * [cars] under the "Drive mode" row, in line with its title: a switch each, or the way to get one when there are none.

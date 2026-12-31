@@ -52,6 +52,7 @@ dependencies {
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.tls)
     testImplementation(libs.kotlinx.coroutines.test)
 
     // Only the rules jar: detekt runs it on its own Kotlin runtime, so our stdlib must stay off its classpath.

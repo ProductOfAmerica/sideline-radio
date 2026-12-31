@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.sideline.radio.Arrival
 import app.sideline.radio.core.Core
+import app.sideline.radio.core.Updating
 import app.sideline.radio.data.Releases
 import app.sideline.radio.playback.WarmConnections
 import app.sideline.radio.reminders.ExactAlarmsRoute
@@ -27,6 +28,7 @@ import app.sideline.radio.ui.nav.Navigator
 import app.sideline.radio.ui.nav.Sheet
 import app.sideline.radio.ui.player.PlaybackSpeedRoute
 import app.sideline.radio.ui.player.collectPlaying
+import app.sideline.radio.ui.settings.SettingsRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -39,7 +41,7 @@ internal fun remindersWanted(switchedOn: Flow<Boolean>, starred: Flow<Set<String
 /** Whether nothing is over the screens: no sheet, player or drive mode, so that the app may raise a sheet of its own. */
 internal val NavigationState.uncovered: Boolean get() = current !is Sheet && !playerOpen && !driveOpen
 
-/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, news of a release, the launch screen and the focus. */
+/** What the shell does, drawing nothing: the car, the taps from outside, the reminders' ask, news of a release, the app's update to it, the launch screen and the focus. */
 @Composable
 internal fun ShellEffects(
     navigation: NavigationState,
@@ -53,6 +55,7 @@ internal fun ShellEffects(
     tap: OutsideTap,
     notices: Notices,
     releases: Releases,
+    updates: Updating,
 ) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(navigation.topLevelRoute) {
@@ -76,7 +79,8 @@ internal fun ShellEffects(
         explain = { navigator.navigate(NotificationsOfferRoute) },
         offer = { navigator.navigate(ExactAlarmsRoute) },
     )
-    ReleaseNews(releases, gate, driveOpen = { navigation.driveOpen }, notices)
+    ReleaseNews(releases, updates, gate, driveOpen = { navigation.driveOpen }, notices, openSettings = { navigator.navigate(SettingsRoute) })
+    FollowUpdate(updates)
 }
 
 /** Keeps [connections] to the servers of the replays and episodes that the [rows] on screen play, while nothing is over them. */

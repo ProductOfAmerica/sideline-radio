@@ -7,7 +7,7 @@ Sideline Radio (`app.sideline.radio`), an Android app for college sports radio. 
 - `:baselineprofile`: drives `:app` on a phone to write its baseline and startup profiles and to measure them; nothing depends on it.
 - `:app`: `SidelineApp` and `MainActivity`, plus the debug-only receivers in `src/debug`.
 - `:ui`: the Compose screens and the home screen widget; no media stack or DataStore.
-- `:platform-android`: HTTP, playback, storage, alarms, the score socket and the `AppGraph` interface; no UI.
+- `:platform-android`: HTTP, playback, storage, alarms, the score socket, Android's installer and the `AppGraph` interface; no UI.
 - `:core`: plain Kotlin (state, rules, the API and the score feed); no Android, OkHttp or Coil.
 
 `:detekt-rules` holds the project's `sideline` detekt rules.
@@ -26,6 +26,7 @@ All wiring is in the composition root: `SidelineApp` (which implements `AppGraph
   - `release`: compiled release build **signed with the debug key** so `:app:installRelease` upgrades over `debug` installs on the owner's phone without wiping data.
   - `share`: `release` signed with the owner's private key from `signing/keystore.properties` (gitignored). **Never read, log, or modify anything in `signing/`.**
   - `:app:dist`: packages `share` into `dist/SidelineRadio-<versionName>.apk` alongside its R8 mapping file `dist/SidelineRadio-<versionName>.mapping.txt` (gitignored). Fails if `HEAD` is untagged, the working tree is dirty, or the target APK already exists.
+- **What installed copies read of a release is a contract:** every copy signed with the owner's key updates itself from it (`Updating` in `:core`). It reads the tag, which has to be exactly `vX.Y.Z`; the size and the SHA-256 digest GitHub's API gives for the one file named `SidelineRadio-X.Y.Z.apk`, at most 64 MiB (`MOST_APK_BYTES`); and in the APK the package name, the signing key and the version code, which it computes from the tag as above. A release that breaks this for the copies already out leaves them its release page, or is refused by them.
 - **Cutting a release (requires a clean working tree and new commits since the last `vX.Y.Z` tag):**
   ```powershell
   .\release.ps1               # next patch (e.g. v0.2.3 -> v0.2.4)

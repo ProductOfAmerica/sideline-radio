@@ -18,7 +18,10 @@ import app.sideline.radio.core.ReminderPorts
 import app.sideline.radio.core.Reminding
 import app.sideline.radio.core.ScoreEvent
 import app.sideline.radio.core.Switches
+import app.sideline.radio.core.UpdatePorts
+import app.sideline.radio.core.Updating
 import app.sideline.radio.core.WidgetEvent
+import app.sideline.radio.core.audioUnderWay
 import app.sideline.radio.core.remakesOldFiles
 import app.sideline.radio.core.streamsOnAir
 import app.sideline.radio.data.CachedFiles
@@ -53,6 +56,9 @@ import app.sideline.radio.ui.components.SuccessesOnly
 import app.sideline.radio.ui.components.ThumbnailFetcher
 import app.sideline.radio.ui.components.ThumbnailKeyer
 import app.sideline.radio.ui.components.failureReason
+import app.sideline.radio.updates.InstallerOnDevice
+import app.sideline.radio.updates.ReleaseDownloads
+import app.sideline.radio.updates.updateApk
 import app.sideline.radio.widget.TonightWidget
 import app.sideline.radio.widget.TonightWidgetReceiver
 import app.sideline.radio.widget.WidgetUpdates
@@ -72,6 +78,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -105,6 +112,12 @@ private const val IDLE_CONNECTIONS = 20
 // OkHttp's own.
 private const val IDLE_MINUTES = 5L
 private val NEWEST_RELEASE = "https://api.github.com/repos/ProductOfAmerica/sideline-radio/releases/latest".toHttpUrl()
+
+/** Each release's files are under its tag here. */
+private val RELEASE_DOWNLOADS = "https://github.com/ProductOfAmerica/sideline-radio/releases/download/".toHttpUrl()
+
+/** The SHA-256 of the certificate the releases are signed with, as apksigner prints it for the published 0.6.3 APK (2026-12-31). */
+private const val RELEASE_SIGNER = "e41f0c2ed7bee3ddf3809cc9402251369865a2df1a12af8093ab3bc9a32e675e"
 
 class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) :
     Application(),
@@ -141,6 +154,11 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     // The media client: its answers are not kept in the API's cache.
     override val releases: Releases by lazy { Releases(this, mediaClient, NEWEST_RELEASE, installed = { versionName }, clock = clock, ioDispatcher = ioDispatcher) }
+
+    override val updates: Updating by lazy {
+        val apk = updateApk(this)
+        Updating(UpdatePorts(releases, ReleaseDownloads(mediaClient, RELEASE_DOWNLOADS, apk, ioDispatcher), InstallerOnDevice(this, apk, ioDispatcher)), RELEASE_SIGNER, core.state, scope)
+    }
 
     private val apiClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -230,6 +248,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         warmUpFromDevice()
         mirrorInCore()
         watchNetwork()
+        buildUpdatesForAudio()
     }
 
     /**
@@ -294,6 +313,17 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
                     }
                 },
             )
+        }
+    }
+
+    /**
+     * Builds the [updates] once audio is under way, if no screen has: a play button can start this process while an update
+     * that an earlier one left with Android waits for a yes, which would end the audio ([Updating]).
+     */
+    private fun buildUpdatesForAudio() {
+        scope.launch {
+            core.state.first { state -> state.audioUnderWay }
+            updates
         }
     }
 

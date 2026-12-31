@@ -30,7 +30,7 @@ Listen to college sports on the radio: live games, replays and podcasts, with li
 
 <a href="https://github.com/ProductOfAmerica/sideline-radio/releases/latest"><img src=".github/assets/button-apk.png" height="52" alt="Download the APK"></a>&nbsp;&nbsp;<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.sideline.radio%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FProductOfAmerica%2Fsideline-radio%22%2C%22author%22%3A%22ProductOfAmerica%22%2C%22name%22%3A%22Sideline%20Radio%22%7D"><img src=".github/assets/button-obtainium.png" height="52" alt="Get it on Obtainium"></a>
 
-Runs on Android 8.0 (API 26) and later. [Obtainium](https://github.com/ImranR98/Obtainium) installs it straight from this repository's releases and tells you when there's a new one.
+Runs on Android 8.0 (API 26) and later. The app tells you when there's a new version, and updates itself from its Settings. [Obtainium](https://github.com/ImranR98/Obtainium) can install it straight from this repository's releases too.
 
 ## Android Auto
 
@@ -104,7 +104,7 @@ Four Gradle modules, each depending only on the ones below it:
 flowchart LR
     app["<b>app</b><br>the application, wiring<br>the modules together"]
     ui["<b>ui</b><br>Jetpack Compose screens<br>and the widget"]
-    platform["<b>platform-android</b><br>HTTP, playback, storage,<br>alarms, the score socket"]
+    platform["<b>platform-android</b><br>HTTP, playback, storage,<br>alarms, the score socket,<br>Android's installer"]
     core["<b>core</b><br>plain Kotlin: state and<br>rules, API, score feed"]
     app --> ui --> platform --> core
 ```
