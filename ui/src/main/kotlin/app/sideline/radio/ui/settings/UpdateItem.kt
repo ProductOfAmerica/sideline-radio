@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +35,11 @@ import kotlinx.coroutines.flow.map
 
 /** The key of the update's row in the list of Settings. */
 internal const val UPDATE_KEY = "update"
+
+/** Whether all of the item [key] is shown: none of it under the status bar, where this list's padding begins, nor past the list's end. */
+internal fun LazyListLayoutInfo.showsWhole(key: Any): Boolean = visibleItemsInfo.any { item ->
+    item.key == key && item.offset >= 0 && item.offset + item.size <= viewportEndOffset - afterContentPadding
+}
 
 /** [updateRow] as it is now and as it changes, for what the [core] plays. */
 @Composable

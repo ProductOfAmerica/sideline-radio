@@ -1,5 +1,7 @@
 package app.sideline.radio.ui.settings
 
+import androidx.compose.foundation.lazy.LazyListItemInfo
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.runtime.Composition
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
@@ -15,6 +17,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** When Settings goes to its top for an update. */
@@ -61,6 +65,31 @@ class BringUpdateIntoViewTest {
         asked.value = null
         page(shown) { ask("0.7.0") }
         assertEquals(1, toTop)
+    }
+
+    @Test
+    fun `a row partly under the status bar or past the page's end is not in view`() {
+        assertTrue(rowAt(0).showsWhole("row"))
+        assertTrue(rowAt(300).showsWhole("row"))
+        assertFalse("its last line alone is left", rowAt(-1).showsWhole("row"))
+        assertFalse("its last line is cut off", rowAt(301).showsWhole("row"))
+        assertFalse(rowAt(0).showsWhole("another row"))
+    }
+
+    /** A list of 400 px, and 50 of padding above and 30 below, with a row of 100 at [offset]. */
+    private fun rowAt(offset: Int): LazyListLayoutInfo = object : LazyListLayoutInfo {
+        override val visibleItemsInfo = listOf(
+            object : LazyListItemInfo {
+                override val index = 0
+                override val key = "row"
+                override val offset = offset
+                override val size = 100
+            },
+        )
+        override val viewportStartOffset = -50
+        override val viewportEndOffset = 430
+        override val afterContentPadding = 30
+        override val totalItemsCount = 1
     }
 
     private fun TestScope.ask(value: String?) {

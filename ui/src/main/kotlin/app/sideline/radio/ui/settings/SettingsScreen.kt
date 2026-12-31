@@ -95,7 +95,7 @@ internal fun SettingsScreen(
 ) {
     val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease, onUpdate)
     val list = rememberLazyListState()
-    BringUpdateIntoView(asked = update?.takeIf(UpdateRow::asked)?.release?.version, inView = { list.layoutInfo.visibleItemsInfo.any { item -> item.key == UPDATE_KEY } }, toTop = { list.requestScrollToItem(0) })
+    BringUpdateIntoView(asked = update?.takeIf(UpdateRow::asked)?.release?.version, inView = { list.layoutInfo.showsWhole(UPDATE_KEY) }, toTop = { list.requestScrollToItem(0) })
     LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), state = list, contentPadding = screenPadding(widest = COLUMN_WIDEST)) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
