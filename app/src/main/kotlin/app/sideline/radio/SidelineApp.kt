@@ -36,6 +36,7 @@ import app.sideline.radio.data.api.SavedCopies
 import app.sideline.radio.data.bluetoothOutputs
 import app.sideline.radio.data.forImages
 import app.sideline.radio.data.playoffs.EspnSite
+import app.sideline.radio.data.playoffs.logNoAnswer
 import app.sideline.radio.data.scores.FastcastTransport
 import app.sideline.radio.data.scores.JavaZlibInflater
 import app.sideline.radio.data.scores.logScoreStep
@@ -86,8 +87,8 @@ import kotlin.time.Duration.Companion.minutes
 private val API_BASE_URL = "https://orange-content-api-staging.sidearmsports.com/".toHttpUrl()
 private const val API_CACHE_BYTES = 16L * 1024 * 1024
 
-/** What ESPN's own site reads its schedules from. */
-private val ESPN_BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/".toHttpUrl()
+/** What ESPN's own site reads its schedules from. site.api.espn.com has the same, but refuses the app on a phone (403, 2026-12-31). */
+private val ESPN_BASE_URL = "https://site.web.api.espn.com/apis/site/v2/sports/".toHttpUrl()
 
 /** A day of ESPN's schedule changes as each round of a playoff is decided. ESPN itself lets a copy be kept for a second. */
 private val ESPN_DAY_KEPT_FOR = 10.minutes
@@ -112,7 +113,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     // Hand-wired singletons shared by the activity, the service and the widget.
 
-    override val contentApi: ContentApi by lazy { ContentApi(apiClient, API_BASE_URL, SavedCopies(File(cacheDir, "saved"), ioDispatcher), EspnSite(apiClient, ESPN_BASE_URL, ioDispatcher = ioDispatcher)) }
+    override val contentApi: ContentApi by lazy { ContentApi(apiClient, API_BASE_URL, SavedCopies(File(cacheDir, "saved"), ioDispatcher), EspnSite(apiClient, ESPN_BASE_URL, ioDispatcher = ioDispatcher, onNoAnswer = ::logNoAnswer)) }
 
     override val player: PlayerConnection by lazy { PlayerConnection(this, artworkAddresses, core.state) { core.post(PlayEvent.Started(core.intent())) } }
 

@@ -1,11 +1,13 @@
 package app.sideline.radio.data.playoffs
 
+import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
 import okhttp3.HttpUrl
@@ -16,8 +18,13 @@ import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** A list waits for the schedule no longer than this, however many days it asks for, and then shows as if ESPN had not been asked. */
-private val LONGEST_WAIT: Duration = 2.seconds
+/**
+ * A list waits for the schedule no longer than this, however many days it asks for, and then shows as if ESPN had not been
+ * asked. An answer took 0.8 to 1.2 s on a phone just started, over Wi-Fi (Galaxy A16, a debug build, 2026-12-31).
+ */
+private val LONGEST_WAIT: Duration = 3.seconds
+
+private const val TAG = "Espn"
 
 /**
  * [EspnDays] from the dated scoreboards ESPN's site reads, under [baseUrl], over [client], whose HTTP cache keeps a day as
@@ -29,20 +36,29 @@ class EspnSite(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val longestWait: Duration = LONGEST_WAIT,
+    /** Told why a day has no answer, which no list shows. */
+    private val onNoAnswer: (EspnDay, Exception) -> Unit = { _, _ -> },
 ) : EspnDays {
     override suspend fun games(days: Set<EspnDay>): Map<EspnDay, List<EspnGame>> = withContext(ioDispatcher) {
         // Each day's time runs from here, also while OkHttp holds its request back for the others'.
-        days.map { day -> async { withTimeoutOrNull(longestWait) { gamesOf(day) }?.let { games -> day to games } } }.awaitAll().filterNotNull().toMap()
+        days.map { day -> async { gamesOf(day)?.let { games -> day to games } } }.awaitAll().filterNotNull().toMap()
     }
 
     // No answer is one of a day's answers (EspnDays.games), whatever the reason: the broadcasts it was asked about stay listed.
-    @Suppress("NullForError", "SwallowedException")
+    @Suppress("NullForError")
     private suspend fun gamesOf(day: EspnDay): List<EspnGame>? = try {
-        val json = scoreboard(day)
-        withContext(defaultDispatcher) { espnGames(json) }
-    } catch (_: IOException) {
+        withTimeout(longestWait) {
+            val json = scoreboard(day)
+            withContext(defaultDispatcher) { espnGames(json) }
+        }
+    } catch (tooSlow: TimeoutCancellationException) {
+        onNoAnswer(day, tooSlow)
         null
-    } catch (_: SerializationException) {
+    } catch (failure: IOException) {
+        onNoAnswer(day, failure)
+        null
+    } catch (unreadable: SerializationException) {
+        onNoAnswer(day, unreadable)
         null
     }
 
@@ -57,4 +73,9 @@ class EspnSite(
             response.body.string()
         }
     }
+}
+
+/** Logs why ESPN gave no answer for [day]: [EspnSite]'s onNoAnswer. */
+fun logNoAnswer(day: EspnDay, reason: Exception) {
+    Log.w(TAG, "no answer for ${day.schedule} on ${day.date}: $reason")
 }

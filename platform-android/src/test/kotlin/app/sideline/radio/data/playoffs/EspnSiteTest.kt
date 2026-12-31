@@ -74,7 +74,11 @@ class EspnSiteTest {
         answerWith("<html>")
         espnServer.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
 
-        repeat(4) { assertEquals(emptyMap<EspnDay, List<EspnGame>>(), espn.games(setOf(newYearsDay))) }
+        val told = mutableListOf<EspnDay>()
+        val telling = EspnSite(OkHttpClient(), espnServer.url("/sports/"), onNoAnswer = { day, _ -> told += day })
+
+        repeat(4) { assertEquals(emptyMap<EspnDay, List<EspnGame>>(), telling.games(setOf(newYearsDay))) }
+        assertEquals("each time told of", List(4) { newYearsDay }, told)
     }
 
     @Test
