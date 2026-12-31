@@ -1,0 +1,331 @@
+[
+ {
+  "contentUid": "uiowa:allaccess-Live-1152",
+  "type": "av",
+  "title": "Iowa vs Notre Dame - CFP Quarterfinals @ Cotton Bowl",
+  "publishDate": "2027-01-01T15:00:00.000Z",
+  "expireDate": "2027-01-01T23:00:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7601-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": null,
+    "conferenceShortname": "big_ten",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-2055",
+    "name": "University of Iowa",
+    "globalSchoolId": 69,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/uiowa.png"
+    },
+    "colors": {
+     "primaryBackground": "#FFD200",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": null
+ },
+ {
+  "contentUid": "ugeorgia:allaccess-Live-5177",
+  "type": "av",
+  "title": "FB Game Audio - Chick-fil-A Peach Bowl",
+  "publishDate": "2027-01-01T17:00:00.000Z",
+  "expireDate": "2027-01-02T05:00:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM5001-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": "football",
+    "conferenceShortname": "sec",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-1321",
+    "name": "University of Georgia",
+    "globalSchoolId": 173,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png"
+    },
+    "colors": {
+     "primaryBackground": "#CC0000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": {
+   "sportGlobalShortname": "football",
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2027-01-01T21:00:00.000Z"
+   },
+   "location": {
+    "name": "Atlanta, Ga.",
+    "han": "N",
+    "neutralHomeTeam": "true",
+    "facility": "Mercedes Benz Stadium"
+   },
+   "tv": {
+    "name": "ABC/ESPN",
+    "imageUrl": "https://admin.georgiadogs.com/images/2019/9/7/watch_espn.png"
+   },
+   "tournament": {
+    "name": "College Football Playoff"
+   },
+   "opponent": {
+    "globalId": 278,
+    "name": "Chick-fil-A Peach Bowl - #8 BYU",
+    "logo": "https://georgiadogs.com/services/logo_handler.ashx?image_path=/images/logos/BYU.png&thumb_prefix=rp_sched",
+    "location": "Provo, UT",
+    "mascot": "Cougars"
+   },
+   "school": {
+    "globalId": 173,
+    "name": "University of Georgia",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/sec/Georgia.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   }
+  }
+ },
+ {
+  "contentUid": "iub:allaccess-Live-5310",
+  "type": "av",
+  "title": "Indiana vs Georgia - CFP Quarterfinals @ Peach Bowl",
+  "publishDate": "2027-01-01T20:00:00.000Z",
+  "expireDate": "2027-01-02T02:00:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7301-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": "football",
+    "conferenceShortname": "big_ten",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-1026",
+    "name": "Indiana University",
+    "globalSchoolId": 68,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Indiana-University.png"
+    },
+    "colors": {
+     "primaryBackground": "#990000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#990000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": null
+ },
+ {
+  "contentUid": "umt:allaccess-Live-1246",
+  "type": "av",
+  "title": "Montana vs TBD - FCS Playoffs",
+  "publishDate": "2027-01-11T22:30:00.000Z",
+  "expireDate": "2027-01-12T05:30:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7701-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": "football",
+    "conferenceShortname": "big_sky",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-1039",
+    "name": "University of Montana",
+    "globalSchoolId": 125,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_sky/montana_griz_logo.png"
+    },
+    "colors": {
+     "primaryBackground": "#5e001d",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#262628",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": null
+ },
+ {
+  "contentUid": "sdstate:allaccess-Live-6149",
+  "type": "av",
+  "title": "South Dakota State vs. Montana State - FCS Championship",
+  "publishDate": "2027-01-11T22:30:00.000Z",
+  "expireDate": "2027-01-12T04:30:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/LF6801-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": "football",
+    "conferenceShortname": "the_summit",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-1156",
+    "name": "South Dakota State University",
+    "globalSchoolId": 376,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png"
+    },
+    "colors": {
+     "primaryBackground": "#002f86",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#002f86",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": {
+   "sportGlobalShortname": "football",
+   "dateInfo": {
+    "tbd": false,
+    "allDay": false,
+    "startDate": null,
+    "startDateTime": "2027-01-12T00:30:00.000Z"
+   },
+   "location": {
+    "name": "Nashville, Tenn.",
+    "han": "N",
+    "neutralHomeTeam": "false",
+    "facility": ""
+   },
+   "tv": {
+    "name": "ESPN",
+    "imageUrl": null
+   },
+   "tournament": {
+    "name": "FCS Playoffs"
+   },
+   "opponent": {
+    "globalId": 126,
+    "name": "Montana State",
+    "logo": "https://gojacks.com/services/logo_handler.ashx?image_path=/images/logos/montst.png&thumb_prefix=rp_sched",
+    "location": "Bozeman, Mont.",
+    "mascot": "Bobcats"
+   },
+   "school": {
+    "globalId": 376,
+    "name": "South Dakota State University",
+    "logo": "https://clients.sidearmsports.com/sidearm_files/logos/the_summit/South_Dakota_State.png",
+    "location": null,
+    "mascot": null
+   },
+   "result": {
+    "status": null,
+    "teamScore": null,
+    "opponentScore": null,
+    "preScoreInfo": null,
+    "postScoreInfo": null
+   }
+  }
+ },
+ {
+  "contentUid": "iub:allaccess-Live-5311",
+  "type": "av",
+  "title": "Indiana vs. TBD - CFP Semifinals @ Orange Bowl",
+  "publishDate": "2027-01-14T23:30:00.000Z",
+  "expireDate": "2027-01-15T05:30:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7301-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": "football",
+    "conferenceShortname": "big_ten",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-1026",
+    "name": "Indiana University",
+    "globalSchoolId": 68,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/Indiana-University.png"
+    },
+    "colors": {
+     "primaryBackground": "#990000",
+     "primaryText": "#ffffff",
+     "safeTextWhite": "#990000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": null
+ },
+ {
+  "contentUid": "uiowa:allaccess-Live-1153",
+  "type": "av",
+  "title": "Iowa vs TBD - CFP Semifinals @ Sugar Bowl",
+  "publishDate": "2027-01-15T22:30:00.000Z",
+  "expireDate": "2027-01-16T06:30:00.000Z",
+  "isLive": true,
+  "playbackFormats": {
+   "MobileH264": "https://img.leanstream.co/IM7601-MP3"
+  },
+  "contexts": [
+   {
+    "sportGlobalShortname": null,
+    "conferenceShortname": "big_ten",
+    "division": "DI"
+   }
+  ],
+  "sources": [
+   {
+    "sourceUid": "oas-2055",
+    "name": "University of Iowa",
+    "globalSchoolId": 69,
+    "logo": {
+     "url": "https://clients.sidearmsports.com/sidearm_files/logos/big_ten/uiowa.png"
+    },
+    "colors": {
+     "primaryBackground": "#FFD200",
+     "primaryText": "#000000",
+     "safeTextWhite": "#000000",
+     "safeTextBlack": "#ffffff"
+    }
+   }
+  ],
+  "game": null
+ }
+]

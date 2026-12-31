@@ -1,0 +1,36 @@
+{
+ "events": [
+  {
+   "date": "2027-01-12T00:30Z",
+   "name": "South Dakota State Jackrabbits at Montana State Bobcats",
+   "competitions": [
+    {
+     "notes": [
+      {
+       "type": "event",
+       "headline": "FCS Championship"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "147",
+        "location": "Montana State",
+        "displayName": "Montana State Bobcats"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2571",
+        "location": "South Dakota State",
+        "displayName": "South Dakota State Jackrabbits"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

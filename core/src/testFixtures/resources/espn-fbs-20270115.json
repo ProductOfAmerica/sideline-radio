@@ -1,0 +1,36 @@
+{
+ "events": [
+  {
+   "date": "2027-01-16T00:30Z",
+   "name": "TBD at Utah Utes",
+   "competitions": [
+    {
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff Semifinal at the Allstate Sugar Bowl"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "254",
+        "location": "Utah",
+        "displayName": "Utah Utes"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "-2",
+        "location": "TBD",
+        "displayName": "TBD"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

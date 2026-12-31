@@ -1,0 +1,100 @@
+{
+ "events": [
+  {
+   "date": "2027-01-01T17:00Z",
+   "name": "Iowa Hawkeyes at Notre Dame Fighting Irish",
+   "competitions": [
+    {
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "87",
+        "location": "Notre Dame",
+        "displayName": "Notre Dame Fighting Irish"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "displayName": "Iowa Hawkeyes"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01T21:00Z",
+   "name": "BYU Cougars at Georgia Bulldogs",
+   "competitions": [
+    {
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "61",
+        "location": "Georgia",
+        "displayName": "Georgia Bulldogs"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "252",
+        "location": "BYU",
+        "displayName": "BYU Cougars"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-02T01:00Z",
+   "name": "Texas Longhorns at Wake Forest Demon Deacons",
+   "competitions": [
+    {
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "154",
+        "location": "Wake Forest",
+        "displayName": "Wake Forest Demon Deacons"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "251",
+        "location": "Texas",
+        "displayName": "Texas Longhorns"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

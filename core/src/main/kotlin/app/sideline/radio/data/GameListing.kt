@@ -48,6 +48,6 @@ fun ContentItem.dayOfGameAtUnknownTime(zone: TimeZone): LocalDate? {
 }
 
 // Read before a "+" only: "Tennessee vs Norfolk St + Mike Keith Show" is the game's own broadcast (2026-12-22).
-private val ContentItem.isShow: Boolean get() = SHOW_TITLE.containsMatchIn(title.orEmpty().substringBefore(" + "))
+internal val ContentItem.isShow: Boolean get() = SHOW_TITLE.containsMatchIn(title.orEmpty().substringBefore(" + "))
 
 private fun ContentItem.isOpenFor(windows: ClosedRange<Duration>): Boolean = expireDate?.let { end -> end - publishDate in windows } == true
