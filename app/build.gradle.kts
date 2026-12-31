@@ -66,6 +66,7 @@ val gitVersion: GitVersion = run {
             "minor ($minor) and patch ($patch) in tag must each be between 0 and 999."
         }
         val base = "$major.$minor.$patch"
+        // Installed copies compute the code of a release from its tag as well (versionCodeOf in :core), and refuse an APK with another.
         val code = (major * 1_000_000 + minor * 1_000 + patch).coerceAtLeast(1)
         val exact = ahead == 0 && !dirty
         val name = when {
@@ -156,6 +157,12 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // Hands the unit tests the merged manifest, for ManifestTest, and runs them again when only that has changed. See
+        // https://developer.android.com/reference/tools/gradle-api/current/com/android/build/api/dsl/UnitTestOptions
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 // The baseline profile plugin collects rules by name from its nonMinified builds. It turns off their isMinifyEnabled,
@@ -228,6 +235,7 @@ val checkShareKey = tasks.register("checkShareKey") {
 }
 
 // Fails before the long build when HEAD is not a clean release tag or when this version was already handed out.
+// Installed copies update themselves from the file of exactly this name on the release (apkName in :core): renamed, it is lost to them.
 val sharedApk = rootProject.file("dist/SidelineRadio-${gitVersion.versionName}.apk")
 val checkDistTarget = tasks.register("checkDistTarget") {
     val exactRelease = gitVersion.isExactReleaseTag

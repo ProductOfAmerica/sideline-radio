@@ -24,11 +24,13 @@ class ReminderReceiver : BroadcastReceiver() {
 
 /**
  * The phone restarted, which clears every alarm; the app was updated, which drops its exact alarms when the update takes
- * the permission for them away (as from 0.3.0); or the app was allowed exact alarms.
+ * the permission for them away (as from 0.3.0), and leaves behind the APK it came from when the app updated itself; or the
+ * app was allowed exact alarms.
  */
 class RestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as AppGraph
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) app.updates.replaced()
         // Read again: allowing exact alarms is one of the reasons this runs.
         app.core.post(ReminderEvent.ExactAlarms(context.exactAlarmsAllowed()))
         // From what is kept on the phone: no request leaves it.

@@ -4,6 +4,9 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import app.sideline.radio.core.Clock
+import app.sideline.radio.rules.ApkFile
+import app.sideline.radio.rules.NewerRelease
+import app.sideline.radio.rules.UpdateState
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -26,7 +29,15 @@ class SettingsRowsTest {
         )
     }
 
-    private fun keys(): List<Any?> {
+    @Test
+    fun `an update the app can install itself has a row, and one it cannot leaves the version's own`() {
+        val apk = ApkFile(bytes = 4_733_514, sha256 = "c0d7")
+
+        assertEquals(listOf("report", "update", "version"), keys(updateRow(NewerRelease("0.7.0", apk), UpdateState.Idle)).takeLast(3))
+        assertEquals(listOf("clear-history", "report", "version"), keys(updateRow(NewerRelease("0.7.0", apk = null), UpdateState.Idle)).takeLast(3))
+    }
+
+    private fun keys(update: UpdateRow? = null): List<Any?> {
         val keys = mutableListOf<Any?>()
         val list = object : LazyListScope {
             override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
@@ -38,8 +49,8 @@ class SettingsRowsTest {
             }
         }
         val page = SettingsPage.Read(liveScores = true, tipOffReminders = true, scheduledToday = Today.Listed(emptyList()))
-        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0", newer = null, crashKept = false)
-        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}))
+        val facts = SettingsFacts(notificationsShown = true, exactAlarmsAllowed = true, historyRow = HistoryRow.Offered, cars = null, noticesAbove = false, version = "0.5.0", newer = null, update = update, crashKept = false)
+        list.settingsRows(page, facts, clock, SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}))
         return keys
     }
 }

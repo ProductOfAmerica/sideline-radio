@@ -130,6 +130,16 @@ fun NowPlaying.stoppedLine(): String? = when (status) {
 }
 
 /**
+ * Whether audio is under way, which ending the process would cut off: a play intent on its way to the player, playback
+ * that a pause control would pause ([Status.offersPause]), or one a call holds back while the listener wants it heard.
+ */
+val CoreState.audioUnderWay: Boolean
+    get() {
+        val heldBack = playing.status == Status.Paused && playing.wantsAudio
+        return intents.pending != null || playing.status.offersPause() || heldBack
+    }
+
+/**
  * What is loaded and how it plays, as every surface that shows playback draws it, the notification and a car included:
  * as the player reported it, with a broadcast's phase as [present] shows its row at the state's time, with the state's
  * board and scores switch, and the score of the game it plays live ([scoreOf]). Playing, it is in its pregame, on air or

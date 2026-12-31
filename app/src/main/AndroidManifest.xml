@@ -20,6 +20,9 @@
          developer.android.com/reference/android/Manifest.permission#SCHEDULE_EXACT_ALARM -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The app updates itself, as no store does it. The second lets Android 12 and later install that with no question. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:name=".SidelineApp"
@@ -106,6 +109,11 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- Android's word on an update of the app. Never exported: what it is sent decides what the app opens and says. -->
+        <receiver
+            android:name=".updates.UpdateReceiver"
+            android:exported="false" />
 
         <!-- The home screen widget. -->
         <receiver

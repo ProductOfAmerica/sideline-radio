@@ -3,6 +3,7 @@ package app.sideline.radio
 import app.sideline.radio.core.Clock
 import app.sideline.radio.core.Core
 import app.sideline.radio.core.Reminding
+import app.sideline.radio.core.Updating
 import app.sideline.radio.data.Car
 import app.sideline.radio.data.CrashFile
 import app.sideline.radio.data.Favorites
@@ -40,6 +41,9 @@ interface OwnBuild {
 
     /** Whether a newer release is out. */
     val releases: Releases
+
+    /** The app's update of itself to that release. */
+    val updates: Updating
 
     /** The last crash, until it is reported. */
     val crashes: CrashFile
