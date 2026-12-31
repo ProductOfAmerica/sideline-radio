@@ -300,7 +300,7 @@ class UpdatingTest {
         runCurrent()
 
         assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41", "abandon 41"), edges.calls)
-        // What it had begun to install goes on, and until it says otherwise nothing tells that it waits.
+        // Android goes on with an install it had begun, so the update waits for a tap only once Android has let go of it.
         assertEquals(UpdateState.WithAndroid(RELEASE, session = 41, askedBack = true), updating.state.value)
 
         updating.answered(LET_GO)
