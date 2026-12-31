@@ -22,7 +22,15 @@ class UpdateRowTest {
 
     @Test
     fun `before the tap it says how much is downloaded and that the app closes`() {
-        assertEquals(UpdateRow(release, title = "Version 0.7.0 is out", line = "Downloads 4.7 MB. The app closes to install it.", button = "Update"), row(UpdateState.Idle))
+        assertEquals(UpdateRow(release, title = "Version 0.7.0 is out", line = "Downloads 4.7 MB. The app closes to install it.", button = "Update", asked = false), row(UpdateState.Idle))
+    }
+
+    @Test
+    fun `it counts as asked for from the tap on, whatever comes of it, and a later release as offered`() {
+        val states = listOf(UpdateState.Downloading(release, bytes = 0), UpdateState.Checking(release), UpdateState.Held(release), UpdateState.WithAndroid(release, SESSION), UpdateState.WithAndroid(release, SESSION, overdue = true), UpdateState.Failed(release, UpdateFailure.Unreachable))
+
+        states.forEach { state -> assertTrue("$state", row(state).asked) }
+        assertEquals(false, updateRow(later, UpdateState.Failed(release, UpdateFailure.Unreachable), playing = false)?.asked)
     }
 
     @Test

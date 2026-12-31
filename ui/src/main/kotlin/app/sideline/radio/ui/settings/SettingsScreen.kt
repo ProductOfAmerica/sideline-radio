@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -93,7 +94,9 @@ internal fun SettingsScreen(
     onAndroidAuto: () -> Unit,
 ) {
     val actions = SettingsActions(onAllowExactAlarms, onAllowNotifications, onLiveScores, onTipOffReminders, onDriveMode, onClearHistory, onToggleCar, onReport, onAndroidAuto, onRelease, onUpdate)
-    LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), contentPadding = screenPadding(widest = COLUMN_WIDEST)) {
+    val list = rememberLazyListState()
+    BringUpdateIntoView(asked = update?.takeIf(UpdateRow::asked)?.release?.version, inView = { list.layoutInfo.visibleItemsInfo.any { item -> item.key == UPDATE_KEY } }, toTop = { list.requestScrollToItem(0) })
+    LazyColumn(Modifier.fillMaxSize().endsAboveChrome(), state = list, contentPadding = screenPadding(widest = COLUMN_WIDEST)) {
         item(key = "header") { BackHeader("Settings", onBack) }
         items(resets, key = { store -> "reset-${store.name}" }) { store -> ResetNotice(store.notice, onDismiss = { onDismissReset(store) }) }
         when (page) {
@@ -138,7 +141,7 @@ internal fun LazyListScope.settingsRows(page: SettingsPage.Read, facts: Settings
     // The header and the first row are 8 dp apart, unless notices come between them.
     val noticeFirst = facts.noticesAbove || (reminderMayComeLate && update == null)
     if (!noticeFirst) item(key = "top-gap") { Spacer(Modifier.height(8.dp)) }
-    if (update != null) item(key = "update") { UpdateItem(update, actions.onUpdate, actions.onRelease) }
+    if (update != null) item(key = UPDATE_KEY) { UpdateItem(update, actions.onUpdate, actions.onRelease) }
     if (reminderMayComeLate) {
         item(key = "exact-alarms") { InfoLine("Alarms & reminders is off for Sideline Radio, so a reminder can come late.", action = "Allow", onAction = actions.onAllowExactAlarms) }
     }

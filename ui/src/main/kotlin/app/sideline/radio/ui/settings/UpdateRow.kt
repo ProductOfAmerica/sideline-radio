@@ -25,6 +25,8 @@ internal data class UpdateRow(
     val button: String? = null,
     /** Whether the release page is offered under it. */
     val releasePage: Boolean = false,
+    /** Whether the listener has asked for it, whatever has come of that; until then it is only offered. */
+    val asked: Boolean = true,
 )
 
 /**
@@ -46,7 +48,7 @@ internal fun updateRow(newest: NewerRelease?, state: UpdateState, playing: Boole
 internal fun releaseForVersionRow(newest: NewerRelease?, update: UpdateRow?): String? = newest?.version.takeIf { update == null }
 
 private fun offered(release: NewerRelease): UpdateRow? = release.apk?.let { apk ->
-    UpdateRow(release, title = "Version ${release.version} is out", line = "Downloads ${megabytes(apk.bytes)} MB. The app closes to install it.", button = UPDATE)
+    UpdateRow(release, title = "Version ${release.version} is out", line = "Downloads ${megabytes(apk.bytes)} MB. The app closes to install it.", button = UPDATE, asked = false)
 }
 
 private fun downloading(state: UpdateState.Downloading, playing: Boolean): UpdateRow {

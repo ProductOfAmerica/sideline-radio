@@ -13,6 +13,7 @@ import app.sideline.radio.rules.NewerRelease
 import app.sideline.radio.rules.UpdateState
 import app.sideline.radio.ui.components.Notice
 import app.sideline.radio.ui.components.Notices
+import app.sideline.radio.ui.startFromNotice
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,18 @@ class UpdateTapTest {
         runCurrent()
 
         assertEquals(Notice.Hidden, notices.current)
+        assertEquals(UpdateState.Downloading(release, bytes = 0), updating.state.value)
+    }
+
+    @Test
+    fun `the notice's button opens Settings, where the progress is, and starts the update`() = runTest {
+        val updating = updating(quiet)
+        var opened = 0
+
+        updating.startFromNotice(release, notices, openSettings = { opened++ })
+        runCurrent()
+
+        assertEquals(1, opened)
         assertEquals(UpdateState.Downloading(release, bytes = 0), updating.state.value)
     }
 

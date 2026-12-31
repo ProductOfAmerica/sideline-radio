@@ -6,8 +6,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,6 +32,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+/** The key of the update's row in the list of Settings. */
+internal const val UPDATE_KEY = "update"
+
 /** [updateRow] as it is now and as it changes, for what the [core] plays. */
 @Composable
 internal fun rememberUpdateRow(newest: NewerRelease?, updates: Updating, core: StateFlow<CoreState>): UpdateRow? {
@@ -35,6 +42,22 @@ internal fun rememberUpdateRow(newest: NewerRelease?, updates: Updating, core: S
     val underWay = remember(core) { core.map { now -> now.audioUnderWay }.distinctUntilChanged() }
     val playing by underWay.collectAsStateWithLifecycle(initialValue = remember(core) { core.value.audioUnderWay })
     return updateRow(newest, state, playing)
+}
+
+/**
+ * Calls [toTop], where the update's row is in Settings, once the listener has asked for the update to version [asked], null
+ * while for none, and that row is not [inView]: the notice's button asks wherever the page is scrolled, and a row that comes
+ * in above what is shown moves nothing by itself. Once for each version, which is kept with the page, so that it stays in
+ * place when another page over it closes.
+ */
+@Composable
+internal fun BringUpdateIntoView(asked: String?, inView: () -> Boolean, toTop: () -> Unit) {
+    var brought by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(asked) {
+        if (asked == null || asked == brought) return@LaunchedEffect
+        if (!inView()) toTop()
+        brought = asked
+    }
 }
 
 /** Starts the update to [release] for a tap, or says why it does not: it would close the app on what plays. */

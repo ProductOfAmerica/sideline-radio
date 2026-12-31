@@ -28,13 +28,16 @@ internal fun ReleaseNews(releases: Releases, updates: Updating, gate: FirstFrame
             releases.askIfDue()
             snapshotFlow(driveOpen).first { !it }
             releases.claimNews()?.let { version ->
-                notices.tellOf(version, updates.newer.first()) { release ->
-                    openSettings()
-                    updates.startOrSay(release, notices)
-                }
+                notices.tellOf(version, updates.newer.first()) { release -> updates.startFromNotice(release, notices, openSettings) }
             }
         }
     }
+}
+
+/** What the notice's button does with [release]: [openSettings], where the progress is, and [startOrSay]. */
+internal fun Updating.startFromNotice(release: NewerRelease, notices: Notices, openSettings: () -> Unit) {
+    openSettings()
+    startOrSay(release, notices)
 }
 
 /** Says that [version] is out: with a button for [onUpdate] when it is the [newest] and the app can install that itself, else where to read of it. */
