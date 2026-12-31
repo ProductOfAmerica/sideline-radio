@@ -21,6 +21,7 @@ import app.sideline.radio.core.Switches
 import app.sideline.radio.core.UpdatePorts
 import app.sideline.radio.core.Updating
 import app.sideline.radio.core.WidgetEvent
+import app.sideline.radio.core.audioUnderWay
 import app.sideline.radio.core.remakesOldFiles
 import app.sideline.radio.core.streamsOnAir
 import app.sideline.radio.data.CachedFiles
@@ -77,6 +78,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -246,6 +248,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
         warmUpFromDevice()
         mirrorInCore()
         watchNetwork()
+        buildUpdatesForAudio()
     }
 
     /**
@@ -310,6 +313,17 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
                     }
                 },
             )
+        }
+    }
+
+    /**
+     * Builds the [updates] once audio is under way, if no screen has: a play button can start this process while an update
+     * that an earlier one left with Android waits for a yes, which would end the audio ([Updating]).
+     */
+    private fun buildUpdatesForAudio() {
+        scope.launch {
+            core.state.first { state -> state.audioUnderWay }
+            updates
         }
     }
 

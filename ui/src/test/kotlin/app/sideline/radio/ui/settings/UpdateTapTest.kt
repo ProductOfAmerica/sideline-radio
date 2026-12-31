@@ -55,7 +55,7 @@ class UpdateTapTest {
         assertEquals(UpdateState.Downloading(release, bytes = 0), updating.state.value)
     }
 
-    private fun TestScope.updating(state: CoreState) = Updating(UpdatePorts(NothingNewer, EndlessDownload, untouched<ApkInstaller>()), releaseSigner = "aa", MutableStateFlow(state), backgroundScope)
+    private fun TestScope.updating(state: CoreState) = Updating(UpdatePorts(NothingNewer, EndlessDownload, NothingLeft), releaseSigner = "aa", MutableStateFlow(state), backgroundScope)
 
     private object NothingNewer : NewestRelease {
         override val newerPublished: Flow<NewerRelease?> = emptyFlow()
@@ -67,6 +67,11 @@ class UpdateTapTest {
         override suspend fun fetch(version: String, expected: ApkFile, onBytes: (Long) -> Unit) = awaitCancellation()
 
         override suspend fun delete() = Unit
+    }
+
+    /** An installer that has no session of an earlier process, which is all that may be asked of it here. */
+    private object NothingLeft : ApkInstaller by untouched() {
+        override fun sessions(): List<Int> = emptyList()
     }
 }
 

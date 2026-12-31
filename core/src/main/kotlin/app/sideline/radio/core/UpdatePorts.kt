@@ -71,7 +71,10 @@ interface ApkInstaller {
      */
     fun commit(session: Int)
 
-    /** Gives up [session]. Does nothing when Android no longer has it. */
+    /**
+     * Gives up [session], of which Android then says that it was aborted if it had been committed. Does nothing when Android
+     * no longer has it, or has begun to install it.
+     */
     fun abandon(session: Int)
 
     /** Whether the app [packageName] came with the phone, as Android's own installer did. */

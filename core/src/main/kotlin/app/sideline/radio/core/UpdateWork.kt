@@ -30,9 +30,11 @@ internal class UpdateWork(private val ports: UpdatePorts, private val releaseSig
         post(UpdateEvent.Downloaded)
     }
 
+    /** Gives up what a process that did not live to end its try left with Android. Only while this process has no session of its own. */
+    fun abandonLeftovers() = ports.installer.sessions().forEach(ports.installer::abandon)
+
     suspend fun install(release: NewerRelease) {
-        // Of a try that a process did not live to end.
-        ports.installer.sessions().forEach(ports.installer::abandon)
+        abandonLeftovers()
         val session = ports.installer.open()
         var handedOver = false
         try {

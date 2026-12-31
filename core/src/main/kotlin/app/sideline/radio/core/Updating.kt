@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -36,9 +35,10 @@ private val ANSWER_WAIT: Duration = 8.seconds
  * nothing is installed while audio is under way in the [core] ([audioUnderWay]). [releaseSigner] is the SHA-256, in hex, of
  * the certificate the releases are signed with: Android puts them in place of no copy signed otherwise.
  *
- * The process has one, and a new process starts with none under way. A loop in [scope] applies each event in its turn
- * ([after]) and carries out the turn's steps in order; a download and an install run beside it ([UpdateWork]), one at a
- * time, as no state begins another while one runs.
+ * The process has one, and a new process starts with none under way: what an earlier one left with Android waits there for
+ * the listener's answer, and is given up once audio is under way. A loop in [scope] applies each event in its turn ([after])
+ * and carries out the turn's steps in order; a download and an install run beside it ([UpdateWork]), one at a time, as no
+ * state begins another while one runs.
  */
 class Updating(private val ports: UpdatePorts, releaseSigner: String, private val core: StateFlow<CoreState>, private val scope: CoroutineScope) {
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.Idle)
@@ -81,7 +81,7 @@ class Updating(private val ports: UpdatePorts, releaseSigner: String, private va
         state.collectLatest { update -> if (update is UpdateState.WithAndroid) askOrWait(update, open) }
     }
 
-    /** This build has just taken another's place: the APK it may have come from goes. */
+    /** This build has just taken another's place: the APK it may have come from goes, and what the one before left with Android. */
     fun replaced() = post(UpdateEvent.Replaced)
 
     private suspend fun askOrWait(update: UpdateState.WithAndroid, open: (ConfirmScreen, Int) -> Boolean) {
@@ -96,7 +96,7 @@ class Updating(private val ports: UpdatePorts, releaseSigner: String, private va
 
     private fun ask(question: ConfirmScreen, session: Int, open: (ConfirmScreen, Int) -> Boolean) {
         // The last look before Android's screen, whose button installs with nothing of the app's in between.
-        if (core.value.audioUnderWay) return post(UpdateEvent.AudioStarted(session))
+        if (core.value.audioUnderWay) return post(UpdateEvent.AudioStarted)
         post(UpdateEvent.Opened(session))
         if (!open(question, session)) post(UpdateEvent.Refused(session, UpdateFailure.Unexplained))
     }
@@ -116,6 +116,7 @@ class Updating(private val ports: UpdatePorts, releaseSigner: String, private va
             is UpdateStep.Download -> beside { work.download(step) }
             is UpdateStep.Install -> beside { work.install(step.release) }
             is UpdateStep.Abandon -> ports.installer.abandon(step.session)
+            UpdateStep.AbandonLeftovers -> work.abandonLeftovers()
             UpdateStep.Delete -> ports.download.delete()
         }
     }
@@ -131,12 +132,11 @@ class Updating(private val ports: UpdatePorts, releaseSigner: String, private va
         }
     }
 
-    /** Takes the APK back from Android whenever audio is under way: until the listener confirms, or Android begins, it is not installed yet. */
+    /** Has the APK taken back from Android whenever audio is under way: until the listener confirms, or Android begins, it is not installed yet. */
     private suspend fun takeBackForAudio() {
         val underWay = core.map { playing -> playing.audioUnderWay }.distinctUntilChanged()
-        combine(state, underWay) { update, audio -> if (audio) (update as? UpdateState.WithAndroid)?.session else null }
+        combine(state, underWay) { update, audio -> (update as? UpdateState.WithAndroid)?.session to audio }
             .distinctUntilChanged()
-            .filterNotNull()
-            .collect { session -> post(UpdateEvent.AudioStarted(session)) }
+            .collect { (_, audio) -> if (audio) post(UpdateEvent.AudioStarted) }
     }
 }

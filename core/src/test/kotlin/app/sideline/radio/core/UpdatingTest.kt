@@ -34,6 +34,10 @@ private val RELEASE = NewerRelease("0.7.0", APK)
 private const val RELEASE_SIGNER = "releasekey"
 private const val INSTALLER = "com.android.packageinstaller"
 private val SCREEN = ConfirmScreen(action = "android.content.pm.action.CONFIRM_INSTALL", packageName = INSTALLER)
+
+/** What Android says of session 41 once it lets go of it: the same as of a listener's no. */
+private val LET_GO = InstallMessage(session = 41, InstallStatus.Aborted)
+
 private val INSTALLED = PackageFacts("app.sideline.radio", versionCode = 6_003, signers = setOf(RELEASE_SIGNER))
 
 /** How an update is carried out through its ports. */
@@ -288,7 +292,7 @@ class UpdatingTest {
     }
 
     @Test
-    fun `audio that starts while Android has the APK takes it back`() = runTest {
+    fun `audio that starts while Android has the APK takes it back, for a tap once nothing plays`() = runTest {
         val updating = updating()
         updating.start(RELEASE)
         runCurrent()
@@ -296,7 +300,40 @@ class UpdatingTest {
         runCurrent()
 
         assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41", "abandon 41"), edges.calls)
+        // What it had begun to install goes on, and until it says otherwise nothing tells that it waits.
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41, askedBack = true), updating.state.value)
+
+        updating.answered(LET_GO)
+        runCurrent()
         assertEquals(UpdateState.Held(RELEASE), updating.state.value)
+
+        playing(Status.Idle)
+        updating.start(RELEASE)
+        runCurrent()
+        assertEquals("the file is here still", "open 42, write 42, commit 42", edges.calls.takeLast(3).joinToString())
+    }
+
+    @Test
+    fun `audio takes back what an earlier process left with Android, whose question may still be up`() = runTest {
+        edges.left = listOf(7, 9)
+        val updating = updating()
+        runCurrent()
+        assertEquals("without audio it is left to the listener's answer", emptyList<String>(), edges.calls)
+
+        playing(Status.Loading)
+        runCurrent()
+        assertEquals(listOf("abandon 7", "abandon 9"), edges.calls)
+        assertEquals(UpdateState.Idle, updating.state.value)
+    }
+
+    @Test
+    fun `audio already under way as the updater is built takes back what an earlier process left`() = runTest {
+        edges.left = listOf(7)
+        playing(Status.Playing)
+        updating()
+        runCurrent()
+
+        assertEquals(listOf("abandon 7"), edges.calls)
     }
 
     @Test
@@ -365,7 +402,7 @@ class UpdatingTest {
         runCurrent()
 
         assertEquals(emptyList<String>(), edges.opened)
-        assertEquals(UpdateState.Held(RELEASE), updating.state.value)
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41, askedBack = true), updating.state.value)
         assertEquals("commit 41, abandon 41", edges.calls.takeLast(2).joinToString())
     }
 
@@ -380,8 +417,21 @@ class UpdatingTest {
         playing(Status.Loading)
         runCurrent()
 
-        assertEquals(UpdateState.Held(RELEASE), updating.state.value)
         assertEquals("commit 41, abandon 41", edges.calls.takeLast(2).joinToString())
+        updating.answered(LET_GO)
+        runCurrent()
+        assertEquals(UpdateState.Held(RELEASE), updating.state.value)
+    }
+
+    @Test
+    fun `an APK asked back is offered again when Android says nothing of it`() = runTest {
+        val updating = updating()
+        backgroundScope.launch { updating.follow(edges::open) }
+        handedOver(updating)
+        playing(Status.Loading)
+        advanceTimeBy(10.seconds)
+
+        assertEquals(UpdateState.WithAndroid(RELEASE, session = 41, overdue = true, askedBack = true), updating.state.value)
     }
 
     @Test
@@ -474,11 +524,12 @@ class UpdatingTest {
     }
 
     @Test
-    fun `a build that has just taken another's place deletes the APK it came from`() = runTest {
+    fun `a build that has just taken another's place gives up what that left with Android, and deletes the APK it came from`() = runTest {
+        edges.left = listOf(7)
         updating().replaced()
         runCurrent()
 
-        assertEquals(listOf("delete"), edges.calls)
+        assertEquals(listOf("abandon 7", "delete"), edges.calls)
     }
 
     @Test
@@ -611,6 +662,7 @@ private class FakeEdges {
 
         override fun abandon(session: Int) {
             calls += "abandon $session"
+            left -= session
         }
 
         // This app counts as one here, as on a phone that ships it.

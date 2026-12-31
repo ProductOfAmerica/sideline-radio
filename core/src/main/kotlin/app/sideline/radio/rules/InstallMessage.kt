@@ -24,7 +24,7 @@ enum class InstallStatus {
     Failed,
     Blocked,
 
-    /** Aborted, and nothing says why: most often the listener said no. */
+    /** Aborted, and nothing says why: most often the listener said no, or the app gave the session up. */
     Aborted,
 
     /** Aborted by a check of the phone's own, such as Play Protect. */

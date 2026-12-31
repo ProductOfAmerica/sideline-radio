@@ -7,6 +7,7 @@ import app.sideline.radio.rules.UpdateState.Held
 import app.sideline.radio.rules.UpdateState.Idle
 import app.sideline.radio.rules.UpdateState.WithAndroid
 import app.sideline.radio.rules.UpdateStep.Abandon
+import app.sideline.radio.rules.UpdateStep.AbandonLeftovers
 import app.sideline.radio.rules.UpdateStep.Delete
 import app.sideline.radio.rules.UpdateStep.Download
 import app.sideline.radio.rules.UpdateStep.Install
@@ -24,7 +25,8 @@ class UpdateStateTest {
     private val later = NewerRelease("0.8.0", ApkFile(bytes = 2_000, sha256 = "bb"))
 
     private val withAndroid = listOf(WithAndroid(release, SESSION), WithAndroid(release, SESSION, question = SCREEN), WithAndroid(release, SESSION, overdue = true))
-    private val underWay = listOf(Downloading(release, bytes = 10), Checking(release)) + withAndroid.filterNot { state -> state.overdue }
+    private val askedBack = WithAndroid(release, SESSION, askedBack = true)
+    private val underWay = listOf(Downloading(release, bytes = 10), Checking(release), askedBack) + withAndroid.filterNot { state -> state.overdue }
     private val ended = UpdateFailure.entries.map { failure -> Failed(release, failure) }
     private val states = listOf(Idle, Held(release)) + underWay + withAndroid.last() + ended
 
@@ -76,8 +78,28 @@ class UpdateStateTest {
     }
 
     @Test
-    fun `audio that starts while Android has the APK takes it back, a question of its or not`() {
-        withAndroid.forEach { state -> assertEquals(UpdateTurn(Held(release), listOf(Abandon(SESSION))), state.after(UpdateEvent.AudioStarted(SESSION))) }
+    fun `audio that starts while Android has the APK asks for it back, and the file is held once Android lets go`() {
+        withAndroid.forEach { state ->
+            val asked = state.after(UpdateEvent.AudioStarted)
+
+            assertEquals("a question of its goes unopened", UpdateTurn(askedBack.copy(overdue = state.overdue), listOf(Abandon(SESSION))), asked)
+            assertEquals(UpdateTurn(Held(release), listOf(Abandon(SESSION))), asked.state.after(UpdateEvent.Declined(SESSION)))
+        }
+    }
+
+    @Test
+    fun `an APK asked back is Android's until it says so, opens no question, and is offered again when nothing is said`() {
+        listOf(UpdateEvent.AudioStarted, UpdateEvent.Asked(SESSION, SCREEN), UpdateEvent.Tapped(release)).forEach { event -> assertEquals("$event", UpdateTurn(askedBack), askedBack.after(event)) }
+
+        // As when it had begun to install it, and could not.
+        assertEquals(UpdateTurn(Failed(release, UpdateFailure.NoRoom), listOf(Abandon(SESSION), Delete)), askedBack.after(UpdateEvent.Refused(SESSION, UpdateFailure.NoRoom)))
+        assertEquals(UpdateTurn(askedBack.copy(overdue = true)), askedBack.after(UpdateEvent.Overdue(SESSION)))
+    }
+
+    @Test
+    fun `audio gives up what an earlier process left with Android, but for an install that has done so`() {
+        (listOf(Idle, Downloading(release, bytes = 10), Held(release)) + ended).forEach { state -> assertEquals("$state", UpdateTurn(state, listOf(AbandonLeftovers)), state.after(UpdateEvent.AudioStarted)) }
+        assertEquals(UpdateTurn(Checking(release)), Checking(release).after(UpdateEvent.AudioStarted))
     }
 
     @Test
@@ -162,8 +184,8 @@ class UpdateStateTest {
     }
 
     @Test
-    fun `an app just updated deletes the APK it came from, unless an update of its own has one`() {
-        assertEquals(UpdateTurn(Idle, listOf(Delete)), Idle.after(UpdateEvent.Replaced))
+    fun `an app just updated gives up and deletes what the one before left, unless an update of its own is there`() {
+        assertEquals(UpdateTurn(Idle, listOf(AbandonLeftovers, Delete)), Idle.after(UpdateEvent.Replaced))
         (states - Idle).forEach { state -> assertEquals(UpdateTurn(state), state.after(UpdateEvent.Replaced)) }
     }
 
@@ -188,7 +210,6 @@ class UpdateStateTest {
         UpdateEvent.Asked(session, SCREEN),
         UpdateEvent.Opened(session),
         UpdateEvent.Overdue(session),
-        UpdateEvent.AudioStarted(session),
         UpdateEvent.Declined(session),
         UpdateEvent.Refused(session, UpdateFailure.Unexplained),
     )

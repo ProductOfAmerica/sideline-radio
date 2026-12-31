@@ -17,9 +17,16 @@ sealed interface UpdateState {
     /**
      * Android has the APK, in its install session [session]: it ends this process as it installs it, or says why it does not.
      * It may first have the listener confirm, more than once: [question] is that screen until it is opened. [overdue] once it
-     * has said nothing for a while with the app on screen, as it never does after some ways of leaving its screen.
+     * has said nothing for a while with the app on screen, as it never does after some ways of leaving its screen. [askedBack]
+     * once the session was given up for audio: Android says when it has let go of it, and goes on with an install it has begun.
      */
-    data class WithAndroid(val release: NewerRelease, val session: Int, val question: ConfirmScreen? = null, val overdue: Boolean = false) : UpdateState
+    data class WithAndroid(
+        val release: NewerRelease,
+        val session: Int,
+        val question: ConfirmScreen? = null,
+        val overdue: Boolean = false,
+        val askedBack: Boolean = false,
+    ) : UpdateState
 
     /**
      * It stopped because of [failure], and nothing was installed. [askAgain] when the next try first asks GitHub about the
@@ -48,6 +55,9 @@ sealed interface UpdateEvent {
     /** The APK passed its checks and is in [session], which is committed next. */
     data class HandedOver(val session: Int) : UpdateEvent
 
+    /** Audio is under way: it has just started, or was as Android got the APK. */
+    data object AudioStarted : UpdateEvent
+
     /** Another build of the app was here until now. */
     data object Replaced : UpdateEvent
 
@@ -65,10 +75,7 @@ sealed interface UpdateEvent {
     /** The app has been on screen for a while, and Android has said nothing. */
     data class Overdue(override val session: Int) : OfSession
 
-    /** Audio got under way while Android had the APK. */
-    data class AudioStarted(override val session: Int) : OfSession
-
-    /** The listener said no. */
+    /** The listener said no, or Android let go of a session that was given up. */
     data class Declined(override val session: Int) : OfSession
 
     /** Android did not install it, because of [failure]. */
@@ -86,6 +93,9 @@ sealed interface UpdateStep {
     /** Give up the install session [session], if Android still has it. */
     data class Abandon(val session: Int) : UpdateStep
 
+    /** Give up every install session that an earlier process of the app left with Android, whose question may still be up. */
+    data object AbandonLeftovers : UpdateStep
+
     /** Delete the downloaded APK. */
     data object Delete : UpdateStep
 }
@@ -98,9 +108,10 @@ data class UpdateTurn(val state: UpdateState, val steps: List<UpdateStep> = empt
  * up, whether or not Android has done with it.
  */
 fun UpdateState.after(event: UpdateEvent): UpdateTurn {
+    val session = (this as? UpdateState.WithAndroid)?.session
     // Said of a session the update was never in, or has left.
-    if (event is UpdateEvent.OfSession && event.session != (this as? UpdateState.WithAndroid)?.session) return UpdateTurn(this)
-    return when (this) {
+    if (event is UpdateEvent.OfSession && event.session != session) return UpdateTurn(this)
+    val next = when (this) {
         UpdateState.Idle -> whileIdle(event)
         is UpdateState.Downloading -> whileDownloading(event)
         is UpdateState.Checking -> whileChecking(event)
@@ -108,13 +119,17 @@ fun UpdateState.after(event: UpdateEvent): UpdateTurn {
         is UpdateState.WithAndroid -> whileWithAndroid(event)
         is UpdateState.Failed -> whileFailed(event)
     }
+    val leavesSession = session != null && next.state !is UpdateState.WithAndroid
+    return if (leavesSession) next.copy(steps = listOf(UpdateStep.Abandon(session)) + next.steps) else next
 }
 
 private fun UpdateState.whileIdle(event: UpdateEvent): UpdateTurn = when (event) {
     is UpdateEvent.Tapped -> downloading(event.release)
 
-    // The APK this build came from.
-    UpdateEvent.Replaced -> UpdateTurn(this, listOf(UpdateStep.Delete))
+    UpdateEvent.AudioStarted -> UpdateTurn(this, listOf(UpdateStep.AbandonLeftovers))
+
+    // The APK this build came from, and any other the build before left with Android.
+    UpdateEvent.Replaced -> UpdateTurn(this, listOf(UpdateStep.AbandonLeftovers, UpdateStep.Delete))
 
     is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
@@ -126,6 +141,8 @@ private fun UpdateState.Downloading.whileDownloading(event: UpdateEvent): Update
 
     is UpdateEvent.Stopped -> failed(release, event.failure, unanswered = askAgain)
 
+    UpdateEvent.AudioStarted -> UpdateTurn(this, listOf(UpdateStep.AbandonLeftovers))
+
     // A second tap while one runs.
     is UpdateEvent.Tapped, UpdateEvent.Replaced -> UpdateTurn(this)
 
@@ -134,44 +151,49 @@ private fun UpdateState.Downloading.whileDownloading(event: UpdateEvent): Update
 
 private fun UpdateState.Checking.whileChecking(event: UpdateEvent): UpdateTurn = when (event) {
     UpdateEvent.HeldBack -> UpdateTurn(UpdateState.Held(release))
+
     is UpdateEvent.HandedOver -> UpdateTurn(UpdateState.WithAndroid(release, event.session))
+
     is UpdateEvent.Stopped -> failed(release, event.failure)
-    is UpdateEvent.Tapped, UpdateEvent.Replaced -> UpdateTurn(this)
+
+    // Audio is looked at again right before the commit, and leftovers went as the install began.
+    is UpdateEvent.Tapped, UpdateEvent.AudioStarted, UpdateEvent.Replaced -> UpdateTurn(this)
+
     is UpdateEvent.Progressed, UpdateEvent.Downloaded, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
 private fun UpdateState.Held.whileHeld(event: UpdateEvent): UpdateTurn = when (event) {
     is UpdateEvent.Tapped -> asked(event.release, held = release)
+    UpdateEvent.AudioStarted -> UpdateTurn(this, listOf(UpdateStep.AbandonLeftovers))
     UpdateEvent.Replaced -> UpdateTurn(this)
     is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
 
-private fun UpdateState.WithAndroid.whileWithAndroid(event: UpdateEvent): UpdateTurn {
-    val next = when (event) {
-        is UpdateEvent.Asked -> UpdateTurn(copy(question = event.screen, overdue = false))
+private fun UpdateState.WithAndroid.whileWithAndroid(event: UpdateEvent): UpdateTurn = when (event) {
+    // Once it is asked back, a yes would install nothing.
+    is UpdateEvent.Asked -> UpdateTurn(if (askedBack) this else copy(question = event.screen, overdue = false))
 
-        is UpdateEvent.Opened -> UpdateTurn(copy(question = null))
+    is UpdateEvent.Opened -> UpdateTurn(copy(question = null))
 
-        is UpdateEvent.Overdue -> UpdateTurn(copy(overdue = question == null))
+    is UpdateEvent.Overdue -> UpdateTurn(copy(overdue = question == null))
 
-        is UpdateEvent.AudioStarted -> UpdateTurn(UpdateState.Held(release))
+    UpdateEvent.AudioStarted -> if (askedBack) UpdateTurn(this) else UpdateTurn(copy(question = null, askedBack = true), listOf(UpdateStep.Abandon(session)))
 
-        is UpdateEvent.Declined -> UpdateTurn(UpdateState.Idle, listOf(UpdateStep.Delete))
+    is UpdateEvent.Declined -> if (askedBack) UpdateTurn(UpdateState.Held(release)) else UpdateTurn(UpdateState.Idle, listOf(UpdateStep.Delete))
 
-        is UpdateEvent.Refused -> failed(release, event.failure)
+    is UpdateEvent.Refused -> failed(release, event.failure)
 
-        // Until Android is overdue it may be installing.
-        is UpdateEvent.Tapped -> if (overdue) asked(event.release, held = release) else UpdateTurn(this)
+    // Until Android is overdue it may be installing.
+    is UpdateEvent.Tapped -> if (overdue) asked(event.release, held = release) else UpdateTurn(this)
 
-        UpdateEvent.Replaced -> UpdateTurn(this)
+    UpdateEvent.Replaced -> UpdateTurn(this)
 
-        is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
-    }
-    return if (next.state is UpdateState.WithAndroid) next else next.copy(steps = listOf(UpdateStep.Abandon(session)) + next.steps)
+    is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver -> invalidTransition(this, event)
 }
 
 private fun UpdateState.Failed.whileFailed(event: UpdateEvent): UpdateTurn = when (event) {
     is UpdateEvent.Tapped -> downloading(event.release, askAgain)
+    UpdateEvent.AudioStarted -> UpdateTurn(this, listOf(UpdateStep.AbandonLeftovers))
     UpdateEvent.Replaced -> UpdateTurn(this)
     is UpdateEvent.Progressed, UpdateEvent.Downloaded, UpdateEvent.HeldBack, is UpdateEvent.Stopped, is UpdateEvent.HandedOver, is UpdateEvent.OfSession -> invalidTransition(this, event)
 }
