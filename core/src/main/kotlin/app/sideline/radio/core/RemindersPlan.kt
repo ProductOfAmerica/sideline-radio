@@ -14,8 +14,9 @@ enum class ReminderRefresh(
     InApp(setOf(CatalogList.Today, CatalogList.Starred)),
 
     /**
-     * The once-a-day background job: the only request to the server allowed while the app is not open. Today is not
-     * asked for: its broadcasts were in an earlier day's answer, when they were tomorrow's.
+     * The once-a-day background job: the only request to the server allowed while the app is not open, with one to
+     * ESPN for each day of a playoff round it lists (withoutRoundsNotReached). Today is not asked for: its broadcasts
+     * were in an earlier day's answer, when they were tomorrow's.
      */
     Daily(setOf(CatalogList.Starred)),
 

@@ -2,6 +2,7 @@ package app.sideline.radio.data.api
 
 import app.sideline.radio.core.ContentSource
 import app.sideline.radio.core.FRESH_FOR
+import app.sideline.radio.data.playoffs.EspnDays
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +50,9 @@ class ContentApi private constructor(
     private val ioDispatcher: CoroutineDispatcher,
     private val defaultDispatcher: CoroutineDispatcher,
 ) : ContentSource {
+    /** ESPN's schedule, by which the lists of games to come leave out the playoff rounds a school did not reach. */
+    internal val espn: EspnDays get() = shared.espn
+
     @Volatile
     private var decodedSources: DecodedSources? = null
 
@@ -94,9 +98,11 @@ class ContentApi private constructor(
         baseUrl: HttpUrl,
         /** Where the last podcast shows are kept for [savedPodcastShows]. Null keeps nothing. */
         savedCopies: SavedCopies? = null,
+        /** ESPN's schedule. By default it answers nothing, and every playoff round stays listed. */
+        espn: EspnDays = EspnDays { null },
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    ) : this(client, baseUrl, savedCopies, Shared(), ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)
+    ) : this(client, baseUrl, savedCopies, Shared(espn), ioDispatcher = ioDispatcher, defaultDispatcher = defaultDispatcher)
 
     // The core's catalog.
 
@@ -180,10 +186,11 @@ class ContentApi private constructor(
     }
 
     /** What this API shares with [revalidating]. */
-    private class Shared {
+    private data class Shared(
+        val espn: EspnDays,
         /** The school list read last, by either: see [schoolList]. */
-        val schoolLists = MutableStateFlow<List<Source>?>(null)
-    }
+        val schoolLists: MutableStateFlow<List<Source>?> = MutableStateFlow(null),
+    )
 
     private data class DecodedSources(val text: String, val sources: List<Source>)
 }
@@ -202,7 +209,8 @@ suspend fun ContentApi.item(contentUid: String): ContentItem = get(itemRequest(c
  * ([FRESH_FOR]), and the school list, which changes rarely, for a day.
  *
  * The API sends an ETag but no Cache-Control, so without this every screen visit would hit the
- * server. Scoped to successful responses from [apiHost] only.
+ * server. Scoped to successful responses from [apiHost] only: another of these, for ESPN's host, keeps the days of its
+ * schedule ([ContentApi.espn]).
  */
 class ApiFreshnessInterceptor(
     private val apiHost: String,
