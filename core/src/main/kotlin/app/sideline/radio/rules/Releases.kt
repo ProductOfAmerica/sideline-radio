@@ -71,7 +71,7 @@ fun apkFile(bytes: Long?, sha256: String?): ApkFile? {
     return sha256?.takeIf(SHA256::matches)?.let { digest -> ApkFile(size, digest) }
 }
 
-/** The name [version]'s APK is published under (sharedApk in app/build.gradle.kts). */
+/** The name [version]'s APK is published under, as sharedApk in app/build.gradle.kts and .github/workflows/release.yml give it. */
 fun apkName(version: String): String = "SidelineRadio-$version.apk"
 
 /**
