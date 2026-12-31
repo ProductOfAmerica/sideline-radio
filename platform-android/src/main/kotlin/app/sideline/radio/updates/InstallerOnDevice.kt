@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
 import android.os.Build
@@ -13,7 +14,6 @@ import android.os.UserManager
 import androidx.core.content.pm.PackageInfoCompat
 import app.sideline.radio.core.ApkInstaller
 import app.sideline.radio.core.UpdateStopped
-import app.sideline.radio.core.WrittenSession
 import app.sideline.radio.rules.ApkFile
 import app.sideline.radio.rules.PackageFacts
 import app.sideline.radio.rules.UpdateFailure
@@ -39,33 +39,28 @@ private val INSTALL_RESTRICTIONS = listOf(UserManager.DISALLOW_INSTALL_APPS, Use
 @Suppress("DEPRECATION")
 private const val WITH_SIGNERS = PackageManager.GET_SIGNATURES
 
-/**
- * Android's installer and package manager, for this app and the APK downloaded to [apk]. [releaseSigner] is the SHA-256, in
- * hex, of the certificate the releases are signed with.
- */
-class InstallerOnDevice(private val context: Context, private val apk: File, private val releaseSigner: String, private val ioDispatcher: CoroutineDispatcher) : ApkInstaller {
-    private val packages: PackageManager get() = context.packageManager
-    private val installer get() = packages.packageInstaller
+/** Android's installer and package manager, for this app and the APK downloaded to [apk]. */
+class InstallerOnDevice(private val context: Context, private val apk: File, private val ioDispatcher: CoroutineDispatcher) : ApkInstaller {
+    override val ownPackage: String = context.packageName
 
-    override suspend fun takesReleases(): Boolean = withContext(ioDispatcher) {
+    private val packages: PackageManager get() = context.packageManager
+    private val installer: PackageInstaller get() = packages.packageInstaller
+
+    override fun installsForbidden(): Boolean {
         val users = context.getSystemService(UserManager::class.java)
-        installed().signers == setOf(releaseSigner) && INSTALL_RESTRICTIONS.none { restriction -> users.hasUserRestriction(restriction) }
+        return INSTALL_RESTRICTIONS.any { restriction -> users.hasUserRestriction(restriction) }
     }
 
-    override suspend fun installed(): PackageFacts = withContext(ioDispatcher) { packages.getPackageInfo(context.packageName, WITH_SIGNERS).facts() }
+    override suspend fun installed(): PackageFacts = withContext(ioDispatcher) { packages.getPackageInfo(ownPackage, WITH_SIGNERS).facts() }
 
     override suspend fun downloaded(): PackageFacts? = withContext(ioDispatcher) { packages.getPackageArchiveInfo(apk.path, WITH_SIGNERS)?.facts() }
 
-    override suspend fun write(): WrittenSession = withContext(ioDispatcher) {
-        installer.mySessions.forEach { left -> abandon(left.sessionId) }
-        val session = orUnexplained { orNoRoom { installer.createSession(sessionParameters()) } }
-        var written: ApkFile? = null
-        try {
-            written = orUnexplained { orNoRoom { fill(session) } }
-            WrittenSession(session, written)
-        } finally {
-            if (written == null) abandon(session)
-        }
+    override fun sessions(): List<Int> = installer.mySessions.map { session -> session.sessionId }
+
+    override suspend fun open(): Int = withContext(ioDispatcher) { orUnexplained { orNoRoom { installer.createSession(sessionFor(ownPackage, apk.length())) } } }
+
+    override suspend fun write(session: Int): ApkFile = withContext(ioDispatcher) {
+        orUnexplained { orNoRoom { installer.openSession(session).use { open -> open.take(apk) } } }
     }
 
     override fun commit(session: Int) = orUnexplained {
@@ -80,33 +75,11 @@ class InstallerOnDevice(private val context: Context, private val apk: File, pri
         }
     }
 
-    override fun isAndroids(packageName: String): Boolean {
-        if (packageName == context.packageName) return false
-        return try {
-            packages.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
-        } catch (_: PackageManager.NameNotFoundException) {
-            // Not there, or not to be seen from here (the manifest's queries): then it is not trusted either.
-            false
-        }
-    }
-
-    private fun sessionParameters(): SessionParams = SessionParams(SessionParams.MODE_FULL_INSTALL).apply {
-        // Android then refuses an APK of any other package. It would take one for a new app, with no signer to compare it with.
-        setAppPackageName(context.packageName)
-        setSize(apk.length())
-        // For an update of the app that asks, these versions may leave the question out. They may ask all the same.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(SessionParams.USER_ACTION_NOT_REQUIRED)
-    }
-
-    private suspend fun fill(session: Int): ApkFile = installer.openSession(session).use { open ->
-        open.openWrite(NAME_IN_SESSION, 0, apk.length()).use { out -> copyApk(out).also { open.fsync(out) } }
-    }
-
-    private suspend fun copyApk(out: OutputStream): ApkFile = try {
-        apk.inputStream().use { source -> source.copyCounted(out, most = apk.length()) }
-    } catch (gone: IOException) {
-        // Android clears an app's cache when it needs the room.
-        throw UpdateStopped(UpdateFailure.Damaged, gone)
+    override fun isSystemApp(packageName: String): Boolean = try {
+        packages.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
+    } catch (_: PackageManager.NameNotFoundException) {
+        // Not there, or not to be seen from here (the manifest's queries): then it is not trusted either.
+        false
     }
 
     /**
@@ -119,6 +92,27 @@ class InstallerOnDevice(private val context: Context, private val apk: File, pri
 
 /** The flags of the PendingIntent for an installer's status on Android [sdk]: mutable, which is said from 31 and was the rule before. */
 internal fun statusFlags(sdk: Int): Int = PendingIntent.FLAG_UPDATE_CURRENT or if (sdk >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+
+/** What a session for an APK of [bytes] is opened with. */
+private fun sessionFor(packageName: String, bytes: Long): SessionParams = SessionParams(SessionParams.MODE_FULL_INSTALL).apply {
+    // Android then refuses an APK of any other package. It would take one for a new app, with no signer to compare it with.
+    setAppPackageName(packageName)
+    setSize(bytes)
+    // For an update of the very app that asks, these versions may leave the question out. They may ask all the same.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(SessionParams.USER_ACTION_NOT_REQUIRED)
+}
+
+/** Writes [apk] into this session, whole and onto the disk. */
+private suspend fun PackageInstaller.Session.take(apk: File): ApkFile = openWrite(NAME_IN_SESSION, 0, apk.length()).use { out ->
+    copyOf(apk, out).also { fsync(out) }
+}
+
+private suspend fun copyOf(apk: File, out: OutputStream): ApkFile = try {
+    apk.inputStream().use { source -> source.copyCounted(out, most = apk.length()) }
+} catch (gone: IOException) {
+    // Android clears an app's cache when it needs the room.
+    throw UpdateStopped(UpdateFailure.Damaged, gone)
+}
 
 /** What [ask] asks of Android, whose refusals of a session name nothing the listener could act on. */
 private inline fun <T> orUnexplained(ask: () -> T): T = try {

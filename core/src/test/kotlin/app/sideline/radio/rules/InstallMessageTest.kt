@@ -7,6 +7,7 @@ import org.junit.Test
 
 private const val SESSION = 41
 private const val INSTALLER = "com.google.android.packageinstaller"
+private const val OWN = "app.sideline.radio"
 private const val CONFIRM_INSTALL = "android.content.pm.action.CONFIRM_INSTALL"
 
 /** What Android's word on a session means for the update in it. */
@@ -25,6 +26,7 @@ class InstallMessageTest {
         assertEquals("another action", refused, event(asks(action = "android.intent.action.VIEW")))
         assertEquals("a question the app never asks for", refused, event(asks(action = "android.content.pm.action.CONFIRM_PRE_APPROVAL")))
         assertEquals("an app the listener installed", refused, event(asks(packageName = "com.attacker")))
+        assertEquals("this app's own screens, though it came with the phone", refused, event(asks(packageName = OWN)))
         assertEquals("no screen at all", refused, event(InstallMessage(SESSION, InstallStatus.AsksListener)))
         assertEquals("whichever app answers", refused, event(InstallMessage(SESSION, InstallStatus.AsksListener, action = CONFIRM_INSTALL)))
         assertEquals("a package's front door", refused, event(InstallMessage(SESSION, InstallStatus.AsksListener, packageName = INSTALLER)))
@@ -72,5 +74,5 @@ class InstallMessageTest {
 
     private fun asks(action: String = CONFIRM_INSTALL, packageName: String = INSTALLER) = InstallMessage(SESSION, InstallStatus.AsksListener, action, packageName)
 
-    private fun event(message: InstallMessage): UpdateEvent? = message.event { packageName -> packageName == INSTALLER }
+    private fun event(message: InstallMessage): UpdateEvent? = message.event(OWN) { packageName -> packageName == INSTALLER || packageName == OWN }
 }

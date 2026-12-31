@@ -111,7 +111,7 @@ class InstallMessageTest {
             "no action" to Intent().setPackage(INSTALLER),
         )
 
-        inner.forEach { (what, intent) -> assertEquals(what, refused, asking(intent).installMessage()?.event { packageName -> packageName == INSTALLER }) }
+        inner.forEach { (what, intent) -> assertEquals(what, refused, asking(intent).installMessage()?.event(OWN) { packageName -> packageName == INSTALLER || packageName == OWN }) }
     }
 
     @Test

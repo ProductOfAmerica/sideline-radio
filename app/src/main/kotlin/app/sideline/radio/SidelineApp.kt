@@ -154,7 +154,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
 
     override val updates: Updating by lazy {
         val apk = File(cacheDir, "update/SidelineRadio.apk")
-        Updating(UpdatePorts(releases, ReleaseDownloads(mediaClient, RELEASE_DOWNLOADS, apk, ioDispatcher), InstallerOnDevice(this, apk, RELEASE_SIGNER, ioDispatcher)), core.state, scope)
+        Updating(UpdatePorts(releases, ReleaseDownloads(mediaClient, RELEASE_DOWNLOADS, apk, ioDispatcher), InstallerOnDevice(this, apk, ioDispatcher)), RELEASE_SIGNER, core.state, scope)
     }
 
     private val apiClient: OkHttpClient by lazy {

@@ -32,9 +32,10 @@ import kotlin.time.Instant
 
 private val APK = ApkFile(bytes = 1_000, sha256 = "aa")
 private val RELEASE = NewerRelease("0.7.0", APK)
+private const val RELEASE_SIGNER = "releasekey"
 private const val INSTALLER = "com.android.packageinstaller"
 private val SCREEN = ConfirmScreen(action = "android.content.pm.action.CONFIRM_INSTALL", packageName = INSTALLER)
-private val INSTALLED = PackageFacts("app.sideline.radio", versionCode = 6_003, signers = setOf("releasekey"))
+private val INSTALLED = PackageFacts("app.sideline.radio", versionCode = 6_003, signers = setOf(RELEASE_SIGNER))
 
 /** How an update is carried out through its ports. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,7 +50,7 @@ class UpdatingTest {
         assertTrue(updating.start(RELEASE))
         runCurrent()
 
-        assertEquals(listOf("fetch 0.7.0 aa", "write 41", "commit 41"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41"), edges.calls)
         assertEquals(UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
     }
 
@@ -77,7 +78,7 @@ class UpdatingTest {
         edges.downloading?.complete(Unit)
         runCurrent()
 
-        assertEquals(listOf("fetch 0.7.0 aa", "write 41", "commit 41"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41"), edges.calls)
     }
 
     @Test
@@ -89,7 +90,7 @@ class UpdatingTest {
             updating.start(RELEASE)
             runCurrent()
 
-            assertEquals(listOf("fetch 0.7.0 aa", "write ${edges.sessions}", "abandon ${edges.sessions}", "delete"), edges.calls)
+            assertEquals(listOf("fetch 0.7.0 aa", "open ${edges.session}", "write ${edges.session}", "abandon ${edges.session}", "delete"), edges.calls)
             assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Damaged), updating.state.value)
         }
     }
@@ -104,9 +105,19 @@ class UpdatingTest {
             updating.start(RELEASE)
             runCurrent()
 
-            assertEquals(listOf("fetch 0.7.0 aa", "write ${edges.sessions}", "abandon ${edges.sessions}", "delete"), edges.calls)
+            assertEquals(listOf("fetch 0.7.0 aa", "open ${edges.session}", "write ${edges.session}", "abandon ${edges.session}", "delete"), edges.calls)
             assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.NotVerified), updating.state.value)
         }
+    }
+
+    @Test
+    fun `sessions left by an earlier process are given up before a new one is opened`() = runTest {
+        edges.left = listOf(7, 9)
+        val updating = updating()
+        updating.start(RELEASE)
+        runCurrent()
+
+        assertEquals(listOf("fetch 0.7.0 aa", "abandon 7", "abandon 9", "open 41", "write 41", "commit 41"), edges.calls)
     }
 
     @Test
@@ -116,7 +127,7 @@ class UpdatingTest {
         updating.start(RELEASE)
         runCurrent()
 
-        assertEquals(listOf("fetch 0.7.0 aa", "write 41", "abandon 41", "delete"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "abandon 41", "delete"), edges.calls)
         assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.NotForThisPhone), updating.state.value)
     }
 
@@ -131,11 +142,19 @@ class UpdatingTest {
 
         edges.calls.clear()
         edges.downloadFails = null
-        edges.writeFails = UpdateFailure.NoRoom
+        edges.openFails = UpdateFailure.NoRoom
         updating.start(RELEASE)
         runCurrent()
         assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.NoRoom), updating.state.value)
         assertEquals(listOf("fetch 0.7.0 aa", "delete"), edges.calls)
+
+        edges.calls.clear()
+        edges.openFails = null
+        edges.writeFails = UpdateFailure.Unexplained
+        updating.start(RELEASE)
+        runCurrent()
+        assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Unexplained), updating.state.value)
+        assertEquals("a session half written is given up", listOf("fetch 0.7.0 aa", "open 41", "write 41", "abandon 41", "delete"), edges.calls)
     }
 
     @Test
@@ -158,14 +177,14 @@ class UpdatingTest {
         edges.written = other.apk ?: APK
         updating.start(RELEASE)
         runCurrent()
-        assertEquals(listOf("fetch 0.7.0 aa", "delete", "ask", "fetch 0.7.0 bb", "write 41", "commit 41"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "delete", "ask", "fetch 0.7.0 bb", "open 41", "write 41", "commit 41"), edges.calls)
         assertEquals("the update goes on as GitHub now describes it", UpdateState.WithAndroid(other, session = 41), updating.state.value)
 
         edges.calls.clear()
         val fresh = updating()
         fresh.start(RELEASE.copy(apk = null))
         runCurrent()
-        assertEquals(listOf("ask", "fetch 0.7.0 bb", "write 42", "commit 42"), edges.calls)
+        assertEquals(listOf("ask", "fetch 0.7.0 bb", "open 42", "write 42", "commit 42"), edges.calls)
     }
 
     @Test
@@ -204,7 +223,7 @@ class UpdatingTest {
         edges.downloading?.complete(Unit)
         runCurrent()
 
-        assertEquals("checked, and not committed", listOf("fetch 0.7.0 aa", "write 41", "abandon 41"), edges.calls)
+        assertEquals("checked, and not committed", listOf("fetch 0.7.0 aa", "open 41", "write 41", "abandon 41"), edges.calls)
         assertEquals(UpdateState.Held(RELEASE), updating.state.value)
         assertFalse("still playing", updating.start(RELEASE))
         runCurrent()
@@ -216,7 +235,7 @@ class UpdatingTest {
         assertTrue(updating.start(RELEASE))
         runCurrent()
 
-        assertEquals("checked again, and not downloaded again", listOf("fetch 0.7.0 aa", "write 41", "abandon 41", "write 42", "commit 42"), edges.calls)
+        assertEquals("checked again, and not downloaded again", listOf("fetch 0.7.0 aa", "open 41", "write 41", "abandon 41", "open 42", "write 42", "commit 42"), edges.calls)
     }
 
     @Test
@@ -226,7 +245,7 @@ class UpdatingTest {
         updating.start(RELEASE)
         runCurrent()
 
-        assertEquals(listOf("fetch 0.7.0 aa", "write 41", "abandon 41"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "abandon 41"), edges.calls)
         assertEquals(UpdateState.Held(RELEASE), updating.state.value)
     }
 
@@ -238,7 +257,7 @@ class UpdatingTest {
         playing(Status.Loading)
         runCurrent()
 
-        assertEquals(listOf("fetch 0.7.0 aa", "write 41", "commit 41", "abandon 41"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41", "abandon 41"), edges.calls)
         assertEquals(UpdateState.Held(RELEASE), updating.state.value)
     }
 
@@ -271,12 +290,16 @@ class UpdatingTest {
         runCurrent()
         assertEquals(UpdateState.WithAndroid(RELEASE, session = 41), updating.state.value)
 
-        updating.answered(asks(session = 41, SCREEN.copy(packageName = "com.attacker")))
-        runCurrent()
+        listOf("com.attacker", INSTALLED.packageName).forEachIndexed { index, packageName ->
+            updating.answered(asks(session = 41 + index, SCREEN.copy(packageName = packageName)))
+            runCurrent()
 
+            assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Unexplained), updating.state.value)
+            assertEquals("commit ${41 + index}, abandon ${41 + index}, delete", edges.calls.takeLast(3).joinToString())
+            updating.start(RELEASE)
+            runCurrent()
+        }
         assertEquals(emptyList<String>(), edges.opened)
-        assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Unexplained), updating.state.value)
-        assertEquals("commit 41, abandon 41, delete", edges.calls.takeLast(3).joinToString())
     }
 
     @Test
@@ -369,7 +392,7 @@ class UpdatingTest {
 
         assertTrue(updating.start(RELEASE))
         runCurrent()
-        assertEquals("the file is here still", listOf("fetch 0.7.0 aa", "write 41", "commit 41", "abandon 41", "write 42", "commit 42"), edges.calls)
+        assertEquals("the file is here still", listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41", "abandon 41", "open 42", "write 42", "commit 42"), edges.calls)
         assertEquals(UpdateState.WithAndroid(RELEASE, session = 42), updating.state.value)
     }
 
@@ -394,7 +417,7 @@ class UpdatingTest {
         updating.start(RELEASE)
         runCurrent()
 
-        assertEquals(listOf("fetch 0.7.0 aa", "write 41", "commit 41", "abandon 41", "delete"), edges.calls)
+        assertEquals(listOf("fetch 0.7.0 aa", "open 41", "write 41", "commit 41", "abandon 41", "delete"), edges.calls)
         assertEquals(UpdateState.Failed(RELEASE, UpdateFailure.Unexplained), updating.state.value)
     }
 
@@ -435,12 +458,17 @@ class UpdatingTest {
     }
 
     @Test
-    fun `a copy that cannot take releases, or a phone that forbids them, is offered the release without its APK`() = runTest {
+    fun `only a copy signed with the releases' key, on a phone that allows it, is offered the APK`() = runTest {
         assertEquals(RELEASE, updating().newer.first())
 
-        edges.takesReleases = false
-        assertEquals(RELEASE.copy(apk = null), updating().newer.first())
+        edges.forbidden = true
+        assertEquals("a policy forbids it", RELEASE.copy(apk = null), updating().newer.first())
 
+        edges.forbidden = false
+        listOf(setOf("debugkey"), setOf(RELEASE_SIGNER, "debugkey"), emptySet()).forEach { signers ->
+            edges.installed = INSTALLED.copy(signers = signers)
+            assertEquals("$signers", RELEASE.copy(apk = null), updating().newer.first())
+        }
         edges.newest.value = null
         assertEquals(null, updating().newer.first())
     }
@@ -456,7 +484,7 @@ class UpdatingTest {
 
     private fun playing(status: Status) = core.update { state -> state.copy(playing = NowPlaying(status = status)) }
 
-    private fun TestScope.updating() = Updating(edges.ports, core, backgroundScope)
+    private fun TestScope.updating() = Updating(edges.ports, RELEASE_SIGNER, core, backgroundScope)
 }
 
 /** The network and the phone under an update, which record every call in order and answer as each test sets them. */
@@ -473,19 +501,22 @@ private class FakeEdges {
     /** Holds the download half way until it is completed. */
     var downloading: CompletableDeferred<Unit>? = null
 
-    var takesReleases = true
+    var forbidden = false
+    var installed = INSTALLED
     var archive: PackageFacts? = INSTALLED.copy(versionCode = 7_000)
 
     /** What is found to have been written to a session. */
     var written = APK
+    var openFails: UpdateFailure? = null
     var writeFails: UpdateFailure? = null
     var commitFails: UpdateFailure? = null
 
     /** Runs within the last check there is before the audio is looked at. */
     var asChecked: () -> Unit = {}
 
-    /** The last session made. */
-    var sessions = 40
+    /** The sessions an earlier process left, and the last one opened. */
+    var left = emptyList<Int>()
+    var session = 40
         private set
 
     /** Android's screens opened, each with its session, and whether the phone can open one. */
@@ -522,20 +553,30 @@ private class FakeEdges {
     }
 
     private fun installer() = object : ApkInstaller {
-        override suspend fun takesReleases(): Boolean = this@FakeEdges.takesReleases
+        override val ownPackage: String = INSTALLED.packageName
+
+        override fun installsForbidden(): Boolean = forbidden
 
         override suspend fun installed(): PackageFacts {
             asChecked()
-            return INSTALLED
+            return installed
         }
 
         override suspend fun downloaded(): PackageFacts? = archive
 
-        override suspend fun write(): WrittenSession {
+        override fun sessions(): List<Int> = left
+
+        override suspend fun open(): Int {
+            openFails?.let { failure -> throw UpdateStopped(failure) }
+            session++
+            calls += "open $session"
+            return session
+        }
+
+        override suspend fun write(session: Int): ApkFile {
+            calls += "write $session"
             writeFails?.let { failure -> throw UpdateStopped(failure) }
-            sessions++
-            calls += "write $sessions"
-            return WrittenSession(sessions, written)
+            return written
         }
 
         override fun commit(session: Int) {
@@ -547,6 +588,7 @@ private class FakeEdges {
             calls += "abandon $session"
         }
 
-        override fun isAndroids(packageName: String): Boolean = packageName == INSTALLER
+        // This app counts as one here, as on a phone that ships it.
+        override fun isSystemApp(packageName: String): Boolean = packageName == INSTALLER || packageName == ownPackage
     }
 }

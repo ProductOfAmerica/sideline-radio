@@ -24,30 +24,33 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** How long Android is given to answer while the app is on screen. An install ends the process sooner on most phones, and Android sends no word after some ways of leaving its screen. */
+/**
+ * How long Android is given to answer while the app is on screen: it sends no word after some ways of leaving its own. An
+ * update of Signal's had ended the process in 3 s (https://github.com/signalapp/Signal-Android/issues/13697).
+ */
 private val ANSWER_WAIT: Duration = 8.seconds
 
 /**
  * The app's update of itself: downloads the newer release's APK, checks it and has Android install it, through the [ports].
  * Nothing begins one but [start], which only a tap on the app's own screens may call. Installing ends the process, so
- * nothing is installed while audio is under way in the [core] ([audioUnderWay]).
+ * nothing is installed while audio is under way in the [core] ([audioUnderWay]). [releaseSigner] is the SHA-256, in hex, of
+ * the certificate the releases are signed with: Android puts them in place of no copy signed otherwise.
  *
  * The process has one, and a new process starts with none under way. A loop in [scope] applies each event in its turn
  * ([after]) and carries out the turn's steps in order; a download and an install run beside it ([UpdateWork]), one at a
  * time, as no state begins another while one runs.
  */
-class Updating(private val ports: UpdatePorts, private val core: StateFlow<CoreState>, private val scope: CoroutineScope) {
+class Updating(private val ports: UpdatePorts, releaseSigner: String, private val core: StateFlow<CoreState>, private val scope: CoroutineScope) {
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.Idle)
 
     val state: StateFlow<UpdateState> = mutableState
 
+    private val work = UpdateWork(ports, releaseSigner, core, ::post)
+
     /** The release newer than this build, null while there is none: without its APK where this copy or this phone cannot take that, which leaves its release page. */
-    val newer: Flow<NewerRelease?> = ports.releases.newer
-        .map { release -> if (release?.apk == null || ports.installer.takesReleases()) release else release.copy(apk = null) }
-        .distinctUntilChanged()
+    val newer: Flow<NewerRelease?> = ports.releases.newer.map(work::offered).distinctUntilChanged()
 
     private val posted = Channel<UpdateEvent>(Channel.UNLIMITED)
-    private val work = UpdateWork(ports, core, ::post)
 
     init {
         scope.launch { for (event in posted) on(event) }
@@ -66,7 +69,7 @@ class Updating(private val ports: UpdatePorts, private val core: StateFlow<CoreS
 
     /** What Android's installer says, as UpdateReceiver read it. Of any session but the one this process handed over last, it changes nothing. */
     fun answered(message: InstallMessage) {
-        message.event(ports.installer::isAndroids)?.let(::post)
+        message.event(ports.installer.ownPackage, ports.installer::isSystemApp)?.let(::post)
     }
 
     /**

@@ -46,14 +46,15 @@ enum class InstallStatus {
 data class ConfirmScreen(val action: String, val packageName: String)
 
 /**
- * What this message changes for the update in its session; null for nothing. [isAndroids] tells whether a package came with
- * the phone and is not this app: only such a one's screen is opened, and only for a question of Android's.
+ * What this message changes for the update in its session; null for nothing. Only a question of Android's is opened, and
+ * only in an app that came with the phone, as [isSystemApp] tells, and is not this one, [own]: no screen of the app's own
+ * that others cannot reach, nor any of an app the listener installed.
  */
-fun InstallMessage.event(isAndroids: (String) -> Boolean): UpdateEvent? = when (status) {
+fun InstallMessage.event(own: String, isSystemApp: (String) -> Boolean): UpdateEvent? = when (status) {
     // The version that runs next is the proof, and by then this process is gone.
     InstallStatus.Installed -> null
 
-    InstallStatus.AsksListener -> confirmScreen(isAndroids)?.let { screen -> UpdateEvent.Asked(session, screen) } ?: UpdateEvent.Refused(session, UpdateFailure.Unexplained)
+    InstallStatus.AsksListener -> confirmScreen(own, isSystemApp)?.let { screen -> UpdateEvent.Asked(session, screen) } ?: UpdateEvent.Refused(session, UpdateFailure.Unexplained)
 
     InstallStatus.Aborted -> UpdateEvent.Declined(session)
 
@@ -72,7 +73,8 @@ fun InstallMessage.event(isAndroids: (String) -> Boolean): UpdateEvent? = when (
     InstallStatus.Failed, InstallStatus.TimedOut, InstallStatus.DeveloperUnchecked -> UpdateEvent.Refused(session, UpdateFailure.Unexplained)
 }
 
-private fun InstallMessage.confirmScreen(isAndroids: (String) -> Boolean): ConfirmScreen? {
+private fun InstallMessage.confirmScreen(own: String, isSystemApp: (String) -> Boolean): ConfirmScreen? {
     val asked = action?.takeIf { action -> action in CONFIRM_ACTIONS } ?: return null
-    return packageName?.takeIf(isAndroids)?.let { android -> ConfirmScreen(action = asked, packageName = android) }
+    val installer = packageName?.takeIf { name -> name != own && isSystemApp(name) } ?: return null
+    return ConfirmScreen(action = asked, packageName = installer)
 }

@@ -1,5 +1,6 @@
 package app.sideline.radio.core
 
+import app.sideline.radio.rules.ApkFile
 import app.sideline.radio.rules.NewerRelease
 import app.sideline.radio.rules.UpdateEvent
 import app.sideline.radio.rules.UpdateFailure
@@ -9,28 +10,39 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.IOException
 
 /**
- * The two long steps of an update, for [Updating], which runs one at a time: each [post]s how far it is and what came of it,
- * or throws [UpdateStopped].
+ * What [Updating] has done through the [ports] that takes a while: looking whether a release can be taken at all, and the two
+ * long steps of an update, one at a time. Each step [post]s how far it is and what came of it, or throws [UpdateStopped].
  */
-internal class UpdateWork(private val ports: UpdatePorts, private val core: StateFlow<CoreState>, private val post: (UpdateEvent) -> Unit) {
+internal class UpdateWork(private val ports: UpdatePorts, private val releaseSigner: String, private val core: StateFlow<CoreState>, private val post: (UpdateEvent) -> Unit) {
+    /** [release] without its APK, which leaves its release page, unless this copy is one Android puts it in place of, and the phone lets the app install it. */
+    suspend fun offered(release: NewerRelease?): NewerRelease? {
+        if (release?.apk == null) return release
+        val replaceable = ports.installer.installed().signers == setOf(releaseSigner)
+        return if (replaceable && !ports.installer.installsForbidden()) release else release.copy(apk = null)
+    }
+
     suspend fun download(step: UpdateStep.Download) {
         val release = if (step.askAgain || step.release.apk == null) askAgain() else step.release
         val apk = release?.apk ?: throw UpdateStopped(UpdateFailure.Unreachable)
+        // As GitHub may have described it anew.
+        post(UpdateEvent.Progressed(release, bytes = 0))
         ports.download.fetch(release.version, apk) { bytes -> post(UpdateEvent.Progressed(release, bytes)) }
         post(UpdateEvent.Downloaded)
     }
 
     suspend fun install(release: NewerRelease) {
-        val written = ports.installer.write()
+        // Of a try that a process did not live to end.
+        ports.installer.sessions().forEach(ports.installer::abandon)
+        val session = ports.installer.open()
         var handedOver = false
         try {
-            refusalOf(written, release)?.let { failure -> throw UpdateStopped(failure) }
+            refusalOf(ports.installer.write(session), release)?.let { failure -> throw UpdateStopped(failure) }
             // Last, as audio can start at any moment, and nothing stops an install that has begun.
             if (core.value.audioUnderWay) return post(UpdateEvent.HeldBack)
             handedOver = true
-            commit(written.session)
+            commit(session)
         } finally {
-            if (!handedOver) ports.installer.abandon(written.session)
+            if (!handedOver) ports.installer.abandon(session)
         }
     }
 
@@ -40,8 +52,8 @@ internal class UpdateWork(private val ports: UpdatePorts, private val core: Stat
         throw UpdateStopped(UpdateFailure.Unreachable, unanswered)
     }
 
-    /** Why what was [written] is not installed; null when it may be: it is the very file GitHub described, and a newer release of this app. */
-    private suspend fun refusalOf(written: WrittenSession, release: NewerRelease): UpdateFailure? = if (written.apk == release.apk) {
+    /** Why what was [written] to the session is not installed; null when it may be: it is the very file GitHub described, and a newer release of this app. */
+    private suspend fun refusalOf(written: ApkFile, release: NewerRelease): UpdateFailure? = if (written == release.apk) {
         refusalOf(archive = ports.installer.downloaded(), installed = ports.installer.installed(), version = release.version)
     } else {
         UpdateFailure.Damaged

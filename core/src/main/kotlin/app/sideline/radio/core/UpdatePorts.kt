@@ -36,10 +36,16 @@ interface ApkDownload {
     suspend fun delete()
 }
 
-/** Android's installer and package manager, for this app alone. */
+/**
+ * Android's installer and package manager, for this app alone. An install session is Android's own copy of an APK, which it
+ * installs once the session is committed. The calls that suspend move off the caller's thread; the others return at once.
+ */
 interface ApkInstaller {
-    /** Whether this copy can take a release's APK: it is signed with the releases' key, and nothing on the phone forbids installs from apps such as this one. */
-    suspend fun takesReleases(): Boolean
+    /** This app's package name. */
+    val ownPackage: String
+
+    /** Whether the phone forbids installs from apps such as this one, as a work or parental policy does and Advanced Protection. */
+    fun installsForbidden(): Boolean
 
     /** What Android reads of the copy installed. */
     suspend fun installed(): PackageFacts
@@ -47,25 +53,27 @@ interface ApkInstaller {
     /** What Android reads of the downloaded APK, once it has verified its signature; null when it cannot read it. */
     suspend fun downloaded(): PackageFacts?
 
-    /**
-     * Gives up every session of this app's left from before, then writes the downloaded APK into a new one, which takes an APK
-     * of this app's package only. Throws [UpdateStopped], the new session given up, with [UpdateFailure.Damaged] when the
-     * file is gone, [UpdateFailure.NoRoom] or [UpdateFailure.Unexplained].
-     */
-    suspend fun write(): WrittenSession
+    /** The sessions of this app's that Android still has, of an earlier process too. */
+    fun sessions(): List<Int>
+
+    /** Opens a session with room for the downloaded APK, which takes an APK of this app's package only. Throws [UpdateStopped] with [UpdateFailure.NoRoom] or [UpdateFailure.Unexplained]. */
+    suspend fun open(): Int
 
     /**
-     * Has Android install what [session] holds, which can end this process from this call on. What Android says of it
-     * comes to [Updating.answered]. Does not suspend. Throws [UpdateStopped] when Android does not take it.
+     * Writes the downloaded APK into [session], and returns what was written there, counted and hashed on its way in. Throws
+     * [UpdateStopped] with [UpdateFailure.Damaged] when the file is gone, [UpdateFailure.NoRoom] or [UpdateFailure.Unexplained].
+     */
+    suspend fun write(session: Int): ApkFile
+
+    /**
+     * Has Android install what [session] holds, which can end this process from this call on. What Android says of it comes
+     * to [Updating.answered]. Throws [UpdateStopped] when Android does not take it.
      */
     fun commit(session: Int)
 
-    /** Gives up [session]. Neither suspends nor throws, and does nothing when Android no longer has it. */
+    /** Gives up [session]. Does nothing when Android no longer has it. */
     fun abandon(session: Int)
 
-    /** Whether the app [packageName] came with the phone, as Android's own installer did, and is not this one. Neither suspends nor throws. */
-    fun isAndroids(packageName: String): Boolean
+    /** Whether the app [packageName] came with the phone, as Android's own installer did. */
+    fun isSystemApp(packageName: String): Boolean
 }
-
-/** An install session, and the APK in it: its bytes counted and hashed as they were written there. */
-data class WrittenSession(val session: Int, val apk: ApkFile)

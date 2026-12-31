@@ -33,7 +33,7 @@ enum class UpdateFailure {
 /** What happened, in the listener's words, and what to do first where another try needs it, or that there is nothing to do. */
 fun UpdateFailure.words(): String = when (this) {
     UpdateFailure.Unreachable -> "It could not be downloaded."
-    UpdateFailure.Damaged -> "The download arrived damaged."
+    UpdateFailure.Damaged -> "The download was damaged."
     UpdateFailure.NotVerified -> "It did not pass the safety checks. There is nothing to do until the next version."
     UpdateFailure.NotForThisPhone -> "It cannot be installed on this phone."
     UpdateFailure.NoRoom -> "This phone has too little free space for it. Free some first."
