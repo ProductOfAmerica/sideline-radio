@@ -61,7 +61,7 @@ class Releases internal constructor(
 ) : NewestRelease {
     private val document = store.asDocument()
 
-    override val newer: Flow<NewerRelease?> = document.data.map(::newerIn).catch { failure -> if (failure is IOException) emit(null) else throw failure }
+    override val newerPublished: Flow<NewerRelease?> = document.data.map(::newerIn).catch { failure -> if (failure is IOException) emit(null) else throw failure }
 
     private val client = client.stayingOnHttps()
 
@@ -70,7 +70,7 @@ class Releases internal constructor(
 
     override suspend fun askAgain(): NewerRelease? {
         ask()
-        return newer.first()
+        return newerPublished.first()
     }
 
     /** Asks GitHub for the newest release, unless it answered within the last day. */

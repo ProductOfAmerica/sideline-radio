@@ -1,5 +1,6 @@
 package app.sideline.radio.updates
 
+import android.content.Context
 import app.sideline.radio.core.ApkDownload
 import app.sideline.radio.core.UpdateStopped
 import app.sideline.radio.data.stayingOnHttps
@@ -62,3 +63,6 @@ class ReleaseDownloads(client: OkHttpClient, private val releases: HttpUrl, priv
         place.outputStream()
     }
 }
+
+/** The file an update's APK is downloaded to and checked in: in the app's own cache, as before Android 11 other apps can swap a file in shared storage. */
+fun updateApk(context: Context): File = File(context.cacheDir, "update/SidelineRadio.apk")

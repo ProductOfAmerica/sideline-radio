@@ -1,5 +1,6 @@
 package app.sideline.radio.updates
 
+import android.content.ContextWrapper
 import app.sideline.radio.core.UpdateStopped
 import app.sideline.radio.data.withHttpsServer
 import app.sideline.radio.rules.ApkFile
@@ -55,6 +56,16 @@ class ReleaseDownloadsTest {
     @After
     fun stop() {
         listOf(server, plainServer).forEach(MockWebServer::close)
+    }
+
+    @Test
+    fun `the APK is kept in the app's own cache, where no other app can swap it`() {
+        // Any other directory asked of it throws, the ones in shared storage among them.
+        val device = object : ContextWrapper(null) {
+            override fun getCacheDir(): File = folder.root
+        }
+
+        assertEquals(place, updateApk(device))
     }
 
     @Test

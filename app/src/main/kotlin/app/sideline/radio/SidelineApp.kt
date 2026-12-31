@@ -57,6 +57,7 @@ import app.sideline.radio.ui.components.ThumbnailKeyer
 import app.sideline.radio.ui.components.failureReason
 import app.sideline.radio.updates.InstallerOnDevice
 import app.sideline.radio.updates.ReleaseDownloads
+import app.sideline.radio.updates.updateApk
 import app.sideline.radio.widget.TonightWidget
 import app.sideline.radio.widget.TonightWidgetReceiver
 import app.sideline.radio.widget.WidgetUpdates
@@ -153,7 +154,7 @@ class SidelineApp(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default, 
     override val releases: Releases by lazy { Releases(this, mediaClient, NEWEST_RELEASE, installed = { versionName }, clock = clock, ioDispatcher = ioDispatcher) }
 
     override val updates: Updating by lazy {
-        val apk = File(cacheDir, "update/SidelineRadio.apk")
+        val apk = updateApk(this)
         Updating(UpdatePorts(releases, ReleaseDownloads(mediaClient, RELEASE_DOWNLOADS, apk, ioDispatcher), InstallerOnDevice(this, apk, ioDispatcher)), RELEASE_SIGNER, core.state, scope)
     }
 

@@ -57,7 +57,7 @@ class ReleasesTest {
         releases.askIfDue()
 
         assertEquals(1, server.requestCount)
-        assertEquals("0.7.0", releases.newer.first()?.version)
+        assertEquals("0.7.0", releases.newerPublished.first()?.version)
         assertEquals("0.7.0", releases.claimNews())
         assertNull(releases.claimNews())
 
@@ -78,7 +78,7 @@ class ReleasesTest {
 
         releases.askIfDue()
 
-        assertEquals("0.7.0", releases.newer.first()?.version)
+        assertEquals("0.7.0", releases.newerPublished.first()?.version)
     }
 
     @Test
@@ -88,7 +88,7 @@ class ReleasesTest {
 
         releases.askIfDue()
 
-        assertNull(releases.newer.first())
+        assertNull(releases.newerPublished.first())
         assertNull(releases.claimNews())
     }
 
@@ -112,7 +112,7 @@ class ReleasesTest {
 
         releases.askIfDue()
 
-        assertEquals(NewerRelease("0.6.3", ApkFile(4_733_514, "c0d74f09356a2295a9efcbb811779d4d7d5fe91725e32ebded4c374ed94688cc")), releases.newer.first())
+        assertEquals(NewerRelease("0.6.3", ApkFile(4_733_514, "c0d74f09356a2295a9efcbb811779d4d7d5fe91725e32ebded4c374ed94688cc")), releases.newerPublished.first())
         releases.claimNews()
         val names = store.data.first().asMap().keys.map(Preferences.Key<*>::name)
         assertEquals(setOf("asked_at", "newest_tag", "told", "apk_tag", "apk_bytes", "apk_sha256", "version"), names.toSet())
@@ -124,11 +124,11 @@ class ReleasesTest {
         val releases = releases(store)
         answer(release("0.7.0", bytes = 1_000, digit = 'a'))
         releases.askIfDue()
-        assertEquals(NewerRelease("0.7.0", ApkFile(1_000, "a".repeat(64))), releases.newer.first())
+        assertEquals(NewerRelease("0.7.0", ApkFile(1_000, "a".repeat(64))), releases.newerPublished.first())
 
         // As the build before this one, which knows of no APK, writes what it hears.
         store.edit { preferences -> preferences[stringPreferencesKey("newest_tag")] = "v0.8.0" }
-        assertEquals(NewerRelease("0.8.0", apk = null), releases.newer.first())
+        assertEquals(NewerRelease("0.8.0", apk = null), releases.newerPublished.first())
 
         answer(release("0.8.0", bytes = 2_000, digit = 'b'))
         assertEquals(NewerRelease("0.8.0", ApkFile(2_000, "b".repeat(64))), releases.askAgain())
@@ -145,7 +145,7 @@ class ReleasesTest {
         answer("""{"tag_name":"v0.7.0","assets":[]}""")
 
         assertEquals(NewerRelease("0.7.0", apk = null), releases.askAgain())
-        assertEquals(NewerRelease("0.7.0", apk = null), releases.newer.first())
+        assertEquals(NewerRelease("0.7.0", apk = null), releases.newerPublished.first())
     }
 
     @Test
@@ -156,13 +156,13 @@ class ReleasesTest {
         releases.askIfDue()
 
         store.edit { preferences -> preferences[longPreferencesKey("apk_bytes")] = Long.MAX_VALUE }
-        assertEquals(NewerRelease("0.7.0", apk = null), releases.newer.first())
+        assertEquals(NewerRelease("0.7.0", apk = null), releases.newerPublished.first())
 
         store.edit { preferences ->
             preferences[longPreferencesKey("apk_bytes")] = 1_000
             preferences[stringPreferencesKey("apk_sha256")] = "../a"
         }
-        assertEquals(NewerRelease("0.7.0", apk = null), releases.newer.first())
+        assertEquals(NewerRelease("0.7.0", apk = null), releases.newerPublished.first())
     }
 
     @Test
@@ -224,7 +224,7 @@ class ReleasesTest {
 
         releases.askIfDue()
 
-        assertNull(releases.newer.first())
+        assertNull(releases.newerPublished.first())
     }
 
     private fun answer(body: String) = server.enqueue(MockResponse.Builder().body(body).build())

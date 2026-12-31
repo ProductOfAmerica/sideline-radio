@@ -48,7 +48,7 @@ class Updating(private val ports: UpdatePorts, releaseSigner: String, private va
     private val work = UpdateWork(ports, releaseSigner, core, ::post)
 
     /** The release newer than this build, null while there is none: without its APK where this copy or this phone cannot take that, which leaves its release page. */
-    val newer: Flow<NewerRelease?> = ports.releases.newer.map(work::offered).distinctUntilChanged()
+    val newer: Flow<NewerRelease?> = ports.releases.newerPublished.map(work::offered).distinctUntilChanged()
 
     private val posted = Channel<UpdateEvent>(Channel.UNLIMITED)
 

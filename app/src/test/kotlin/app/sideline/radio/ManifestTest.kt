@@ -20,6 +20,7 @@ private val COMPONENTS = listOf("activity", "activity-alias", "service", "receiv
 class ManifestTest {
     private val manifest: Element = mergedManifest()
     private val components: List<Element> = COMPONENTS.flatMap(manifest::all)
+    private val permissions: List<String> = manifest.all("uses-permission").mapNotNull { permission -> permission.android("name") }
 
     @Test
     fun `no other app can send the updater a word`() {
@@ -63,12 +64,16 @@ class ManifestTest {
     }
 
     @Test
+    fun `the app may have Android install its update, and from Android 12 with no question`() {
+        listOf("android.permission.REQUEST_INSTALL_PACKAGES", "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION").forEach { needed -> assertTrue(needed, needed in permissions) }
+    }
+
+    @Test
     fun `no provider can lend another app its files, and the app asks for no shared storage`() {
         val lending = manifest.all("provider").filter { provider -> provider.android("grantUriPermissions") == "true" || provider.all("grant-uri-permission").isNotEmpty() }
         assertEquals(emptyList<String?>(), lending.map { provider -> provider.android("name") })
 
-        val permissions = manifest.all("uses-permission").mapNotNull { permission -> permission.android("name") }
-        assertTrue("the manifest was read", "android.permission.REQUEST_INSTALL_PACKAGES" in permissions)
+        assertTrue("the manifest was read", permissions.isNotEmpty())
         assertEquals(emptyList<String>(), permissions.filter { permission -> "STORAGE" in permission })
     }
 

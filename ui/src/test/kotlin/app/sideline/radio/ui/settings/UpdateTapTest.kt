@@ -58,7 +58,7 @@ class UpdateTapTest {
     private fun TestScope.updating(state: CoreState) = Updating(UpdatePorts(NothingNewer, EndlessDownload, untouched<ApkInstaller>()), releaseSigner = "aa", MutableStateFlow(state), backgroundScope)
 
     private object NothingNewer : NewestRelease {
-        override val newer: Flow<NewerRelease?> = emptyFlow()
+        override val newerPublished: Flow<NewerRelease?> = emptyFlow()
 
         override suspend fun askAgain(): NewerRelease? = null
     }

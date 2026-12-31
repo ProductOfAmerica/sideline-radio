@@ -16,10 +16,10 @@ class UpdateStopped(val failure: UpdateFailure, cause: Throwable? = null) : Exce
 
 /** What GitHub says of the newest release, asked at most once a day and kept on this device. */
 interface NewestRelease {
-    /** The release newer than this build, as last heard of; null while there is none. Never fails. */
-    val newer: Flow<NewerRelease?>
+    /** The release newer than this build, as last heard of, whether or not this copy can install it: a screen reads [Updating.newer]. Null while there is none. Never fails. */
+    val newerPublished: Flow<NewerRelease?>
 
-    /** Asks GitHub now, whenever it last answered, and returns [newer] as that leaves it. Throws an IOException when no answer comes. */
+    /** Asks GitHub now, whenever it last answered, and returns [newerPublished] as that leaves it. Throws an IOException when no answer comes. */
     suspend fun askAgain(): NewerRelease?
 }
 

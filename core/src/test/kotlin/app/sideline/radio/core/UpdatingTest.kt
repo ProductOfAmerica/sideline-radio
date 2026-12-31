@@ -517,7 +517,7 @@ private class FakeEdges {
     }
 
     private fun releases() = object : NewestRelease {
-        override val newer: Flow<NewerRelease?> = newest
+        override val newerPublished: Flow<NewerRelease?> = newest
 
         override suspend fun askAgain(): NewerRelease? {
             calls += "ask"
